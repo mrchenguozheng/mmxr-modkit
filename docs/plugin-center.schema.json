@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mmxr.local/schema/plugin-center.schema.json",
+  "title": "MMXR 插件中心声明",
+  "description": "插件向插件中心声明的按键、屏幕区域、日志绑定与依赖。运行时只存在于内存，此文件仅用于导出/校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plugin", "guid", "version", "purpose"],
+  "properties": {
+    "plugin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "必须与 BepInPlugin 的插件名一致，面板分组与日志前缀靠它对齐。"
+    },
+    "guid": {
+      "type": "string",
+      "pattern": "^mmxr\\.[0-9a-f]{8}$",
+      "description": "插件自身 guid：mmxr. + 8 位十六进制（冻结节名的 SHA-256 前 4 字节），一经发布不改；依赖声明的 depGuid 指向它，共享库固定 mmxr.a0eb60f1。见 docs\\plugin-center-registry.md。"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "插件自身版本，形如 1.16.71。"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "description": "这个插件是干什么的，一句话；F1 一览在分组标题下用灰字打给玩家看，启动日志拼在『插件 已声明』行尾。对应 MxDeps.Provide 的第四参。"
+    },
+    "hotkeys": {
+      "type": "array",
+      "description": "向 MxHotkey.Register 登记的键位。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "kind"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)+$",
+            "description": "<当前代号>.<动作>，例如 unitinfo.minimap；同一插件内唯一且跨插件唯一（Pressed/SetState 只按 id 查表，撞了会记冲突警告）。id 只在本次运行内有效，改名零成本。"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "default": {
+            "type": "string",
+            "enum": [
+              "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11"
+            ],
+            "description": "想要的裸功能键；冲突时由中心改派并记警告日志。"
+          },
+          "ctrl": {
+            "type": "boolean",
+            "default": false
+          },
+          "shift": {
+            "type": "boolean",
+            "default": false,
+            "description": "仅在冲突改派时可能出现，插件自身不应默认要求 Shift。"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["toggle", "momentary", "cycle", "passive"],
+            "description": "toggle 有开/关状态并上色；momentary 是一次性动作，不上色；cycle 是多态，按一次往下走一档、到末尾回到第 0 档，必须同时给 states；passive 表示插件常驻生效、不需要按键，不占键位，面板只列名字。"
+          },
+          "states": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 8,
+            "items": { "type": "string", "minLength": 1, "maxLength": 8 },
+            "description": "仅 cycle 使用：各档显示名，顺序即按下后的循环顺序，第 0 档按『关』上色。"
+          },
+          "state": {
+            "type": ["boolean", "integer"],
+            "description": "上报初值：toggle 用布尔，cycle 用档位下标（0..states.Length-1）。"
+          },
+
+          "hint": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "description": "向 MxLayout.Place 声明的屏幕占位：格子 + 锚点（严格贴边）。格子边界即屏幕边界，中心不留边距、不做避让、也不推开任何面板；留白由插件自己的 offset 声明。同格同锚点完全重合，后登记的叠在上面。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "region"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "该面板的稳定 id，单面板固定为 panel。"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "TopLeft", "TopCenter", "TopRight",
+              "MiddleLeft", "Center", "MiddleRight",
+              "BottomLeft", "BottomCenter", "BottomRight"
+            ]
+          },
+          "offset": {
+            "type": "array",
+            "items": { "type": "number", "minimum": 0 },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "插件自己要求的 inset [x, y]，屏幕像素、朝格子内部为正；省略即 [0, 0]，面板边与格子边界重合。"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0
+          },
+          "anchor": {
+            "type": "string",
+            "enum": [
+              "TopLeft", "TopCenter", "TopRight",
+              "MiddleLeft", "Center", "MiddleRight",
+              "BottomLeft", "BottomCenter", "BottomRight"
+            ],
+            "description": "严格贴在本格子的哪个角/边；省略时按区域给默认（上排左上、中排左中、下排左下）。同格不同锚点自然错开。"
+          },
+          "visible": {
+            "type": "boolean",
+            "default": true,
+            "description": "隐藏时必须同时调 MxLayout.SetVisible(false)，否则会一直在原位画。"
+          }
+        }
+      }
+    },
+    "diag": {
+      "type": "array",
+      "description": "向 MxDiag 的写入点；数据层只保留固定容量并循环覆盖（日志 32 条、常驻行 16 个 key），单条文本最多 200 字（MxDiag.TextLimit，超出在入缓存前截断并补省略号），每条记录收到时刻，显示端只由 F6 回看面板承担（F7 实时面板已取消）。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["log", "pin"],
+            "description": "log 为一次性行（容量 32，满了挤掉最旧的）；pin 为按 key 覆盖的常驻行（容量 16 个 key）。数据层不按时间删条目。"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "pin 的唯一键，建议 域/实体Id；log 用固定通道名。"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "写入的日志正文。硬上限 200 字（MxDiag.TextLimit）：MxDiag.Log / Set 在入缓存前截到 199 字并补一个省略号，缓存里不会出现超长字符串；显示端再按屏幕可用宽度截一次，尾部同样补省略号。"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "推荐显示整数秒数。写入时小数向上取整，夹到 [1, 8]；负数/0 按 1 秒处理并告警。每条同时记录收到时刻 Received，实际显示多久由显示端自己实现；当前唯一显示端 F6 只在主动打开时出现，不按秒数隐藏。"
+          }
+        }
+      }
+    },
+    "depends": {
+      "type": "array",
+      "description": "向 MxDeps 声明的依赖。所有插件 Awake 跑完后统一核对一次；缺失记 Error 并抛调试面板日志，版本过低同样记 Error，可选依赖只记 Warning。不允许成环：VerifyAll 会按 guid 建有向图 DFS 查环，成环（含依赖自己）按硬错误计入不满足条数，并抛一条『依赖成环：A → B → A』。既不卸载也不降级。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["guid"],
+        "properties": {
+          "guid": {
+            "type": "string",
+            "pattern": "^mmxr\\.[0-9a-f]{8}$",
+            "description": "被依赖方的 BepInPlugin guid（mmxr. + 8 位十六进制），代码引用 MxId 常量而非字面量；共享库固定为 mmxr.a0eb60f1。",
+          },
+          "min": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "description": "最低版本，点分数字逐段比较；省略表示只要存在即可。共享库版本取 MMXR.Shared 程序集版本。"
+          },
+          "optional": {
+            "type": "boolean",
+            "default": false,
+            "description": "可选依赖缺失只记 Warning，不影响『依赖检查』的不满足计数口径之外的行为。"
+          }
+        }
+      }
+    }
+  }
+}

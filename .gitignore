@@ -1,0 +1,35 @@
+# ---- 构建产物 ----
+[Bb]in/
+[Oo]bj/
+*.pdb
+*.user
+*.suo
+.vs/
+
+# ---- 体积大、可重新生成的本地产物 ----
+# out/ 是反编译、解包、探测脚本、旧 dll 备份等一次性材料
+/out/
+# 桥接通道：截图与 UI dump 都是运行期产物
+/bridge/shots/
+/bridge/dumps/
+/bridge/out.txt
+/bridge/panel.log
+
+# ---- 私密数据，不随仓库走 ----
+# 存档的 AES 密钥
+/keys/
+# 用户存档与测试样本
+/assets/saves/
+
+# ---- 第三方二进制 ----
+/tools/UnityDoorstop/
+/tools/*.exe
+
+# ---- 系统 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- 历史备份文件（git 已接管版本，不再另存 .bak）----
+*.bak
+

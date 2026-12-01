@@ -1,0 +1,79 @@
+# BepInEx 接入笔记
+
+## 版本与机制
+
+- BepInEx 5.4.23.2 x64（Mono 版，非 IL2CPP），包在 `out\BepInEx_win_x64_5.4.23.2.zip`
+- 注入链路：`version.dll`（doorstop 4.3.0 代理，自编）→ 读 `doorstop_config.ini` → 加载 `BepInEx\core\BepInEx.Preloader.dll` → 写 `BepInEx\LogOutput.log`
+- 游戏 Unity 2019.3.10f1 + Mono，`Supports SRE: False`（插件里不能用 Reflection.Emit 动态造类型）
+
+## Steam 启动注入（2026-11-28 定位并解决）
+
+长期现象：从 Steam 库点开始游戏（`steam.exe -applaunch 1637230`）时 BepInEx 完全不初始化——`LogOutput.log` 不生成、插件不加载，但进程模块里确实能看到代理 DLL。手动 `Start-Process` 直接启动 exe 则一切正常。
+
+排查中逐一排除的变量：启动路径（Junction 侧 / 真实侧）、工作目录（设成 `C:\Windows`）、`SteamAppId` / `SteamGameId` / `SteamClientLaunch` / `SteamOverlayGameId` 环境变量、`target_assembly` 相对与绝对两种写法、进程模块清单差异（两边实质一致，代理都先进了进程）。全部排除后仍失败，说明问题不在加载顺序。
+
+**根因**：doorstop 4.3 的 `init_env_vars()` 读环境变量 `DOORSTOP_DISABLE`，变量存在就把 `config.enabled` 置 FALSE 直接退出：
+
+```
+DOORSTOP_DISABLE is set! Disabling Doorstop!
+Doorstop disabled!
+```
+
+这个变量只出现在 Steam 拉起的子进程环境里，用户级与系统级环境变量中都没有，属于运行时注入，来源未定位。
+
+**修法**：`doorstop_config.ini` 改一行
+
+```ini
+ignore_disable_switch = true
+```
+
+**代理名换成 `version.dll`**：doorstop 4.3 的 `src/windows/proxy/proxylist.txt` 同时含 version 的 18 个符号与 winhttp 的 64 个，同一份产物改名即可用。`version.dll` 由 exe 静态导入，加载序号 16，比 winhttp（28）更早，也早于 `gameoverlayrenderer64.dll`（36）和 `steamclient64.dll`（41）。原 `winhttp.dll` 已改名 `winhttp.dll.old` 停用。
+
+改完实测（Steam 直接启动）：`LogOutput.log` 67810 字节、4 个插件全加载、0~7 秒连拍无 KADOKAWA / 24frame 任何一帧、`title overlay created under TitleMain` 正常出现。
+
+旧的绕法（设 `SteamAppId` / `SteamGameId` 后从真实路径 `Start-Process`）仍然可用，但已不必要。
+
+### 自己编一份带日志的代理
+
+doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe f -a x64 --include_logging=y`，然后 `tools\xmake\xmake.exe -y`，产物 `build\windows\x64\release\doorstop.dll`。
+
+`--include_logging=y` 版本会往**当前工作目录**写 `doorstop_<tickcount>.log`，逐项打印 config 与失败原因。官方那个 `winhttp.dll` 是关日志编译的，所以此前完全看不到内部状态——这是定位这类「代理已加载但没生效」问题的唯一第一手证据。
+
+**副作用：日志会越攒越多，且没有上限。** 每注入一次就多一份 `doorstop_<开机毫秒数十六进制>.log`（约 1.4–2.6 KB），既不做轮转也不做保留——源码里 `src/windows/logger.h` 只有 `#if VERBOSE` 的 `CreateFile(..., CREATE_ALWAYS)`，没有任何清理逻辑；`VERBOSE` 是编译期开关，`doorstop_config.ini` 里没有对应选项。本机 2026-11-28 至 12-02 四天攒了 952 份、1.8 MB，其中大量停在 `Hooks installed`（进程注入后即退出，多为重复拉起/单实例互踢/启动中途被杀）。
+
+清理：`BepInEx\plugins\clean-doorstop-logs.ps1`（源文件 `scripts\clean-doorstop-logs.ps1`，由 `deploy.ps1` 每次部署时顺带投放并执行一次）。默认删 1 天前的、但无论如何保留最新 20 份；支持 `-KeepDays 0`（只留最新 20 份）、`-KeepNew N`、`-WhatIf` 预演、`-GameDir` 指定目录。脚本按自身位置自动认「上两级 = 游戏根目录」，放在 plugins 里可直接跑，删除只影响这一份注入记录，不影响 BepInEx 与插件加载。
+
+
+## 已排除的无效方向
+
+- `winhttp.dll` 文件损坏：SHA256 与官方包一致（`D3B62F4C9C3E2196EF82603C52D6B98C043A0D6C125C081FD33D7CA3798B41B8`）
+- `BepInEx\core` 缺文件：18 个文件齐全，Preloader / BepInEx / 0Harmony 都在
+- 杀软拦截：Defender 实时保护本来就是关的，威胁记录为空，Smart App Control 状态 0
+- Junction 结构：`C:\Program Files (x86)\Steam\steamapps` 是 Junction → `C:\My\steamapps`，`C:\My\steamapps` 本身不是 reparse point
+- 路径解析：把 `target_assembly` 改成绝对路径无效
+- Steam 未登录（`PersonaName = anonymous`）不是根因，关闭 Steam 后直接从真实路径启动也会被转交
+
+## 插件开发
+
+- 目标框架 `netstandard2.0`，引用 `BepInEx\core\BepInEx.dll`、`Assembly-CSharp.dll`、`UnityEngine.dll`、`UnityEngine.CoreModule.dll`，全部 `<Private>false</Private>`
+- 编译：`dotnet build -c Release`，把 `bin\Release\<Name>.dll` 丢进 `BepInEx\plugins\`
+- 日志写 `BepInEx\LogOutput.log`；`Chainloader startup complete` 之后的 `[Info :<插件名>]` 才是插件自己的输出
+
+## 现有插件
+
+| 插件 | 源码 | 作用 |
+|---|---|---|
+| MasterOverrides | `src\MasterOverrides` | 按 `BepInEx\config\mmxr_overrides.txt` 改表，规则 `表名\|id字段\|匹配值\|目标字段\|新值` |
+| DebugMenuLoader | `src\DebugMenuLoader` | F1 手动开关 `DebugSystemMenu`，父链激活 + 同级压制 + 方向键接管 |
+| HudClick | `src\HudClick` | 底部提示条挂 `HudButton` 桥；标题屏铺透明层接 `TitleController.OnTitle()`；标题屏任意键监听（`_title` 稳定 0.5 秒后接管，键盘/鼠标/手柄任意按下即过）；标题菜单六项（Continue / Load / New Game / Options / Select Language / Quit Game）点击触发各自 `MenuCursorTarget.OnDecide` |
+| BootSkip | `src\BootSkip` | 跳过公司 Logo：`_end` 置 true + 关 `Canvas/CompanyLogo` 子树 |
+
+`MasterDataDumper`、`TextOverride`、`DebugMenuProbe` 已移到 `plugins.disabled\`，需要时再挪回。
+
+## 改表要用的关键路径
+
+- `Mm24f.Core.MasterManager` 静态单例 → `_xxx` 私有字段（如 `_messageText`、`_enemy`）
+- 表对象 = `Mm24f.Master.MmXxx`（ScriptableObject 子类），数据在泛型基类 `MasterTable<T>` 的私有字段 `_list` 里
+- 表里还有 `_useItemSkills`、`_useSkillAiPatterns`、`_species` 这类配置数组，别和数据行搞混
+- 文本行结构：`_msgId` + `_texts`（4 元素，`[日文, 英文, 繁体中文, 韩文]`）
+- `messageText` 对象上挂着 `<Interface>k__BackingField`（延迟初始化的字典），如果改 `_list` 不生效，改动就得打到那个字典上

@@ -1,0 +1,101 @@
+# CHANGELOG
+
+> 2026-12-01 注：本文件在 01:20 左右被一次脚本操作误截断（0 字节），1.11.16~46 的逐版本条目已丢失。
+> 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
+> `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
+
+### 1.18.1：F1 一览改为按屏宽四列扩展，标题/组名不再加粗
+
+- 插件变多后单列会顶出屏幕底边。现在一列固定占屏宽 1/4（`colW = Floor((Screen.width - 8)/4)`），装不下就往右再开一列，最多自身 + 向右扩展 3 次（共 4 列），到顶后剩余组只记页脚 `…另有 N 组（已满 4 列）`。
+- 按插件分组装箱：一组（组名 + 灰字用途 + 各条目）不跨列拆开，避免同组被劈成两半。
+- 列宽固定后长文本会硬切，新增 `Fit()` 按实测宽度逐字裁剪并补 `…`（组名、条目标签、用途、标题都走它）。
+- `_head`（组名）与 `_title`（标题行）改 `FontStyle.Normal`：原先是加粗，用户要求去掉。
+- 上一轮事故的复原：`MxHotkey.cs` 曾在拼接时被压成单行报废，本次按 `ilspycmd` 反编译底本重写为 `MxHotkey.cs` + `MxHotkeyEntry.cs` + `MxHotkeyHost.cs` 三个文件，公开签名与 id、冲突改派、多态、被动语义全部保持（1.18.0 的 dll 与 1.18.1 的 API 完全一致）。
+
+### 1.18.0：`MMXR 队伍与战斗` 按功能拆成四个插件
+
+- `MMXR 队伍与战斗`（`mmxr.5a3c01d1`）退役，拆为：`MMXR 队伍跟随`（`mmxr.f5e95443`，F9/F10 诊断与遥测）、`MMXR 战斗改造`（`mmxr.b592e24a`，SE 连射 + 迎击互保，被动）、`MMXR 警戒`（`mmxr.429809f7`，F8 冻结警戒值与警戒缩放，原 `MMXR 警戒抑制` 并入）、`MMXR DLC 闸门`（`mmxr.fa34ce80`，被动）。
+- 警戒调参从跟随插件的 `mmxr-tuning.json` 里搬出来，独立成 `mmxr-aggro.json`（6 个 `Aggro*` 字段），跟随插件不再持有战斗参数。
+- 每个新插件自带 `Core.cs`（`Log` + `Event()` 转 `MxDiag.Log`），命名空间独立；`MMXR 队伍跟随` 不再依赖 Master Overrides，`MMXR 战斗改造` 只声明可选依赖（缺失时退回原版数值）。
+- `deploy.ps1` parts 由 12 增至 14（新增四个工程、去掉退役两个）；版本号不再写死改源码，统一用 `Info.Metadata.Version`。
+- 实机：`依赖检查 完成：声明 14 条，不满足 0 条`、`插件声明 完成：共 13 个插件`，四个新插件补丁全部挂载（`ok=3/5/1/1`）。
+
+### 1.17.4（文档）：解除「冻结」，短名拆成哈希源名 + 当前代号
+
+- 哈希源名（`mmxr.vehicle` 等）降为归档字段：算过哈希就永不改，也不再承担语义。
+- 新增「当前代号」列，随插件实际范围自由改名：`shared → center`、`vehicle → squad`、`battle → noaggro`、`hud → unitinfo`、`keyhud → keypanel`、`debugoverlay → logview`、`lights → headlamp`、`loot → loottier`、`treasure → pickupglow`、`trophy → platinum`、`masteroverrides → mastertables`；`portrait` 本就准确，沿用。
+- guid 全部不变，所以依赖键、Harmony id、`mmxr.21de58b0.cfg` 这类配置文件名都不受影响。
+### 1.17.4：快捷键动作 id 也按代号改名，并加 id 冲突检查
+
+- `MxHotkey.Register*` 的 id 改为 `<当前代号>.<动作>`：`debug.history → logview.history`、`battle.noaggro → noaggro.freeze`、`hud.info → unitinfo.mode`、`hud.minimap → unitinfo.minimap`、`keyhud.panel → keypanel.panel`、`veh.diag → squad.diag`、`veh.telemetry → squad.telemetry`、`overlay → center.panel`。
+- 六个被动插件的 id 从共用的 `"passive"` 拆成 `headlamp.passive` / `loottier.passive` / `portrait.passive` / `pickupglow.passive` / `platinum.passive` / `mastertables.passive`——原来 `Find(id)` 只认 id 不认插件，会命中最先登记那个。
+- `MxHotkey` 新增 `WarnIfIdTaken`：登记时若 id 已被别的插件占用，记 `快捷键 id 冲突：… 已被「…」占用，「…」再用会让状态互相覆盖`。
+- id 不落盘、不进配置文件名、不参与 F1 排序，所以改名不影响任何设置，F1 上的键位与档位显示不变。
+### 1.17.3：隐性依赖显式化（Master Overrides 接入中心）
+
+- `Master Overrides` 原本不引用 Shared、不进一览，但 SE 连射/迎击的数值全靠它改表——这是个没写出来的硬前提。现在给它加 `MMXR.Shared` 引用、`RequireShared`、`Provide("按配置改写 MasterData 表")` 与 `RegisterPassive`，并纳入 `deploy.ps1` 的 parts（12 个 dll）。
+- `MMXR 队伍与战斗` 对它声明可选依赖：缺失只 Warning，连射/迎击机制仍在，但数值回到原版。
+- 实测：`依赖检查 完成：声明 12 条，不满足 0 条`；F1 出现 `Master Overrides / 按配置改写 MasterData 表 / [被动] 改表 —`。
+
+### 1.17.2：guid 改为哈希形式，身份与语义解耦
+
+- 新增 `MMXR.Shared\MxId.cs`：guid 统一 `mmxr.` + 8 位十六进制（对哈希源名 `mmxr.<旧短名>` 做 SHA-256、取前 4 字节）。全部 `[BepInPlugin]`、`MxDeps.Provide`、`new Harmony(...)` 改引用常量，代码里不再出现 guid 字面量。
+- 以后改显示名、改用途、甚至拆分功能，依赖键和 BepInEx 配置文件名都不再跟着漂。登记表见 `docs\plugin-center-registry.md`。
+- 立绘配置 `BepInEx\config\mmxr.portrait.cfg` 由部署脚本改名为 `mmxr.21de58b0.cfg`，设置保留。
+### 1.17.1：插件名称与用途对齐实际内容
+
+- 显示名从「品牌 + 英文泛词」改成功能名，F1 一览与依赖日志同步：`MMXR Vehicle → MMXR 队伍与战斗`、`MMXR Battle → MMXR 警戒抑制`、`MMXR HUD → MMXR 信息界面`、`MMXR Key HUD → MMXR 按键提示`、`MMXR Debug Overlay → MMXR 日志回看`、`MMXR Lights → MMXR 车灯`、`MMXR Loot → MMXR 掉落品质`、`MMXR Treasure → MMXR 宝箱光效`、`MMXR Portrait → MMXR 立绘`、`MMXR Trophy → MMXR 奖杯`；F1 面板自身的组名改 `MMXR 插件中心`。
+- 用途重写，按代码里真正在做的事写：Trophy 实际是补原版缺失的白金奖杯（不是"记录"）、Loot 也管制造与商店而不仅是掉落、HUD 还有准星瞄准距离/属性图标/队友箭头、Vehicle 的主体是队友跟随与战斗改动（SE 连射、迎击互保、警戒缩放）而不是"车辆数据"。
+- 未动的：guid（`mmxr.*` 不变）、dll 文件名、键位分配、区域占位；API 与依赖检查无变化。
+
+### PartyVehicle v1.11.58：小地图队友箭头不再累积
+
+- 原因：箭头是克隆 `m_PlayerIcon` 生成的场景物体（名字 `pv_minimap_party`），但登记表是静态字典。热重载换程序集后静态表清零，上一版实例建的箭头还挂在 `m_MiniMapImage` 下没人删，每重载一次就多留一套（本次会话 8 次重载 = 最多 16 个）。
+- 修法：`Init()` 首次执行时先 `PurgeSceneIcons()` 按名字扫场景（`Resources.FindObjectsOfTypeAll<Image>` + `scene.IsValid()` 过滤资源）删掉全部残留；插件 `OnDestroy`（含热重载卸载）调 `Cleanup()` 一并清理。
+- 另外补了帧内收敛：这一帧没扫到的车（被换掉/场景切换），对应图标立即 `SetActive(false)`，车回来时复用同一只。
+- 实测：热重载后 `车=2 图标实例=2 可见=2`（修前会随重载次数线性增长）。
+## 2026-12-01（续）
+
+### PartyVehicle v1.11.52~57：只跟随、不摆位；原版跟随落地
+
+按"只跟随不要摆位"：
+
+- 删除原生模式的远程 `agent.Warp` 与 F9 侧旁摆位；自写驱动那套 `wantRelocate` 用 `AllowRelocate=0` 整体关掉（默认关）。跑丢不瞬移，自己开回来。
+- F9 改为"立即打印诊断"，配合 5 s 一次的常规诊断。
+
+原版跟随的实测修正：
+
+- 方向改取 `agent.steeringTarget`（原版 `GroundedMovement.PositionMoveTo` 同款）。用 `nextPosition - position` 当方向会随时间越跑越歪，实测车来回翻头。
+- 加原版"按夹角降速"：`speed *= clamp(1 - 车头与路径夹角 / 90, 0.15, 1)`。不加这条，20 m/s 配 60°/s 转向半径约 19 m，车绕着玩家画圈。
+- 加到达滞回：`NativeStopDist` 内熄火、`NativeResumeDist` 外才再起步，避免在槽位边上反复蹭。
+- 贴玩家 `< NativePlayerGuard` 时不冻结（冻结会卡在玩家旁边出不来），改成按距离权重往"远离玩家"方向偏，并限速 4 m/s。
+- 实测静置收敛：巴士停在槽位 2.6 m、坦克 3.9 m，与玩家中心距 13.8 m，`spd=0`，`tilt=5°`，无摆位日志、无异常。
+
+### PartyVehicle v1.11.50/51：新增原版跟随模式
+
+`NativeFollow=1`（默认开）时，非战斗跟随不再走自写驾驶：
+
+- 目标 = 玩家侧后槽位（`SlotPoint`，中心距口径），原版 `VehicleAiInput.UpdateFollowState` 被整段跳过（Prefix 返回 false）。
+- 路径交给原版 `GroundedMovement`/`NavMeshAgent`：每帧 `MoveTo(槽位)`，速度按中心距线性给（`NativeSpeedK`/`NativeSpeedCap`），进 `NativeStopDist` 停。
+- 朝向按 `NativeTurnDeg` 限速；坡度照原版（地面法线 + `MaxTiltDeg` 钳制，`Quaternion.Slerp` 收敛）。
+- 进战斗/切玩家车时 `RestoreNativeSpeed` 把 `Movement.Speed` 还原成车本身的极速，否则战斗里一档都跑不动。
+- `NativeFollow=0` 立刻退回 1.11.49 的自写驾驶，可 A/B。
+
+### PartyVehicle v1.11.48/49：距离按模型中心 + 参数热调 + 试错工装
+
+- 跟随侧所有距离（`dist`/`gap`/斥力/摆位基准/队友车间距/日志 `pPos,cPos`）改为 `CenterXZ()`：取 `Collider.bounds.center` 的 XZ 投影，按 InstanceID 缓存，无碰撞体退回 `transform.position`。
+- 23 项参数从 `BepInEx\config\mmxr-tuning.json` 热读，1 s 查 mtime，改完保存即生效；首次运行自动生成模板（排除 `_` 开头字段）。
+- 新增 `AccelRamp=18`/`BrakeRamp=6` 两个可调限幅，删掉从未生效的 `ParkDecel`。
+- F9 一键重摆读档摆位（后被 1.11.52 改成打印诊断）；F10 开关 CSV 遥测 `BepInEx\config\pv-telemetry.csv`（`t,id,order,gap,speed_rb,yaw,pitch,roll,playerSpeed`，0.2 s 一行）。
+
+### PartyVehicle v1.11.47：遥控接口整体剥离
+
+- `src\PartyVehicle\RemoteDrive.cs` → `src\_parked\RemoteDrive\RemoteDrive.cs`（不在 csproj 编译范围），恢复步骤在同目录 `README.md`，协议文档仍留 `docs\remote-drive.md`。
+- `PartyVehicle.cs` 删掉全部 5 处引用（端口启动、Stop、Tick、跟进钩子里的 Note/NoteSize/PlayerTransform/Get/Drive），DLL 45,568 B → 33,280 B，端口 47777 不再监听。
+- 顺手把"就地熄火"日志从每帧一条改成每车 5 s 一条。
+
+## 热重载基础设施（1.11.45 起，一直有效）
+
+- `plugins\PartyVehicle.bin` 由 `PvShell.dll` 按字节 `Assembly.Load` 载入，0.5 s 查 mtime，变了就销毁旧实例、0.3 s 后载新副本。
+- 程序集名必须带版本（`PartyVehicle_v1_11_57`），否则 Mono 按简单名复用已载入的旧副本。
+- `scripts\deploy.ps1 -Version X.Y.Z`：改版本串 + csproj `AssemblyName`/`<Version>` → 编译 → 覆盖 bin → 回读日志，全程约 5 s，游戏内 1 s 生效。

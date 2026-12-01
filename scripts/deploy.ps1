@@ -1,0 +1,89 @@
+# 部署整套插件（启动加载，无热重载）：
+#   共享库 MMXR.Shared.dll + 队伍/战斗/警戒/DLC + MMXR.Hud/Lights/Loot/Treasure/Portrait/Trophy.dll
+# 生效方式：重启游戏，由 BepInEx 在启动时加载。
+# 用法：.\scripts\deploy.ps1 -Version 1.16.41
+param([Parameter(Mandatory = $true)][string]$Version)
+
+$ErrorActionPreference = 'Stop'
+$root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
+$dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
+# 所有插件一起升版：源码里的 [BepInPlugin] 版本串 + 各自 csproj 的 <Version> 统一钉成本次发布号。
+# 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
+$pluginDirs = @(
+    'MMXR.Party', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
+    'MMXR.Treasure', 'MMXR.Portrait', 'MMXR.Trophy', 'KeyHud', 'DebugOverlay'
+)
+foreach ($d in $pluginDirs) {
+    $dir = "$root\src\$d"
+    foreach ($cs in (Get-ChildItem -LiteralPath $dir -Filter '*.cs' -File)) {
+        $raw = Get-Content -LiteralPath $cs.FullName -Raw
+        $raw = [regex]::Replace($raw, '(\[BepInPlugin\([^,]+, "[^"]+", ")\d+\.\d+\.\d+("\)\])', "`${1}$Version`${2}")
+        Set-Content -LiteralPath $cs.FullName -Value $raw -NoNewline
+    }
+    $pj = "$dir\$d.csproj"
+    if (Test-Path -LiteralPath $pj) {
+        $pjRaw = Get-Content -LiteralPath $pj -Raw
+        $pjRaw = [regex]::Replace($pjRaw, '<Version>[^<]+</Version>', "<Version>$Version</Version>")
+        Set-Content -LiteralPath $pj -Value $pjRaw -NoNewline
+    }
+}
+
+# 插件启动日志里的版本号一律取 Info.Metadata.Version，不再往源码里写死字面量（这里无需改源码）
+
+# 共享库：它的程序集版本就是依赖声明里 "mmxr.shared" 的版本，必须跟着一起升
+$sharedProj = "$root\src\MMXR.Shared\MMXR.Shared.csproj"
+$sharedRaw = Get-Content -LiteralPath $sharedProj -Raw
+$sharedRaw = [regex]::Replace($sharedRaw, '<Version>[^<]+</Version>', "<Version>$Version</Version>")
+Set-Content -LiteralPath $sharedProj -Value $sharedRaw -NoNewline
+
+# 八个工程逐个编译：共享库必须最先
+$parts = @(
+    @{ Dir = 'MMXR.Shared';   Out = 'MMXR.Shared.dll' },
+    @{ Dir = 'MMXR.Party';    Out = 'MMXR.Party.dll' },
+    @{ Dir = 'MMXR.Combat';   Out = 'MMXR.Combat.dll' },
+    @{ Dir = 'MMXR.Aggro';    Out = 'MMXR.Aggro.dll' },
+    @{ Dir = 'MMXR.Dlc';      Out = 'MMXR.Dlc.dll' },
+    @{ Dir = 'MMXR.Hud';      Out = 'MMXR.Hud.dll' },
+    @{ Dir = 'MMXR.Lights';   Out = 'MMXR.Lights.dll' },
+    @{ Dir = 'MMXR.Loot';     Out = 'MMXR.Loot.dll' },
+    @{ Dir = 'MMXR.Treasure'; Out = 'MMXR.Treasure.dll' },
+    @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
+    @{ Dir = 'MMXR.Trophy';   Out = 'MMXR.Trophy.dll' },
+    @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
+    @{ Dir = 'KeyHud';        Out = 'KeyHud.dll' },
+    @{ Dir = 'DebugOverlay';  Out = 'DebugOverlay.dll' }
+)
+foreach ($p in $parts) {
+    $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
+    $log = & dotnet build "$pj" --configuration Release -v minimal 2>&1
+    if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
+        $log | Select-Object -Last 8 | Out-Host
+        throw "编译失败：$($p.Dir)"
+    }
+    "编译 OK：$($p.Dir)"
+}
+
+# 只留一套：清掉所有历史命名（PartyVehicle.*、旧的 MMXR.Vehicle_v*、PvShared/PvHud/PvLights/PvLoot/PvTreasure）
+$old = Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -match '^(PartyVehicle.*|MMXR.*|PvShared|PvHud|PvLights|PvLoot|PvTreasure)\.dll$' }
+$old | Remove-Item -Force
+foreach ($n in @('PartyVehicle.bin', 'PvShell.dll.off', 'PvShell.dll')) {
+    $f = Join-Path $dst $n
+    if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force }
+}
+
+# MMXR.Shared 必须和插件放同一目录，运行时才能解析到共享库
+foreach ($p in $parts) {
+    $built = "$root\src\$($p.Dir)\bin\Release\$($p.Out)"
+    Copy-Item -LiteralPath $built -Destination (Join-Path $dst $p.Out) -Force
+    "投放：$($p.Out)"
+}
+
+"已部署 $($parts.Count) 个 dll（核心 $Version），重启游戏后由 BepInEx 加载生效"
+
+# 附带的维护脚本：清理 Doorstop 每次注入留下的 doorstop_<hex>.log（游戏根目录，不轮转不清）
+$cleaner = "$root\scripts\clean-doorstop-logs.ps1"
+if (Test-Path -LiteralPath $cleaner) {
+    Copy-Item -LiteralPath $cleaner -Destination (Join-Path $dst 'clean-doorstop-logs.ps1') -Force
+    "投放：clean-doorstop-logs.ps1（保留最近 1 天与最新 20 份）"
+    & $cleaner -GameDir (Split-Path -Parent (Split-Path -Parent $dst)) -Quiet
+}

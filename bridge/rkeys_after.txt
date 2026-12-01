@@ -1,0 +1,72 @@
+=== run 01:21:55 ===
+map#1 cat=0 layout=0 name=
+   action=0 key=LeftArrow pole=Positive mod=LeftShift, RightShift enabled=True
+   action=0 key=RightArrow pole=Negative mod=LeftShift, RightShift enabled=True
+   action=0 key=Keypad4 pole=Positive mod=None enabled=True
+   action=0 key=Keypad6 pole=Negative mod=None enabled=True
+   action=1 key=UpArrow pole=Positive mod=LeftShift, RightShift enabled=True
+   action=1 key=DownArrow pole=Negative mod=LeftShift, RightShift enabled=True
+   action=1 key=Keypad8 pole=Positive mod=None enabled=True
+   action=1 key=Keypad2 pole=Negative mod=None enabled=True
+   action=2 key=LeftArrow pole=Negative mod=None enabled=True
+   action=2 key=RightArrow pole=Positive mod=None enabled=True
+   action=2 key=A pole=Negative mod=None enabled=True
+   action=2 key=D pole=Positive mod=None enabled=True
+   action=3 key=UpArrow pole=Positive mod=None enabled=True
+   action=3 key=DownArrow pole=Negative mod=None enabled=True
+   action=3 key=W pole=Positive mod=None enabled=True
+   action=3 key=S pole=Negative mod=None enabled=True
+   action=5 key=P pole=Positive mod=None enabled=True
+   action=5 key=Keypad9 pole=Positive mod=None enabled=True
+   action=9 key=UpArrow pole=Positive mod=None enabled=True
+   action=9 key=W pole=Positive mod=None enabled=True
+   action=10 key=DownArrow pole=Positive mod=None enabled=True
+   action=10 key=S pole=Positive mod=None enabled=True
+   action=11 key=LeftArrow pole=Positive mod=None enabled=True
+   action=11 key=A pole=Positive mod=None enabled=True
+   action=12 key=RightArrow pole=Positive mod=None enabled=True
+   action=12 key=D pole=Positive mod=None enabled=True
+   action=13 key=L pole=Positive mod=None enabled=True
+   action=13 key=Keypad3 pole=Positive mod=None enabled=True
+   action=14 key=K pole=Positive mod=None enabled=True
+   action=14 key=Keypad1 pole=Positive mod=None enabled=True
+   action=18 key=U pole=Positive mod=None enabled=True
+   action=19 key=I pole=Positive mod=None enabled=True
+   action=20 key=J pole=Positive mod=None enabled=True
+   action=21 key=H pole=Positive mod=None enabled=True
+   action=22 key=O pole=Positive mod=None enabled=True
+   action=22 key=Keypad7 pole=Positive mod=None enabled=True
+   action=23 key=P pole=Positive mod=None enabled=True
+   action=23 key=Keypad9 pole=Positive mod=None enabled=True
+   action=28 key=Space pole=Positive mod=None enabled=True
+   action=28 key=J pole=Positive mod=None enabled=True
+   action=35 key=V pole=Positive mod=None enabled=True
+   action=36 key=C pole=Positive mod=None enabled=True
+   action=38 key=I pole=Positive mod=None enabled=True
+   action=41 key=L pole=Positive mod=None enabled=True
+   action=41 key=Keypad3 pole=Positive mod=None enabled=True
+   action=42 key=K pole=Positive mod=None enabled=True
+   action=42 key=Keypad1 pole=Positive mod=None enabled=True
+   action=44 key=U pole=Positive mod=None enabled=True
+   action=47 key=End pole=Positive mod=None enabled=True
+   action=48 key=LeftArrow pole=Positive mod=LeftShift, RightShift enabled=True
+   action=48 key=RightArrow pole=Negative mod=LeftShift, RightShift enabled=True
+   action=49 key=UpArrow pole=Positive mod=LeftShift, RightShift enabled=True
+   action=49 key=DownArrow pole=Negative mod=LeftShift, RightShift enabled=True
+   action=52 key=V pole=Positive mod=None enabled=True
+   action=53 key=C pole=Positive mod=None enabled=True
+   action=54 key=H pole=Positive mod=None enabled=True
+   action=54 key=End pole=Positive mod=None enabled=True
+   action=55 key=O pole=Positive mod=None enabled=True
+   action=55 key=Keypad9 pole=Positive mod=None enabled=True
+   action=56 key=L pole=Positive mod=None enabled=True
+   action=56 key=Keypad3 pole=Positive mod=None enabled=True
+   action=57 key=K pole=Positive mod=None enabled=True
+   action=57 key=Keypad1 pole=Positive mod=None enabled=True
+   action=60 key=E pole=Positive mod=None enabled=True
+   action=61 key=R pole=Positive mod=None enabled=True
+   action=62 key=Space pole=Positive mod=None enabled=True
+   action=63 key=Escape pole=Positive mod=None enabled=True
+runtime keyboard maps: 1 entries: 67
+=== done ===
+

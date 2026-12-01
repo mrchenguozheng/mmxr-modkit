@@ -1,0 +1,390 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using BepInEx;
+using HarmonyLib;
+using Mm24f.Battle;
+using Mm24f.Character;
+using Mm24f.Core;
+using Mm24f.Item;
+using Mm24f.Master;
+using Mm24f.UI;
+using UnityEngine;
+
+namespace MMXR.Vehicle
+{
+    /// <summary>
+    /// 主动 SE 的体验改造：让 SE 从「占掉一次行动、打得比主炮还少」变成「搭主武器顺风车」的副武装。
+    ///
+    /// 原版一台车有 5 个武器穴，但一次行动只能打一件武器（VehicleBrain.AttackCoroutine 只取
+    /// actionInfo.data1 那一件，Fire 里 UseBullet 只扣一发）。于是第二件武器的边际价值是 0，
+    /// 主动 SE 单发 1367 又打不过主炮 2195，玩家永远没理由点它。
+    ///
+    /// 原版其实已经有「一个行动打多件」的代码路径：RashAttack（芯片触发），它按每件武器自己的
+    /// RangeShapeType / RangeSize 重算目标、各扣一发弹、等全部弹体释放完才结束行动；SE_RUSH
+    /// 芯片就是把主动 SE 全塞进这条路径。这里不重写战斗流程，只把这条路径从「要占一个芯片槽」
+    /// 变成「主武器打完后自动追加一次」，时序完全沿用原版块状结构。
+    ///
+    /// 另外补一条战后回满：战斗结束时（BattleManager.IsInWar 由 true 转 false）把队伍所有车的
+    /// 主动 SE 弹补满，让「每场固定几发」成为可控的资源，而不是逼玩家跑旅馆。
+    ///
+    /// 参数热读 BepInEx\config\mmxr-se.json，改完存盘即生效，不用重编译、不重载。
+    /// </summary>
+    internal static class SeVolley
+    {
+        // 调参项（mmxr-se.json）
+        internal static float Volley = 1f;     // 1 = 主武器攻击后追加一次 SE 齐射；0 = 关闭
+        internal static float BattleReload = 1f; // 1 = 战后回满主动 SE 弹；0 = 只保留原版补给
+        internal static float MaxSe = 0f;      // 每次齐射最多打几件 SE，0 = 不限（按车上的实际件数）
+
+        private static string _path;
+        private static DateTime _stamp = DateTime.MinValue;
+        private static float _next;
+        private static int _logLeft = 10;
+
+        internal static void Tick()
+        {
+            if (Time.unscaledTime < _next)
+            {
+                return;
+            }
+            _next = Time.unscaledTime + 1f;
+            try
+            {
+                if (_path == null)
+                {
+                    _path = Path.Combine(Paths.ConfigPath, "mmxr-se.json");
+                }
+                if (!File.Exists(_path))
+                {
+                    File.WriteAllText(_path,
+                        "{\n  \"Volley\": 1,\n  \"BattleReload\": 1,\n  \"MaxSe\": 0\n}\n");
+                    _stamp = File.GetLastWriteTimeUtc(_path);
+                    VehiclePlugin.Log.LogInfo("已生成主动 SE 参数模板 " + _path);
+                    return;
+                }
+                DateTime st = File.GetLastWriteTimeUtc(_path);
+                if (st == _stamp)
+                {
+                    return;
+                }
+                _stamp = st;
+                string text = File.ReadAllText(_path);
+                Volley = ReadFloat(text, "Volley", Volley);
+                BattleReload = ReadFloat(text, "BattleReload", BattleReload);
+                MaxSe = ReadFloat(text, "MaxSe", MaxSe);
+                VehiclePlugin.Log.LogInfo("主动 SE 参数已更新 Volley=" + Volley +
+                                               " BattleReload=" + BattleReload + " MaxSe=" + MaxSe);
+            }
+            catch (Exception e)
+            {
+                VehiclePlugin.Log.LogWarning("主动 SE 参数读取失败: " + e.Message);
+            }
+        }
+
+        private static float ReadFloat(string text, string key, float fallback)
+        {
+            Match m = Regex.Match(text, "\"" + key + "\"\\s*:\\s*(-?[0-9.]+)");
+            if (!m.Success)
+            {
+                return fallback;
+            }
+            float v;
+            if (!float.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out v))
+            {
+                return fallback;
+            }
+            return v;
+        }
+
+        /// <summary>这件武器算不算「可搭车的主动 SE」：SE 类型、有攻击判定、不是迎击/增益件、当前打得出去。</summary>
+        internal static bool IsActiveSe(ItemVehicleWeaponEntity w)
+        {
+            if (w == null || w.MasterData == null || string.IsNullOrEmpty(w.ItemId))
+            {
+                return false;
+            }
+            if (w.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.SE)
+            {
+                return false;
+            }
+            if (w.MasterData.RangeShapeType == RangeShapeType.INTERCEPT ||
+                w.MasterData.RangeShapeType == RangeShapeType.NOT_WEAPON)
+            {
+                return false;
+            }
+            if (!w.IsAttackWeapon())
+            {
+                return false;
+            }
+            return w.IsShotPossible();
+        }
+
+        /// <summary>车上的主动 SE 列表，按装备顺序；MaxSe &gt; 0 时只取前几件。</summary>
+        internal static List<ItemVehicleWeaponEntity> Pick(VehicleEntity ve)
+        {
+            List<ItemVehicleWeaponEntity> list = new List<ItemVehicleWeaponEntity>();
+            if (ve == null)
+            {
+                return list;
+            }
+            int cap = MaxSe > 0.5f ? Mathf.RoundToInt(MaxSe) : int.MaxValue;
+            try
+            {
+                List<ItemVehicleWeaponEntity> all = ve.GetAllWeapons(includeBroken: false);
+                if (all == null)
+                {
+                    return list;
+                }
+                for (int i = 0; i < all.Count && list.Count < cap; i++)
+                {
+                    ItemVehicleWeaponEntity w = all[i];
+                    if (IsActiveSe(w))
+                    {
+                        list.Add(w);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                VehiclePlugin.Log.LogWarning("主动 SE 收集失败: " + e.Message);
+            }
+            return list;
+        }
+
+        /// <summary>主武器打完后再补一轮 SE 齐射，直接复用原版 RashAttack（按 SE 自己的范围重算目标）。</summary>
+        internal static IEnumerator Run(IEnumerator head, VehicleBrain brain, SelectionInfo actionInfo)
+        {
+            yield return head;
+
+            if (Volley < 0.5f)
+            {
+                yield break;
+            }
+            if (brain == null || actionInfo == null)
+            {
+                yield break;
+            }
+
+            VehicleEntity ve;
+            try
+            {
+                ve = brain.GetEntity();
+            }
+            catch (Exception)
+            {
+                yield break;
+            }
+            if (ve == null)
+            {
+                yield break;
+            }
+
+            List<ItemVehicleWeaponEntity> list = Pick(ve);
+            if (list.Count == 0)
+            {
+                yield break;
+            }
+
+            IEnumerator rash = null;
+            try
+            {
+                MethodInfo mi = AccessTools.Method(typeof(VehicleBrain), "RashAttack");
+                if (mi != null)
+                {
+                    rash = mi.Invoke(brain, new object[] { actionInfo, list }) as IEnumerator;
+                }
+            }
+            catch (Exception e)
+            {
+                if (_logLeft > 0)
+                {
+                    _logLeft--;
+                    VehiclePlugin.Log.LogWarning("SE 齐射启动失败: " + (e.InnerException ?? e).Message);
+                }
+                yield break;
+            }
+            if (rash == null)
+            {
+                yield break;
+            }
+
+            if (_logLeft > 0)
+            {
+                _logLeft--;
+                VehiclePlugin.Log.LogInfo("SE 齐射 " + ve.EntityId + " 件数=" + list.Count);
+            }
+            yield return rash;
+        }
+
+        /// <summary>战斗结束时把队伍所有车的主动 SE 弹补满。</summary>
+        internal static void ReloadAll()
+        {
+            GameManager gm = Singleton<GameManager>.Instance;
+            if (gm == null)
+            {
+                return;
+            }
+            int count = 0;
+            int vehicles = 0;
+            try
+            {
+                foreach (HumanEntity member in gm.GetAllPartyMembers(includeDog: true))
+                {
+                    if (member == null)
+                    {
+                        continue;
+                    }
+                    VehicleEntity ve = member.GetVehicle();
+                    if (ve == null)
+                    {
+                        continue;
+                    }
+                    vehicles++;
+                    List<ItemVehicleWeaponEntity> all = ve.GetAllWeapons(includeBroken: false);
+                    if (all == null)
+                    {
+                        continue;
+                    }
+                    for (int i = 0; i < all.Count; i++)
+                    {
+                        ItemVehicleWeaponEntity w = all[i];
+                        if (w == null || w.MasterData == null)
+                        {
+                            continue;
+                        }
+                        if (w.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.SE)
+                        {
+                            continue;
+                        }
+                        if (w.MasterData.RangeShapeType == RangeShapeType.INTERCEPT ||
+                            w.MasterData.RangeShapeType == RangeShapeType.NOT_WEAPON)
+                        {
+                            continue;
+                        }
+                        if (w.MasterData.Magazine == 0)
+                        {
+                            continue;
+                        }
+                        w.ReloadBullets();
+                        count++;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                VehiclePlugin.Log.LogWarning("战后回弹失败: " + e.Message);
+                return;
+            }
+            VehiclePlugin.Log.LogInfo("战后回弹 车=" + vehicles + " 件=" + count);
+        }
+    }
+
+    /// <summary>
+    /// 包住 VehicleBrain.AttackCoroutine：先把原协程完整跑完（主武器照原样打、弹体等完），
+    /// 再从原版 RashAttack 补一轮 SE。这个方法是载具攻击的唯一入口（ActionType.VEHICLE_ATTACK 分支），
+    /// 技能、道具、防御走别的分支，不会被波及。
+    /// </summary>
+    [HarmonyPatch(typeof(VehicleBrain), "AttackCoroutine")]
+    internal static class PatchSeVolley
+    {
+        private static MethodInfo _orig;
+        private static bool _reenter;
+
+        private static bool Prefix(VehicleBrain __instance, SelectionInfo actionInfo,
+            ItemVehicleWeaponEntity weapon, IReadOnlyList<ReferenceHelper> targetsOverride,
+            bool aimTarget, ref IEnumerator __result)
+        {
+            // 反射回头取原协程时，这一次必须放行给原版本身
+            if (_reenter)
+            {
+                return true;
+            }
+            try
+            {
+                SeVolley.Tick();
+                if (SeVolley.Volley < 0.5f)
+                {
+                    return true;
+                }
+                if (__instance == null || actionInfo == null || weapon == null || weapon.MasterData == null)
+                {
+                    return true;
+                }
+                // 玩家自己点的就是 SE：不重复追加，避免一件 SE 打两轮
+                if (weapon.MasterData.Type == MmItemVehicleWeapon.VehicleWeaponType.SE)
+                {
+                    return true;
+                }
+                if (SeVolley.Pick(__instance.GetEntity()).Count == 0)
+                {
+                    return true;
+                }
+                if (_orig == null)
+                {
+                    _orig = AccessTools.Method(typeof(VehicleBrain), "AttackCoroutine");
+                }
+                if (_orig == null)
+                {
+                    return true;
+                }
+
+                IEnumerator head = null;
+                _reenter = true;
+                try
+                {
+                    head = _orig.Invoke(__instance,
+                        new object[] { actionInfo, weapon, targetsOverride, aimTarget }) as IEnumerator;
+                }
+                finally
+                {
+                    _reenter = false;
+                }
+                if (head == null)
+                {
+                    return true;
+                }
+                __result = SeVolley.Run(head, __instance, actionInfo);
+                return false;
+            }
+            catch (Exception e)
+            {
+                _reenter = false;
+                VehiclePlugin.Log.LogWarning("SE 搭车补丁异常: " + e.Message);
+                return true;
+            }
+        }
+    }
+
+    /// <summary>战斗结束（IsInWar 由 true 转 false）时回满主动 SE 弹。</summary>
+    [HarmonyPatch(typeof(BattleManager), "CheckBattleStateUpdate")]
+    internal static class PatchSeBattleReload
+    {
+        private static bool _wasInWar;
+
+        private static void Postfix()
+        {
+            try
+            {
+                bool now = BattleManager.IsInWar;
+                if (_wasInWar && !now)
+                {
+                    SeVolley.Tick();
+                    if (SeVolley.BattleReload >= 0.5f)
+                    {
+                        SeVolley.ReloadAll();
+                    }
+                }
+                _wasInWar = now;
+            }
+            catch (Exception e)
+            {
+                VehiclePlugin.Log.LogWarning("战后回弹补丁异常: " + e.Message);
+            }
+        }
+    }
+}

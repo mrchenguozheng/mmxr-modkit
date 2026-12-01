@@ -1,0 +1,1285 @@
+﻿kind	id	nameZh	nameJa	nameEn	price	stat	desc	category
+0	HUMAN_WEAPON_SUDE	徒手	すで	Unarmed	500	ATK 0｜射程 1｜精度 1｜CRIT 1｜PHYSICAL｜10_パンチ		10_パンチ
+0	HAND_OF_REVENGE	復仇的左手Dummy	復讐の左手ダミー	Hand of Vengeance Dummy	500	ATK 200｜射程 50｜精度 33｜CRIT 0｜PHYSICAL｜7_小銃	アイテムの説明を入力してください	7_小銃
+0	HAND_OF_REVENGE_FIRE	復仇之獄焰	復讐の獄炎	Flaming Vengeance	500	ATK 200｜射程 50｜精度 33｜CRIT 0｜FIRE｜7_小銃	アイテムの説明を入力してください	7_小銃
+0	HAND_OF_REVENGE_ICE	復仇之絕對零度	復讐の絶対零度	Frigid Vengeance	500	ATK 200｜射程 50｜精度 33｜CRIT 0｜COLD｜7_小銃	アイテムの説明を入力してください	7_小銃
+0	HAND_OF_REVENGE_THUNDER	復仇之雷	復讐の雷	Sparking Vengeance	500	ATK 200｜射程 50｜精度 33｜CRIT 0｜LIGHTNING｜7_小銃	アイテムの説明を入力してください	7_小銃
+0	HAND_OF_REVENGE_SONIC	復仇之超振動	復讐の超振動	Sonic Vengeance	500	ATK 200｜射程 50｜精度 33｜CRIT 0｜SONIC｜7_小銃	アイテムの説明を入力してください	7_小銃
+0	HAND_OF_REVENGE_LASER	復仇之閃光	復讐の閃光	Blinding Vengeance	500	ATK 200｜射程 50｜精度 33｜CRIT 0｜BEAM｜7_小銃	アイテムの説明を入力してください	7_小銃
+0	HUMAN_WEAPON_PUNCH	男子氣概拳Dummy	男気パンチダミー	Manly Punch Dummy	500	ATK 0｜射程 30｜精度 1｜CRIT 1｜PHYSICAL｜10_パンチ	アイテムの説明を入力してください	10_パンチ
+0	HUMAN_WEAPON_KICK	性感踢擊Dummy	お色気キックダミー	Chaste Kick Dummy	500	ATK 0｜射程 30｜精度 1｜CRIT 1｜PHYSICAL｜11_キック	アイテムの説明を入力してください	11_キック
+0	BANNED_SYRINGE	禁忌針筒Dummy	禁断の注射ダミー	Forbiddden Syringe Dummy	500	ATK 0｜射程 1｜精度 1｜CRIT 1｜PHYSICAL｜9_槍/巨大注射器	アイテムの説明を入力してください	9_槍/巨大注射器
+0	HWID_RPG-7	RPG（消耗道具）	RPG（消費アイテム）	RPG (Consumable)	0	ATK 200｜射程 100｜精度 40｜CRIT 1｜PHYSICAL｜5_バズーカ	拋棄式的火箭彈發射器。 原理與構造雖然簡單，但威力很強， 步兵一人也可有效使用。	5_バズーカ
+0	HWID_00_DEBUG_HANDGUN	Debug Handgun	00_ハンドガン【DEBUG用】	Debug Handgun	0	ATK 1000000｜射程 100｜精度 200｜CRIT 400｜PHYSICAL｜7_小銃	ENG_デバッグ用の最強ハンドガン	7_小銃
+0	HWID_DOG_WEAPON_DLC	波奇砲蝦肉口味	ポチガンエビ風味	Pochi Gun: Shrimp Flavor	65535	ATK 64｜射程 35｜精度 33｜CRIT 12｜PHYSICAL｜12_犬	為了裝備在狗狗背上而設計的 犬用機關槍。 甜蝦色澤看起來好像很美味。	12_犬
+0	HWID_SURVIVAL_KNIFE	野外求生小刀	サバイバルナイフ	Survival Knife	280	ATK 8｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜0_ナイフ	堅固的大型短刀。 應是＜大破壞＞之前的時代的量產品。 刀刃現在依舊維持銳利。	0_ナイフ
+0	HWID_HANDGUN	手槍	ハンドガン	Handgun	360	ATK 30｜射程 30｜精度 24｜CRIT 3｜PHYSICAL｜7_小銃	非常普通的手槍。 在這個＜大破壞＞所開啟的混亂時代中， 大量流通於全世界並遭到濫用。	7_小銃
+0	HWID_MOKEY_WERNCH	活動扳手	モンキーレンチ	Monkey Wrench	480	ATK 32｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜1_刀	到處都有的金屬製工具 改造而成的戰鬥用打擊武器。 可對１名敵人造成２次連續打擊。	1_刀
+0	HWID_BOOMERANG	大型迴旋鏢	ビッグブーメラン	Big Boomerang	630	ATK 34｜射程 20｜精度 24｜CRIT 3｜PHYSICAL｜6_ブーメラン	具備自動駕駛功能的無人機型武器。 可同時攻擊前方扇形範圍內的 複數敵人。	6_ブーメラン
+0	HWID_KNUCKLE_DUSTER	手指虎	メリケンサック	Brass Knuckles	520	ATK 38｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜10_パンチ	穿過手指，握於拳中使用的格鬥武器。 可飛躍性的提升拳攻擊的殺傷力。	10_パンチ
+0	HWID_BOOMERWRENCH	迴旋鏢扳手	ブーメランスパナ	Boomerang Wrench	800	ATK 40｜射程 20｜精度 24｜CRIT 3｜PHYSICAL｜6_ブーメラン	迴旋鏢型的戰鬥用扳手。 給予扇形範圍內複數敵人損傷。 但擅長此武器的只有尤基一人。	6_ブーメラン
+0	HWID_IRON_PIPE	單手持鋼管	ワンハンドパイプ	One-Hander Pipe	650	ATK 48｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜1_刀	雖然很原始卻很有效的打擊武器。 可對同一敵人造成２次連續打擊。	1_刀
+0	HWID_SHRUB_GUN	燃夷砲	しばやき砲	Shrub Burner	800	ATK 50｜射程 20｜精度 24｜CRIT 3｜FIRE｜3_大きい銃	使用家庭用除草噴火槍改造的 手製火焰噴射器。 可攻擊扇形範圍。	3_大きい銃
+0	HWID_RIVET_GUN	鉚釘槍	リベットガン	Rivet Gun	850	ATK 50｜射程 25｜精度 24｜CRIT 3｜PHYSICAL｜7_小銃	可連續發射鉚釘的工具。 以原本用在建築工地的工具 改造而成的武器。	7_小銃
+0	HWID_SPETSNAZ_KNIFE	渡鴉短刀	レイブンナイフ	Raven Knife	2250	ATK 50｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜1_刀	據說是以潛入、暗殺為主要任務的 特殊部隊改造過的軍用小刀。 可快速地攻擊敵人２次。	1_刀
+0	HWID_ELECTRO_GUN	電擊槍	電撃銃	Electro Gun	680	ATK 55｜射程 35｜精度 24｜CRIT 3｜LIGHTNING｜8_サブマシンガン	以電擊攻擊１名敵人的能量槍。 視敵人的位置與距離，電擊也有可能 同步命中目標後方的敵人。	8_サブマシンガン
+0	HWID_FLASH_FREEZER	瞬間急凍槍	瞬間フリーザー	Flash Freezer	1200	ATK 55｜射程 35｜精度 24｜CRIT 3｜COLD｜7_小銃	廣範圍地噴射冷凍氣體， 可同時攻擊前方扇形範圍內的 複數敵人。	7_小銃
+0	HWID_SYRINGE	注射器	シリンジャー	Syringe	3200	ATK 55｜射程 35｜精度 24｜CRIT 3｜INSTADEATH｜7_小銃	醫務士愛用的戰鬥用 針筒子彈發射槍。 有時可讓怪物即死。	7_小銃
+0	HWID_COLD_SPRAY	冷卻噴霧	コールドスプレー	Cold Spray	720	ATK 56｜射程 35｜精度 24｜CRIT 3｜COLD｜7_小銃	噴射冷凍氣體的噴霧型槍。 給予１名敵人冰霜屬性的損傷。	7_小銃
+0	HWID_HANDY_RIFLE	手持機關槍	ハンディマシンガン	Handy Machine Gun	800	ATK 33｜射程 35｜精度 24｜CRIT 3｜PHYSICAL｜8_サブマシンガン	曾是防衛軍正式裝備的自動步槍。 經過小型化改良， 曾經相當廣泛普及。	8_サブマシンガン
+0	HWID_ARMY_RIFLE	軍用機關槍	軍用マシンガン	Army Machine Gun	3200	ATK 60｜射程 35｜精度 24｜CRIT 3｜PHYSICAL｜8_サブマシンガン	曾是防衛軍正式裝備的自動步槍。 ＜大破壞＞結束後，成了價格最划算 又容易取得的武器之一。	8_サブマシンガン
+0	HWID_SONIC_PISTOL	音波手槍	ソニックピストル	Sonic Pistol	1250	ATK 64｜射程 35｜精度 24｜CRIT 3｜SONIC｜7_小銃	外型設計十分類似手槍， 但不是發射槍彈，而是發射音波屬性的 波動來攻擊１名敵人。	7_小銃
+0	HWID_GOLD_BAT	金屬球棒	金属バット	Gold Bat	780	ATK 65｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜2_長物	於極近距離對敵人 直接打擊的凶器。	2_長物
+0	HWID_GIANT_SYRINGE	巨大針筒	巨大注射器	Giant syringe	2100	ATK 8｜射程 10｜精度 24｜CRIT 12｜INSTADEATH｜9_槍/巨大注射器	醫務士愛用的戰鬥用針筒。 以尖銳的針瞄準攻擊１名敵人的要害， 有時可讓怪物即死。	9_槍/巨大注射器
+0	HWID_CROW_BAR	擊退暴徒鐵撬	暴漢撃退バール	Thug's Crowbar	5280	ATK 68｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜2_長物	自＜大破壞＞以前的時代就一直 被用於暴力事件或違法行為， 是歷史悠久的鈍器。	2_長物
+0	HWID_SHURIKEN	大手裏劍	大手裏剣	Attack Shuriken	7400	ATK 68｜射程 20｜精度 24｜CRIT 3｜PHYSICAL｜6_ブーメラン	具備自動駕駛功能的無人機型武器。 可同時攻擊前方扇形範圍內的 複數敵人。	6_ブーメラン
+0	HWID_SCALPEL	外科手術刀	外科メス	Surgical Scalpel	820	ATK 68｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜1_刀	醫務士愛用的手術刀。 可快速地攻擊敵人２次。 拯救病患，消滅敵人。	1_刀
+0	HWID_OLD_SABER	古老軍刀	古びた軍刀	Trusty Sword	880	ATK 70｜射程 10｜精度 24｜CRIT 10｜PHYSICAL｜1_刀	看起來像是為防衛軍將校 特別訂作的軍用日本刀。 較容易發生會心斬擊。	1_刀
+0	HWID_SAFETY_AXE	安全斧	あんぜんオノ	Safety Axe	980	ATK 72｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜1_刀	用於工地現場， 表面施以特殊加工的單手斧。 可快速地攻擊１名敵人２次。	1_刀
+0	HWID_PARABOLA_GUN	碟形天線槍	パラボラガン	Parabola Gun	2250	ATK 75｜射程 35｜精度 24｜CRIT 3｜SONIC｜3_大きい銃	發出音波屬性波動的音波槍。 以碟形設計多方向反射波動， 可同時攻擊前方所有敵人。	3_大きい銃
+0	HWID_SURVIVAL_MACHETE	快速開山刀	スピードマチェット	Speed Machete	2500	ATK 75｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜1_刀	狀似開山刀的軍刀。 特殊合金製成，輕量且強韌。 可快速地攻擊敵人２次。	1_刀
+0	HWID_IVORY_PISTOL	象牙工藝手槍	象牙細工のピストル	Ivory Pistol	3000	ATK 75｜射程 30｜精度 24｜CRIT 3｜PHYSICAL｜7_小銃	握把上刻有象牙雕飾， 宛如美術品的手槍。 攻擊力沒有很高。	7_小銃
+0	HWID_DAMASCUS_CROW	大馬士革鋼爪	ダマスカスクロー	Damascus Claw	3700	ATK 75｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜10_パンチ	比鋼鐵之爪強力的手爪。 擅長使用手爪攻擊的人裝備後 可使會心率上升。	10_パンチ
+0	HWID_BAMBOO_SPEAR	竹槍	たけやり	Bamboo Spear	1120	ATK 13｜射程 10｜精度 24｜CRIT 65｜PHYSICAL｜9_槍/巨大注射器	歷史上最常出現的聊勝於無的裝備。 至少可給予敵人損傷一次。 ……應該吧。	9_槍/巨大注射器
+0	HWID_HIBOTAN_KNIFE	紅牡丹短刀	ひぼたんのドス	Cactus Dirk	2400	ATK 77｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜0_ナイフ	據說是在人稱昭和的時代中， 貫徹俠義之道的俠客隨身攜帶的 傳說的長短刀。	0_ナイフ
+0	HWID_DESERT_EAGLE	沙漠之鷹	デザートイーグル	Desert Eagle	8700	ATK 77｜射程 50｜精度 24｜CRIT 3｜PHYSICAL｜7_小銃	比點４４麥格農更強力的大型手槍。 其威力可說是已經 超越了手槍的範疇。	7_小銃
+0	HWID_TABLE	桌腳	テーブル脚	Table Leg	980	ATK 78｜射程 10｜精度 24｜CRIT 3｜PHYSICAL｜2_長物	過去曾是家具的一部分。 作為武器雖然有點不可靠， 但偶爾會打出大損傷。	2_長物
+0	HWID_MINI_BEAMER	迷你光束槍	ミニビーマー	Mini Beamer	1500	ATK 38｜射程 30｜精度 28｜CRIT 5｜BEAM｜7_小銃	發射的不是槍彈而是雷射光線的 小型光線槍，威力與射程雖然較低， 但可貫穿目標，同步攻擊後方的敵人。	7_小銃
+0	HWID_LASER_BEAMER	雷射光束槍	レーザービーマー	Laser Beamer	3000	ATK 80｜射程 30｜精度 28｜CRIT 5｜BEAM｜7_小銃	發射的不是槍彈而是雷射光線的光線槍。 視敵人的位置與距離，攻擊也有可能 貫穿目標同步命中後方的敵人。	7_小銃
+0	HWID_STUN_GUN_MOD	改造電擊槍	改造スタンガン	Modified Stungun	1500	ATK 85｜射程 30｜精度 28｜CRIT 5｜LIGHTNING｜7_小銃	發射像槍彈一般的電極， 對１名敵人發動電氣屬性的攻擊。 改造後亦可提升輸出功率。	7_小銃
+0	HWID_DAMASCUS_KNIFE	大馬士革菜刀	ダマスカス包丁	Damascus Knife	3150	ATK 88｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜0_ナイフ	據說只能以不明成分並依秘傳配方的比例 混合而成的大馬士革鋼所鍛造出的， 傳說中的菜刀。	0_ナイフ
+0	HWID_NASTY_INCISORS	無用前齒	くずまえば	Junktooth	14860	ATK 88｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜0_ナイフ	從怪物殘骸上發現的 巨大的前齒。 可給予１名敵人２次連續損傷。	0_ナイフ
+0	HWID_REMOTE_WRENCH	遙控扳手	リモコンスパナ	Remote Wrench	4750	ATK 95｜射程 30｜精度 28｜CRIT 5｜PHYSICAL｜6_ブーメラン	強化後的迴旋鏢扳手。 給予扇形範圍內複數敵人損傷。 但擅長此武器的只有尤基一人。	6_ブーメラン
+0	HWID_DANGER_BLADE	危險刀刃	あぶない刃	Danger Blaze	1800	ATK 98｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜0_ナイフ	從怪物殘骸上發現的 短刀狀的金屬零件。 可給予１名敵人２次連續損傷。	0_ナイフ
+0	HWID_METAL_KNUCKLE	金屬指虎	メタルナックル	Metal Knuckles	5200	ATK 98｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜10_パンチ	強化後的手指虎。 特殊合金製成，高攻擊力。	10_パンチ
+0	HWID_LOST_EVIDENCE	失落證據	ロストエビデンス	Lost Evidence	6400	ATK 100｜射程 35｜精度 28｜CRIT 5｜PHYSICAL｜7_小銃	經改造使威力提升的手槍。 應該是職業級的殺手 為了湮滅證據而丟入河中的吧。	7_小銃
+0	HWID_HYPER_RAY_GUN	超絕射線槍	ハイパーレイガン	Hyper Reagan	9000	ATK 100｜射程 42｜精度 28｜CRIT 5｜BEAM｜3_大きい銃	兼具高性能與易操縱性， 雷射光線槍的完成型態。 可貫穿目標，同步攻擊後方的敵人。	3_大きい銃
+0	HWID_44_MAGNUM	點４４麥格農	４４マグナム	.44 Magnum	2500	ATK 108｜射程 38｜精度 28｜CRIT 5｜PHYSICAL｜7_小銃	發射麥格農彈的大型手槍。 據說是２０世紀商品化的手槍中 最強力的槍種之一。	7_小銃
+0	HWID_BIG_IRON_PIPE	雙手持鋼管	ツーハンデッドパイプ	Two-Hander Pipe	960	ATK 110｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜2_長物	精選形狀看起來順手的管線 所做成的理想鈍器。 可給予１名敵人２次連續損傷。	2_長物
+0	HWID_FLOWER_SCALPEL	紅樹妖手術刀	マングロメス	Flower Scalpel	75000	ATK 110｜射程 10｜精度 28｜CRIT 5｜INSTADEATH｜1_刀	從怪物殘骸上發現的手術刀。 比外科手術刀更強力， 有時可讓敵人即死。	1_刀
+0	HWID_HYPER_SYRINGE	超絕針筒	ハイパー注射器	Hyper Syringe	11250	ATK 33｜射程 10｜精度 28｜CRIT 16｜INSTADEATH｜9_槍/巨大注射器	醫務士愛用的戰鬥用針筒。 針頭更粗且尖銳， 有時可讓怪物即死。	9_槍/巨大注射器
+0	HWID_MAMBA_SNIPE	狙擊步槍	スナイパーライフル	Sniper Rifle	15800	ATK 115｜射程 48｜精度 28｜CRIT 5｜PHYSICAL｜3_大きい銃	比手槍威力更高， 且射程也更遠的大型步槍。	3_大きい銃
+0	HWID_FULL_METAL_GUN	全金屬槍	フルメタルガン	Fullmetal Gun	15800	ATK 115｜射程 42｜精度 28｜CRIT 5｜PHYSICAL｜3_大きい銃	又稱反器材步槍的最強步槍。 可貫穿敵人，破壞物體結構。	3_大きい銃
+0	HWID_SHOTGUN	散彈槍	ショットガン	Shotgun	8800	ATK 18｜射程 20｜精度 28｜CRIT 5｜PHYSICAL｜3_大きい銃	壓動式散彈槍， 可同時攻擊前方扇形範圍內的 複數敵人。	3_大きい銃
+0	HWID_DOUBLE_BARRELS	雙管手槍	ダブルバレルズ	Double Barrel	5250	ATK 20｜射程 25｜精度 28｜CRIT 5｜PHYSICAL｜3_大きい銃	具有２根槍管的強力散彈槍。 可同時發射２發彈藥， 因此能夠給予敵人較多的損傷。	3_大きい銃
+0	HWID_SHARK_CUTLASS	鯊魚短彎刀	ザメカトラス	Shark Cutlass	13360	ATK 119｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜1_刀	沙漠鯊魚的牙齒。 具有凌駕於金屬製刀劍之上的攻擊力， 可對１名敵人造成２次連續打擊。	1_刀
+0	HWID_LEBEDEV	列別捷夫	レベジェフ	Lebedev	1500	ATK 120｜射程 38｜精度 28｜CRIT 5｜PHYSICAL｜7_小銃	一般彈屬性的攻擊。 以小型火器而言， 具較長的中程射程。	7_小銃
+0	HWID_WIDE_STUN_GUN	廣角電擊槍	ワイドスタンガン	Wide Stungun	6500	ATK 120｜射程 23｜精度 28｜CRIT 5｜LIGHTNING｜7_小銃	可對前方扇形範圍內的複數敵人 同時進行弧放電攻擊的 強力電擊槍。	7_小銃
+0	HWID_HORNET_GUN	黃蜂槍	ホーネットガン	Hornet Gun	14976	ATK 121｜射程 50｜精度 28｜CRIT 5｜PHYSICAL｜8_サブマシンガン	從怪物殘骸上發現的機關槍。 發射速度快，可同時掃射 大範圍的敵人。	8_サブマシンガン
+0	HWID_ALLIGATOR_FANG	鱷魚暴徒利牙	ワニゲバファング	Gator Fang	14560	ATK 124｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜0_ナイフ	怪物的牙齒。 異常地堅硬且銳利發達， 足以撕裂金屬。	0_ナイフ
+0	HWID_BOLT_RIFLE	手動步槍	ボルトライフル	Bolt Rifle	1350	ATK 125｜射程 33｜精度 28｜CRIT 5｜LIGHTNING｜3_大きい銃	威力強、射程長的超改造電擊槍。 視敵人的位置與距離， 也有可能同步攻擊目標後方的敵人。	3_大きい銃
+0	HWID_HUNGER_BLADE	絞首劍	ハンガーブレード	Hunger Blade	3200	ATK 127｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜1_刀	更加強韌， 更加鋒利的開山刀。 可快速地攻擊１名敵人２次。	1_刀
+0	HWID_DOG_WEAPON_DUMMY_01	波奇砲	ポチガン	Pochi Gun	1560	ATK 128｜射程 33｜精度 28｜CRIT 5｜PHYSICAL｜12_犬	為了裝備在狗狗背上而設計的 犬用機關槍。	12_犬
+0	HWID_IMPACT_HEEL	大氣ＭＡＸ	エアリアルマックス	Aerial Max	12000	ATK 128｜射程 10｜精度 28｜CRIT 5｜SONIC｜11_キック	裝備這個，就可給予１名敵人 音波屬性的踢擊攻擊。	11_キック
+0	HWID_COOL_BEAUTY	暴雪ＭＡＸ	ブリザーマックス	Blizzard Max	12000	ATK 128｜射程 30｜精度 28｜CRIT 5｜COLD｜11_キック	裝上這個 就可用冰霜屬性的踢擊 給怪物冷處理。	11_キック
+0	HWID_FLAMING_HEEL	烈焰ＭＡＸ	ファイアマックス	Flame Max	12000	ATK 128｜射程 10｜精度 28｜CRIT 5｜FIRE｜11_キック	穿上這個 就可用火焰屬性的踢擊 把怪物一腳踢開。	11_キック
+0	HWID_LASER_HEEL	雷射ＭＡＸ	レーザーマックス	Laser Max	12000	ATK 128｜射程 10｜精度 28｜CRIT 5｜BEAM｜11_キック	裝備這個，就可對１名敵人發動 光束屬性的踢擊。	11_キック
+0	HWID_SHOCK_HEEL	電流ＭＡＸ	エレキマックス	Electro Max	12000	ATK 128｜射程 10｜精度 28｜CRIT 5｜LIGHTNING｜11_キック	裝備這個，就可用 電氣屬性的一腳問候１名敵人。	11_キック
+0	HWID_GLARE_BURNER	中型噴燃器	ミドルバーナー	Midburner	1200	ATK 128｜射程 28｜精度 32｜CRIT 5｜FIRE｜3_大きい銃	威力中等的改造火焰噴射器。 容易操作，命中率也很高。	3_大きい銃
+0	HWID_IRON_CROW	鋼鐵之爪	アイアンクロー	Iron Claw	1500	ATK 128｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜10_パンチ	可使出於＜大破壞＞之前的時代中， 曾大受歡迎如漫畫英雄般格鬥攻擊的 鐵製爪子。	10_パンチ
+0	HWID_PARABO_RIFLE	光線步槍	パラボラライフル	Parabolic Rifle	5800	ATK 128｜射程 38｜精度 28｜CRIT 5｜SONIC｜3_大きい銃	發出音波屬性波動的音波槍。 碟形設計多方向反射波動， 可同時攻擊扇形範圍內的複數敵人。	3_大きい銃
+0	HWID_ASSAULT_RIFLE	突擊步槍	アサルトライフル	Assault Rifle	13500	ATK 128｜射程 39｜精度 28｜CRIT 5｜PHYSICAL｜8_サブマシンガン	＜大破壞＞時期所開發， 兼具高攻擊力與連射性能的傑作。 生產數量稀少，很難獲得。	8_サブマシンガン
+0	HWID_FREEZE_GUN	冷凍槍	冷凍銃	Freeze Ray	18500	ATK 128｜射程 42｜精度 28｜CRIT 5｜COLD｜8_サブマシンガン	強力的冷凍氣體槍。 釋放出大範圍的冷氣氣體， 可同時冰凍複數敵人。	8_サブマシンガン
+0	HWID_GHIDORAH_QUILL	紅樹妖之棘	マングロ棘	Mangro Quill	5600	ATK 132｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜0_ナイフ	巨大植物怪物身上冒出的 巨大棘刺。 雖然來自植物，但成分幾乎全是金屬。	0_ナイフ
+0	HWID_FALCON_SWORD	隼劍	はやぶさソード	Falcon Blade	16000	ATK 132｜射程 10｜精度 28｜CRIT 5｜PHYSICAL｜1_刀	細長且輕巧，雙面開刃的劍。 能以超高速在戰鬥中保持優勢， 可快速地攻擊１名敵人２次。	1_刀
+0	HWID_HAND_VULCAN	手持式火神砲	ハンドバルカン	Hand Vulcan	4500	ATK 135｜射程 35｜精度 28｜CRIT 5｜PHYSICAL｜4_ミニガン	具備格林機槍槍身的最強機關槍。 沉重的重量造成難以控制後座力， 不是任何人都能操作的槍械。	4_ミニガン
+0	HWID_HYPER_WRENCH	超絕扳手	ハイパースパナ	Hyper Wrench	11000	ATK 135｜射程 28｜精度 28｜CRIT 5｜PHYSICAL｜6_ブーメラン	更加強化的迴旋鏢扳手。 給予扇形範圍內複數敵人損傷。 但擅長此武器的只有尤基一人。	6_ブーメラン
+0	HWID_LASER_RIFLE	雷射步槍	レーザーライフル	Laser Rifle	20000	ATK 135｜射程 48｜精度 28｜CRIT 5｜BEAM｜3_大きい銃	發射雷射光線的步槍。 實現了高輸出功率、高威力、長射程。 可貫穿目標，同步命中後方的敵人。	3_大きい銃
+0	HWID_DRAGON_BLADE	青龍刀	青龍刀	Azure Dragon Blade	6750	ATK 137｜射程 10｜精度 32｜CRIT 7｜PHYSICAL｜1_刀	曲線的刀身為其特色的刀劍。 以中國４千年的秘術 對１名敵人造成２次連續打擊。	1_刀
+0	HWID_BANNER_GUN	噴燃槍	バーナーガン	Burner Gun	12800	ATK 75｜射程 26｜精度 32｜CRIT 7｜FIRE｜7_小銃	瓦斯噴火槍改造而成的武器。 對１名敵人發動火焰屬性的攻擊。	7_小銃
+0	HWID_DRAGON_SPRAY	龍焰噴霧	ドラゴンスプレー	Dragon Spray	28900	ATK 180｜射程 28｜精度 32｜CRIT 7｜FIRE｜7_小銃	以高壓瓦斯桶所產生的火焰， 對１名敵人發動火焰屬性的攻擊。 比噴燃槍威力更強。	7_小銃
+0	HWID_BAZOOKA_CANNON	火箭砲	バズーカ砲	Bazooka	12500	ATK 145｜射程 53｜精度 32｜CRIT 7｜PHYSICAL｜5_バズーカ	發射小型飛行物體的無後座力砲。 擊中目標就會爆炸，產生的熱爆風 也能給予周遭複數的敵人損傷。	5_バズーカ
+0	HWID_DOG_WEAPON_FIRE	波奇烈焰	ポチファイア	Pochi Fire	16400	ATK 150｜射程 65｜精度 32｜CRIT 7｜FIRE｜12_犬	為了裝備在狗狗背上而設計的 犬用火焰噴射器。	12_犬
+0	HWID_DOG_WEAPON_ICE	波奇雷射	ポチレーザー	Pochi Laser	16400	ATK 150｜射程 65｜精度 32｜CRIT 7｜BEAM｜12_犬	為了裝備在狗狗背上而設計的 犬用雷射束照射兵器。	12_犬
+0	HWID_DOG_WEAPON_THUNDER	波奇閃電	ポチサンダー	Pochi Thunder	16400	ATK 150｜射程 65｜精度 32｜CRIT 7｜LIGHTNING｜12_犬	為了裝備在狗狗背上而設計的 犬用EMP兵器。	12_犬
+0	HWID_DOG_WEAPON_SONIC	波奇音波	ポチソニック	Pochi Sonic	16400	ATK 150｜射程 65｜精度 32｜CRIT 7｜SONIC｜12_犬	為了裝備在狗狗背上而設計的 犬用指向性音響兵器。	12_犬
+0	HWID_DOG_WEAPON_BRIZARD	波奇暴雪	ポチブリザード	Pochi Blizzard	16400	ATK 150｜射程 65｜精度 32｜CRIT 7｜COLD｜12_犬	為了裝備在狗狗背上而設計的 犬用冰霜噴射器。	12_犬
+0	HWID_BEAUTY_LASER	微型雷射	マイクロレーザー	Micro Laser	28900	ATK 163｜射程 48｜精度 32｜CRIT 7｜BEAM｜7_小銃	兼具小型與高輸出功率的的雷射光線槍。 據說裝上美容微透鏡後， 也可以處理體毛或痘痘。	7_小銃
+0	HWID_YUMBOMBE	鱷魚瓦斯桶	ワニボンベ	Gator Bombe	16000	ATK 158｜射程 32｜精度 32｜CRIT 7｜FIRE｜8_サブマシンガン	從引擎凱門鱷的殘骸中發現的 火焰噴射器。具有高攻擊力與大攻擊範圍。	8_サブマシンガン
+0	HWID_GRENADE_LAUNCHER	榴彈發射器	グレネードランチャー	Grenade Launcher	23400	ATK 158｜射程 55｜精度 32｜CRIT 7｜PHYSICAL｜3_大きい銃	發射榴彈，同時給予 廣範圍敵人大損傷。 稱做槍其實比較接近火砲。	3_大きい銃
+0	HWID_SUPERSONIC_GUN	超音波槍	超音波銃	Ultrasonic Gun	28900	ATK 168｜射程 45｜精度 32｜CRIT 7｜SONIC｜8_サブマシンガン	音波屬性的槍。 發射超強烈的音波， 可同時攻擊前方所有敵人。	8_サブマシンガン
+0	HWID_HARAKIRI_SWORD	切腹劍	はらきりソード	Harakiri Sword	26000	ATK 165｜射程 10｜精度 32｜CRIT 7｜PHYSICAL｜1_刀	在比傳說中的＜大破壞＞更遙遠的過去， 誕生於古代刀匠巧手下。 其鋒銳度甚至跨越了時空。	1_刀
+0	HWID_THUNDER_SWAN	雷天鵝	サンダースワン	Thunder Swan	28900	ATK 169｜射程 32｜精度 32｜CRIT 7｜LIGHTNING｜3_大きい銃	超高輸出功率的電擊武器。 能產生強烈的電弧， 以電擊攻擊眼前所有的敵人。	3_大きい銃
+0	HWID_FLAMETHROWER	火焰噴射器	火炎放射器	Flamethrower	40000	ATK 121｜射程 28｜精度 32｜CRIT 7｜FIRE｜8_サブマシンガン	過去防衛軍的正式裝備。 燃料、儲槽與噴嘴皆是軍用品質， 可以噴出更強的火焰，且攻擊範圍更廣。	8_サブマシンガン
+0	HWID_DOG_WEAPON_DUMMY_02	波奇火箭筒	ポチバズーカ	Pochi Bazooka	1300	ATK 180｜射程 65｜精度 32｜CRIT 7｜PHYSICAL｜12_犬	為了裝備在狗狗背上而設計的 犬用火箭砲。	12_犬
+0	HWID_SUPERALLOY_BAT	超合金球棒	超合金バット	Superalloy Bat	21000	ATK 178｜射程 10｜精度 32｜CRIT 7｜PHYSICAL｜2_長物	使用於曾被稱作棒球這種運動中的 金屬製棒狀物。 １次揮棒可以打擊２次。	2_長物
+0	HWID_ASURA_GUN	阿修羅槍	アシュラガン	Asura Gun	25000	ATK 180｜射程 45｜精度 32｜CRIT 7｜PHYSICAL｜7_小銃	可同時攻擊扇形範圍內的複數敵人， 極為特殊的手槍。 攻擊力也很高。	7_小銃
+0	HWID_HIPOPO_BAZOOKA	河馬火箭筒	ヒポポバズーカ	Hipopo Bazooka	30940	ATK 182｜射程 52｜精度 32｜CRIT 7｜PHYSICAL｜5_バズーカ	透過命中時引發大爆炸來攻擊 圓形範圍內眾多敵人的 攜帶型火箭砲。	5_バズーカ
+0	HWID_LASER_SNIPE	雷射狙擊	レーザースナイプ	Laser Sniper	32400	ATK 184｜射程 54｜精度 32｜CRIT 7｜BEAM｜3_大きい銃	成功強化升級規格的 長射程雷射步槍。 可貫穿目標，同步命中後方的敵人。	3_大きい銃
+0	HWID_BANSHEE_HORN	報喪妖法國號	バンシーホルン	Banshee Horn	72000	ATK 188｜射程 28｜精度 32｜CRIT 7｜SONIC｜3_大きい銃	發出強烈的音波， 可同時攻擊前方複數的敵人。 是把強力且容易操作的優良武器。	3_大きい銃
+0	HWID_OGRE_KNIFE	鬼菜刀	鬼包丁	Oni Knife	175000	ATK 185｜射程 10｜精度 32｜CRIT 7｜PHYSICAL｜0_ナイフ	發揮驚人攻擊力的菜刀。 鍛造方式以日本刀的製法， 據說即便是鋼鐵也能像切豆腐般一刀兩斷。	0_ナイフ
+0	HWID_BLIZZARD_GUN	暴雪槍	ブリザードガン	Blizzard Gun	28900	ATK 167｜射程 48｜精度 32｜CRIT 7｜COLD｜8_サブマシンガン	噴射宛如猛烈暴風雪般的冰霜。 不僅目標，連其後方的敵人 也可一併凍結。	8_サブマシンガン
+0	HWID_ARMED_GUN	陸軍特殊口徑輪轉手槍	アーミースペシャル	Army Special	45000	ATK 205｜射程 45｜精度 32｜CRIT 7｜PHYSICAL｜3_大きい銃	防衛軍為了在＜大破壞＞獲得勝利 所開發的武器，是當時最新型的裝備。 高威力、長射程的步槍。	3_大きい銃
+0	HWID_BLIZZARD_BAZOOKA	暴雪火箭筒	ブリザーバズーカ	Blizzard Bazooka	23500	ATK 210｜射程 53｜精度 32｜CRIT 7｜COLD｜5_バズーカ	發射冷凍彈的步兵攜帶型無後座力砲。 不僅目標，也會給予其周遭的敵人 冰霜屬性的大損傷。	5_バズーカ
+0	HWID_MOD_RIMFIRE	改良緣火式	改良リムファイア	Rimfire 2.0	35000	ATK 210｜射程 48｜精度 32｜CRIT 7｜PHYSICAL｜7_小銃	以最強手槍為目標所開發的 新型軍用手槍的原型。 但在實用化之前＜大破壞＞已經先開始了。	7_小銃
+0	HWID_BLIZZARD_RIFLE	暴雪步槍	ブリザーライフル	Blizzard Rifle	17500	ATK 220｜射程 47｜精度 32｜CRIT 7｜COLD｜3_大きい銃	發射冷凍光線的步槍。 穿透目標，也會給予其後方的敵人 冰霜屬性的損傷。	3_大きい銃
+0	HWID_NOISE_BAZOOKA	雜訊火箭筒	ノイズバズーカ	Noise Bazooka	28000	ATK 220｜射程 48｜精度 32｜CRIT 7｜SONIC｜5_バズーカ	發射音響彈的發射器。 產生強烈的衝擊波， 同時攻擊範圍內複數的敵人。	5_バズーカ
+0	HWID_FLAME_THROWER	獄焰噴射器	獄炎放射器	Hellflamethrower	58000	ATK 220｜射程 38｜精度 32｜CRIT 7｜FIRE｜3_大きい銃	用超高溫的火焰將射程範圍內燃燒殆盡的 超改造火焰噴射器。	3_大きい銃
+0	HWID_JAVELIN	標槍	ジャベリン	Javelin	42000	ATK 225｜射程 55｜精度 32｜CRIT 7｜PHYSICAL｜5_バズーカ	強化了威力與射程的火箭砲。 擊中目標就會爆炸，產生的熱爆風 也能給予周遭複數的敵人損傷。	5_バズーカ
+0	HWID_DEATH_SYRINGE	絕命針筒	絶命注射器	Dealy Syringe	90000	ATK 48｜射程 10｜精度 32｜CRIT 18｜INSTADEATH｜9_槍/巨大注射器	醫務士愛用的戰鬥用針筒。 以尖銳的針瞄準攻擊１名敵人的要害， 有時可讓怪物即死。	9_槍/巨大注射器
+0	HWID_RAFFLESIA_SHOT	紅樹妖之針	マングロ針	Rafflesia Shot	100000	ATK 56｜射程 10｜精度 33｜CRIT 24｜INSTADEATH｜9_槍/巨大注射器	從怪物殘骸上發現的針筒。 其兇惡的針有高機率 可讓仿生類的怪物即死。	9_槍/巨大注射器
+0	HWID_YUMBOMBE_II	鱷魚瓦斯桶Ⅱ	ワニボンベⅡ	Gator Bombe II	22500	ATK 235｜射程 34｜精度 33｜CRIT 8｜FIRE｜8_サブマシンガン	改造為更高性能的鱷魚瓦斯桶。 是步兵能夠使用的 最強火焰屬性武器之一。	8_サブマシンガン
+0	HWID_BODYGUARD_BEAM	鑣客光束	ヨージンビーム	Bouncerbeam	24960	ATK 240｜射程 48｜精度 33｜CRIT 8｜BEAM｜3_大きい銃	從怪物殘骸上發現的光線槍。 能夠發射出極強力的殺人光束。 可貫穿目標，同步命中後方的敵人。	3_大きい銃
+0	HWID_MACH_GUN	馬赫槍	マッハガン	Mach Gun	125000	ATK 240｜射程 33｜精度 33｜CRIT 8｜SONIC｜3_大きい銃	產生音波的同時也產生衝擊波的槍。 視敵人的位置與距離，也有可能貫穿目標 同步給予後方的敵人損傷。	3_大きい銃
+0	HWID_DOG_WEAPON_DUMMY_03	波奇加農	ポチキャノン	Pochi Cannon	64000	ATK 250｜射程 80｜精度 33｜CRIT 8｜PHYSICAL｜12_犬	為了裝備在狗狗背上而設計的 犬用大砲。	12_犬
+0	HWID_FIRE_BAZOOKA	烈焰火箭筒	ファイアバズーカ	Fire Bazooka	80000	ATK 250｜射程 56｜精度 33｜CRIT 8｜FIRE｜5_バズーカ	發射燒夷火箭彈， 使圓形範圍燃燒的火箭砲。	5_バズーカ
+0	HWID_GRAVITY_HAMMER	重力鎚	グラビティハンマー	Grav Hammer	125000	ATK 250｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜2_長物	前端超加強重量化的巨大戰鎚。 擊中的同時產生衝擊波，可 給予圓形範圍內的所有敵人損傷。	2_長物
+0	HWID_HIPOPO-ANOIA	河馬妄想	ヒポポパラノイア	Hipoparanoia	220000	ATK 250｜射程 53｜精度 33｜CRIT 8｜PHYSICAL｜5_バズーカ	從怪物殘骸上發現的 強力的集束火箭發射裝置。 可同時攻擊前方所有的敵人。	5_バズーカ
+0	HWID_BLIZZARD_BEAM	光束暴雪	ビームブリザード	Blizzard Beam	42500	ATK 255｜射程 54｜精度 33｜CRIT 8｜COLD｜3_大きい銃	發射超強力的冷凍光線。 給予目標與其後方的敵人 冰霜屬性的大損傷。	3_大きい銃
+0	HWID_ULT_BAT	究極球棒	究極バット	Ultimate Bat	47500	ATK 255｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜2_長物	帶有無數鉚釘的狼牙棒。 極具說服力的外觀， 其殺傷力之高可掛保證。	2_長物
+0	HWID_AUTO-FIRE_RIOT	多彈發射暴動槍	多弾発射暴動銃	Auto-Fire Riot Gun	160000	ATK 255｜射程 53｜精度 33｜CRIT 8｜PHYSICAL｜5_バズーカ	可連射，強化版的榴彈發射器。 連續發射榴彈， 給予大範圍的敵人大損傷。	5_バズーカ
+0	HWID_ICE_DRAGON	冰龍	アイスドラゴン	Ice Dragon	175000	ATK 260｜射程 48｜精度 33｜CRIT 8｜COLD｜8_サブマシンガン	以冷凍氣體完全覆蓋周圍一帶， 給予眼前所有的敵人 冰霜屬性的損傷。	8_サブマシンガン
+0	HWID_WILDFIRE	野火	ワイルドファイア	Wildfire	175000	ATK 260｜射程 52｜精度 33｜CRIT 8｜FIRE｜7_小銃	設計為手槍外型的 小型火焰噴射器。 可攻擊扇形範圍。	7_小銃
+0	HWID_MINI_GUN	迷你砲	ミニガン	Minigun	58000	ATK 270｜射程 40｜精度 33｜CRIT 8｜PHYSICAL｜4_ミニガン	追求難以置信高威力的同時 進一步大型化的手持式火神砲。 只有最強步兵可擊發的最強機關槍。	4_ミニガン
+0	HWID_ELECTRIC_ROD	電擊棍	電撃棒	Electroprod	150000	ATK 270｜射程 10｜精度 33｜CRIT 8｜LIGHTNING｜2_長物	從前端的電極發出高壓電流 暴動鎮壓用的警棍。 給予１名敵人電氣屬性的攻擊。	2_長物
+0	HWID_RADISH_ROD	白蘿蔔棒	ダイコン棒	Radish Rod	2980	ATK 275｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜2_長物	具有從其原始的外觀 無法想像的威力， 強力的打擊武器。	2_長物
+0	HWID_HAN_MAGNUM	男子漢麥格農	漢マグナム	Manly Magnum	190000	ATK 275｜射程 49｜精度 33｜CRIT 8｜PHYSICAL｜7_小銃	經特殊改造的麥格農手槍。 發射哪一天槍管破裂也不奇怪的 特大口徑麥格農彈。	7_小銃
+0	HWID_DANGEROUS_AXE	危險斧頭	あぶないオノ	Danger Axe	95000	ATK 280｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜1_刀	原本是防災用物品，但卻被打磨得 異常銳利的鋒利單手斧。 可快速攻擊１名敵人２次。	1_刀
+0	HWID_LASER_BAZOOKA	雷射火箭筒	レーザーバズーカ	Laser Bazooka	165000	ATK 280｜射程 52｜精度 33｜CRIT 8｜BEAM｜5_バズーカ	超高輸出功率的大型光束產生器。 並非任何人都能操作的東西， 可貫穿目標，同步攻擊後方的敵人。	5_バズーカ
+0	HWID_WAR_HAMMER	戰鎚	ウォーハンマー	Warhammer	350000	ATK 300｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜2_長物	具有強烈打擊力的戰鬥用鐵鎚。 給予敵人的損傷 遠在一般的刀劍之上。	2_長物
+0	HWID_PISTON_WRENCH	往復式扳手	レシプロスパナ	Reciprowrench	375000	ATK 305｜射程 30｜精度 33｜CRIT 8｜PHYSICAL｜6_ブーメラン	最強強化後的迴旋鏢扳手。 給予扇形範圍內複數敵人損傷。 但擅長此武器的只有尤基一人。	6_ブーメラン
+0	HWID_NITRO_SHOWER	硝酸雨	ニトロシャワー	Nitro Shower	200000	ATK 320｜射程 48｜精度 33｜CRIT 8｜PHYSICAL｜5_バズーカ	為殲滅怪物大軍所開發的 集束火箭發射裝置。 可同時攻擊前方所有的敵人。	5_バズーカ
+0	HWID_POROROCA_NEEDLE	逆潮刺針	ポロロッカニードル	Pororocca Needle	325000	ATK 128｜射程 10｜精度 33｜CRIT 33｜INSTADEATH｜9_槍/巨大注射器	最強的戰鬥用針筒。 有相當高機率 可讓仿生類的怪物即死。	9_槍/巨大注射器
+0	HWID_SUPER_RAD_ROD	超白蘿蔔棒	超ダイコン棒	Radical Radish Rod	90000	ATK 330｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜2_長物	從其原始的外觀 無法想像擁有如此驚人的威力。 壓倒性的打擊武器。	2_長物
+0	HWID_GOLDEN_AXE	黃金戰斧	ゴールデンアックス	Golden Axe	210000	ATK 333｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜2_長物	為戰鬥而設計、製造的斧頭。 能以沉重且厚實的斧刃使出 連金屬都可以粉碎的斬擊。	2_長物
+0	HWID_SHELL_CRUSHER	破殼鎚	シェルクラッシャー	Shell Crusher	250000	ATK 350｜射程 10｜精度 33｜CRIT 33｜PHYSICAL｜2_長物	大型的戰鬥用鎚。 可擊碎鋼筋水泥， 破壞車輛或機器人的外殼。	2_長物
+0	HWID_SONIC_WRENCH	音波扳手	ソニックスパナ	Sonic Wrench	175000	ATK 380｜射程 45｜精度 33｜CRIT 8｜SONIC｜6_ブーメラン	超激強化後的迴旋鏢扳手。 給予扇形範圍內複數敵人損傷。 但擅長此武器的只有尤基一人。	6_ブーメラン
+0	HWID_1-HANDED_GALIL	單手加利爾突擊步槍	ワンハンドガリル	One-Hander Galil	400000	ATK 380｜射程 45｜精度 33｜CRIT 8｜PHYSICAL｜7_小銃	將小型的突擊步槍 改造為可以單手射擊的 短槍管變形步槍。	7_小銃
+0	HWID_LIGHT_SPARKER	光子火花	光粒子スパーク	Light Spark	450000	ATK 380｜射程 48｜精度 33｜CRIT 8｜LIGHTNING｜3_大きい銃	透過光電效應打亂空中的電子， 引發如落雷一般的強烈放電， 給予範圍內的複數敵人電擊攻擊。	3_大きい銃
+0	HWID_TNT_PARANOIA	ＴＮＴ妄想	ＴＮＴパラノイア	TNT Paranoia	290000	ATK 400｜射程 46｜精度 33｜CRIT 8｜PHYSICAL｜5_バズーカ	同時攻擊前方所有的敵人的 集束火箭發射裝置。 是最強步兵武器之一。	5_バズーカ
+0	HWID_KAMIKAZE_RING	神風環刃	神風のわっか	Kamikaze Loop	37500	ATK 440｜射程 10｜精度 33｜CRIT 8｜PHYSICAL｜6_ブーメラン	具備自動駕駛功能的無人機型武器。 可同時給予扇形範圍內的 複數敵人大損傷。	6_ブーメラン
+0	HWID_BGUARD_SWORD	鑣客劍	ヨージンソード	Bouncersword	23000	ATK 450｜射程 10｜精度 35｜CRIT 9｜FIRE｜1_刀	從怪物殘骸上發現的刀。 秘藏NOA的超科學之力， 具有可讓前方所有的敵人燃燒的能力。	1_刀
+0	HWID_ERASER_RAILGUN	電磁消除器	電磁イレイザー	Electromagnetic Eraser	245000	ATK 450｜射程 52｜精度 35｜CRIT 9｜BEAM｜8_サブマシンガン	以驚人威力為傲的光束產生器。 可貫穿目標，同步攻擊後方的敵人。 最強的光線槍之一。	8_サブマシンガン
+0	HWID_ICHIRO_BAT	一朗球棒	イチローバット	Retry Bat	92500	ATK 480｜射程 10｜精度 35｜CRIT 9｜PHYSICAL｜2_長物	彷彿喝水般輕鬆自然地， 可以連續安打擊飛敵人的傳說球棒。	2_長物
+0	HWID_LIGHT_SWORD	光劍	ライトソード	Light Sword	275000	ATK 510｜射程 10｜精度 35｜CRIT 9｜BEAM｜1_刀	以光束屬性的攻擊斬斷敵人的 電光之劍。 具有壓倒性的威力。	1_刀
+1	HPID_EMERGENCY_COWL	防災頭巾	防災ずきん	Emergency hood	30	DEF 6｜回避 2｜部位 HEAD	為了災害所儲備的 防災用頭部裝備。 利用簡樸的軟墊保護頭部。	HEAD
+1	HPID_SURVIVAL_HELMET	野外求生頭盔	サバイバルメット	Survival helmet	560	DEF 8｜回避 2｜部位 HEAD	倖存者們以防災用的 簡易頭盔改造而成的東西。 強化塑膠製。	HEAD
+1	HPID_CAMO_BERET	迷彩貝雷帽	迷彩ベレー	Camo beret	800	DEF 15｜回避 2｜部位 HEAD	施以迷彩花紋的貝雷帽。 似乎曾是防衛軍 特殊部隊的標準裝備。	HEAD
+1	HPID_FIREMAN_HELMET	消防頭盔	消防メット	Fire helmet	300	DEF 15｜回避 2｜部位 HEAD	過去消防員們 在救火現場身上穿的服裝。 具有高防火能力。	HEAD
+1	HPID_BALACLAVA	防塵露眼帽	防塵バラクラバ	Dustproof balaclava	1200	DEF 18｜回避 2｜部位 HEAD	一種露眼帽， 以堅韌的布包覆整個頭部。 應該是防衛軍的庫存吧。	HEAD
+1	HPID_HIKING_HELMET	登山安全帽	登山メット	Hiking helmet	1800	DEF 20｜回避 2｜部位 HEAD	為了登山者所製造的 登山用頭盔。 輕巧且透氣性佳。	HEAD
+1	HPID_GOGGLE_CAP	護目軍帽	ゴーグルキャップ	Goggles cap	2500	DEF 25｜回避 2｜部位 HEAD	附有護目鏡的戰車帽。 構造上以緩衝性高的內襯墊 保護整個頭部。	HEAD
+1	HPID_FIBER_HELM	纖維頭盔	ファイバーヘルム	Fiber helm	3200	DEF 26｜回避 2｜部位 HEAD	大量使用碳纖維製成的 輕巧且堅固的頭盔。	HEAD
+1	HPID_SAFETY_HELMET	安全帽	あんぜんメット	Safety helmet	3200	DEF 28｜回避 1｜部位 HEAD	在工地現場使用的 堅固頭盔。 附有防止悶熱的通風孔！	HEAD
+1	HPID_MEDICAL_MASK	醫療口罩	メディカルマスク	Medical mask	6750	DEF 30｜回避 2｜部位 HEAD	表面覆蓋著裝滿 液態緩衝材的小型軟墊， 強化了防禦力的臉部護具。	HEAD
+1	HPID_CVC_HELMET	ＣＶＣ頭盔	ＣＶＣヘルメット	CVC helmet	11000	DEF 37｜回避 3｜部位 HEAD	為搭乘戰鬥用車輛的士兵 所開發的頭盔。 內部裝有耳機麥克風。	HEAD
+1	HPID_ABSTRO_HEAD	Abstro head	アブストロヘッド	Abstro head	7750	DEF 35｜回避 2｜部位 HEAD	ENG_正体不明のモンスター、アブストロから 入手した、奇怪な頭装備。 見た目は不気味だが、防御力は高い。	HEAD
+1	HPID_KINGS_CROWN	King's crown	キングのかんむり	King's crown	25000	DEF 39｜回避 2｜部位 HEAD	ENG_ギョロイド族の族長 ギョロイドキングから入手した 頭装備。	HEAD
+1	HPID_DPROOF_HELMET	Despur Helm	デスプルヘルム	Despur Helm	15750	DEF 42｜回避 2｜部位 HEAD	ENG_デスプルーフと呼ばれる きわめて硬い特殊合金で作られた 高性能ヘルメット。	HEAD
+1	HPID_SARATOGA_HELM	薩拉托加頭盔	サラトガヘルム	Saratoga Helm	25200	DEF 42｜回避 2｜部位 HEAD	耐熱又耐冰霜， 具備優秀防護能力的軍服。 頭部的部分。	HEAD
+1	HPID_WANDERER_GARB	流浪者服裝	放浪者の服	Wanderer's clothes	90	DEF 12｜回避 2｜部位 BODY	在化為沙漠的世界中徘徊的 孤獨流浪者的衣服。	BODY
+1	HPID_DENIM_OVERALLS	牛仔布連身工作服	デニムのつなぎ	Denim overalls	980	DEF 12｜回避 2｜部位 BODY	在鋼鐵基地長大， 最喜歡把玩機械的 技師的工作服。	BODY
+1	HPID_IB_F_UNIFORM	ＩＢ女性制服	ＩＢ女子の制服	IB Uniform	1280	DEF 12｜回避 2｜部位 BODY	發放給鋼鐵基地居住者的 制服。	BODY
+1	HPID_STAGE_COSTUME	戲服	ヤクシャ衣装	Stage costume	1350	DEF 15｜回避 2｜部位 BODY	Ｕ－歌舞伎演員穿在身上的 舞台服裝。	BODY
+1	HPID_SURVIVAL_WEAR	野外求生裝	サバイバルウェア	Survival wear	1600	DEF 15｜回避 2｜部位 BODY	為了在化為沙漠的世界活下去， 以較厚的堅韌布料製成的衣服。	BODY
+1	HPID_TRUE_BLUE	忠誠之藍	トゥルー・ブルー	True blue	2500	DEF 33｜回避 3｜部位 BODY	唯有清高的正義警官 才能穿上的藍色制服。 是＜大破壞＞前的時代的骨董。	BODY
+1	HPID_SALVAGE_SUIT	救生服	サルベージスーツ	Salvage suit	250	DEF 22｜回避 2｜部位 BODY	＜大破壞＞之前的時代， 為了海難救援所製作， 注重機能性的水中用保護套裝。	BODY
+1	HPID_FIREMAN_GEAR	消防服	消防服	Fireman's garb	300	DEF 25｜回避 2｜部位 BODY	過去消防員們 在救火現場身上穿的服裝。 具有高防火的能力。	BODY
+1	HPID_BIKINI_ARMOR	防彈比基尼	防弾ビキニ	Bikini armor	1200	DEF 8｜回避 3｜部位 BODY	用特殊纖維編織而成的 戰鬥用泳裝。	BODY
+1	HPID_DIVING_SUIT	潛水服	ダイバースーツ	Diving suit	19200	DEF 98｜回避 2｜部位 BODY	潛水員潛入水中時所穿的 紮實的橡膠製連身服。 對於電氣有很強的抗性。	BODY
+1	HPID_CARGO_PANTS	工作褲	カーゴパンツ	Cargo pants	800	DEF 38｜回避 3｜部位 BODY	過去盜賊團所穿著的衣服。 有很多口袋，方便運送贓物。	BODY
+1	HPID_WHITE_COAT	防彈白袍	抗弾白衣	Bulletproof labcoat	1200	DEF 40｜回避 2｜部位 BODY	醫務士所穿著， 以高防彈性能的特殊材料 所製作而成的白袍。	BODY
+1	HPID_CAMOUFLAGE	迷彩服	迷彩服	Camo gear	2250	DEF 45｜回避 2｜部位 BODY	感覺還挺新的軍服。 為了配給給防衛軍的士兵們， 似乎有大量庫存。	BODY
+1	HPID_HIDE_OVERALLS	皮革連身工作服	かわのツナギ	Coveralls	1500	DEF 60｜回避 3｜部位 BODY	手腳穿過袖子、褲管後 拉上拉鍊，柔韌的皮革 就會包覆整個身體。	BODY
+1	HPID_FURNACE_SUIT	熔礦爐工作服	溶鉱炉作業服	Smelter's workclothes	2500	DEF 55｜回避 2｜部位 BODY	用來保護在高溫環境進行 重度勞力工作的工廠工人服裝。 相當耐熱。	BODY
+1	HPID_EXPLORER_PARKA	探險連帽外套	探検パーカー	Exploration hoodie	1800	DEF 65｜回避 2｜部位 BODY	為了在秘境或洞窟等苛刻環境探險 所製作的堅固且容易活動的衣服。 在野外活動時需要注意猛獸。	BODY
+1	HPID_FIBER_SUIT	纖維套裝	ファイバースーツ	Fiber suit	18000	DEF 85｜回避 3｜部位 BODY	大量使用碳纖維製成的 輕巧且堅固的套裝。	BODY
+1	HPID_ALLIGATOR_SUIT	鱷魚暴徒套裝	ワニゲバスーツ	Gator suit	20000	DEF 60｜回避 2｜部位 BODY	鱷魚暴徒的掉落物品。 突然變異的強韌鱷魚皮 可守護全身。	BODY
+1	HPID_SAUNA_LEOTARD	排汗緊身衣	サウナレオタード	Sauna leotard	7500	DEF 65｜回避 2｜部位 BODY	具備耐熱機能的衣服。 據說原本是健身用品。	BODY
+1	HPID_STEEL_BRASSIER	鐵胸罩	鉄のブラジャー	Iron bra	3500	DEF 60｜回避 2｜部位 BODY	類似胸甲的鐵製防具。 若穿在巨乳的女性身上， 胸部會集中托高色氣滿點。	BODY
+1	HPID_CAMO_CAMISOLE	迷彩細肩帶背心	迷彩キャミソール	Camo camisole	37500	DEF 75｜回避 3｜部位 BODY	專為前來慰勞防衛軍將士的 藝人們所製作，性感的軍服。	BODY
+1	HPID_CAMO_SUIT	迷彩套裝	迷彩スーツ	Camo suit	37500	DEF 75｜回避 2｜部位 BODY	專為前來慰勞防衛軍將士的 藝人們所製作，正式的軍服。	BODY
+1	HPID_FLIGHT_SUIT	飛行服	フライトスーツ	Flightsuit	12000	DEF 80｜回避 3｜部位 BODY	原本是為了飛機上的機組人員 所製作的堅固衣服。 設計時特別注重防寒性能。	BODY
+1	HPID_SAFETY_CLOTHES	安全服	あんぜん服	Safety clothes	18000	DEF 90｜回避 1｜部位 BODY	保護工廠工人不會在嚴苛的 工作環境下受傷，非常堅韌的服裝。 就算發生意外也能放心！	BODY
+1	HPID_HEALING_SUIT	Healing suit	ヒーリングスーツ	Healing suit	22050	DEF 98｜回避 2｜部位 BODY	ENG_生命維持用の医療器具として 開発されていたものを 防具に転用し作成されたスーツ。	BODY
+1	HPID_MEDICAL_SUIT	醫療套裝	メディカルスーツ	Medical suit	22500	DEF 100｜回避 2｜部位 BODY	使用液態緩衝材墊片 滴水不漏地完全包覆， 藉以保護整個身體。	BODY
+1	HPID_CVC_SUIT	ＣＶＣ套裝	ＣＶＣスーツ	CVC suit	33000	DEF 120｜回避 2｜部位 BODY	為了防護搭乘戰鬥用 車輛的士兵所開發的 身體盔甲。	BODY
+1	HPID_SARATOGA_ARMOR	薩拉托加盔甲	サラトガアーマー	Saratoga Armor	200000	DEF 200｜回避 3｜部位 BODY	進一步強化薩拉托加套裝的 護身盔甲。 附加了各種屬性的抗性。	BODY
+1	HPID_STUNT_SUIT	Stunt suit	スタントスーツ	Stunt suit	39000	DEF 130｜回避 3｜部位 BODY	ENG_映画のスタントマンたちが 危険な撮影を行う時に着用した 超高性能な防護服。	BODY
+1	HPID_POLYMER_CHINA	聚合物旗袍	ポリマーチャイナ	Polymer cheongsam	39000	DEF 130｜回避 3｜部位 BODY	以特殊纖維 織成的旗袍。 不僅性感，防禦力也很高。	BODY
+1	HPID_HIGHLEG_ARMOR	高衩盔甲	ハイレグアーマー	High Leg Armor	40500	DEF 135｜回避 3｜部位 BODY	從大腿開高衩到腰部， 使穿著者的敏捷上升。	BODY
+1	HPID_GRILL_WALKER	折磨行者	グリルウォーカー	Grill walker	40500	DEF 135｜回避 2｜部位 BODY	保護科學家在反覆激烈的 實驗中不受意外所傷的服裝。 具有對冰霜與電氣的抗性。	BODY
+1	HPID_DEATHPROOF	Death proof	デスプルーフ	Death proof	52500	DEF 140｜回避 3｜部位 BODY	ENG_きわめて硬い特殊合金のパッドを 編みこむことで防御力を高めた 高性能ボディアーマー。	BODY
+1	HPID_SWAN_LEOTARD	天鵝緊身衣	スワンレオタード	Swan leotard	54375	DEF 145｜回避 2｜部位 BODY	基本性能極高的 戰鬥用緊身衣。	BODY
+1	HPID_METALLIC_SUIT	金屬套裝	メタリックスーツ	Metallic suit	54375	DEF 145｜回避 1｜部位 BODY	作為未來軍服的原型， 實驗性地製作的防護服。 具有高防禦力與光束抗性。	BODY
+1	HPID_MUSCLE_BIKINI	肌肉比基尼	マッスルビキニ	Muscle bikini	77500	DEF 155｜回避 3｜部位 BODY	以人工肌肉的實用化為目標 製作而成的比基尼裝備。 攻擊力與敏捷上升。	BODY
+1	HPID_DPROOF_ARMOR	Despur armor	デスプルアーマー	Despur armor	77500	DEF 155｜回避 3｜部位 BODY	ENG_自身が死亡証明となる、 という内在する皮肉をものともしない 強力な防具。	BODY
+1	HPID_SPACE_LABCOAT	太空白袍	宇宙白衣	Space lab coat	80000	DEF 160｜回避 2｜部位 BODY	對白袍有特殊癖好的科學家 所開發的超高性能白袍。	BODY
+1	HPID_SARATOGA_SUIT	薩拉托加套裝	サラトガスーツ	Saratoga suit	100800	DEF 168｜回避 3｜部位 BODY	耐熱又耐冰霜， 具備優秀防護能力的軍服。 身體的部分。	BODY
+1	HPID_STEEL_BIKINI	鋼鐵比基尼	鋼のビキニ	Steel bikini	120250	DEF 185｜回避 2｜部位 BODY	更高等級的比基尼盔甲。 更堅硬、更性感！	BODY
+1	HPID_SEXY_BIKINI	超絕性感比基尼	超絶セクシービキニ	Ultra-sexy bikini	262500	DEF 210｜回避 3｜部位 BODY	因反攻東京成功而得意忘形的軍方高層 特別訂做的究極比基尼盔甲。 女性以外也可穿著。	BODY
+1	HPID_EVAP_ARMOR	Vapor deposition armor	蒸着アーマー	Vapor deposition armor	287500	DEF 230｜回避 3｜部位 BODY	ENG_兵士が着用するのではなく、気化させた 防護成分をその肉体に蒸着させる、 究極の防護服。	BODY
+1	HPID_SINTERED_ARMOR	Sintering armor	焼結アーマー	Sintering armor	300000	DEF 240｜回避 3｜部位 BODY	ENG_兵士が着用するのではなく、金属粉末の 防護成分をその肉体に焼結させる、 究極の防護服。	BODY
+1	HPID_MIRROR_BIKINI	鏡面比基尼	ミラービキニ	Mirror bikini	338000	DEF 260｜回避 3｜部位 BODY	比基尼盔甲的超級強化版， 附加高光束防禦。	BODY
+1	HPID_SPACE_SUIT	Space suit	宇宙スーツ	Space suit	405000	DEF 270｜回避 2｜部位 BODY	ENG_宇宙空間での戦闘を想定して製造された 実験的な軍服。 あらゆる属性に耐性を持っている。	BODY
+1	HPID_KAMIKAZE_SUIT	Kamikaze suit	神風スーツ	Kamikaze suit	60000	DEF 280｜回避 2｜部位 BODY	ENG_流星カミカゼがドロップする 超高性能ボディアーマー。	BODY
+1	HPID_WORK_GLOVES	作業手套	軍手	Military gloves	150	DEF 6｜回避 2｜部位 ARM	據說日本軍隊從江戶時代末期 一直使用至今， 歷史悠久的布手套。	ARM
+1	HPID_SURVIVAL_MITTS	野外求生手套	サバイバルグローブ	Survival gloves	840	DEF 10｜回避 2｜部位 ARM	為了在荒蕪的世界中存活下去， 倖存者們費盡功夫 所製作的堅固手套。	ARM
+1	HPID_CAMO_GLOVES	迷彩手套	迷彩グローブ	Camo gloves	1200	DEF 12｜回避 2｜部位 ARM	為了在荒蕪的世界中存活下去， 倖存者們費盡功夫 所製作的堅固手套。	ARM
+1	HPID_CESTUS	拳擊繃帶	バンテージ	Cestus	1500	DEF 12｜回避 2｜部位 ARM	從手腕纏繞到拳頭的 防護用皮帶。 攻擊力也會提升。	ARM
+1	HPID_FIBER_GLOVES	纖維手套	ファイバーグラブ	Fiber mitts	3600	DEF 18｜回避 2｜部位 ARM	大量使用碳纖維製成的 輕巧且堅固的手套。	ARM
+1	HPID_SILVER_GLOVES	銀手套	シルバーグローブ	Silver gloves	3000	DEF 16｜回避 2｜部位 ARM	表面是很厚的人工皮革， 內側是絨毛的手套。 牢固且溫暖。	ARM
+1	HPID_POWER_DRIP	Power drip	パワードリップ	Power drip	3750	DEF 17｜回避 2｜部位 ARM	ENG_傷病兵や医薬品を運ぶなど、戦場で 力仕事をするために作られた手袋。	ARM
+1	HPID_METAL_GLOVES	重金屬手套	ヘビメタグローブ	Snakemetal gloves	1800	DEF 18｜回避 2｜部位 ARM	手腕到手背一帶 覆蓋著金屬尖刺。 攻擊力稍微上升。	ARM
+1	HPID_SAFETY_GLOVES	安全手套	あんぜん手袋	Safety gloves	3600	DEF 20｜回避 2｜部位 ARM	數種材料以多層結構堆疊， 追求堅固與安全性的 工作用手套。	ARM
+1	HPID_MECHANIC_MITTS	技師手套	メカニックグラブ	Mechanic mitts	3500	DEF 20｜回避 3｜部位 ARM	不僅防禦力，敏捷也會上升的 充滿高科技感的手套。	ARM
+1	HPID_SUPER_GLOVES	怪力手套	怪力てぶくろ	Superpower gloves	4400	DEF 22｜回避 2｜部位 ARM	傳承中國四千年的秘術， 不僅防禦力，攻擊力也會上升的 神祕手套。	ARM
+1	HPID_MEDICAL_MITTS	醫療手套	メディカルグラブ	Medical mitts	4500	DEF 23｜回避 2｜部位 ARM	調整為適合戰場使用的 醫療用手套。 用途非常廣泛。	ARM
+1	HPID_RACER_GLOVES	賽車手套	レーサーグローブ	Racer gloves	4500	DEF 25｜回避 3｜部位 ARM	為了需要靈活操作力的 賽車活動而製作。 不僅防禦力，敏捷也會上升。	ARM
+1	HPID_TIGER_GLOVES	Tiger gloves	タイガーグローブ	Tiger gloves	7700	DEF 28｜回避 2｜部位 ARM	ENG_内蔵された神経刺激機能の働きで アドレナリンが分泌され、 守備力よりも攻撃力が大幅に上昇する。	ARM
+1	HPID_GOLDEN_GLOVES	Golden globe	ゴールデングローブ	Golden globe	50000	DEF 28｜回避 2｜部位 ARM	ENG_金色に輝く、実験的な防護服の 手袋部分。 性能は優秀、値段は神。	ARM
+1	HPID_CVC_GLOVES	ＣＶＣ手套	ＣＶＣグローブ	CVC gloves	7700	DEF 28｜回避 2｜部位 ARM	為保護搭乘戰鬥用車輛的士兵 所開發的ＣＶＣ系列的手套部分。	ARM
+1	HPID_POLYMER_GLOVES	聚合物手套	ポリマーグラブ	Polymer mitts	9600	DEF 32｜回避 2｜部位 ARM	以特殊纖維製成的手套。 在防彈、防刃上能發揮很高的能力。	ARM
+1	HPID_GAUNTLETS	護手	ガントレット	Gauntlet	17500	DEF 35｜回避 1｜部位 ARM	與中世紀騎士所穿戴的護手很相似， 是＜大破壞＞前後所做的仿製品。	ARM
+1	HPID_DPROOF_GLOVES	Despur Gloves	デスプルグローブ	Despur Gloves	13500	DEF 36｜回避 2｜部位 ARM	ENG_デスプルーフと呼ばれる特殊合金の プレートが縫いこまれており、 きわめて高い防御力を持つ。	ARM
+1	HPID_SARATOGA_MITTS	薩拉托加手套	サラトガグローブ	Saratoga gloves	21600	DEF 36｜回避 2｜部位 ARM	耐熱又耐冰霜， 具備優秀防護能力的軍服。 手套的部分。	ARM
+1	HPID_RUBBER_BOOTS	橡膠長筒靴	ゴムのながぐつ	Rubber boots	1280	DEF 12｜回避 0｜部位 FOOT	防禦力雖然比較低， 但穿上後相當耐電擊。 敏捷會稍微下降一些些。	FOOT
+1	HPID_KABUKI_SANDALS	歌舞伎涼鞋	カブキサンダル	Kabuki sandals	500	DEF 10｜回避 1｜部位 FOOT	仿造歌舞伎演員所穿的 高木屐的涼鞋。 不怎麼能期待其守備力。	FOOT
+1	HPID_SURVIVAL_SHOES	野外求生鞋	サバイバルシューズ	Survival shoes	980	DEF 10｜回避 1｜部位 FOOT	為了在荒蕪的世界中存活下去， 倖存者們費盡功夫 所製作的堅固鞋子。	FOOT
+1	HPID_WELDING_SHOES	焊接鞋	溶接シューズ	Welding shoes	800	DEF 12｜回避 1｜部位 FOOT	保護足部不受到焊接金屬時飛濺的 火花傷害，堅固的鞋子。	FOOT
+1	HPID_WANDERER_SHOES	流浪者長靴	放浪者のブーツ	Wanderer's Boots	300	DEF 10｜回避 1｜部位 FOOT	在化為沙漠的世界中徘徊的 孤獨流浪者的鞋子。	FOOT
+1	HPID_GARTERBELT	鐵製吊襪帶	鉄のガーターベルト	Iron garter	1350	DEF 15｜回避 1｜部位 FOOT	防禦膝蓋周圍， 同時也可用來裝配武器。	FOOT
+1	HPID_SURVIVAL_BOOTS	野外求生長靴	サバイバルブーツ	Survival boots	1600	DEF 16｜回避 2｜部位 FOOT	可在廢墟持續行走的牢固靴子。 因為敏捷也會上升， 逃跑速度似乎也會變快。	FOOT
+1	HPID_MEDICAL_SOCKS	Medical socks	メディカルソックス	Medical socks	6750	DEF 18｜回避 1｜部位 FOOT	ENG_液状の衝撃吸収材を詰めた 小さなパッドを連結して、 防御力を高めた靴下。	FOOT
+1	HPID_CAMO_BOOTS	迷彩長靴	迷彩ブーツ	Camo boots	1560	DEF 19｜回避 1｜部位 FOOT	防衛軍士兵的標準裝備。 使用橡膠與塑膠補強， 並施以迷彩花紋。	FOOT
+1	HPID_FIBER_BOOTS	纖維長靴	ファイバーブーツ	Fiber boots	5600	DEF 25｜回避 1｜部位 FOOT	大量使用碳纖維製成的 輕量且堅固的鞋子。	FOOT
+1	HPID_SANITIZED_TABI	抗菌兩趾膠鞋	抗菌じかたび	Sanitized workboots	1500	DEF 23｜回避 1｜部位 FOOT	似乎是建築工人在工地現場 常使用的足部裝備。 有抗菌設計可常保清潔！	FOOT
+1	HPID_BATTLE_SPIKES	戰鬥釘鞋	バトルスパイク	Battle spikes	3600	DEF 24｜回避 2｜部位 FOOT	不僅守備力， 攻擊力與敏捷皆會上升， 優秀的足部裝備。	FOOT
+1	HPID_SAFETY_SHOES	安全鞋	あんぜんぐつ	Safety boots	5600	DEF 28｜回避 0｜部位 FOOT	常用於工廠或工地的 作業用的鞋子。 鞋尖使用金屬補強。	FOOT
+1	HPID_SENGOKU_SHOES	Sengoku shoes	戦国のくつ	Sengoku shoes	6975	DEF 31｜回避 2｜部位 FOOT	ENG_戦国武将が履いていた靴。 レプリカと思われるが、 防御力だけでなく素早さも上昇。	FOOT
+1	HPID_GATOR_BOOTS	鱷魚長筒靴	ワニのながぐつ	Gator boots	3750	DEF 30｜回避 0｜部位 FOOT	利用從鱷魚型怪物身上 採取到的皮革所製成。 具有火焰與電氣抗性。	FOOT
+1	HPID_MEDICAL_BOOTS	醫療長靴	メディカルブーツ	Medical boots	6750	DEF 30｜回避 1｜部位 FOOT	連結著裝滿 液態緩衝材的小型軟墊， 提升了防禦力的足部裝備。	FOOT
+1	HPID_CVC_BOOTS	ＣＶＣ長靴	ＣＶＣブーツ	CVC boots	9075	DEF 33｜回避 2｜部位 FOOT	為保護搭乘戰鬥用車輛的士兵 所開發的鞋子。 不起眼卻可提升敏捷。	FOOT
+1	HPID_CLAD_BOOTS	複合長靴	クラッドブーツ	Clad boots	10800	DEF 36｜回避 2｜部位 FOOT	作為防衛軍的標準裝備所開發， 但因為製作單價太高，未被正式採用。 能使守備力、攻擊力、敏捷上升。	FOOT
+1	HPID_DPROOF_BOOTS	Despur boots	デスプルブーツ	Despur boots	15000	DEF 40｜回避 1｜部位 FOOT	ENG_デスプルーフ合金で強化した軍靴。 若干ではあるが、音波と電撃への 耐性を持っている。	FOOT
+1	HPID_M_SHIN_GUARDS	金屬護腿	メタルレガース	Metal shin guards	15000	DEF 40｜回避 0｜部位 FOOT	附有金屬製護脛的 標準軍用靴。 攻擊力上升，敏捷下降。	FOOT
+1	HPID_SARATOGA_BOOTS	薩拉托加長靴	サラトガブーツ	Saratoga boots	24000	DEF 40｜回避 1｜部位 FOOT	具有出色防護能力的軍服足部部分。 若是能湊齊薩拉托加裝備， 應該就不會因為火焰或冰霜喪命吧。	FOOT
+1	HPID_BAD_GIRL_BOOTS	Wicked boots	悪女のブーツ	Wicked boots	27300	DEF 42｜回避 1｜部位 FOOT	ENG_足装備としては最高クラスの 防御力を持つ。 ルーシーと言う悪女が履いていたらしい。	FOOT
+1	HPID_BODYGUARD_BOOTS	鑣客長靴	ヨージンブーツ	Bouncerboots	5000	DEF 42｜回避 0｜部位 FOOT	名為鐵鑣客的怪物的掉落物品。 對人類來說穿起來太重了， 敏捷大幅下降。	FOOT
+1	HPID_MEMENTO_MOTHER	遺物的項鍊	形見のペンダント	Keepsake pendant	2	DEF 1｜回避 0｜部位 ACCE	不知是誰的遺物的項鍊。 即便只有難過的回憶， 人就是因為有回憶才有意志活下去。	ACCE
+1	HPID_SOOT_TAG	焦黑的狗牌	煤けたドックタグ	Sooty dock tag	30	DEF 2｜回避 0｜部位 ACCE	走過戰火的軍人識別證。 已經無從得知持有者的資訊了。 讓人稍微心安程度地，守備力上升。	ACCE
+1	HPID_BARRIER_STICKER	防護罩貼紙	バリアシール	Barrier patch	1520	DEF 8｜回避 1｜部位 ACCE	利用具有防彈效果的織布 重疊製成的紋章型防彈貼紙。 把這個貼在防具上就能提升防護力。	ACCE
+1	HPID_SUNGLASSES	墨鏡	サングラス	Sunglasses	800	DEF 2｜回避 1｜部位 ACCE	可緩和照射在這個荒蕪世界的 強烈紫外線的彩色眼鏡。 具有光束抗性。	ACCE
+1	HPID_MERGLASSES	Merglasses	魚人メガネ	Merglasses	1000	DEF 2｜回避 1｜部位 ACCE	ENG_ギョロイド族と呼ばれるモンスターが ドロップするアクセサリ。 わずかながらビーム耐性あり。	ACCE
+1	HPID_BLADE_HARNESS	防刃吊帶	防刃ハーネス	Knife-proof harness	1200	DEF 25｜回避 1｜部位 ACCE	以防刃材料製作的軍用吊帶。 穿著在防具之上 可提升防禦力的配件。	ACCE
+1	HPID_CERAMIC_PAD	強化陶瓷護胸	セラミックパット	Ceramic pad	8800	DEF 16｜回避 2｜部位 ACCE	強化陶瓷製成的防護甲片。 使用時只需直接貼在 想保護的身體部位上。	ACCE
+1	HPID_POLYMER_LIQUID	液態聚合物護具	ポリマーリキッド	Polymer liquid	15800	DEF 20｜回避 3｜部位 ACCE	大量使用液態緩衝材， 防禦力極高。 最強的配件之一。	ACCE
+1	HPID_MIRROR_VEIL	鏡面帷幕	ミラーヴェール	Mirror veil	4000	DEF 7｜回避 1｜部位 ACCE	具備特殊光學處理機能的配件。 多少可以舒緩一點 眩目的沙漠日照吧。	ACCE
+1	HPID_GIANT_FUSE	大導火線	踊る大導火線	Giant fuse	22220	DEF 1｜回避 1｜部位 ACCE	提升會心的配件。 據說神風炸彈等「神風類」的 怪物會掉落。	ACCE
+1	HPID_BLUE_FEATHER	藍羽毛	青いハネ	Blue feather	10	DEF 0｜回避 1｜部位 ACCE	神秘的羽毛。 可提升冰霜抗性。	ACCE
+1	HPID_YELLOW_FEATHER	黃羽毛	黄色いハネ	Yellow feather	10	DEF 0｜回避 1｜部位 ACCE	神秘的羽毛。 可提升電氣抗性。	ACCE
+1	HPID_RED_FEATHER	紅羽毛	赤いハネ	Red feather	10	DEF 0｜回避 1｜部位 ACCE	神秘的羽毛。 可提升火焰抗性。	ACCE
+1	HPID_GREEN_FEATHER	綠羽毛	緑のハネ	Green feather	10	DEF 0｜回避 5｜部位 ACCE	神秘的羽毛。 可提升閃避。	ACCE
+1	HPID_WHITE_FEATHER	白羽毛	白いハネ	White feather	10	DEF 0｜回避 1｜部位 ACCE	神秘的羽毛。 可提升敏捷。	ACCE
+1	HPID_BLACK_FEATHER	黑羽毛	黒いハネ	Black feather	10	DEF 0｜回避 1｜部位 ACCE	神秘的羽毛。 可提升攻擊力。	ACCE
+1	HPID_GOLD_FEATHER	金羽毛	金のハネ	Gold feather	10	DEF 0｜回避 1｜部位 ACCE	神秘的羽毛。 可提升所有屬性的抗性。	ACCE
+1	HPID_SISTERS_SCARF	Sister's scarf	ねえさんのマフラー	Sister's scarf	750	DEF 2｜回避 1｜部位 ACCE	ENG_なぜだかとても懐かしい気分になれる アクセサリ。 攻撃力、守備力、素早さが上昇。	ACCE
+1	HPID_RED_PENDANT	Red pendant	赤いペンダント	Red pendant	2000	DEF 5｜回避 1｜部位 ACCE	ENG_胸元でキラリと光るイカした首飾り。 攻撃力、守備力、素早さが バランスよく上昇。	ACCE
+1	HPID_GOLDEN_VEST	Golden vest	ゴールデンべスト	Golden vest	50000	DEF 15｜回避 1｜部位 ACCE	ENG_ゴージャスな金色に輝く、 実験的な防護用アクセサリ。 金額差ほどの性能差はないようだ。	ACCE
+1	DOG_EQ_HEAD_YELLOW	黃色波奇	ポチイエロー	Pochi Yellow	100	DEF 25｜回避 1｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ_HEAD_RED	紅色波奇	ポチレッド	Pochi Red	2800	DEF 45｜回避 2｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ_HEAD_WHITE	白色波奇	ポチホワイト	Pochi White	5800	DEF 65｜回避 3｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ_HEAD_PINK	粉色波奇	ポチピンク	Pochi Pink	12800	DEF 85｜回避 3｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ_HEAD_BLACK	黑色波奇	ポチブラック	Pochi Black	38000	DEF 105｜回避 4｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ_HEAD_GREEN	綠色波奇	ポチグリーン	Pochi Green	52000	DEF 130｜回避 5｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ_HEAD_CAMO	迷彩波奇	ポチカモフラ	Pochi Camo	68000	DEF 175｜回避 6｜部位 ACCE	改造犬用項圈， 實現了能夠承受實戰的防禦力的 軍用裝備。	ACCE
+1	DOG_EQ__BODY_GREEN	波奇背心	ポチベスト	Pochi Vest	1200	DEF 100｜回避 3｜部位 BODY	用救生衣改造的 犬用戰鬥背心。	BODY
+1	DOG_EQ__BODY_GREEN_M	Poti Vest M	ポチベストM	Poti Vest M	16200	DEF 200｜回避 4｜部位 BODY	ENG_ライフジャケットを 改造して作られた 犬用の戦場ジャケット。	BODY
+1	DOG_EQ__BODY_GREEN_L	Poti Vest L	ポチベストL	Poti Vest L	31200	DEF 500｜回避 5｜部位 BODY	ENG_ライフジャケットを 改造して作られた 犬用の戦場ジャケット。	BODY
+1	DOG_EQ__BODY_BLACK	波奇金屬	ポチメタル	Pochi Metal	46200	DEF 210｜回避 5｜部位 BODY	在犬用戰鬥背心 織入克維拉纖維， 實現了高防禦力。	BODY
+1	DOG_EQ__BODY_BLACK_M	Potimetal M	ポチメタルM	Potimetal M	61200	DEF 450｜回避 6｜部位 BODY	ENG_犬用の戦場ジャケットに ケブラー繊維を織り込んで 高い防御力を実現している。	BODY
+1	DOG_EQ__BODY_BLACK_L	Potimetal L	ポチメタルL	Potimetal L	76200	DEF 650｜回避 7｜部位 BODY	ENG_犬用の戦場ジャケットに ケブラー繊維を織り込んで 高い防御力を実現している。	BODY
+1	DOG_EQ__BODY_RED	波奇盔甲	ポチアーマー	Pochi Armor	91200	DEF 325｜回避 6｜部位 BODY	在犬用戰鬥背心 織入特殊纖維， 實現了高防禦力。	BODY
+1	DOG_EQ__BODY_RED_M	Pochi Armor M	ポチアーマーM	Pochi Armor M	106200	DEF 560｜回避 7｜部位 BODY	ENG_犬用の戦場ジャケットに 特殊繊維を織り込んで 高い防御力を実現している。	BODY
+1	DOG_EQ__BODY_RED_L	Pochi Armor L	ポチアーマーL	Pochi Armor L	121200	DEF 780｜回避 8｜部位 BODY	ENG_犬用の戦場ジャケットに 特殊繊維を織り込んで 高い防御力を実現している。	BODY
+2	HOID_MUZZLE_S	小型加農砲口	小型キャノンマズル	Small Cannon Muzzle	350	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_MUZZLE_M	中型加農砲口	中型キャノンマズル	Medium Cannon Muzzle	680	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可生產口徑更大的 強力大砲。	MATERIAL
+2	HOID_MUZZLE_L	大型加農砲口	大型キャノンマズル	Large Cannon Muzzle	1280	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可生產口徑非常大的 超強力大砲。	MATERIAL
+2	HOID_LONG_MUZZLE_S	小型長砲口	小型ロングマズル	Small long muzzle	420	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 加長大砲管， 具有提升攻擊力的效果。	MATERIAL
+2	HOID_LONG_MUZZLE_M	中型長砲口	中型ロングマズル	Medium-sized long muzzle	750	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 加長大口徑的大砲砲管， 具有提升攻擊力的效果。	MATERIAL
+2	HOID_LONG_MUZZLE_L	大型長砲口	大型ロングマズル	Large long muzzle	1350	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 加長特大口徑的大砲砲管， 具有提升攻擊力的效果。	MATERIAL
+2	HOID_SPARK_MUZZLE_S	小型多發砲口	小型スパルクマズル	Small Spark Muzzle	480	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可將大砲對敵人造成的損傷 拓展至一定範圍。	MATERIAL
+2	HOID_SPARK_MUZZLE_M	中型多發砲口	中型スパルクマズル	Medium-sized Spark Muzzle	810	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可將大口徑大砲造成的損傷 拓展至一定範圍。	MATERIAL
+2	HOID_SPARK_MUZZLE_L	大型多發砲口	大型スパルクマズル	Large Spark Muzzle	1410	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可將特大口徑大砲造成的損傷 拓展至一定範圍。	MATERIAL
+2	HOID_BURST_MUZZLE_S	小型爆發砲口	小型バーストマズル	Small burst muzzle	880	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出連續發射砲彈的 爆發砲。	MATERIAL
+2	HOID_BURST_MUZZLE_M	中型爆發砲口	中型バーストマズル	Medium burst muzzle	1210	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出連續發射砲彈的 大口徑爆發砲。	MATERIAL
+2	HOID_BURST_MUZZLE_L	大型爆發砲口	大型バーストマズル	Large burst muzzle	1810	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出連續發射砲彈的 特大口徑爆發砲。	MATERIAL
+2	HOID_88MM_CANNON	８８㎜砲筒	８８㎜バレル	88mm barrel	560	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 ８８㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_105MM_CANNON	１０５㎜砲筒	１０５㎜バレル	105mm barrel	890	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １０５㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_120MM_CANNON	１２０㎜砲筒	１２０㎜バレル	120mm barrel	1220	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １２０㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_135MM_CANNON	１３５㎜砲筒	１３５㎜バレル	135mm barrel	1550	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １３５㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_150MM_CANNON	１５０㎜砲筒	１５０㎜バレル	150mm barrel	1880	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １５０㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_160MM_CANNON	１６０㎜砲筒	１６０㎜バレル	160mm barrel	2210	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １６０㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_180MM_CANNON	１８０㎜砲筒	１８０㎜バレル	180mm barrel	2540	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １８０㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_195MM_CANNON	１９５㎜砲筒	１９５㎜バレル	195mm barrel	2870	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 １９５㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_205MM_CANNON	２０５㎜砲筒	２０５㎜バレル	205mm barrel	3200	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 ２０５㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_220MM_CANNON	２２０㎜砲筒	２２０㎜バレル	220mm barrel	3530	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 ２２０㎜口徑大砲基底的 砲管部分。	MATERIAL
+2	HOID_CANNON_BREECH	加農砲後膛	キャノンブリーチ	Cannon breach	350	MATERIAL｜NONE/FLAG_ITEM	強化改造大砲所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_HQ_BREECH	高精確度後膛	高精度ブリーチ	High precision breach	680	MATERIAL｜NONE/FLAG_ITEM	強化改造大砲所需的材料。 可強化比加農砲後膛更大的 大口徑大砲。	MATERIAL
+2	HOID_SHQ_BREECH	超高精確度後膛	超高精度ブリーチ	Ultra high precision breach	1280	MATERIAL｜NONE/FLAG_ITEM	強化改造大砲所需的材料。 可強化比高精確度後膛更大的 特大口徑大砲。	MATERIAL
+2	HOID_MACHINE_GUN	機槍連射裝置	機銃連射メカ	Machine gun fire mechanism	280	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_MACHINE_GUN_M	中型機槍裝置	中型機銃メカ	Medium machine gun mechanism	610	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可控制發射時的氣壓， 連續發射槍彈的構造。	MATERIAL
+2	HOID_MACHINE_GUN_L	大型機槍裝置	大型機銃メカ	Large machine gun mechanism	1210	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可控制發射時的氣壓， 連續發射槍彈的構造。	MATERIAL
+2	HOID_CHAIN_GUN	鏈砲連射裝置	チェイン連射メカ	Chain fire mechanism	410	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 利用的並非氣壓，而是馬達控制 連續發射槍彈。	MATERIAL
+2	HOID_CHAIN_GUN_M	中型鏈砲裝置	中型チェインメカ	Medium chain mechanism	740	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 利用的並非氣壓，而是馬達控制 連續發射槍彈。	MATERIAL
+2	HOID_CHAIN_GUN_L	大型鏈砲裝置	大型チェインメカ	Large chain mechanism	1340	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 利用的並非氣壓，而是馬達控制 連續發射槍彈。	MATERIAL
+2	HOID_ROT_VULCAN	格林機槍裝置	ガトリングメカ	Gatling mechanism	420	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 利用馬達讓成束的槍管 高速旋轉。	MATERIAL
+2	HOID_ROT_VULCAN_M	中型格林機槍裝置	中型ガトリングメカ	Medium-sized Gatling mechanism	750	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 利用馬達讓成束的槍管 高速旋轉。	MATERIAL
+2	HOID_ROT_VULCAN_L	大型格林機槍裝置	大型ガトリングメカ	Large Gatling mechanism	1350	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 利用馬達讓成束的槍管 高速旋轉。	MATERIAL
+2	HOID_7MM_BARREL	７㎜槍管	７㎜銃身	7mm barrel	480	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_9MM_BARREL	９㎜槍管	９㎜銃身	9mm barrel	810	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 口徑比７㎜來得大， 攻擊力高的機槍槍管部分。	MATERIAL
+2	HOID_13MM_BARREL	１３㎜槍管	１３㎜銃身	13mm barrel	1140	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 口徑比９㎜來得大， 攻擊力高的機槍槍管部分。	MATERIAL
+2	HOID_15MM_BARREL	１５㎜槍管	１５㎜銃身	15mm barrel	1470	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 口徑比１３㎜來得大， 攻擊力高的機槍槍管部分。	MATERIAL
+2	HOID_18MM_BARREL	１８㎜槍管	１８㎜銃身	18mm barrel	1800	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 口徑比１５㎜來得大， 攻擊力高的機槍槍管部分。	MATERIAL
+2	HOID_20MM_BARREL	２０㎜槍管	２０㎜銃身	20mm barrel	2130	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 口徑比１８㎜來得大， 攻擊力高的機槍槍管部分。	MATERIAL
+2	HOID_22MM_BARREL	２２㎜槍管	２２㎜銃身	22mm barrel	2460	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 口徑比２０㎜來得大， 攻擊力高的機槍槍管部分。	MATERIAL
+2	HOID_RECOIL_REDUCER	反後座力裝置	反動軽減メカ	Recoil reduction mechanism	330	MATERIAL｜NONE/FLAG_ITEM	強化改造機槍所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_RECOIL_BRAKE	強力反後座力裝置	強力反動軽減メカ	Strong recoil reduction mechanism	660	MATERIAL｜NONE/FLAG_ITEM	強化改造機槍所需的材料。 可強化比反後座力裝置 更大口徑的機槍。	MATERIAL
+2	HOID_RECOIL_NULLER	超強力反後座力裝置	超強力反動軽減メカ	Super strong recoil reduction mechanism	1260	MATERIAL｜NONE/FLAG_ITEM	強化改造機槍所需的材料。 可強化比強力反後座力裝置 更大的大口徑機槍。	MATERIAL
+2	HOID_FRIGID_SYSTEM	冷凍系統	冷凍システム	Refrigeration system	650	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_FROST_SYSTEM	強力冷凍系統	強力冷凍システム	Powerful refrigeration system	980	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出更強力的冰霜類Ｓ－Ｅ 或機槍的冷凍系統。	MATERIAL
+2	HOID_FREEZE_SYSTEM	極寒冷凍系統	極寒冷凍システム	Frigid refrigeration system	1580	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出非常強力的冰霜類Ｓ－Ｅ 或機槍的冷凍系統。	MATERIAL
+2	HOID_VIBE_DEVICE	振動裝置	振動デバイス	Vibrating device	720	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_VIBE_AMP	振動增幅裝置	振動増幅デバイス	Vibration amplification device	1050	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出更強力的音波類Ｓ－Ｅ 或機槍的振動裝置。	MATERIAL
+2	HOID_VIBE_BLASTER	超振動增幅裝置	超振動増幅デバイス	Super vibration amplification device	1650	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出非常強力的音波類Ｓ－Ｅ 或機槍的振動裝置。	MATERIAL
+2	HOID_HEATER_SYSTEM	燃燒系統	燃焼システム	Combustion system	780	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_FURNACE_SYSTEM	高溫燃燒系統	高温燃焼システム	High temperature combustion system	1110	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出更強力的火焰類Ｓ－Ｅ 或機槍的燃燒系統。	MATERIAL
+2	HOID_MELTER_SYSTEM	超高溫燃燒系統	超高温燃焼システム	Ultra high temperature combustion system	1710	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出非常強力的火焰類Ｓ－Ｅ 或機槍的燃燒系統。	MATERIAL
+2	HOID_BEAM_OSC	光束振盪器	ビーム発振器	Beam oscillator	880	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_BEAM_OSC_P	強力光束振盪器	強力ビーム発振器	Powerful beam oscillator	1210	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出更強力的光束類Ｓ－Ｅ 或機槍的光束振盪器。	MATERIAL
+2	HOID_BEAM_OSC_SP	超強力光束振盪器	超強力ビーム発振器	Ultra strong beam oscillator	1810	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出非常強力的光束類Ｓ－Ｅ 或機槍的光束振盪器。	MATERIAL
+2	HOID_SPARK_TRODE	閃電電極	イナヅマ電極	Lightning electrode	920	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_BOLT_TRODE	高壓閃電電極	高圧イナヅマ電極	High voltage lightning electrode	1250	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出更強力的電擊類Ｓ－Ｅ 或機槍的閃電電極。	MATERIAL
+2	HOID_STORM_TRODE	超高壓閃電電極	超高圧イナヅマ電極	Ultra high voltage lightning electrode	1850	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出非常強力的電擊類Ｓ－Ｅ 或機槍的閃電電極。	MATERIAL
+2	HOID_AIR_LAUNCHER	飛行物體發射裝置	飛翔体発射装置	Projectile launcher	1280	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_AIR_LAUNCHER_P	高性能飛行物體發射裝置	高性能飛翔体発射機	High performance projectile launcher	1610	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出更強力的飛彈類Ｓ－Ｅ的 飛行物體發射裝置。	MATERIAL
+2	HOID_ACE_LAUNCHER	無敵飛行物體發射裝置	無敵飛翔体発射装置	Invincible projectile launcher	2210	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出非常強力的飛彈類Ｓ－Ｅ的 飛行物體發射裝置。	MATERIAL
+2	HOID_S-E_BARE_BONE_ALPHA	Ｓ－Ｅ準系統α	Ｓ－Ｅベアボーンα	SE Barebone α	2560	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_S-E_BARE_BONE_BETA	Ｓ－Ｅ準系統β	Ｓ－Ｅベアボーンβ	SE Barebone β	2890	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出比準系統α程度更高的 強力Ｓ－Ｅ。	MATERIAL
+2	HOID_S-E_BARE_BONE_GAMMA	Ｓ－Ｅ準系統γ	Ｓ－Ｅベアボーンγ	SE Barebone γ	3220	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出比準系統β程度更高的 強力Ｓ－Ｅ。	MATERIAL
+2	HOID_S-E_BARE_BONE_DELTA	Ｓ－Ｅ準系統δ	Ｓ－Ｅベアボーンδ	SE Barebone δ	3550	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出比準系統γ程度更高的 強力Ｓ－Ｅ。	MATERIAL
+2	HOID_S-E_BARE_BONE_EPSILON	Ｓ－Ｅ準系統ε	Ｓ－Ｅベアボーンε	SE Barebone ε	3880	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出比準系統δ程度更高的 強力Ｓ－Ｅ。	MATERIAL
+2	HOID_S-E_BARE_BONE_DZETA	Ｓ－Ｅ準系統Ζ	Ｓ－ＥベアボーンΖ	SE Barebone Z	4210	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出比準系統ε程度更高的 強力Ｓ－Ｅ。	MATERIAL
+2	HOID_S-E_BARE_BONE_OMEGA	Ｓ－Ｅ準系統Ω	Ｓ－ＥベアボーンΩ	SE Barebone Ω	4540	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可製造出比準系統Ζ程度更高的 強力Ｓ－Ｅ。	MATERIAL
+2	HOID_CIRCUIT	電子控制電路	電子制御サーキット	Electronic control circuit	640	MATERIAL｜NONE/FLAG_ITEM	強化改造Ｓ－Ｅ所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_HE_CIRCUIT	超高效率電路	超高効率サーキット	Ultra high efficiency circuit	970	MATERIAL｜NONE/FLAG_ITEM	強化改造Ｓ－Ｅ所需的材料。 可強化比電子控制電路 更高機能的Ｓ－Ｅ。	MATERIAL
+2	HOID_SUPERCONDUCTOR	超導電路	超電導サーキット	Superconducting circuit	1570	MATERIAL｜NONE/FLAG_ITEM	強化改造Ｓ－Ｅ所需的材料。 可強化比超高效率電路 更高機能的Ｓ－Ｅ。	MATERIAL
+2	HOID_GAIA_ALLOY	蓋亞合金	ガイア合金	Gaia Alloy	32000	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 在這個世界，怪物的殘骸 也是寶貴的資源。	MATERIAL
+2	HOID_TORNADO_ENGINE	龍捲風機關	トルネード機関	Tornado engine	1280	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可從怪物的殘骸 製造出引擎。	MATERIAL
+2	HOID_DIESEL_ENGINE	柴油機關	ディーゼル機関	Diesel engine	2550	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可從怪物的殘骸 製造出引擎。	MATERIAL
+2	HOID_ASSIST_ENGINE	輔助機關	アシスト機関	Assist engine	56000	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可從怪物的殘骸 製造出引擎。	MATERIAL
+2	HOID_FRIEND_ENGINE	後援機關	フレンド機関	Friend agency	12800	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可從怪物的殘骸 製造出引擎。	MATERIAL
+2	HOID_VENUS_ENGINE	金星ＪＥＴ機關	ビーナスＪＥＴ機関	Venus JET Organization	94800	MATERIAL｜NONE/FLAG_ITEM	生產零件所需的材料。 可從怪物的殘骸 製造出引擎。	MATERIAL
+2	HOID_CORE_DEATHDELIVERER	死亡快遞‧核心	デリバラー・コア	Deliverer Core	100	MATERIAL｜NONE/FLAG_ITEM	死亡快遞的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_GUNTAURUS	塔洛斯‧核心	タウロス・コア	Taurus core	100	MATERIAL｜NONE/FLAG_ITEM	砲塔洛斯的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_MANZAPPER	人類掃蕩機‧核心	マンザッパー・コア	Manzappa Core	100	MATERIAL｜NONE/FLAG_ITEM	人類掃蕩機的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_ZAMUZA	札姆札‧核心	ザムザ・コア	Zamza Core	100	MATERIAL｜NONE/FLAG_ITEM	札姆札的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_MISSILEHORN	犀怪之角	サイゴンの角	Rhinope Core	100	MATERIAL｜NONE/FLAG_ITEM	巡航犀怪的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_JACKZAPPER	開膛掃蕩機‧核心	ジャック・コア	Jack core	100	MATERIAL｜NONE/FLAG_ITEM	開膛掃蕩機的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_OCHIBICHAN	Chibi-chan's nucleus	おチビちゃんの核	Chibi-chan's nucleus	100	MATERIAL｜NONE/FLAG_ITEM	ENG_おチビちゃんのコア部品。 強力な装備の製造素材として リサイクルできるかもしれない。	MATERIAL
+2	HOID_CORE_SKYSCRAPER	惡靈‧核心	スペクター・コア	Specter Core	100	MATERIAL｜NONE/FLAG_ITEM	飛天惡靈的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_CLUSTERQUEEN	女王‧核心	クィーン・コア	Queen core	100	MATERIAL｜NONE/FLAG_ITEM	族群女王的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_ZAPPERJAEGER	獵兵式‧核心	イェーガー・コア	Jaeger Core	100	MATERIAL｜NONE/FLAG_ITEM	獵兵式掃蕩機的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_SUPPLYBASE_Z03	邪惡‧核心	イーヴル・コア	Evil Core	100	MATERIAL｜NONE/FLAG_ITEM	邪惡基地的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_ROMMEL	Rommel Ghost Core	ロンメルゴーストの核	Rommel Ghost Core	100	MATERIAL｜NONE/FLAG_ITEM	ENG_ロンメルゴーストのコア部品。 強力な装備の製造素材として リサイクルできるかもしれない。	MATERIAL
+2	HOID_CORE_ELFUEGO	炎魔‧核心	フエゴ・コア	Fuego Core	100	MATERIAL｜NONE/FLAG_ITEM	炎魔的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_MECHALODON	巨齒鯊‧核心	メカロ・コア	Mechalo Core	100	MATERIAL｜NONE/FLAG_ITEM	機械巨齒鯊的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_SHELLDRA	朵拉砲‧核心	ドーラ・コア	Dra-core	100	MATERIAL｜NONE/FLAG_ITEM	甲殼朵拉砲的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_SHELLDRA_KAI	朵拉砲‧核心Ⅱ	ドーラ・コアⅡ	Dra-core II	100	MATERIAL｜NONE/FLAG_ITEM	甲殼朵拉砲改的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_RYUSEIKAMIKAZE	神風‧核心	カミカゼ・コア	Kamikaze Core	100	MATERIAL｜NONE/FLAG_ITEM	流星神風的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_MANGRONEL	樹妖‧核心	グロネル・コア	Gronel Core	100	MATERIAL｜NONE/FLAG_ITEM	紅樹妖的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_ZAPPERGENGER	離魂式‧核心	ゲンガー・コア	Ganger Core	100	MATERIAL｜NONE/FLAG_ITEM	離魂式掃蕩機的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_DAEDALUS	代達洛斯‧核心	ダイダロス・コア	Daedalus Core	100	MATERIAL｜NONE/FLAG_ITEM	代達洛斯的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_GRIFTER	格里弗特羅‧核心	グリフトロ・コア	Griftro core	100	MATERIAL｜NONE/FLAG_ITEM	格里弗特羅的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_MECHDONALD	信天翁‧核心	アホ・コア	Donald Core	100	MATERIAL｜NONE/FLAG_ITEM	信天翁母艦的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_CLOUDKRAKEN	魔魷‧核心	クラーケン・コア	Kraken Core	100	MATERIAL｜NONE/FLAG_ITEM	雲霄魔魷的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_CANNANTOWER_L	終焉‧核心	終焉コア	Death Core	100	MATERIAL｜NONE/FLAG_ITEM	終焉砲台的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_DYNAMONGER	放電核心	ダイナコア	Dynacore	100	MATERIAL｜NONE/FLAG_ITEM	放電體的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_CATASTROPUS	破滅之核心	破滅のコア	Catastro Core	100	MATERIAL｜NONE/FLAG_ITEM	滅絕機神的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_CATASTROPUS2	破滅之核心Σ	破滅のコアΣ	Catastro Core Σ	100	MATERIAL｜NONE/FLAG_ITEM	滅絕機神Σ的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_ZAPPERSTATUE	老舊‧核心	オールド・コア	Old core	100	MATERIAL｜NONE/FLAG_ITEM	掃蕩機塑像的核心零件。 或許可再生為 強力裝備的製造材料。	MATERIAL
+2	HOID_CORE_POM	PoM nucleus	ポＭの核	PoM nucleus	100	MATERIAL｜NONE/FLAG_ITEM	ENG_ポＭのコア部品。 金属で作られたこの小さな部品は まるで人肌のようにあたたかい。	MATERIAL
+2	HOID_CORE_COMMON	抹殺之核心	抹殺のコア	Killing Core	100	MATERIAL｜NONE/FLAG_ITEM	特殊怪物的核心零件。 可使強力裝備發揮秘藏性能的 強化材料。	MATERIAL
+2	HOID_IRON_SCRAP	廢鐵	鉄くず	Iron scrap	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__0_25	廢鐵0.25ｔ	鉄くず0.25ｔ	Iron scrap 0.25t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__0_75	廢鐵0.75ｔ	鉄くず0.75ｔ	Iron scrap 0.75t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__1_5	廢鐵1.5ｔ	鉄くず1.5ｔ	Iron scrap 1.5t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__2_0	廢鐵2.00ｔ	鉄くず2.00ｔ	Iron scrap 2.00t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__3_15	廢鐵3.15ｔ	鉄くず3.15ｔ	Iron scrap 3.15t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__3_55	廢鐵3.55ｔ	鉄くず3.55ｔ	Iron scrap 3.55t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__3_95	廢鐵3.95ｔ	鉄くず3.95ｔ	Iron scrap 3.95t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__4_25	廢鐵4.25ｔ	鉄くず4.25ｔ	Iron scrap 4.25t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__4_98	廢鐵4.98ｔ	鉄くず4.98ｔ	Iron scrap 4.98t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__5_55	廢鐵5.55ｔ	鉄くず5.55ｔ	Iron scrap 5.55t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__8_55	廢鐵8.55ｔ	鉄くず8.55ｔ	Iron scrap 8.55t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__12_0	廢鐵12.00ｔ	鉄くず12.00ｔ	Iron scrap 12.00t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__25_0	廢鐵25.00ｔ	鉄くず25.00ｔ	Iron scrap 25.00t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__27_0	廢鐵27.00ｔ	鉄くず27.00ｔ	Iron scrap 27.00t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__30_0	廢鐵30.00ｔ	鉄くず30.00ｔ	Iron scrap 30.00t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_IRON_SCRAP__40_0	廢鐵40.00ｔ	鉄くず40.00ｔ	Iron scrap 40.00t	1	MATERIAL｜NONE/FLAG_ITEM	金屬廢料與廢鐵的碎塊。 在這個荒蕪的世界裡 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP	高科技廢料	ハイテクスクラップ	High-tech scrap	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__0_75	高科技廢料0.75ｔ	ハイテクスクラップ0.75ｔ	High-tech scrap 0.75t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__1_25	高科技廢料1.25ｔ	ハイテクスクラップ1.25ｔ	High-tech scrap 1.25t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__2_0	高科技廢料2.00ｔ	ハイテクスクラップ2.00ｔ	High-tech scrap 2.00t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__2_6	高科技廢料2.60ｔ	ハイテクスクラップ2.60ｔ	High-tech scrap 2.60t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__3_15	高科技廢料3.15ｔ	ハイテクスクラップ3.15ｔ	High-tech scrap 3.15t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__3_5	高科技廢料3.50ｔ	ハイテクスクラップ3.50ｔ	High-tech scrap 3.50t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__5_0	高科技廢料5.00ｔ	ハイテクスクラップ5.00ｔ	High-tech scrap 5.00t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__8_0	高科技廢料8.00 ｔ	ハイテクスクラップ8.00ｔ	High-tech scrap 8.00t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HIGHTECH_SCRAP__10_0	高科技廢料10.00ｔ	ハイテクスクラップ10.00ｔ	High-tech scrap 10.00t	1	MATERIAL｜NONE/FLAG_ITEM	高科技機器的廢料。 可回收稀有金屬與電子零件， 是非常寶貴的再生資源。	MATERIAL
+2	HOID_HEAL_CAPSULE	回復膠囊	回復カプセル	Recovery capsule	20	RECOVER｜PARTY_SINGLE/KAIFUKU	口服藥，可回復 ４００點左右的ＨＰ。	RECOVER
+2	HOID_HEAL_DRINK	回復飲料	回復ドリンク	Recovery drink	50	RECOVER｜PARTY_SINGLE/KAIFUKU	可回復ＨＰ的口服液。 比回復膠囊更強力， 可回復８００點左右的ＨＰ。	RECOVER
+2	HOID_ENERGY_DRINK	能量飲料	エナジードリンク	Energy drink	150	RECOVER｜PARTY_SINGLE/KAIFUKU	比回復飲料 更強力的ＨＰ回復藥。 可回復１５００點左右的ＨＰ。	RECOVER
+2	HOID_ENERGY_SHOT	能量針筒	エナジー注射	Energy shot	120	RECOVER｜PARTY_SINGLE/KAIFUKU	拋棄式針筒型的ＨＰ回復藥。 一次可回復３０００點 左右的ＨＰ。	RECOVER
+2	HOID_MAX_HEAL_DRINK	完全回復飲料	まんたんドリンク	Full-tank drink	5000	RECOVER｜PARTY_SINGLE/MANTAN	可完全回復ＨＰ的 最強回復藥。	RECOVER
+2	HOID_DICON_LEAF	德羅加白蘿蔔葉	ダイコンデロガの葉	Radish leaf	29800	RECOVER｜PARTY_SINGLE/MANTAN	秘藏驚人生命力的葉片。 放入人類口中 就可立刻完全回復體力。	RECOVER
+2	HOID_REVIVE_CAPSULE	重生膠囊	再生カプセル	Revival capsule	2000	RECOVER｜PARTY_SINGLE/FUKKATU	讓無法戰鬥的夥伴 恢復正常狀態的 奇蹟藥品。	RECOVER
+2	HOID_SLIMY_CELL	滑溜細胞	ぬめぬめ細胞	Slimy cells	80	RECOVER｜PARTY_SINGLE/INUNOESA	滑溜的巨大細胞。 本來只有狗狗才能吃，鍛鍊身體後 可當作珍奇食物來吃。	RECOVER
+2	HOID_ANT_LEGS	蟻足	アリ足	Ant legs	50	RECOVER｜PARTY_SINGLE/INUNOESA	蟻型怪物的腳。 包覆著非常堅硬的外骨骼。 可當作珍奇食物來吃。	RECOVER
+2	HOID_BEAST_MEAT	獸肉	けもの肉	Beast flesh	150	RECOVER｜PARTY_SINGLE/INUNOESA	像動物的怪物肉。 是珍貴的蛋白質來源之一。 可當作珍奇食物來吃。	RECOVER
+2	HOID_POPO_LEAF	爆爆樹葉	ポポの葉	Popo leaf	30	RECOVER｜PARTY_SINGLE/INUNOESA	爆爆英類怪物的葉片。 富含維他命及膳食纖維。 可當作珍奇食物來吃。	RECOVER
+2	HOID_CHILLED_CELL	冰涼細胞	ひえひえ細胞	Cell	200	RECOVER｜PARTY_SINGLE/INUNOESA	能隨時維持冰涼狀態， 奇妙的巨大細胞。 可當作珍奇食物來吃。	RECOVER
+2	HOID_CAFFEINE_RX	咖啡因錠劑	カフェイン剤	Caffeine	100	RECOVER｜PARTY_SINGLE/NEMURI_KAIFUKU	充滿刺激的藥劑， 能一掃各種睡意。	RECOVER
+2	HOID_PARAWAY	消麻藥	マヒノン	Mahinon	30	RECOVER｜PARTY_SINGLE/MAHI_KAIFUKU	讓陷入麻痺狀態的夥伴 恢復正常的藥。	RECOVER
+2	HOID_FIRE_EXTINGUISHER	滅火劑	消火剤	Fire extinguisher	20	RECOVER｜PARTY_SINGLE/MOE_KAIFUKU	可熄滅燃燒狀態的 粉狀化學藥品。	RECOVER
+2	HOID_SPREADING_HEAT_SOURCE	粉狀發熱劑	散布カイロ	Scattering Cairo	20	RECOVER｜PARTY_SINGLE/HIE_KAIFUKU	可解除凍結狀態的 粉狀化學藥品。	RECOVER
+2	HOID_EYE_DROPS	眼藥水	目薬	Eye drops	20	RECOVER｜PARTY_SINGLE/MEICYUU_KAIFUKU	可解除目眩、 命中率下降狀態的 化學藥品。	RECOVER
+2	HOID_CARE_MEDICINE	清醒藥	気付け薬	Smelling salts	20	RECOVER｜PARTY_SINGLE/KAIHI_KAIFUKU	可解除腦神經鈍化、 閃避率下降狀態的 化學藥品。	RECOVER
+2	HOID_CARE_POISON	解毒劑	毒消し	Antidote	20	RECOVER｜PARTY_SINGLE/DOKU_KAIFUKU	可解除體內毒素的 化學藥品。	RECOVER
+2	HOID_SPARE_ARMOR_010	備用裝甲１００	予備装甲１００	Spare armor 100	250	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ １００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SPARE_ARMOR_020	備用裝甲５００	予備装甲５００	Spare armor 500	480	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ ５００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SPARE_ARMOR_030	備用裝甲１０００	予備装甲１０００	Spare armor 1000	920	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ １０００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SPARE_ARMOR_040	備用裝甲２０００	予備装甲２０００	Spare armor 2000	1800	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ ２０００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SPARE_ARMOR_050	備用裝甲５０００	予備装甲５０００	Spare armor 5000	3000	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ ５０００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SPARE_ARMOR_060	備用裝甲１００００	予備装甲１００００	Spare armor 10000	5000	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ １００００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SPARE_ARMOR_070	備用裝甲５００００	予備装甲５００００	Spare armor 50000	15000	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ ５００００點的備用裝甲瓷磚。 為充氣式，沒有重量。	RECOVER
+2	HOID_SAURUS_PACK	恐龍組	サウルスパック	Saurus pack	5000	RECOVER｜PARTY_VEHICLE_SINGLE/KURUMA_KAIFUKU	可回復減少的ＳＰ ５０００點的 超巨大備用裝甲瓷磚。	RECOVER
+2	HOID_SPARE_AMMUNITION_010	備用彈藥１	予備弾薬１	Reserve ammunition 1	5	RECOVER｜PARTY_VEHICLE_GUN/DANYAKU_KAIFUKU	可攜帶的備用彈藥。 使用即可補充１發 大砲的彈藥。	RECOVER
+2	HOID_SPARE_AMMUNITION_020	備用彈藥３	予備弾薬３	Reserve ammunition 3	15	RECOVER｜PARTY_VEHICLE_GUN/DANYAKU_KAIFUKU	可攜帶的備用彈藥。 使用即可補充３發 大砲的彈藥。	RECOVER
+2	HOID_SPARE_AMMUNITION_030	備用彈藥５	予備弾薬５	Reserve ammunition 5	20	RECOVER｜PARTY_VEHICLE_GUN/DANYAKU_KAIFUKU	可攜帶的備用彈藥。 使用即可補充５發 大砲的彈藥。	RECOVER
+2	HOID_SPARE_AMMUNITION_040	備用彈藥１２	予備弾薬１２	Reserve ammunition 12	50	RECOVER｜PARTY_VEHICLE_GUN/DANYAKU_KAIFUKU	可攜帶的備用彈藥。 使用即可補充１２發 大砲的彈藥。	RECOVER
+2	HOID_SPARE_GUNPOWDER_010	備用火藥１	予備火薬１	Preliminary powder 1	10	RECOVER｜PARTY_VEHICLE_SE/SE_DANYAKU_KAIFUKU	可攜帶的兵器用特殊炸藥。 使用即可補充１發 Ｓ－Ｅ的彈藥。	RECOVER
+2	HOID_SPARE_GUNPOWDER_020	備用火藥３	予備火薬３	Preliminary powder 3	30	RECOVER｜PARTY_VEHICLE_SE/SE_DANYAKU_KAIFUKU	可攜帶的兵器用特殊炸藥。 使用即可補充３發 Ｓ－Ｅ的彈藥。	RECOVER
+2	HOID_SPARE_GUNPOWDER_030	備用火藥５	予備火薬５	Preliminary explosive 5	40	RECOVER｜PARTY_VEHICLE_SE/SE_DANYAKU_KAIFUKU	可攜帶的兵器用特殊炸藥。 使用即可補充５發 Ｓ－Ｅ的彈藥。	RECOVER
+2	HOID_SPARE_GUNPOWDER_040	備用火藥１２	予備火薬１２	Preliminary powder 12	100	RECOVER｜PARTY_VEHICLE_SE/SE_DANYAKU_KAIFUKU	可攜帶的兵器用特殊炸藥。 使用即可補充１２發 Ｓ－Ｅ的彈藥。	RECOVER
+2	HOID_DAMAGE_REPAIR_KIT	破損修理套件	破損修理キット	Damage repair kit	80	RECOVER｜PARTY_VEHICLE_PARTS/HASON_SYUURI	可修理破損及中損的 戰車零件組。	RECOVER
+2	HOID_WRECK_REPAIR_KIT	重損修理套件	大破修理キット	Wreck repair kit	200	RECOVER｜PARTY_VEHICLE_PARTS/TAIHA_SYUURI	除了破損及中損之外， 亦可修理重損的 戰車零件組。	RECOVER
+2	HOID_GUIN_STOMACH	海葵的胃臟	グィンストマック	Ginstomack	120000	SALE_ONLY｜NONE/NONE	稀有怪物的胃臟。 雖然沒有實際用處 但能以超高價賣出。	SALE_ONLY
+2	HOID_STONE_GOOD	好丟的石頭	投げやすい石	Smooth stone	2	BATTLE｜ENEMY_SINGLE/DAMAGE	形狀、表面整體圓潤， 相當容易投擲的小石頭。 可在戰鬥中投擲。	BATTLE
+2	HOID_STONE_BAD	難丟的石頭	投げにくい石	Shoddy stone	2	BATTLE｜ENEMY_SINGLE/DAMAGE	可在戰鬥中朝怪物投擲。 由於難丟，不太容易命中。	BATTLE
+2	HOID_HAND_GRENADE	手榴彈	手りゅう弾	Grenade	50	BATTLE｜ENEMY_SINGLE/GRENADE	長期在戰爭中被廣泛使用， 頗有歷史的正統手擲炸彈。 具有一定的破壞力。	BATTLE
+2	HOID_DD_PINEAPPLE	ＤＤ鳳梨手榴彈	ＤＤパイナップル	DD pineapple	150	BATTLE｜ENEMY_SINGLE/GRENADE	火藥分量經過調整的手榴彈， 可產生強大的爆炸力。 不可食用。	BATTLE
+2	HOID_KAMIKAZE_BOMB	神風爆彈	カミカゼ爆弾	Kamikaze bomb	100	BATTLE｜ENEMY_SINGLE/GRENADE	非常強力的投擲武器。 丟出後就會爆炸， 能對大範圍的敵人造成損傷。	BATTLE
+2	HOID_RPG-7	ＲＰＧ７	ＲＰＧ７	RPG7	180	BATTLE｜ENEMY_SINGLE/DAMAGE	拋棄式的對戰車兵器。 是以肉身與戰車搏鬥的士兵 強大的夥伴。	BATTLE
+2	HOID_DOPING_TAB	興奮劑錠	ドーピング・タブ	Doping tab	300	BATTLE｜PARTY_SINGLE/KOUGEKI_UP	服用後 腦袋裡會擊發煙火， 短暫增強肌肉力量。	BATTLE
+2	HOID_TOUGH_TAB	強壯藥錠	タフネスタブ	Toughness tab	300	BATTLE｜PARTY_SINGLE/SYUBI_UP	短暫提升身體強度的 活體增強劑。 守備力上升。	BATTLE
+2	HOID_SPEED_TAB	速度藥錠	スピード・タブ	Speed ​​tab	300	BATTLE｜PARTY_SINGLE/SUBAYASA_UP	短暫提升神經反射速度的 活體加速劑。 敏捷上升。	BATTLE
+2	HOID_ACCURACY_TAB	命中藥錠	命中タブ	Hit tab	300	BATTLE｜PARTY_SINGLE/MEICYUU_UP	短暫提升集中力的 腦神經強化劑。 命中率上升。	BATTLE
+2	HOID_DODGE_TAB	閃避藥錠	回避タブ	Evasion tab	300	BATTLE｜PARTY_SINGLE/KAIHI_UP	短暫提升集中力的 腦神經強化劑。 閃避率上升。	BATTLE
+2	HOID_NOENEMY_CHAFF	驅敵干擾箔	テキよけチャフ	Chaff	150	OTHER｜MYSELF/TEKIYOKE	短時間內讓怪物的警戒計量表 上升速度趨緩的 特殊粉塵兵器。	OTHER
+2	HOID_ENEMY_CHAFF	引敵干擾箔	テキよせチャフ	Tekiyose chaff	150	OTHER｜MYSELF/TEKIYOSE	短時間內讓怪物的警戒計量表 上升速度加速的 特殊粉塵兵器。	OTHER
+2	HOID_SKILL_RESETER	技能重置藥	スキルリセッター	Skill resetter	500	OTHER｜PARTY_SINGLE/SKILL_RESET	可重置技能樹的特殊藥品。 是很難獲得的貴重物品。	OTHER
+2	HOID_LV_METAFIN	等級轉移啡	レベルメタフィン	Level metafin	5000	OTHER｜PARTY_SINGLE/LV_METAFIN	可突破人類成長極限， 提升至更高等級的 奇蹟藥品。	OTHER
+2	HOID_MOD_ALLOY_S	超改造合金Ｓ	超改造合金Ｓ	Super modified alloy S	100	SALE_ONLY｜NONE/KAIZOU_GOUKIN	對戰車裝備進行 超越一般改造極限的 超改造時所需的材料。	SALE_ONLY
+2	HOID_MOD_ALLOY_M	超改造合金Ｍ	超改造合金Ｍ	Super modified alloy M	250	SALE_ONLY｜NONE/KAIZOU_GOUKIN	對戰車裝備進行 超越一般改造極限的 超改造時所需的材料。	SALE_ONLY
+2	HOID_MOD_ALLOY_L	超改造合金Ｌ	超改造合金Ｌ	Super modified alloy L	500	SALE_ONLY｜NONE/KAIZOU_GOUKIN	對戰車裝備進行 超越一般改造極限的 超改造時所需的材料。	SALE_ONLY
+2	HOID_DOG_FOOD	汪汪美食	わんわんグルメ	Doggie chow	2000	OTHER｜PARTY_SINGLE/WANWAN_GURUME	含有提升狗狗能力成分的 特殊寵物食物。 據說狗狗很喜歡這個。	OTHER
+2	HOID_DOG_FOOD_SUPER	超級汪汪美食	スーパーわんわんグルメ	Super chow	5000	OTHER｜PARTY_SINGLE/WANWAN_GURUME	含有提升狗狗能力成分的 特殊寵物食物。 據說狗狗很喜歡這個。	OTHER
+2	HOID_NEPH_MATERIAL	拿非琳變異元素	ネフィリム変異素子	Nephilim mutant element	2	OTHER｜PARTY_SINGLE/NEFIRIMU_HENNI	可在特定的技能樹 追加拿非科技點數的 特殊元素。	OTHER
+2	HOID_NEPH_RESETER	拿非琳回歸元素	ネフィリム回帰素子	Nephilim regression element	2	OTHER｜PARTY_SINGLE/NEFUTEKURI_SETTA	可在特定的技能樹 重置拿非科技點數的 特殊元素。	OTHER
+2	HOID_ACCURACY_IMPLANT	命中植入	命中インプラント	Hit implant	30	OTHER｜PARTY_SINGLE/KAIHI_IMPLANT	在體內植入強化 腦神經機能的特殊裝置。 可永久性使命中率＋１。	OTHER
+2	HOID_DODGE_IMPLANT	閃避植入	回避インプラント	Avoidance implant	30	OTHER｜PARTY_SINGLE/MEICYUU_IMPLANT	在體內植入強化 腦神經機能的特殊裝置。 可永久性使閃避率＋１。	OTHER
+2	HOID_GOLD_IMPLANT	純金鑄塊	純金のインゴット	Pure gold ingot	5000	SALE_ONLY｜NONE/INGOT	以高純度黃金製成的條狀物。 似乎能賣個相當好的價錢。	SALE_ONLY
+2	HOID_PLATINUM_INGOT	白金鑄塊	プラチナインゴット	Platinum ingot	10000	SALE_ONLY｜NONE/INGOT	以璀璨的白金製成的條狀物。 似乎能賣個驚人的價錢。	SALE_ONLY
+2	HOID_METAL_DETECTOR	金屬探測器	金属探知機	Metal detector	25000	OTHER｜NONE/KINZOKU_TANCHIKI	可用來探測地面下埋藏的金屬， 十分方便的探測器。	OTHER
+2	HOID_NEPHTECH_RADAR	拿非科技雷達	ネフテク・レーダー	Nephtech Radar	1	VALUABLES｜NONE/NEFUTEKU_RADAR	可探測拿非科技零件 發出的微弱電波， 顯示出其下落。	VALUABLES
+2	HOID_LIBRARIAN_ID_KEY	圖書館員的認證鑰匙	司書の認証キー	Librarian authentication key	1	VALUABLES｜NONE/FLAG_ITEM	開啟Ｕ－Ｔ上野的防爆鐵捲門的 認證鑰匙。	VALUABLES
+2	HOID_MAJOR'S_ID_KEY	少校的認證鑰匙	少佐の認証キー	Major's authentication key	1	VALUABLES｜NONE/FLAG_ITEM	開啟Ｕ－Ｔ澀谷南， 往三宿方向的防爆鐵捲門的 認證鑰匙。	VALUABLES
+2	HOID_CHIEF_ID_KEY	幕僚長的認證鑰匙	幕僚長の認証キー	Staff chief authentication key	1	VALUABLES｜NONE/FLAG_ITEM	開啟Ｕ－Ｔ澀谷南， 往品川方向的防爆鐵捲門的 認證鑰匙。	VALUABLES
+2	HOID_POLICE_ID_KEY	警備司令的認證鑰匙	警備長官の認証キー	Security Secretary Authentication Key	1	VALUABLES｜NONE/FLAG_ITEM	開啟三宿基地往地上出口前的 防爆鐵捲門的 認證鑰匙。	VALUABLES
+2	HOID_CONVERTER	整流器	コンバーター	Converter	1	VALUABLES｜NONE/FLAG_ITEM	超高性能雷達， 組合瑟堡時的 必要零件之一。	VALUABLES
+2	HOID_C_ANTENNA	凝聚天線	凝縮アンテナ	Condensing antenna	1	VALUABLES｜NONE/FLAG_ITEM	超高性能雷達， 組合瑟堡時的 必要零件之一。	VALUABLES
+2	HOID_AMP_COIL	增幅線圈	増幅コイル	Amplification coil	1	VALUABLES｜NONE/FLAG_ITEM	超高性能雷達， 組合瑟堡時的 必要零件之一。	VALUABLES
+2	HOID_CRYSTALLIZER	結晶器	クリスタライザー	Crystallizer	1	VALUABLES｜NONE/FLAG_ITEM	超高性能雷達， 組合瑟堡時的 必要零件之一。	VALUABLES
+2	HOID_ALCOHOL_010	鐵管啤酒	鉄管ビール	Iron pipe beer	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_020	一發醉	いちころ	Ichikoro	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_030	達克傑尼的酒瓶	ダックジャニエルのボトル	Duck Janiel's bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_040	葛弗洛拉的酒瓶	グフロイラのボトル	Guffoiler bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_050	頓布理歐的酒瓶	ドンブリオのボトル	Don Brio's Bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_060	阿帕雷頓的酒瓶	アッパレトンのボトル	Upperton bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_070	莫夫斯科的酒瓶	モフモフスコヤのボトル	Bottle of Mofumofuskoya	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_080	金八原酒的酒瓶	金八原酒のボトル	Kinhachihara sake bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_090	坎塔瑞的酒瓶	カンタレーのボトル	Cantaray bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_100	茲卡布的酒瓶	ズッカーブのボトル	Zukker bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_110	瓦爾維尼的酒瓶	ワルヴェニーのボトル	Walveny bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_ALCOHOL_120	瑪米雷坦的酒瓶	マミーレルタンのボトル	Mommy Reeltan Bottle	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前，民眾廣泛飲用的酒。 帶回鋼鐵基地的話， 就可在酒吧喝這支酒。	VALUABLES
+2	HOID_RECORD_010	唱片「滅亡序曲」	レコード「滅亡序曲」	Record "Death Overture"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_020	唱片「呼喚」	レコード「コール」	Record "Call"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_030	唱片「前往荒野」	レコード「荒野へ」	Record "To the Wilderness"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_040	唱片「純真」	レコード「イノセンス」	Record "Innocence"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_050	唱片「遠方」	レコード「彼方」	Record "Beyond"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_060	唱片「戰鬥」	レコード「バトル」	Record "Battle"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_070	唱片「激戰」	レコード「ビッグバトル」	Record "Big Battle"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_080	唱片「宿敵」	レコード「宿敵」	Record "Nemesis"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_090	唱片「鋼鐵咆哮」	レコード「鋼の咆哮」	Record "Roll of Steel"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_100	唱片「WANTED！」	レコード「WANTED！」	Record "WANTED!"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_110	唱片「破滅之顏」	レコード「破滅の顔」	Record "The Face of Ruin"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_120	唱片「聖戰」	レコード「聖戦」	Record "Holy War"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_130	唱片「滅亡」	レコード「滅亡」	Record "Fallen"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_140	唱片「殷切期望者」	レコード「渇望者」	Record "Thirsty"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_150	唱片「無路之道」	レコード「道なき道」	Record "Road Without Road"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_160	唱片「復仇」	レコード「復讐」	Record "Revenge"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_170	唱片「廢墟的回響」	レコード「廃墟の残響」	Record "Abandoned Reverberation"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_180	唱片「虎穴」	レコード「虎穴」	Record "Tiger Hole"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_190	唱片「未知」	レコード「アンノウン」	Record "Unknown"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_200	唱片「廢棄工廠」	レコード「廃工場」	Record "Abandoned Factory"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_210	唱片「鋼鐵祠堂」	レコード「鋼の祠」	Record "Steel Shrine"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_220	唱片「一個屋簷下」	レコード「一つ屋根の下」	Record "Under One Roof"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_230	唱片「坦克伏特加」	レコード「タンクウオッカ」	Record "Tank Vodka"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_240	唱片「危機」	レコード「危機」	Record "Crisis"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_250	唱片「愛的主題曲」	レコード「愛のテーマ」	Record "Love Theme"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_260	唱片「天使所在之處」	レコード「天使の居場所」	Record "Angel's Whereabouts"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_270	唱片「為你微笑」	レコード「微笑みをあなたに」	Record "A Smile for You"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+2	HOID_RECORD_280	唱片「aube」	レコード「aube」	Record "aube"	1	VALUABLES｜NONE/FLAG_ITEM	大破壞之前在市面流通的唱片。 帶回鋼鐵基地的話， 就可用點唱機播放這首曲子。	VALUABLES
+3	VWID_C_PL_CANNON	PLT加農	PLTキャノン	PLT Cannon	1800	ATK 330｜重量 2.1｜弹仓 24｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_PS_BURST	PS爆發砲R	PSバースト砲R	PS Burst Gun R	12800	ATK 350｜重量 4.6｜弹仓 16｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_NS_SPARK	NS多發砲	NSスパルク砲	NS Spark Gun	12800	ATK 370｜重量 2.1｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_S_AMAZON_TYPHOON	亞馬遜颱風	アマゾンタイフーン	Amazon Typhoon	12800	ATK 450｜重量 5.1｜弹仓 8｜射程 120｜稀有度 0｜SE		SE
+3	VWID_M_GEO_VULCAN	格林機槍牙王	ガトリング牙王	Gatling Fang	12800	ATK 270｜重量 0.7｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_C_88MM_CANNON	８８㎜加農	８８㎜キャノン	88mm Cannon	800	ATK 330｜重量 1.9｜弹仓 32｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_CANNON_MOD	８８㎜加農改	８８㎜キャノン改	88mm Cannon 2.0	1200	ATK 429｜重量 2.2｜弹仓 32｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_CANNON_ULT	８８㎜加農極	８８㎜キャノン極	88mm Cannon 3.0	1800	ATK 557｜重量 2.5｜弹仓 32｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_SPARK	８８㎜多發砲	８８㎜スパルク	88mm Spark	1200	ATK 322｜重量 2.1｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_SPARK_MOD	８８㎜多發砲改	８８㎜スパルク改	88mm Spark 2.0	1800	ATK 347｜重量 2.4｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_SPARK_ULT	８８㎜多發砲極	８８㎜スパルク極	88mm Spark 3.0	2700	ATK 374｜重量 2.7｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_BURST	８８㎜爆發砲	８８㎜バースト	88mm Burst	1600	ATK 310｜重量 4.6｜弹仓 16｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_BURST_MOD	８８㎜爆發砲改	８８㎜バースト改	88mm Burst 2.0	1680	ATK 370｜重量 5.1｜弹仓 18｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_BURST_ULT	８８㎜爆發砲極	８８㎜バースト極	88mm Burst 3.0	1700	ATK 400｜重量 5.4｜弹仓 20｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_LONG	８８㎜長型砲	８８㎜ロング	88mm Long	1440	ATK 356｜重量 2.1｜弹仓 24｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_LONG_MOD	８８㎜長型砲改	８８㎜ロング改	88mm Long 2.0	2160	ATK 384｜重量 2.4｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_88MM_LONG_ULT	８８㎜長型砲極	８８㎜ロング極	88mm Long 3.0	3240	ATK 414｜重量 2.7｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_CANNON	１０５㎜加農	１０５㎜キャノン	105mm Cannon	980	ATK 395｜重量 2.3｜弹仓 32｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_CANNON_MOD	１０５㎜加農改	１０５㎜キャノン改	105mm Cannon 2.0	4500	ATK 515｜重量 2.6｜弹仓 32｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_CANNON_ULT	１０５㎜加農極	１０５㎜キャノン極	105mm Cannon 3.0	6000	ATK 670｜重量 2.9｜弹仓 32｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_SPARK	１０５㎜多發砲	１０５㎜スパルク	105mm Spark	7500	ATK 385｜重量 2.6｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_SPARK_MOD	１０５㎜多發砲改	１０５㎜スパルク改	105mm Spark 2.0	7900	ATK 415｜重量 2.9｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_SPARK_ULT	１０５㎜多發砲極	１０５㎜スパルク極	105mm Spark 3.0	8300	ATK 450｜重量 3.2｜弹仓 48｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_BURST	１０５㎜爆發砲	１０５㎜バースト	105mm Burst	1400	ATK 460｜重量 5.6｜弹仓 16｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_BURST_MOD	１０５㎜爆發砲改	１０５㎜バースト改	105mm Burst 2.0	1470	ATK 495｜重量 5.9｜弹仓 18｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_BURST_ULT	１０５㎜爆發砲極	１０５㎜バースト極	105mm Burst 3.0	1540	ATK 535｜重量 6.4｜弹仓 20｜射程 80｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_LONG	１０５㎜長型砲	１０５㎜ロング	105mm Long	9000	ATK 440｜重量 2.6｜弹仓 24｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_LONG_MOD	１０５㎜長型砲改	１０５㎜ロング改	105mm Long 2.0	9500	ATK 475｜重量 2.9｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_105MM_LONG_ULT	１０５㎜長型砲極	１０５㎜ロング極	105mm Long 3.0	10000	ATK 515｜重量 3.2｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_SWORD	音波劍	ソニックソード	Sonic Sword	15000	ATK 1225｜重量 5.1｜弹仓 12｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_SWORD_2	音波劍改	ソニックソード改	Sonic Sword 2.0	15800	ATK 1325｜重量 5.4｜弹仓 12｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_SWORD_3	音波劍極	ソニックソード極	Sonic Sword 3.0	16600	ATK 1430｜重量 5.7｜弹仓 12｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_BLADE	音波刃	ソニックブレード	Sonic Blade	44000	ATK 3530｜重量 14.4｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_BLADE_2	音波刃改	ソニックブレード改	Sonic Blade 2.0	46200	ATK 3810｜重量 14.7｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_BLADE_3	音波刃極	ソニックブレード極	Sonic Blade 3.0	48510	ATK 4115｜重量 15｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_BLADE	閃電刃	サンダーブレード	Thunder Blade	25000	ATK 1535｜重量 5.7｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_BLADE_2	閃電刃改	サンダーブレード改	Thunder Blade 2.0	26300	ATK 1660｜重量 6｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_BLADE_3	閃電刃極	サンダーブレード極	Thunder Blade 3.0	27600	ATK 1795｜重量 6.3｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_CANNON	１２０㎜加農	１２０㎜キャノン	120mm Cannon	12500	ATK 475｜重量 2.6｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_CANNON_MOD	１２０㎜加農改	１２０㎜キャノン改	120mm Cannon 2.0	13100	ATK 620｜重量 2.9｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_CANNON_ULT	１２０㎜加農極	１２０㎜キャノン極	120mm Cannon 3.0	13800	ATK 805｜重量 3.2｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_SPARK	１２０㎜多發砲	１２０㎜スパルク	120mm Spark	17000	ATK 480｜重量 2.9｜弹仓 48｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_SPARK_MOD	１２０㎜多發砲改	１２０㎜スパルク改	120mm Spark 2.0	17900	ATK 520｜重量 3.2｜弹仓 48｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_SPARK_ULT	１２０㎜多發砲極	１２０㎜スパルク極	120mm Spark 3.0	18800	ATK 560｜重量 3.5｜弹仓 48｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_BURST	１２０㎜爆發砲	１２０㎜バースト	120mm Burst	2900	ATK 610｜重量 6.3｜弹仓 16｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_BURST_MOD	１２０㎜爆發砲改	１２０㎜バースト改	120mm Burst 2.0	3050	ATK 660｜重量 6.9｜弹仓 18｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_BURST_ULT	１２０㎜爆發砲極	１２０㎜バースト極	120mm Burst 3.0	3200	ATK 710｜重量 7.4｜弹仓 20｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_LONG	１２０㎜長型砲	１２０㎜ロング	120mm Long	19000	ATK 545｜重量 2.9｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_LONG_MOD	１２０㎜長型砲改	１２０㎜ロング改	120mm Long 2.0	20000	ATK 590｜重量 3.2｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_120MM_LONG_ULT	１２０㎜長型砲極	１２０㎜ロング極	120mm Long 3.0	21000	ATK 635｜重量 3.5｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_FREEZE_BLAST_S	凍結轟擊砲	フリーズブラスト	Freeze Blast	34000	ATK 570｜重量 2.6｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_FREEZE_BLAST_M	凍結轟擊砲改	フリーズブラスト改	Freeze Blast 2.0	34000	ATK 1140｜重量 2.9｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_FREEZE_BLAST_L	凍結轟擊砲極	フリーズブラスト極	Freeze Blast 3.0	34000	ATK 1750｜重量 3.2｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_CANNON	１３５㎜加農	１３５㎜キャノン	135mm Cannon	20000	ATK 595｜重量 2.9｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_CANNON_MOD	１３５㎜加農改	１３５㎜キャノン改	135mm Cannon 2.0	21000	ATK 775｜重量 3.2｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_CANNON_ULT	１３５㎜加農極	１３５㎜キャノン極	135mm Cannon 3.0	22100	ATK 1010｜重量 3.5｜弹仓 32｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_SPARK	１３５㎜多發砲	１３５㎜スパルク	135mm Spark	31000	ATK 600｜重量 3.2｜弹仓 48｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_SPARK_MOD	１３５㎜多發砲改	１３５㎜スパルク改	135mm Spark 2.0	32600	ATK 650｜重量 3.6｜弹仓 48｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_SPARK_ULT	１３５㎜多發砲極	１３５㎜スパルク極	135mm Spark 3.0	34200	ATK 700｜重量 3.8｜弹仓 48｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_BURST	１３５㎜爆發砲	１３５㎜バースト	135mm Burst	5800	ATK 815｜重量 7.1｜弹仓 16｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_BURST_MOD	１３５㎜爆發砲改	１３５㎜バースト改	135mm Burst 2.0	6100	ATK 880｜重量 7.7｜弹仓 18｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_BURST_ULT	１３５㎜爆發砲極	１３５㎜バースト極	135mm Burst 3.0	6400	ATK 950｜重量 8.3｜弹仓 20｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_LONG	１３５㎜長型砲	１３５㎜ロング	135mm Long	30000	ATK 680｜重量 3.2｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_LONG_MOD	１３５㎜長型砲改	１３５㎜ロング改	135mm Long 2.0	31500	ATK 735｜重量 3.5｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_135MM_LONG_ULT	１３５㎜長型砲極	１３５㎜ロング極	135mm Long 3.0	33100	ATK 795｜重量 3.8｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_CANNON	１５０㎜加農	１５０㎜キャノン	150mm Cannon	38000	ATK 790｜重量 3.3｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_CANNON_MOD	１５０㎜加農改	１５０㎜キャノン改	150mm Cannon 2.0	39900	ATK 1025｜重量 3.6｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_CANNON_ULT	１５０㎜加農極	１５０㎜キャノン極	150mm Cannon 3.0	41900	ATK 1335｜重量 3.9｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_SPARK	１５０㎜多發砲	１５０㎜スパルク	150mm Spark	50000	ATK 750｜重量 3.6｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_SPARK_MOD	１５０㎜多發砲改	１５０㎜スパルク改	150mm Spark 2.0	52500	ATK 810｜重量 3.9｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_SPARK_ULT	１５０㎜多發砲極	１５０㎜スパルク極	150mm Spark 3.0	55100	ATK 875｜重量 4.2｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_BURST	１５０㎜爆發砲	１５０㎜バースト	150mm Burst	9550	ATK 1090｜重量 8.1｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_BURST_MOD	１５０㎜爆發砲改	１５０㎜バースト改	150mm Burst 2.0	10000	ATK 1175｜重量 8.7｜弹仓 18｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_BURST_ULT	１５０㎜爆發砲極	１５０㎜バースト極	150mm Burst 3.0	10500	ATK 1270｜重量 9.3｜弹仓 20｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_LONG	１５０㎜長型砲	１５０㎜ロング	150mm Long	44000	ATK 855｜重量 3.6｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_LONG_MOD	１５０㎜長型砲改	１５０㎜ロング改	150mm Long 2.0	46200	ATK 925｜重量 3.9｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_150MM_LONG_ULT	１５０㎜長型砲極	１５０㎜ロング極	150mm Long 3.0	48500	ATK 1000｜重量 4.2｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ANNIHILATION_BURST	佛滅爆發砲	仏滅バースト	Buddha Burst	5650	ATK 1265｜重量 13｜弹仓 13｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ANNIHILATION_BURST_2	佛滅爆發砲改	仏滅バースト改	Buddha Burst 2.0	5900	ATK 1365｜重量 13.3｜弹仓 13｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ANNIHILATION_BURST_3	佛滅爆發砲極	仏滅バースト極	Buddha Burst 3.0	6200	ATK 1475｜重量 13.6｜弹仓 13｜射程 90｜稀有度 0｜CANNON		CANNON
+3	VWID_C_REAPER_CANNON	死神加農	死神キャノン	Reaper Cannon	33500	ATK 2045｜重量 6.7｜弹仓 18｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_REAPER_CANNON_2	死神加農改	死神キャノン改	Reaper Cannon 2.0	35200	ATK 2660｜重量 7｜弹仓 18｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_REAPER_CANNON_3	死神加農極	死神キャノン極	Reaper Cannon 3.0	37000	ATK 3460｜重量 7.3｜弹仓 18｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BOUREI_CANNON	亡靈加農	亡霊キャノン	Spectre Cannon	50000	ATK 2725｜重量 10.1｜弹仓 24｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BOUREI_CANNON_2	亡靈加農改	亡霊キャノン改	Spectre Cannon 2.0	52500	ATK 3545｜重量 10.4｜弹仓 24｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BOUREI_CANNON_3	亡靈加農極	亡霊キャノン極	Spectre cannon 3.0	55100	ATK 4610｜重量 10.7｜弹仓 24｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_AMORPH	１６０㎜變形砲	１６０㎜アモルフ	160mm Amorph	60000	ATK 2170｜重量 5.9｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_AMORPH_2	１６０㎜變形砲改	１６０㎜アモルフ改	160mm Amorph 2.0	63000	ATK 2605｜重量 6.2｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_AMORPH_3	１６０㎜變形砲極	１６０㎜アモルフ極	160mm Amorph 3.0	66200	ATK 3125｜重量 6.5｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_CANNON	１６０㎜加農	１６０㎜キャノン	160mm Cannon	59000	ATK 1055｜重量 3.6｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_CANNON_MOD	１６０㎜加農改	１６０㎜キャノン改	160mm Cannon 2.0	62000	ATK 1370｜重量 3.9｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_CANNON_ULT	１６０㎜加農極	１６０㎜キャノン極	160mm Cannon 3.0	65100	ATK 1780｜重量 4.2｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_SPARK	１６０㎜多發砲	１６０㎜スパルク	160mm Spark	78000	ATK 1000｜重量 3.9｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_SPARK_MOD	１６０㎜多發砲改	１６０㎜スパルク改	160mm Spark 2.0	81900	ATK 1080｜重量 4.2｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_SPARK_ULT	１６０㎜多發砲極	１６０㎜スパルク極	160mm Spark 3.0	86000	ATK 1165｜重量 4.6｜弹仓 48｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_BURST	１６０㎜爆發砲	１６０㎜バースト	160mm Burst	16000	ATK 1555｜重量 8.6｜弹仓 16｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_BURST_MOD	１６０㎜爆發砲改	１６０㎜バースト改	160mm Burst 2.0	16800	ATK 1680｜重量 9.3｜弹仓 18｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_BURST_ULT	１６０㎜爆發砲極	１６０㎜バースト極	160mm Burst 3.0	17600	ATK 1815｜重量 10.1｜弹仓 20｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_LONG	１６０㎜長型砲	１６０㎜ロング	160mm Long	68000	ATK 1140｜重量 3.9｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_LONG_MOD	１６０㎜長型砲改	１６０㎜ロング改	160mm Long 2.0	71400	ATK 1230｜重量 4.2｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_160MM_LONG_ULT	１６０㎜長型砲極	１６０㎜ロング極	160mm Long 3.0	75000	ATK 1330｜重量 4.6｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GEHENNA_BURST	煉獄爆發砲	ゲヘナバースト	Gehenna Burst	35000	ATK 1930｜重量 8.1｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GEHENNA_BURST_2	煉獄爆發砲改	ゲヘナバースト改	Gehenna Burst 2.0	39000	ATK 2085｜重量 8.4｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GEHENNA_BURST_3	煉獄爆發砲極	ゲヘナバースト極	Gehenna Burst 3.0	33000	ATK 2255｜重量 8.7｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GEHENNA_BURST_II	煉獄爆發砲Ⅱ	ゲヘナバーストⅡ	Gehenna Burst II	42500	ATK 2700｜重量 22｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GEHENNA_BURST_II_2	煉獄爆發砲Ⅱ改	ゲヘナバーストⅡ改	Gehenna Burst II 2.0	44600	ATK 2915｜重量 22.3｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GEHENNA_BURST_II_3	煉獄爆發砲Ⅱ極	ゲヘナバーストⅡ極	Gehenna Burst II 3.0	46900	ATK 3145｜重量 22.6｜弹仓 32｜射程 100｜稀有度 0｜CANNON		CANNON
+3	VWID_C_165MM_GHOST	１６５㎜幽靈砲	１６５㎜ゴースト	160mm Ghost	46000	ATK 2210｜重量 1.1｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BEAM_CANNON_S	光束加農S	ビームキャノンS	Beam Cannon S	128000	ATK 1250｜重量 3.8｜弹仓 24｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BEAM_CANNON_M	光束加農M	ビームキャノンM	Beam Cannon M	134400	ATK 1625｜重量 4.1｜弹仓 24｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BEAM_CANNON_L	光束加農L	ビームキャノンL	Beam Cannon L	141120	ATK 2115｜重量 4.4｜弹仓 24｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CANNON_BOILER_S	熱能加農S	キャノンボイラーS	Boiler Cannon S	128000	ATK 1300｜重量 3.8｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CANNON_BOILER_M	熱能加農M	キャノンボイラーM	Boiler Cannon M	134400	ATK 1690｜重量 4.1｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CANNON_BOILER_L	熱能加農L	キャノンボイラーL	Boiler Cannon L	141120	ATK 2195｜重量 4.4｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CANNON_FREEZER_S	急凍加農S	キャノンフリーザーS	Freezer Cannon S	128000	ATK 1300｜重量 3.8｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CANNON_FREEZER_M	急凍加農M	キャノンフリーザーM	Freezer Cannon M	134400	ATK 1690｜重量 4.1｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CANNON_FREEZER_L	急凍加農L	キャノンフリーザーL	Freezer Cannon L	141120	ATK 2195｜重量 4.4｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_CANNON_S	閃電加農S	サンダーキャノンS	Thunder Cannon S	128000	ATK 1300｜重量 3.8｜弹仓 24｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_CANNON_M	閃電加農M	サンダーキャノンM	Thunder Cannon M	134400	ATK 1690｜重量 4.1｜弹仓 24｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_CANNON_L	閃電加農L	サンダーキャノンL	Thunder Cannon L	141120	ATK 2195｜重量 4.4｜弹仓 24｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_CANNON_S	音波加農S	ソニックキャノンS	Sonic Cannon S	128000	ATK 1100｜重量 3.9｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_CANNON_M	音波加農M	ソニックキャノンM	Sonic Cannon M	134400	ATK 1430｜重量 4.2｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SONIC_CANNON_L	音波加農L	ソニックキャノンL	Sonic Cannon L	141120	ATK 1860｜重量 4.5｜弹仓 16｜射程 110｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SAURUS_CANNON	恐龍砲	サウルス砲	Saurus Cannon	18250	ATK 2560｜重量 25｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SAURUS_CANNON_2	恐龍砲改	サウルス砲改	Saurus Cannon 2.0	19160	ATK 2875｜重量 25.3｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SAURUS_CANNON_3	恐龍砲極	サウルス砲極	Saurus Cannon 3.0	20120	ATK 3740｜重量 25.6｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_IDIOT_CANNON	信天翁加農	アホキャノン	Dork Cannon	29000	ATK 2810｜重量 30｜弹仓 56｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_IDIOT_CANNON_2	信天翁加農改	アホキャノン改	Dork Cannon 2.0	30450	ATK 3035｜重量 30.3｜弹仓 56｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_IDIOT_CANNON_3	信天翁加農極	アホキャノン極	Dork Cannon 3.0	31972	ATK 3280｜重量 30.6｜弹仓 56｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_NORTHERN_STORM	北國風暴	ノーザンストーム	Northern Storm	9900	ATK 2210｜重量 4.6｜弹仓 12｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_NORTHERN_STORM_2	北國風暴改	ノーザンストーム改	Northern Storm 2.0	10395	ATK 2385｜重量 4.9｜弹仓 12｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_NORTHERN_STORM_3	北國風暴極	ノーザンストーム極	Northern Storm 3.0	10915	ATK 2575｜重量 5.2｜弹仓 12｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CYCLONE_BEAM	氣旋光束	サイクロンビーム	Cyclone Beam	11250	ATK 2300｜重量 18.6｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CYCLONE_BEAM_2	氣旋光束改	サイクロンビーム改	Cyclone Beam 2.0	11812	ATK 2485｜重量 18.9｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_CYCLONE_BEAM_3	氣旋光束極	サイクロンビーム極	Cyclone Beam 3.0	12403	ATK 2685｜重量 19.2｜弹仓 24｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_177MM_AMORPH	１７７㎜變形砲	１７７㎜アモルフ	177mm Amorph	8850	ATK 2360｜重量 6.6｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_177MM_AMORPH_2	１７７㎜變形砲改	１７７㎜アモルフ改	177mm Amorph 2.0	9290	ATK 2830｜重量 6.9｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_177MM_AMORPH_3	１７７㎜變形砲極	１７７㎜アモルフ極	177mm Amorph 3.0	9750	ATK 3395｜重量 7.2｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_CANNON	１８０㎜加農	１８０㎜キャノン	180mm Cannon	91000	ATK 1405｜重量 3.9｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_CANNON_MOD	１８０㎜加農改	１８０㎜キャノン改	180mm Cannon 2.0	95600	ATK 1825｜重量 4.2｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_CANNON_ULT	１８０㎜加農極	１８０㎜キャノン極	180mm Cannon 3.0	100400	ATK 2375｜重量 4.6｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_SPARK	１８０㎜多發砲	１８０㎜スパルク	180mm Spark	120000	ATK 1335｜重量 4.3｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_SPARK_MOD	１８０㎜多發砲改	１８０㎜スパルク改	180mm Spark 2.0	126000	ATK 1440｜重量 4.7｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_SPARK_ULT	１８０㎜多發砲極	１８０㎜スパルク極	180mm Spark 3.0	132300	ATK 1555｜重量 5.1｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_BURST	１８０㎜爆發砲	１８０㎜バースト	180mm Burst	24500	ATK 1945｜重量 9.6｜弹仓 16｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_BURST_MOD	１８０㎜爆發砲改	１８０㎜バースト改	180mm Burst 2.0	25700	ATK 2100｜重量 10.3｜弹仓 18｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_BURST_ULT	１８０㎜爆發砲極	１８０㎜バースト極	180mm Burst 3.0	27000	ATK 2265｜重量 11.1｜弹仓 20｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_LONG	１８０㎜長型砲	１８０㎜ロング	180mm Long	105000	ATK 1520｜重量 4.3｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_LONG_MOD	１８０㎜長型砲改	１８０㎜ロング改	180mm Long 2.0	110300	ATK 1640｜重量 4.7｜弹仓 24｜射程 200｜稀有度 0｜CANNON		CANNON
+3	VWID_C_180MM_LONG_ULT	１８０㎜長型砲極	１８０㎜ロング極	180mm Long 3.0	115800	ATK 1770｜重量 5.1｜弹仓 24｜射程 230｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SPINNING_DRILL	鑽頭加農	ドリルキャノン	Drill Cannon	98000	ATK 350｜重量 20.1｜弹仓 3｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ASHURA_BUSTER	阿修羅破壞砲	アシュラバスター	Asura Buster	15650	ATK 1840｜重量 16｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ASHURA_BUSTER_2	阿修羅破壞砲改	アシュラバスター改	Asura Buster 2.0	16430	ATK 1985｜重量 16.3｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ASHURA_BUSTER_3	阿修羅破壞砲極	アシュラバスター極	Asura Buster 3.0	17250	ATK 2145｜重量 16.6｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MARS_BURST_CANNON	火星爆發砲	火星バースト砲	Mars Burst	15000	ATK 1995｜重量 8.1｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MARS_BURST_CANNON_2	火星爆發砲改	火星バースト砲改	Mars Burst 2.0	15800	ATK 2150｜重量 8.4｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MARS_BURST_CANNON_3	火星爆發砲極	火星バースト砲極	Mars Burst 3.0	16500	ATK 2325｜重量 8.7｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SATURN_BURST_CANNON	土星爆發砲	土星バースト砲	Saturn Burst	31500	ATK 1995｜重量 15.1｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SATURN_BURST_CANNON_2	土星爆發砲改	土星バースト砲改	Saturn Burst 2.0	33100	ATK 2150｜重量 15.4｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SATURN_BURST_CANNON_3	土星爆發砲極	土星バースト砲極	Saturn Burst 3.0	34700	ATK 2325｜重量 15.7｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_GOD_CANNON	雷神砲	雷神砲	Thunder God	12500	ATK 2760｜重量 4.7｜弹仓 24｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_GOD_CANNON_2	雷神砲改	雷神砲改	Thunder God 2.0	13130	ATK 2980｜重量 5｜弹仓 24｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_THUNDER_GOD_CANNON_3	雷神砲極	雷神砲極	Thunder God 3.0	13790	ATK 3220｜重量 5.3｜弹仓 24｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SUPER_TH_GOD_CANNON	超級雷神砲	スーパー雷神砲	Super Thunder God	47500	ATK 3835｜重量 7.8｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SUPER_TH_GOD_CANNON_2	超級雷神砲改	スーパー雷神砲改	Super Thunder God 2.0	49880	ATK 4140｜重量 8.1｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SUPER_TH_GOD_CANNON_3	超級雷神砲極	スーパー雷神砲極	Super Thunder God 3.0	52370	ATK 4470｜重量 8.4｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BURST_SHARK	鯊魚式爆發砲	バーストシャーク	Burst Shark	34000	ATK 2145｜重量 7.1｜弹仓 24｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BURST_SHARK_2	鯊魚式爆發砲改	バーストシャーク改	Burst Shark 2.0	35700	ATK 2315｜重量 7.4｜弹仓 24｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BURST_SHARK_3	鯊魚式爆發砲極	バーストシャーク極	Burst Shark 3.0	37490	ATK 2500｜重量 7.7｜弹仓 24｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BURST_SHARK_II	鯊魚式爆發砲Ⅱ	バーストシャークⅡ	Burst Shark II	36500	ATK 3375｜重量 20｜弹仓 18｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BURST_SHARK_II_2	鯊魚式爆發砲Ⅱ改	バーストシャークⅡ改	Burst Shark II 2.0	38330	ATK 3645｜重量 20.3｜弹仓 18｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BURST_SHARK_II_3	鯊魚式爆發砲Ⅱ極	バーストシャークⅡ極	Burst Shark II 3.0	40250	ATK 3935｜重量 20.6｜弹仓 18｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_CANNON	１９５㎜加農	１９５㎜キャノン	195mm Cannon	140000	ATK 1875｜重量 4.3｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_CANNON_MOD	１９５㎜加農改	１９５㎜キャノン改	195mm Cannon 2.0	147000	ATK 2440｜重量 4.6｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_CANNON_ULT	１９５㎜加農極	１９５㎜キャノン極	195mm Cannon 3.0	154400	ATK 3170｜重量 5.1｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_SPARK	１９５㎜多發砲	１９５㎜スパルク	195mm Spark	190000	ATK 1780｜重量 4.8｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_SPARK_MOD	１９５㎜多發砲改	１９５㎜スパルク改	195mm Spark 2.0	199500	ATK 1920｜重量 5.1｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_SPARK_ULT	１９５㎜多發砲極	１９５㎜スパルク極	195mm Spark 3.0	209500	ATK 2075｜重量 5.6｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_BURST	１９５㎜爆發砲	１９５㎜バースト	195mm Burst	35000	ATK 2160｜重量 10.6｜弹仓 16｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_BURST_MOD	１９５㎜爆發砲改	１９５㎜バースト改	195mm Burst 2.0	36750	ATK 2335｜重量 11.3｜弹仓 18｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_BURST_ULT	１９５㎜爆發砲極	１９５㎜バースト極	195mm Burst 3.0	38500	ATK 2520｜重量 12.2｜弹仓 20｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_LONG	１９５㎜長型砲	１９５㎜ロング	195mm Long	162500	ATK 2025｜重量 4.7｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_LONG_MOD	１９５㎜長型砲改	１９５㎜ロング改	195mm Long 2.0	170600	ATK 2185｜重量 5.1｜弹仓 24｜射程 200｜稀有度 0｜CANNON		CANNON
+3	VWID_C_195MM_LONG_ULT	１９５㎜長型砲極	１９５㎜ロング極	195mm Long 3.0	179100	ATK 2360｜重量 5.6｜弹仓 24｜射程 230｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GHOST_CANNON	幽靈加農	ゴーストキャノン	Ghost Cannon	14600	ATK 3680｜重量 2.1｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GHOST_CANNON_2	幽靈加農改	ゴーストキャノン改	Ghost Cannon 2.0	15330	ATK 4785｜重量 2.4｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_GHOST_CANNON_3	幽靈加農極	ゴーストキャノン極	Ghost Cannon 3.0	16100	ATK 6220｜重量 2.7｜弹仓 32｜射程 130｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_CANNON	２０５㎜加農	２０５㎜キャノン	205mm Cannon	200000	ATK 2500｜重量 4.6｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_CANNON_MOD	２０５㎜加農改	２０５㎜キャノン改	205mm Cannon 2.0	210000	ATK 3250｜重量 5.1｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_CANNON_ULT	２０５㎜加農極	２０５㎜キャノン極	205mm Cannon 3.0	220500	ATK 4225｜重量 5.4｜弹仓 32｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_SPARK	２０５㎜多發砲	２０５㎜スパルク	205mm Spark	280000	ATK 2375｜重量 5.2｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_SPARK_MOD	２０５㎜多發砲改	２０５㎜スパルク改	205mm Spark 2.0	294000	ATK 2565｜重量 5.6｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_SPARK_ULT	２０５㎜多發砲極	２０５㎜スパルク極	205mm Spark 3.0	308700	ATK 2770｜重量 6.1｜弹仓 48｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_BURST	２０５㎜爆發砲	２０５㎜バースト	205mm Burst	40000	ATK 2350｜重量 11.4｜弹仓 16｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_BURST_MOD	２０５㎜爆發砲改	２０５㎜バースト改	205mm Burst 2.0	42000	ATK 2535｜重量 12.3｜弹仓 18｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_BURST_ULT	２０５㎜爆發砲極	２０５㎜バースト極	205mm Burst 3.0	44000	ATK 2740｜重量 13.3｜弹仓 20｜射程 120｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_LONG	２０５㎜長型砲	２０５㎜ロング	205mm Long	250000	ATK 2700｜重量 5.1｜弹仓 24｜射程 180｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_LONG_MOD	２０５㎜長型砲改	２０５㎜ロング改	205mm Long 2.0	262500	ATK 2915｜重量 5.6｜弹仓 24｜射程 200｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_LONG_ULT	２０５㎜長型砲極	２０５㎜ロング極	205mm Long 3.0	275600	ATK 3150｜重量 6.1｜弹仓 24｜射程 230｜稀有度 0｜CANNON		CANNON
+3	VWID_C_220MM_GAIA	２２０㎜蓋亞砲	２２０㎜ガイア	220mm Gaia	250000	ATK 4500｜重量 14.4｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_220MM_GAIA_2	２２０㎜蓋亞砲改	２２０㎜ガイア改	220mm Gaia 2.0	262500	ATK 6750｜重量 14.7｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_220MM_GAIA_3	２２０㎜蓋亞砲極	２２０㎜ガイア極	220mm Gaia 3.0	275600	ATK 10125｜重量 15｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_DEATH_SPHINX_CANNON	DX砲	DX砲	DX Cannon	50000	ATK 3530｜重量 16.4｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_DEATH_SPHINX_CANNON_2	DX砲改	DX砲改	DX Cannon 2.0	52500	ATK 3810｜重量 16.7｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_DEATH_SPHINX_CANNON_3	DX砲極	DX砲極	DX Cannon 3.0	55100	ATK 4115｜重量 17｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BIG_CANNON	巨大加農	ダイキャノン	Die Cannon	100000	ATK 2760｜重量 6.2｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BIG_CANNON_2	巨大加農改	ダイキャノン改	Die Cannon 2.0	105000	ATK 2980｜重量 6.5｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_BIG_CANNON_3	巨大加農極	ダイキャノン極	Die Cannon 3.0	110300	ATK 3220｜重量 6.8｜弹仓 24｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SUPER_EMP_BURST	超電磁爆發砲	超電磁バースト	Super EMP Burst	126000	ATK 4255｜重量 16.8｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SUPER_EMP_BURST_2	超電磁爆發砲改	超電磁バースト改	Super EMP Burst 2.0	132000	ATK 4595｜重量 17.1｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_SUPER_EMP_BURST_3	超電磁爆發砲極	超電磁バースト極	Super EMP Burst 3.0	139000	ATK 4965｜重量 17.4｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_CANNON	塔洛斯加農	タウロスキャノン	Taurus Cannon	32500	ATK 3065｜重量 10.1｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_CANNON_2	塔洛斯加農改	タウロスキャノン改	Taurus Cannon 2.0	34130	ATK 3310｜重量 10.4｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_CANNON_3	塔洛斯加農極	タウロスキャノン極	Taurus Cannon 3.0	35840	ATK 3575｜重量 10.7｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_BEAM_CANNON	塔洛斯光束砲	タウロスビーム砲	Taurus Beam	9900	ATK 3005｜重量 26.6｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_BEAM_CANNON_2	塔洛斯光束砲改	タウロスビーム砲改	Taurus Beam 2.0	10400	ATK 3245｜重量 26.9｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_BEAM_CANNON_3	塔洛斯光束砲極	タウロスビーム砲極	Taurus Beam 3.0	10920	ATK 3505｜重量 27.2｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_WAVE_BEAM_CANNON	波動光束砲	波動ビーム砲	Wave Beam	9900	ATK 3220｜重量 26.1｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_WAVE_BEAM_CANNON_2	波動光束砲改	波動ビーム砲改	Wave Beam 2.0	10400	ATK 3480｜重量 26.4｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_WAVE_BEAM_CANNON_3	波動光束砲極	波動ビーム砲極	Wave Beam 3.0	10920	ATK 3760｜重量 26.7｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ABSOLUTE_ZERO_CANNON	絕對零度砲	絶対零度砲	Absolute Zero	44000	ATK 3130｜重量 6.4｜弹仓 48｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ABSOLUTE_ZERO_CANNON_2	絕對零度砲改	絶対零度砲改	Absolute Zero 2.0	46200	ATK 3380｜重量 6.7｜弹仓 48｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_ABSOLUTE_ZERO_CANNON_3	絕對零度砲極	絶対零度砲極	Absolute Zero 3.0	48510	ATK 3650｜重量 7｜弹仓 48｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_RHINO_CRUSHER	犀怪破壞者	サイクラッシャー	Rhino Crusher	40000	ATK 3840｜重量 28｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_RHINO_CRUSHER_2	犀怪破壞者改	サイクラッシャー改	Rhino Crusher 2.0	42000	ATK 4990｜重量 28.3｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_RHINO_CRUSHER_3	犀怪破壞者極	サイクラッシャー極	Rhino Crusher 3.0	44100	ATK 6485｜重量 28.6｜弹仓 0｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_IDIOT_BURST	信天翁爆發砲	アホバースト	Dummy Burst	55000	ATK 2515｜重量 42｜弹仓 40｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_IDIOT_BURST_2	信天翁爆發砲改	アホバースト改	Dummy Burst 2.0	57800	ATK 2715｜重量 42.3｜弹仓 40｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_IDIOT_BURST_3	信天翁爆發砲極	アホバースト極	Dummy Burst 3.0	60600	ATK 2935｜重量 42.6｜弹仓 40｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_KING_BURST	王級爆發砲	キングバースト	King Burst	60000	ATK 2385｜重量 45｜弹仓 48｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_KING_BURST_2	王級爆發砲改	キングバースト改	King Burst 2.0	63000	ATK 2575｜重量 45.3｜弹仓 48｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_KING_BURST_3	王級爆發砲極	キングバースト極	King Burst 3.0	66200	ATK 2780｜重量 45.6｜弹仓 48｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_FINAL_SPACE_CANNON	完全宇宙砲	完全宇宙砲	Final Space	150000	ATK 4600｜重量 25｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_FINAL_SPACE_CANNON_2	完全宇宙砲改	完全宇宙砲改	Final Space 2.0	157500	ATK 4970｜重量 25.3｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_FINAL_SPACE_CANNON_3	完全宇宙砲極	完全宇宙砲極	Final Space 3.0	165380	ATK 5370｜重量 25.6｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MOTHERSHIP_CANNON	母艦砲	母艦砲	Mothership Cannon	40000	ATK 3065｜重量 35｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MOTHERSHIP_CANNON_2	母艦砲改	母艦砲改	Mothership Cannon 2.0	42000	ATK 3310｜重量 35.3｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MOTHERSHIP_CANNON_3	母艦砲極	母艦砲極	Mothership Cannon 3.0	44100	ATK 3575｜重量 35.6｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MACH_HAMMER_CANNON	機神鐵鎚砲	機神鉄槌砲	Machina Hammer	60000	ATK 9200｜重量 85｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MACH_BASTARD_CANNON	機神逆鱗砲	機神逆鱗砲	Machina Hammer 2.0	90000	ATK 12270｜重量 120｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_MACHINA_FURY_CANNON	機神憤怒砲	機神憤怒砲	Machina Hammer 3.0	75000	ATK 15335｜重量 95｜弹仓 59｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_100T_CANNON	１００ｔ砲	１００ｔ砲	100t Cannon	7500	ATK 3065｜重量 100｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_100T_CANNON_2	１００ｔ砲改	１００ｔ砲改	100t Cannon 2.0	7875	ATK 3985｜重量 100.3｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_100T_CANNON_3	１００ｔ砲極	１００ｔ砲極	100t Cannon 3.0	8269	ATK 5180｜重量 100.6｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_300T_CANNON	３００ｔ砲	３００ｔ砲	300t Cannon	22500	ATK 4600｜重量 300｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_300T_CANNON_2	３００ｔ砲改	３００ｔ砲改	300t Cannon 2.0	23625	ATK 5980｜重量 300.3｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_300T_CANNON_3	３００ｔ砲極	３００ｔ砲極	300t Cannon 3.0	24806	ATK 7775｜重量 300.6｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TITAN_CANNON	巨神砲	巨神砲	Titan Cannon	100000	ATK 6135｜重量 24｜弹仓 1｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TITAN_CANNON_2	巨神砲改	巨神砲改	Titan Cannon 2.0	105000	ATK 7975｜重量 24.3｜弹仓 1｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TITAN_CANNON_3	巨神砲極	巨神砲極	Titan Cannon 3.0	110300	ATK 10370｜重量 24.6｜弹仓 1｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_LOVELY_BURST	可愛爆發砲	ラブリーバースト	Lovely Burst	30000	ATK 3950｜重量 1.2｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_LOVELY_BURST_2	可愛爆發砲改	ラブリーバースト改	Lovely Burst 2.0	31500	ATK 4265｜重量 1.5｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_LOVELY_BURST_3	可愛爆發砲極	ラブリーバースト極	Lovely Burst 3.0	33100	ATK 4605｜重量 1.8｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_HIBOTAN	２０５㎜紅牡丹	２０５㎜ひぼたん	205mm Hibotan	27500	ATK 2700｜重量 1.6｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_HIBOTAN_2	２０５㎜紅牡丹改	２０５㎜ひぼたん改	205mm Hibotan 2.0	28880	ATK 2915｜重量 1.9｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_205MM_HIBOTAN_3	２０５㎜紅牡丹極	２０５㎜ひぼたん極	205mm Hibotan 3.0	30320	ATK 3150｜重量 2.2｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_BURST	塔洛斯爆發砲	タウロスバースト	Taurus Burst	33300	ATK 2040｜重量 25｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_BURST_2	塔洛斯爆發砲改	タウロスバースト改	Taurus Burst 2.0	35000	ATK 2205｜重量 25.3｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_TAURUS_BURST_3	塔洛斯爆發砲極	タウロスバースト極	Taurus Burst 3.0	36700	ATK 2380｜重量 25.6｜弹仓 99｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_KAMIKAZE_CANNON	神風加農	カミカゼキャノン	Kamikaze Cannon	5000	ATK 2915｜重量 15.1｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_KAMIKAZE_CANNON_2	神風加農改	カミカゼキャノン改	Kamikaze Cannon 2.0	5300	ATK 3150｜重量 15.4｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_C_KAMIKAZE_CANNON_3	神風加農極	カミカゼキャノン極	Kamikaze Cannon 3.0	5600	ATK 3400｜重量 15.7｜弹仓 32｜射程 150｜稀有度 0｜CANNON		CANNON
+3	VWID_M_7MM_MACHINE_GUN	７㎜機槍	７㎜機銃	7mm Machine Gun	900	ATK 140｜重量 0.6｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_MACHINE_GUN_MOD	７㎜機槍改	７㎜機銃改	7mm Machine Gun 2.0	975	ATK 180｜重量 0.8｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_MACHINE_GUN_ULT	７㎜機槍極	７㎜機銃極	7mm Machine Gun 3.0	1075	ATK 210｜重量 1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_CHAIN_GUN	７㎜鏈砲	７㎜チェインガン	7mm Chaingun	1350	ATK 90｜重量 0.6｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_CHAIN_GUN_MOD	７㎜鏈砲改	７㎜チェインガン改	7mm Chaingun 2.0	1425	ATK 95｜重量 0.8｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_CHAIN_GUN_ULT	７㎜鏈砲極	７㎜チェインガン極	7mm Chaingun 3.0	1500	ATK 110｜重量 1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_VULCAN	７㎜格林機槍	７㎜ガトリング	7mm Gatling	1620	ATK 105｜重量 0.6｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_VULCAN_MOD	７㎜格林機槍改	７㎜ガトリング改	7mm Gatling 2.0	1725	ATK 110｜重量 0.8｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_7MM_VULCAN_ULT	７㎜格林機槍極	７㎜ガトリング極	7mm Gatling 3.0	1875	ATK 120｜重量 1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_MACHINE_GUN	９㎜機槍	９㎜機銃	9mm Machine Gun	2625	ATK 150｜重量 0.7｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_MACHINE_GUN_MOD	９㎜機槍改	９㎜機銃改	9mm Machine Gun 2.0	2775	ATK 195｜重量 0.9｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_MACHINE_GUN_ULT	９㎜機槍極	９㎜機銃極	9mm Machine Gun 3.0	2925	ATK 295｜重量 1.1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_CHAIN_GUN	９㎜鏈砲	９㎜チェインガン	9mm Chaingun	3975	ATK 100｜重量 0.7｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_CHAIN_GUN_MOD	９㎜鏈砲改	９㎜チェインガン改	9mm Chaingun 2.0	4125	ATK 105｜重量 0.9｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_CHAIN_GUN_ULT	９㎜鏈砲極	９㎜チェインガン極	9mm Chaingun 3.0	4350	ATK 115｜重量 1.1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_VULCAN	９㎜格林機槍	９㎜ガトリング	9mm Gatling	4725	ATK 115｜重量 0.7｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_VULCAN_MOD	９㎜格林機槍改	９㎜ガトリング改	9mm Gatling 2.0	5025	ATK 120｜重量 0.9｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_9MM_VULCAN_ULT	９㎜格林機槍極	９㎜ガトリング極	9mm Gatling 3.0	5400	ATK 130｜重量 1.1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BUGGY_GUN	越野車用機槍	バギー・ガン	Buggy Gun	5250	ATK 130｜重量 0.6｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BUGGY_GUN_2	越野車用機槍改	バギー・ガン改	Buggy Gun 2.0	5550	ATK 140｜重量 0.8｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BUGGY_GUN_3	越野車用機槍極	バギー・ガン極	Buggy Gun 3.0	5850	ATK 155｜重量 1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TAURUS_VULCAN	塔洛斯格林機槍	タウロスガトリング	Taurus Gatling	2250	ATK 235｜重量 0.8｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TAURUS_VULCAN_2	塔洛斯格林機槍改	タウロスガトリング改	Taurus Gatling 2.0	2400	ATK 245｜重量 1｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TAURUS_VULCAN_3	塔洛斯格林機槍極	タウロスガトリング極	Taurus Gatling 3.0	2550	ATK 270｜重量 1.2｜弹仓 0｜射程 50｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TYPE22_FLAK_S	２２式對空機關砲S	２２式対空機関砲S	Type-22 Anti-Air S	2100	ATK 215｜重量 0.7｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TYPE22_FLAK_M	２２式對空機關砲M	２２式対空機関砲M	Type-22 Anti-Air M	2250	ATK 225｜重量 0.9｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TYPE22_FLAK_L	２２式對空機關砲L	２２式対空機関砲L	Type-22 Anti-Air L	2400	ATK 250｜重量 1.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_MACHINE_GUN	１３㎜機槍	１３㎜機銃	13mm Machine Gun	5250	ATK 200｜重量 0.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_MACHINE_GUN_MOD	１３㎜機槍改	１３㎜機銃改	13mm Machine Gun 2.0	5550	ATK 260｜重量 1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_MACHINE_GUN_ULT	１３㎜機槍極	１３㎜機銃極	13mm Machine Gun 3.0	5775	ATK 390｜重量 1.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_CHAIN_GUN	１３㎜鏈砲	１３㎜チェインガン	13mm Chaingun	7875	ATK 130｜重量 0.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_CHAIN_GUN_MOD	１３㎜鏈砲改	１３㎜チェイン改	13mm Chaingun 2.0	8250	ATK 140｜重量 1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_CHAIN_GUN_ULT	１３㎜鏈砲極	１３㎜チェイン極	13mm Chaingun 3.0	8700	ATK 155｜重量 1.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_VULCAN	１３㎜格林機槍	１３㎜ガトリング	13mm Gatling	9450	ATK 150｜重量 0.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_VULCAN_MOD	１３㎜格林機槍改	１３㎜ガトリング改	13mm Gatling 2.0	10125	ATK 160｜重量 1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_13MM_VULCAN_ULT	１３㎜格林機槍極	１３㎜ガトリング極	13mm Gatling 3.0	10800	ATK 175｜重量 1.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BEAM_LANCER	光束長槍	ビームランサー	Beam Lancer	18000	ATK 280｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BEAM_LANCER_MOD	光束長槍改	ビームランサー改	Beam Lancer 2.0	31275	ATK 295｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BEAM_LANCER_ULT	光束長槍極	ビームランサー極	Beam Lancer 3.0	33450	ATK 325｜重量 1.7｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FIRE_BREATH	火焰槍	火炎銃	Flamethrower	18000	ATK 285｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FIRE_BREATH_MOD	火焰槍改	火炎銃改	Flamethrower 2.0	31275	ATK 295｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FIRE_BREATH_ULT	火焰槍極	火炎銃極	Flamethrower 3.0	33450	ATK 325｜重量 1.7｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FROSTHROWER	冰霜噴射器	冷気放射器	Frosthrower	18000	ATK 280｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FROSTHROWER_MOD	冰霜噴射器改	冷気放射器改	Frosthrower 2.0	31275	ATK 295｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FROSTHROWER_ULT	冰霜噴射器極	冷気放射器極	Frosthrower 3.0	33450	ATK 325｜重量 1.7｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDERBOLT	雷電機槍	サンダーボルト	Thunderbolt	18000	ATK 280｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDERBOLT_MOD	雷電機槍改	サンダーボルト改	Thunderbolt 2.0	31275	ATK 290｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDERBOLT_ULT	雷電機槍極	サンダーボルト極	Thunderbolt 3.0	33450	ATK 320｜重量 1.7｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BUSTER_FLUTE	長笛式破壞槍	バスターフルート	Buster Flute	18000	ATK 310｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BUSTER_FLUTE_MOD	長笛式破壞槍改	バスターフルート改	Buster Flute 2.0	31275	ATK 325｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BUSTER_FLUTE_ULT	長笛式破壞槍極	バスターフルート極	Buster Flute 3.0	33450	ATK 355｜重量 1.7｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TONE_DEAF_SPEAKER	音痴揚聲器	おんちスピーカー	Tonedeaf Speaker	19200	ATK 310｜重量 0.7｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TONE_DEAF_SPEAKER_2	音痴揚聲器改	おんちスピーカー改	Tonedeaf Speaker 2.0	20550	ATK 325｜重量 0.9｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TONE_DEAF_SPEAKER_3	音痴揚聲器極	おんちスピーカー極	Tonedeaf Speaker 3.0	22050	ATK 360｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_MACHINE_GUN	１５㎜機槍	１５㎜機銃	15mm Machine Gun	10500	ATK 250｜重量 0.9｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_MACHINE_GUN_MOD	１５㎜機槍改	１５㎜機銃改	15mm Machine Gun 2.0	11025	ATK 325｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_MACHINE_GUN_ULT	１５㎜機槍極	１５㎜機銃極	15mm Machine Gun 3.0	11550	ATK 490｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_CHAIN_GUN	１５㎜鏈砲	１５㎜チェインガン	15mm Chaingun	15750	ATK 165｜重量 0.9｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_CHAIN_GUN_MOD	１５㎜鏈砲改	１５㎜チェイン改	15mm Chaingun 2.0	16575	ATK 170｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_CHAIN_GUN_ULT	１５㎜鏈砲極	１５㎜チェイン極	15mm Chaingun 3.0	17400	ATK 195｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_VULCAN	１５㎜格林機槍	１５㎜ガトリング	15mm Gatling	18900	ATK 190｜重量 0.9｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_VULCAN_MOD	１５㎜格林機槍改	１５㎜ガトリング改	15mm Gatling 2.0	20250	ATK 195｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_15MM_VULCAN_ULT	１５㎜格林機槍極	１５㎜ガトリング極	15mm Gatling 3.0	21675	ATK 215｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_MACHINE_GUN	１８㎜機槍	１８㎜機銃	18mm Machine Gun	13125	ATK 300｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_MACHINE_GUN_MOD	１８㎜機槍改	１８㎜機銃改	18mm Machine Gun 2.0	13800	ATK 390｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_MACHINE_GUN_ULT	１８㎜機槍極	１８㎜機銃極	18mm Machine Gun 3.0	14475	ATK 585｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_CHAIN_GUN	１８㎜鏈砲	１８㎜チェインガン	18mm Chaingun	19725	ATK 195｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_CHAIN_GUN_MOD	１８㎜鏈砲改	１８㎜チェイン改	18mm Chaingun 2.0	20700	ATK 205｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_CHAIN_GUN_ULT	１８㎜鏈砲極	１８㎜チェイン極	18mm Chaingun 3.0	21675	ATK 230｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_VULCAN	１８㎜格林機槍	１８㎜ガトリング	18mm Gatling	23625	ATK 225｜重量 1.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_VULCAN_MOD	１８㎜格林機槍改	１８㎜ガトリング改	18mm Gatling 2.0	25275	ATK 235｜重量 1.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_18MM_VULCAN_ULT	１８㎜格林機槍極	１８㎜ガトリング極	18mm Gatling 3.0	27075	ATK 260｜重量 1.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SCAN_LASER	掃描雷射	スキャンレーザー	Scan Laser	24000	ATK 330｜重量 1.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SCAN_LASER_MOD	掃描雷射改	スキャンレーザー改	Scan Laser 2.0	39300	ATK 345｜重量 2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SCAN_LASER_ULT	掃描雷射極	スキャンレーザー極	Scan Laser 3.0	42075	ATK 380｜重量 2.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FLAMETHROWER	噴火機槍	ファイアブレス	Fire Breath	24000	ATK 325｜重量 1.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FLAMETHROWER_MOD	噴火機槍改	ファイアブレス改	Fire Breath 2.0	39300	ATK 340｜重量 2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_FLAMETHROWER_ULT	噴火機槍極	ファイアブレス極	Fire Breath 3.0	42075	ATK 375｜重量 2.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ICE_BREATH	噴冰機槍	アイスブレス	Ice Breath	24000	ATK 555｜重量 1.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ICE_BREATH_MOD	噴冰機槍改	アイスブレス改	Ice Breath 2.0	39300	ATK 580｜重量 2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ICE_BREATH_ULT	噴冰機槍極	アイスブレス極	Ice Breath 3.0	42075	ATK 640｜重量 2.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_HELLFIRE_GUN	獄炎槍	獄炎銃	Hellthrower	10500	ATK 325｜重量 1.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_HELLFIRE_GUN_2	獄炎槍改	獄炎銃改	Hellthrower 2.0	11250	ATK 345｜重量 2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_HELLFIRE_GUN_3	獄炎槍極	獄炎銃極	Hellthrower 3.0	12000	ATK 380｜重量 2.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SUPER_HELLFIRE_GUN	超獄炎槍	超獄炎銃	Super Hellthrower	70500	ATK 425｜重量 2.1｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SUPER_HELLFIRE_GUN_2	超獄炎槍改	超獄炎銃改	Super Hellthrower 2.0	75450	ATK 445｜重量 2.3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SUPER_HELLFIRE_GUN_3	超獄炎槍極	超獄炎銃極	Super Hellthrower 3.0	80700	ATK 490｜重量 2.5｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SATURN_FREEZER	土星急凍槍	土星フリーザー	Saturn Freezer	11700	ATK 590｜重量 2.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SATURN_FREEZER_2	土星急凍槍改	土星フリーザー改	Saturn Freezer 2.0	12450	ATK 615｜重量 3｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SATURN_FREEZER_3	土星急凍槍極	土星フリーザー極	Saturn Freezer 3.0	13350	ATK 680｜重量 3.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDERSTORM	閃電風暴	サンダーストーム	Thunderstorm	24000	ATK 310｜重量 1.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDERSTORM_MOD	閃電風暴改	サンダーストーム改	Thunderstorm 2.0	39300	ATK 325｜重量 2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDERSTORM_ULT	閃電風暴極	サンダーストーム極	Thunderstorm 3.0	42075	ATK 360｜重量 2.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SMASH_HORN	震波法國號	スマッシュホルン	Smash Horn	24000	ATK 350｜重量 1.8｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SMASH_HORN_MOD	震波法國號改	スマッシュホルン改	Smash Horn 2.0	39300	ATK 370｜重量 2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SMASH_HORN_ULT	震波法國號極	スマッシュホルン極	Smash Horn 3.0	42075	ATK 405｜重量 2.2｜弹仓 0｜射程 75｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_MACHINE_GUN	２０㎜機槍	２０㎜機銃	20mm Machine Gun	15750	ATK 400｜重量 1.7｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_MACHINE_GUN_MOD	２０㎜機槍改	２０㎜機銃改	20mm Machine Gun 2.0	16575	ATK 520｜重量 1.9｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_MACHINE_GUN_ULT	２０㎜機槍極	２０㎜機銃極	20mm Machine Gun 3.0	17400	ATK 780｜重量 2.1｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_CHAIN_GUN	２０㎜鏈砲	２０㎜チェインガン	20mm Chaingun	23625	ATK 260｜重量 1.7｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_CHAIN_GUN_MOD	２０㎜鏈砲改	２０㎜チェイン改	20mm Chaingun 2.0	24825	ATK 275｜重量 1.9｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_CHAIN_GUN_ULT	２０㎜鏈砲極	２０㎜チェイン極	20mm Chaingun 3.0	26025	ATK 310｜重量 2.1｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_VULCAN	２０㎜格林機槍	２０㎜ガトリング	20mm Gatling	28350	ATK 300｜重量 1.7｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_VULCAN_MOD	２０㎜格林機槍改	２０㎜ガトリング改	20mm Gatling 2.0	30300	ATK 315｜重量 1.9｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_20MM_VULCAN_ULT	２０㎜格林機槍極	２０㎜ガトリング極	20mm Gatling 3.0	32400	ATK 345｜重量 2.1｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_MACHINE_GUN	２２㎜機槍	２２㎜機銃	22mm Machine Gun	18375	ATK 500｜重量 2.4｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_MACHINE_GUN_MOD	２２㎜機槍改	２２㎜機銃改	22mm Machine Gun 2.0	19275	ATK 650｜重量 2.6｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_MACHINE_GUN_ULT	２２㎜機槍極	２２㎜機銃極	22mm Machine Gun 3.0	20250	ATK 975｜重量 2.8｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_CHAIN_GUN	２２㎜鏈砲	２２㎜チェインガン	22mm Chaingun	27600	ATK 325｜重量 2.4｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_CHAIN_GUN_MOD	２２㎜鏈砲改	２２㎜チェイン改	22mm Chaingun 2.0	28950	ATK 345｜重量 2.6｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_CHAIN_GUN_ULT	２２㎜鏈砲極	２２㎜チェイン極	22mm Chaingun 3.0	30375	ATK 385｜重量 2.8｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_VULCAN	２２㎜格林機槍	２２㎜ガトリング	22mm Gatling	33075	ATK 375｜重量 2.4｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_VULCAN_MOD	２２㎜格林機槍改	２２㎜ガトリング改	22mm Gatling 2.0	35400	ATK 395｜重量 2.6｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_22MM_VULCAN_ULT	２２㎜格林機槍極	２２㎜ガトリング極	22mm Gatling 3.0	37875	ATK 435｜重量 2.8｜弹仓 0｜射程 90｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_WILD_VULCAN	野犬格林機槍	ノラガトリング	Wild Gatling	15000	ATK 355｜重量 3.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_WILD_VULCAN_2	野犬格林機槍改	ノラガトリング改	Wild Gatling 2.0	16050	ATK 375｜重量 3.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_WILD_VULCAN_3	野犬格林機槍極	ノラガトリング極	Wild Gatling 3.0	17100	ATK 410｜重量 3.7｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_HIBOTAN_VULCAN	紅牡丹格林機槍	ひぼたんガトリング	Hibotan Gatling	58500	ATK 675｜重量 0.2｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_HIBOTAN_VULCAN_MOD	紅牡丹格林機槍改	ひぼたんガトリング改	Hibotan Gatling 2.0	62550	ATK 705｜重量 0.4｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_HIBOTAN_VULCAN_ULT	紅牡丹格林機槍極	ひぼたんガトリング極	Hibotan Gatling 3.0	66900	ATK 775｜重量 0.6｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ASSAULT_LASER	突擊雷射	アサルトレーザー	Assault Laser	31500	ATK 420｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ASSAULT_LASER_MOD	突擊雷射改	アサルトレーザー改	Assault Laser 2.0	46575	ATK 445｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ASSAULT_LASER_ULT	突擊雷射極	アサルトレーザー極	Assault Laser 3.0	49800	ATK 485｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BURNER_DRAGON	火龍	バーナードラゴン	Burner Dragon	31500	ATK 420｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BURNER_DRAGON_MOD	火龍改	バーナードラゴン改	Burner Dragon 2.0	46575	ATK 440｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_BURNER_DRAGON_ULT	火龍極	バーナードラゴン極	Burner Dragon 3.0	49800	ATK 485｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TIME_STOPPER	凍結時間槍	タイムストッパー	Timestopper	31500	ATK 415｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TIME_STOPPER_MOD	凍結時間槍改	タイムストッパー改	Timestopper 2.0	46575	ATK 435｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_TIME_STOPPER_ULT	凍結時間槍極	タイムストッパー極	Timestopper 3.0	49800	ATK 480｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_DEUS_EX_THUNDER	神雷ex	デウスexサンダー	Deus Ex Thunder	31500	ATK 405｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_DEUS_EX_THUNDER_MOD	神雷ex改	デウスexサンダー改	Deus Ex Thunder 2.0	46575	ATK 425｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_DEUS_EX_THUNDER_ULT	神雷ex極	デウスexサンダー極	Deus Ex Thunder 3.0	49800	ATK 465｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDER_GOD_GUN	雷神槍	雷神銃	Thunder Lord	83250	ATK 980｜重量 1.9｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDER_GOD_GUN_2	雷神槍改	雷神銃改	Thunder Lord 2.0	89100	ATK 1030｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_THUNDER_GOD_GUN_3	雷神槍極	雷神銃極	Thunder Lord 3.0	95400	ATK 1135｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SONIC_LORELEI	超振動羅蕾萊槍	超振動ローレライ	Sonic Lorelei	31500	ATK 525｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SONIC_LORELEI_MOD	超振動羅蕾萊槍改	超振動ローレライ改	Sonic Lorelei 2.0	46575	ATK 550｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SONIC_LORELEI_ULT	超振動羅蕾萊槍極	超振動ローレライ極	Sonic Lorelei 3.0	49800	ATK 605｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_PANIC_BRASS	混亂銅管	パニックブラス	Panic Brass	55500	ATK 400｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_PANIC_BRASS_2	混亂銅管改	パニックブラス改	Panic Brass 2.0	59400	ATK 420｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_PANIC_BRASS_3	混亂銅管極	パニックブラス極	Panic Brass 3.0	63600	ATK 465｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_PHARAOH_GUN	法老之槍	ファラオガン	Pharaoh Gun	30000	ATK 820｜重量 2.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_PHARAOH_GUN_2	法老之槍改	ファラオガン改	Pharaoh Gun 2.0	32100	ATK 865｜重量 2.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_PHARAOH_GUN_3	法老之槍極	ファラオガン極	Pharaoh Gun 3.0	34350	ATK 950｜重量 2.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_X-BURN_GUN	Ｘ火焰槍	エクスバーンガン	X-Burn Gun	15000	ATK 805｜重量 2.6｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_X-BURN_GUN_2	Ｘ火焰槍改	エクスバーンガン改	X-Burn Gun 2.0	16050	ATK 845｜重量 2.8｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_X-BURN_GUN_3	Ｘ火焰槍極	エクスバーンガン極	X-Burn Gun 3.0	17100	ATK 930｜重量 3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ABSTRO_MOUTH	抽象怪嘴	アブストロマウス	Abstro Mouth	3450	ATK 740｜重量 1.6｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ABSTRO_MOUTH_2	抽象怪嘴改	アブストロマウス改	Abstro Mouth 2.0	3750	ATK 775｜重量 1.8｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_ABSTRO_MOUTH_3	抽象怪嘴極	アブストロマウス極	Abstro Mouth 3.0	4050	ATK 855｜重量 2｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SUN_BEAM_GUN	太陽光束槍	サンビームガン	Sunbeam Gun	37500	ATK 635｜重量 3.6｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SUN_BEAM_GUN_2	太陽光束槍改	サンビームガン改	Sunbeam Gun 2.0	40200	ATK 665｜重量 3.8｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_SUN_BEAM_GUN_3	太陽光束槍極	サンビームガン極	Sunbeam Gun 3.0	43050	ATK 735｜重量 4｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_CANNON_TUBE	加農真空管	キャノンチューブ	Cannon Tube	22500	ATK 680｜重量 5.1｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_CANNON_TUBE_2	加農真空管改	キャノンチューブ改	Cannon Tube 2.0	23700	ATK 885｜重量 5.3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_CANNON_TUBE_3	加農真空管極	キャノンチューブ極	Cannon Tube 3.0	24750	ATK 1330｜重量 5.5｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_KAMIKAZE_VULCAN	神風格林機槍	カミカゼガトリング	Kamikaze Gatling	58500	ATK 420｜重量 2.8｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_KAMIKAZE_VULCAN_2	神風格林機槍改	カミカゼガトリング改	Kamikaze Gatling 2.0	62550	ATK 440｜重量 3｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_M_KAMIKAZE_VULCAN_3	神風格林機槍極	カミカゼガトリング極	Kamikaze Gatling 3.0	66900	ATK 485｜重量 3.2｜弹仓 0｜射程 100｜稀有度 0｜MACHINE_GUN		MACHINE_GUN
+3	VWID_S_DEATH_RAY	快遞光線砲	デリバラー光線砲	Deliverer Cannon	14000	ATK 700｜重量 3.1｜弹仓 6｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_DEATH_RAY_2	快遞光線砲改	デリバラー光線砲改	Deliverer Cannon 2.0	14000	ATK 910｜重量 3.6｜弹仓 7｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_DEATH_RAY_3	快遞光線砲極	デリバラー光線砲極	Deliverer Cannon 3.0	14000	ATK 1183｜重量 4.1｜弹仓 8｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_FOCUS_BEAM	收束光束砲	収束ビーム砲	Focus Beam	44000	ATK 537｜重量 7｜弹仓 10｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_FOCUS_BEAM_MOD	收束光束砲改	収束ビーム砲改	Focus Beam 2.0	66000	ATK 698｜重量 7.6｜弹仓 11｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_FOCUS_BEAM_ULT	收束光束砲極	収束ビーム砲極	Focus Beam 3.0	88000	ATK 908｜重量 9.1｜弹仓 12｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_PARTICLE_CANNON	特級粒子砲	ギガ粒子砲	Giga Particlator	65000	ATK 562｜重量 8.8｜弹仓 6｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_PARTICLE_CANNON_MOD	特級粒子砲改	ギガ粒子砲改	Giga Particlator 2.0	97500	ATK 731｜重量 9.8｜弹仓 7｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_PARTICLE_CANNON_ULT	特級粒子砲極	ギガ粒子砲極	Giga Particlator 3.0	130000	ATK 950｜重量 11.3｜弹仓 8｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_LIMITLESS_RAINBOW	無限彩虹	ムゲンレインボウ	Endless Rainbow	128000	ATK 687｜重量 11.9｜弹仓 6｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_LIMITLESS_RAINBOW_MOD	無限彩虹改	ムゲンレインボウ改	Endless Rainbow 2.0	192000	ATK 893｜重量 21.2｜弹仓 8｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_LIMITLESS_RAINBOW_ULT	超越彩虹	ビヨンドレインボウ	Endless Rainbow 3.0	256000	ATK 1161｜重量 22.3｜弹仓 12｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_TAURUS_PEPPER_POT	塔洛斯紅蓮壺	タウロス紅蓮壺	Crimson Taurus	1500	ATK 412｜重量 4.9｜弹仓 5｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_TAURUS_PEPPER_POT_2	塔洛斯紅蓮壺改	タウロス紅蓮壺改	Crimson Taurus 2.0	1500	ATK 536｜重量 5.4｜弹仓 5｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_TAURUS_PEPPER_POT_3	塔洛斯紅蓮壺極	タウロス紅蓮壺極	Crimson Taurus 3.0	1500	ATK 697｜重量 8.9｜弹仓 6｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_TOMATO_TYPHOON	番茄颱風	トマトタイフーン	Tomato Typhoon	44000	ATK 412｜重量 6.1｜弹仓 4｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_TOMATO_TYPHOON_MOD	番茄颱風改	トマトタイフーン改	Tomato Typhoon 2.0	66000	ATK 461｜重量 6.6｜弹仓 5｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_TOMATO_TYPHOON_ULT	番茄颱風極	トマトタイフーン極	Tomato Typhoon 3.0	88000	ATK 530｜重量 7.9｜弹仓 9｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_NITRO_SWEEPER	硝酸焚燒砲	ニトロスイーパー	Nitro Sweeper	65000	ATK 562｜重量 8.5｜弹仓 4｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_NITRO_SWEEPER_MOD	硝酸焚燒砲改	ニトロスイーパー改	Nitro Sweeper 2.0	97500	ATK 630｜重量 9.1｜弹仓 5｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_NITRO_SWEEPER_ULT	硝酸焚燒砲極	ニトロスイーパー極	Nitro Sweeper 3.0	130000	ATK 723｜重量 10.9｜弹仓 8｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_MANIAC_CHEF	瘋狂廚師	マニアックシェフ	Maniac Chef	128000	ATK 725｜重量 9.1｜弹仓 4｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_MANIAC_CHEF_MOD	瘋狂廚師改	マニアックシェフ改	Maniac Chef 2.0	192000	ATK 811｜重量 9.7｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_MANIAC_CHEF_ULT	瘋狂廚師極	マニアックシェフ極	Maniac Chef 3.0	256000	ATK 932｜重量 11.6｜弹仓 7｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_GHIDORAH_HEAD	基多拉之頭	ギドラヘッド	Ghidorah Head	6300	ATK 812｜重量 8.5｜弹仓 4｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_GHIDORAH_HEAD_2	基多拉之頭改	ギドラヘッド改	Ghidorah Head 2.0	6300	ATK 1056｜重量 9｜弹仓 8｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_GHIDORAH_HEAD_3	基多拉之頭極	ギドラヘッド極	Ghidorah Head 3.0	6300	ATK 1373｜重量 9.5｜弹仓 12｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_BURNER_SPECTER	火焰惡靈	バーナースペクター	Burner Spectre	35000	ATK 1100｜重量 1.3｜弹仓 3｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_BURNER_SPECTER_2	火焰惡靈改	バーナースペクター改	Burner Spectre 2.0	35000	ATK 1430｜重量 1.8｜弹仓 5｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_BURNER_SPECTER_3	火焰惡靈極	バーナースペクター極	Burner Spectre 3.0	35000	ATK 1859｜重量 2.3｜弹仓 5｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_SUNBURN_X	太陽火焰Ｘ	サンバーンＸ	Sunburn X	128000	ATK 1062｜重量 15.8｜弹仓 7｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_SUNBURN_X_MOD	太陽火焰ＸＸ	サンバーンＸＸ	Sunburn XX	192000	ATK 1190｜重量 17.8｜弹仓 12｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_SUNBURN_X_ULT	太陽火焰ＸＸＸ	サンバーンＸＸＸ	Sunburn XXX	256000	ATK 1367｜重量 20.5｜弹仓 16｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_NORTH_WIND	北國風	ノーザンウインド	Northern Wind	44000	ATK 580｜重量 7.1｜弹仓 4｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_NORTH_WIND_MOD	北國風改	ノーザンウインド改	Northern Wind 2.0	66000	ATK 638｜重量 7.6｜弹仓 5｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_NORTH_WIND_ULT	北國風極	ノーザンウインド極	Northern wind 3.0	88000	ATK 701｜重量 9.1｜弹仓 9｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_ICE_PACKAGE	冰凍器	アイスパッケージ	Ice Package	65000	ATK 700｜重量 10.4｜弹仓 4｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_ICE_PACKAGE_MOD	冰凍器改	アイスパッケージ改	Ice Package 2.0	97500	ATK 770｜重量 11.6｜弹仓 5｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_ICE_PACKAGE_ULT	凍結器	フリーズパッケージ	Ice Package 3.0	130000	ATK 847｜重量 14.8｜弹仓 8｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_AURORA_COOLER	極光急凍槍	オーロラフリーザー	Aurora Freezer	128000	ATK 820｜重量 11.8｜弹仓 4｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_AURORA_COOLER_MOD	極光急凍槍改	オーロラフリーザー改	Aurora Freezer 2.0	192000	ATK 902｜重量 12.6｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_AURORA_COOLER_ULT	極光急凍槍極	オーロラフリーザー極	Aurora Freezer 3.0	256000	ATK 992｜重量 15.1｜弹仓 7｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_THUNDERBIRD	雷鳥	サンダーバード	Thunderbird	44000	ATK 540｜重量 6.5｜弹仓 4｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_THUNDERBIRD_MOD	雷鳥改	サンダーバード改	Thunderbird 2.0	66000	ATK 594｜重量 7.1｜弹仓 5｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_THUNDERBIRD_ULT	雷鳥極	サンダーバード極	Thunderbird 3.0	88000	ATK 653｜重量 8.5｜弹仓 9｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_DD_HYSTERIC	ＤＤ歇斯底里	ＤＤヒステリック	DD Hysteric	65000	ATK 680｜重量 8.6｜弹仓 4｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_DD_HYSTERIC_MOD	ＤＤ歇斯底里改	ＤＤヒステリック改	DD Hysteric 2.0	97500	ATK 748｜重量 9.2｜弹仓 5｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_DD_HYSTERIC_ULT	ＤＤ歇斯底里極	ＤＤヒステリック極	DD Hysteric 3.0	130000	ATK 822｜重量 11｜弹仓 8｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_THUNDER_CROWN	閃電丑角	サンダークラウン	Thunder Crown	128000	ATK 830｜重量 10.3｜弹仓 4｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_THUNDER_CROWN_MOD	閃電丑角改	サンダークラウン改	Thunder Crown 2.0	192000	ATK 913｜重量 11｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_THUNDER_CROWN_ULT	閃電丑角極	サンダークラウン極	Thunder Crown 3.0	256000	ATK 1004｜重量 13.6｜弹仓 7｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_SONIC_WOOFER	低音波喇叭	ソニックウーハー	Sonic Woofer	44000	ATK 630｜重量 6.5｜弹仓 9｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_SONIC_WOOFER_MOD	低音波喇叭改	ソニックウーハー改	Sonic Woofer 2.0	66000	ATK 693｜重量 7.1｜弹仓 12｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_SONIC_WOOFER_ULT	低音波喇叭極	ソニックウーハー極	Sonic Woofer 3.0	88000	ATK 762｜重量 8.5｜弹仓 17｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_ULTRA_WOOFER	終極低音喇叭	ウルトラウーハー	Ultra Woofer	65000	ATK 820｜重量 9.1｜弹仓 7｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_ULTRA_WOOFER_MOD	終極低音喇叭改	ウルトラウーハー改	Ultra Woofer 2.0	97500	ATK 902｜重量 9.6｜弹仓 12｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_ULTRA_WOOFER_ULT	終極低音喇叭極	ウルトラウーハー極	Ultra Woofer 3.0	130000	ATK 992｜重量 11.5｜弹仓 16｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_SOPRANOTRON	高音振波機	ソプラノトロン	Sopranotron	128000	ATK 1030｜重量 12.7｜弹仓 8｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_SOPRANOTRON_MOD	高音振波機改	ソプラノトロン改	Sopranotron 2.0	192000	ATK 1133｜重量 13.6｜弹仓 12｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_SOPRANOTRON_ULT	高音振波機極	ソプラノトロン極	Sopranotron 3.0	256000	ATK 1246｜重量 16.3｜弹仓 15｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_TUNING_FORK_S	哨兵振動叉	センチネル振動叉	Sentinel Tuning Fork	12500	ATK 2000｜重量 12.9｜弹仓 4｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_TUNING_FORK_S_2	哨兵振動叉改	センチネル振動叉改	Sentinel Tuning Fork 2.0	12500	ATK 2600｜重量 15｜弹仓 8｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_TUNING_FORK_S_3	哨兵振動叉極	センチネル振動叉極	Sentinel Tuning Fork 3.0	12500	ATK 3380｜重量 16.4｜弹仓 12｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_AT_MISSILE	ＡＴ飛彈	ＡＴミサイル	AT Missile	44000	ATK 550｜重量 3.1｜弹仓 4｜射程 100｜稀有度 0｜SE		SE
+3	VWID_S_AT_MISSILE_MOD	ＡＴ飛彈改	ＡＴミサイル改	AT Missile 2.0	66000	ATK 715｜重量 3.6｜弹仓 5｜射程 100｜稀有度 0｜SE		SE
+3	VWID_S_AT_MISSILE_ULT	ＡＴ飛彈極	ＡＴミサイル極	AT Missile 3.0	88000	ATK 929｜重量 4.1｜弹仓 12｜射程 100｜稀有度 0｜SE		SE
+3	VWID_S_PITCHING_MACHINE	投球機	ピッチングマシン	Pitching Machine	65000	ATK 950｜重量 1.3｜弹仓 5｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_PITCHING_MACHINE_MOD	投球機改	ピッチングマシン改	Pitching Machine 2.0	97500	ATK 1062｜重量 1.8｜弹仓 7｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_PITCHING_MACHINE_ULT	投球機極	ピッチングマシン極	Pitching Machine 3.0	130000	ATK 1220｜重量 2.3｜弹仓 8｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_CENTIPEDE_BOMB	蜈蚣炸彈	センチピードボム	Centipede Bomb	128000	ATK 1075｜重量 12.1｜弹仓 4｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_CENTIPEDE_BOMB_MOD	蜈蚣炸彈改	センチピードボム改	Centipede Bomb 2.0	192000	ATK 1202｜重量 13.3｜弹仓 5｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_CENTIPEDE_BOMB_ULT	蜈蚣炸彈極	センチピードボム極	Centipede Bomb 3.0	256000	ATK 1382｜重量 15.4｜弹仓 8｜射程 135｜稀有度 0｜SE		SE
+3	VWID_S_DRONE_MISSILE	無人機飛彈	ドローンミサイル	Drone Missile	14000	ATK 1575｜重量 11.3｜弹仓 6｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_DRONE_MISSILE_2	無人機飛彈改	ドローンミサイル改	Drone Missile 2.0	14000	ATK 2047｜重量 11.8｜弹仓 7｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_DRONE_MISSILE_3	無人機飛彈極	ドローンミサイル極	Drone Missile 3.0	14000	ATK 2661｜重量 12.2｜弹仓 8｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_CENTIPEDE_LAUNCHER	蜈蚣炸彈發射器	ムカデランチャー	Centipede Launcher	5000	ATK 1700｜重量 0.8｜弹仓 3｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_CENTIPEDE_LAUNCHER_2	蜈蚣炸彈發射器改	ムカデランチャー改	Centipede Launcher 2.0	5000	ATK 2210｜重量 1.3｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_CENTIPEDE_LAUNCHER_3	蜈蚣炸彈發射器極	ムカデランチャー極	Centipede Launcher 3.0	5000	ATK 2873｜重量 1.8｜弹仓 6｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_DRONE_TORNADO	無人機龍捲風	ドローントルネード	Drone Tornado	28000	ATK 2050｜重量 28.7｜弹仓 3｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_DRONE_TORNADO_2	無人機龍捲風改	ドローントルネード改	Drone Tornado 2.0	28000	ATK 2665｜重量 26.1｜弹仓 5｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_DRONE_TORNADO_3	無人機龍捲風極	ドローントルネード極	Drone Tornado 3.0	28000	ATK 3464｜重量 25.5｜弹仓 8｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_RHINO_MISSILES	犀怪飛彈	ミサイゴン	Rhino Missile	8000	ATK 920｜重量 18｜弹仓 5｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_RHINO_MISSILES_MOD	犀怪飛彈改	ミサイゴン改	Rhino Missile 2.0	12000	ATK 1320｜重量 16.8｜弹仓 6｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_RHINO_MISSILES_ULT	犀怪飛彈極	ミサイゴン極	Rhino Missile 3.0	18000	ATK 1550｜重量 15.3｜弹仓 8｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_RAIN_CYCLONE	氣旋連珠彈	レーンサイクロン	Rain Cyclone	154000	ATK 1325｜重量 21.5｜弹仓 4｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_RAIN_CYCLONE_MOD	氣旋連珠彈改	レーンサイクロン改	Rain Cyclone 2.0	231000	ATK 1482｜重量 23.1｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_RAIN_CYCLONE_ULT	氣旋連珠彈極	レーンサイクロン極	Rain Cyclone 3.0	308000	ATK 1702｜重量 22.7｜弹仓 8｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_TAPDANCER	踢踏舞者	タップダンサー	Tapdancer	200200	ATK 1375｜重量 10｜弹仓 4｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_TAPDANCER_MOD	踢踏舞者改	タップダンサー改	Tapdancer 2.0	300300	ATK 1540｜重量 11｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_TAPDANCER_ULT	踢踏舞者極	タップダンサー極	Tapdancer 3.0	400400	ATK 1770｜重量 12.7｜弹仓 8｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_LI_PEANUTS	ＬＩ花生	ＬＩピーナッツ	LI Peanuts	260260	ATK 1700｜重量 6.1｜弹仓 3｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_LI_PEANUTS_MOD	ＬＩ花生改	ＬＩピーナッツ改	LI Peanuts 2.0	390390	ATK 1902｜重量 6.6｜弹仓 5｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_LI_PEANUTS_ULT	ＬＩ花生極	ＬＩピーナッツ極	LI Peanuts 3.0	520520	ATK 2187｜重量 7.9｜弹仓 8｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_MISSILE_OROCHI	大蛇飛彈	ミサイルオロチ	Orochi Missile	338338	ATK 1600｜重量 12.1｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_MISSILE_OROCHI_MOD	大蛇飛彈改	ミサイルオロチ改	Orochi Missile 2.0	507507	ATK 1790｜重量 13.3｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_MISSILE_OROCHI_ULT	大蛇飛彈極	ミサイルオロチ極	Orochi Missile 3.0	676676	ATK 2057｜重量 14.5｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_X-CALIBER	石中劍	エクスカリバー	Excalibur	439839	ATK 3000｜重量 19.8｜弹仓 5｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_X-CALIBER_MOD	石中劍改	エクスカリバー改	Excalibur 2.0	659759	ATK 3360｜重量 22.2｜弹仓 6｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_X-CALIBER_ULT	石中劍極	エクスカリバー極	Excalibur 3.0	879678	ATK 3862｜重量 25.5｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_PHOENIX_COMBO	連續鳳凰	連続鳳凰	Looping Phoenix	571791	ATK 2725｜重量 31.1｜弹仓 4｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_PHOENIX_COMBO_MOD	連續鳳凰改	連続鳳凰改	Looping Phoenix 2.0	857686	ATK 3050｜重量 34.8｜弹仓 5｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_PHOENIX_COMBO_ULT	連續鳳凰極	連続鳳凰極	Looping Phoenix 3.0	1143582	ATK 3507｜重量 40｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_WILD_ROCKET	野犬火箭	ノラロケット	Wild Rocket	20000	ATK 3475｜重量 1｜弹仓 2｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_WILD_ROCKET_2	野犬火箭改	ノラロケット改	Wild Rocket 2.0	20000	ATK 4517｜重量 1.4｜弹仓 4｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_WILD_ROCKET_3	野犬火箭極	ノラロケット極	Wild Rocket 3.0	20000	ATK 5872｜重量 1.9｜弹仓 6｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_ATM_HIBOTAN	ＡＴＭ紅牡丹	ＡＴＭひぼたん	ATM Hibotan	130000	ATK 3200｜重量 2.6｜弹仓 6｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_ATM_HIBOTAN_MOD	ＡＴＭ紅牡丹改	ＡＴＭひぼたん改	ATM Hibotan 2.0	195000	ATK 3582｜重量 3.1｜弹仓 7｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_ATM_HIBOTAN_ULT	ＡＴＭ紅牡丹極	ＡＴＭひぼたん極	ATM Hibotan 3.0	292500	ATK 4117｜重量 3.6｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_S-TORNADO	Ｓ－龍捲風式	Ｓ－トルネード	S-Tornado	180000	ATK 3750｜重量 50.8｜弹仓 8｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_CRIMSON_WALKURE	紅蓮女武神	紅蓮ワルキューレ	Crimson Valkyrie	253500	ATK 3000｜重量 22.4｜弹仓 4｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_CRIMSON_WALKURE_MOD	紅蓮女武神改	紅蓮ワルキューレ改	Crimson Valkyrie 2.0	380250	ATK 3250｜重量 23.2｜弹仓 5｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_CRIMSON_WALKURE_ULT	紅蓮女武神極	紅蓮ワルキューレ極	Crimson Valkyrie 3.0	507000	ATK 3500｜重量 26.2｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_MACHINE_SHUTTER	機械攪碎器	マシンシャッター	Machine Shutter	329550	ATK 3600｜重量 26.9｜弹仓 4｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_MACHINE_SHUTTER_MOD	機械攪碎器改	マシンシャッター改	Machine Shutter 2.0	494325	ATK 3900｜重量 28｜弹仓 4｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_MACHINE_SHUTTER_ULT	機械粉碎器	マシンクラッシャー	Machine Shutter 3.0	659100	ATK 4200｜重量 32.3｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SKYSCREAM_BULLET	轟天彈	轟天弾	Skyscream Bombard	428415	ATK 7800｜重量 34.1｜弹仓 5｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SKYSCREAM_BULLET_MOD	轟天彈改	轟天弾改	Skyscream Bombard 2.0	642622	ATK 8100｜重量 35.9｜弹仓 6｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SKYSCREAM_BULLET_ULT	轟天彈極	轟天弾極	Skyscream Bombard 3.0	856830	ATK 8850｜重量 37.6｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_METEOR_MISSILE	星隕飛彈	メテオミサイル	Meteor Missile	250000	ATK 7500｜重量 43｜弹仓 1｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_METEOR_MISSILE_MOD	星隕飛彈改	メテオミサイル改	Meteor Missile 2.0	375000	ATK 8750｜重量 50.1｜弹仓 1｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_METEOR_MISSILE_ULT	星隕飛彈極	メテオミサイル極	Meteor Missile 3.0	562500	ATK 10000｜重量 57.3｜弹仓 1｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SUPER_HARPOON	超級魚叉飛彈	スーパーハープーン	Super Harpoon	12000	ATK 3750｜重量 1｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_BAMBOO_HARPOON	竹荀魚叉飛彈	タケノコハープーン	Bamboo Harpoon	3000	ATK 4500｜重量 1.3｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_TURNABOUT_MYTH	一發逆轉神話	一発逆転神話	Turnabout	88000	ATK 5000｜重量 1.3｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_TYRANNO_HARPOON	霸王魚叉飛彈	ティラノハープーン	Tyranno Harpoon	39500	ATK 5500｜重量 1.3｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_IDIOT_FINISHER	信天翁終結者	アホフィニッシャー	Idiot Finisher	15000	ATK 7000｜重量 21.6｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_1-HIT_KILL_MYTH	一擊必殺神話	一撃必殺神話	1-hit Killer	29000	ATK 3750｜重量 1.3｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_SAURUS_HARPOON	恐龍魚叉飛彈	サウルスハープーン	Saurus Harpoon	24500	ATK 6250｜重量 28｜弹仓 1｜射程 200｜稀有度 0｜SE		SE
+3	VWID_S_AT_PATRIOT	ＡＴ愛國者	ＡＴパトリオット	AT Patriot	10000	ATK 0｜重量 5.1｜弹仓 32｜射程 120｜稀有度 0｜SE		SE
+3	VWID_S_LASER_GORGON	雷射戈爾貢	レーザーゴーゴン	Laser Gorgon	20000	ATK 0｜重量 8.1｜弹仓 16｜射程 130｜稀有度 0｜SE		SE
+3	VWID_S_BEAM_GUARDIAN	光束守護者	ビームガーディアン	Beam Guardian	180000	ATK 0｜重量 14.5｜弹仓 2｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_NOSE_DETECTOR	鼻孔反制系統	鼻デテクター	Nose Detector	10000	ATK 0｜重量 9.1｜弹仓 16｜射程 140｜稀有度 0｜SE		SE
+3	VWID_S_PHALANX_BREAKER	擴散方陣	拡散ファランクス	Phalanx Breaker	10000	ATK 0｜重量 10.1｜弹仓 36｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_PHALANX_BREAKER_2	擴散方陣改	拡散ファランクス改	Phalanx Breaker 2.0	11000	ATK 0｜重量 9｜弹仓 40｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_PHALANX_BREAKER_3	擴散方陣極	拡散ファランクス極	Phalanx Breaker 3.0	12000	ATK 0｜重量 8｜弹仓 46｜射程 150｜稀有度 0｜SE		SE
+3	VWID_S_FLASH_INTERCEPT_MYTH	閃光迎擊神話	閃光迎撃神話	Flash Interceptor	30000	ATK 0｜重量 14｜弹仓 16｜射程 160｜稀有度 0｜SE		SE
+3	VWID_S_STORM_CLOUD_DEFENDER	積雨雲防禦系統	雷雲ディフェンダー	Storm Defender	70000	ATK 1625｜重量 20｜弹仓 12｜射程 170｜稀有度 0｜SE		SE
+3	VWID_S_MACHINA_LIGHT_DISC	機神護光輪	機神護光輪	Machina Halo	12000	ATK 0｜重量 18.8｜弹仓 7｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_MAIN_CANNON_SUPPORT	主砲支援系統	主砲支援システム	Cannon Support System	20000	ATK 0｜重量 5.1｜弹仓 0｜射程 0｜稀有度 0｜SE		SE
+3	VWID_S_EXOSUIT_HULK	外接型浩克式	外付けハルク	Exosuit Hulk	20000	ATK 0｜重量 5.1｜弹仓 0｜射程 0｜稀有度 0｜SE		SE
+3	VWID_S_PHARAOH_SCEPTER	法老權杖	ファラオセプター	Pharaoh Scepter	30000	ATK 3000｜重量 1.9｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_WINGBURN	羽翼火焰	ウィングバーン	Wingburn	20000	ATK 3750｜重量 12.1｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_RUINBURN	毀滅火焰	デストロイバーン	Destroyburn	18000	ATK 2275｜重量 2.8｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_KAMIKAZE_TORNADO	神風龍捲風式	カミカゼトルネード	Kamikaze Tornado	1000	ATK 1750｜重量 13.3｜弹仓 2｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_KAMIKAZE_TORNADO_2	神風龍捲風式改	カミカゼトルネード改	Kamikaze Tornado 2.0	1000	ATK 1750｜重量 13.8｜弹仓 3｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_KAMIKAZE_TORNADO_3	神風龍捲風式極	カミカゼトルネード極	Kamikaze Tornado 3.0	1000	ATK 1750｜重量 14.3｜弹仓 4｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SAURUS_POD	恐龍彈艙	サウルスポッド	Saurus Pod	130000	ATK 2497｜重量 50｜弹仓 4｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SAURUS_POD_2	恐龍彈艙改	サウルスポッド改	Saurus Pod 2.0	130000	ATK 3246｜重量 50.4｜弹仓 6｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_SAURUS_POD_3	恐龍彈艙極	サウルスポッド極	Saurus Pod 3.0	130000	ATK 4220｜重量 50.8｜弹仓 8｜射程 180｜稀有度 0｜SE		SE
+3	VWID_S_PARALYSIS_MISSILE	光線騎士	パラライジャー	Paralyzer	170000	ATK 100｜重量 12｜弹仓 2｜射程 100｜稀有度 0｜SE		SE
+3	VWID_S_PARALYSIS_MISSILE_2	光線騎士Ｗ	パラライジャーW	Paralyzer W	240000	ATK 50｜重量 13.5｜弹仓 4｜射程 100｜稀有度 0｜SE		SE
+3	VWID_C_00MM_CANNON_DEBUG	00㎜加農 【除錯用】	00㎜キャノン【デバッグ用】	00mm Cannon (Debug)	10	ATK 2500000｜重量 1.9｜弹仓 99｜射程 200｜稀有度 5｜CANNON		CANNON
+4	ENGINE_RUSTED_ENGINE	鏽蝕引擎	さびたエンジン	Rusty Engine	100	载重 3.5｜DEF 5｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_BEETLE	甲蟲式	ビートル	Beetle	2000	载重 16.5｜DEF 35｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_MOD_BEETLE	甲蟲式改	ビートル改	Modded Beetle	3000	载重 21.5｜DEF 35｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TURBO_BEETLE	渦輪甲蟲式	ビートルターボ	Turbo Beetle	4500	载重 26.5｜DEF 35｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_BULL	公牛式	ブル	Bull	5000	载重 24.5｜DEF 45｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_GIGA_BULL	特級公牛式	ギガブル	Giga Bull	7500	载重 29.4｜DEF 45｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_OMEGA_BULL	終極公牛式	オメガブル	Omega Bull	11250	载重 35.3｜DEF 45｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_SYNCHRO_TURBINE	同步渦輪機	シンクロタービン	Synchro Turbine	25660	载重 26｜DEF 60｜シンクロ	アイテムの説明を入力してください	シンクロ
+4	ENGINE_TORNADO	龍捲風式	トルネード	Tornaddo	3200	载重 29｜DEF 50｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TORNADO_II	龍捲風式Ⅱ	トルネードⅡ	Tornado II	4500	载重 34.8｜DEF 50｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TORNADO_III	龍捲風式Ⅲ	トルネードⅢ	Tornado III	6800	载重 41.8｜DEF 50｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TORNADO_IV	龍捲風式Ⅳ	トルネードⅣ	Tornado IV	10800	载重 50.1｜DEF 50｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TORNADO_V	龍捲風式Ⅴ	トルネードⅤ	Tornado V	15600	载重 60.1｜DEF 50｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DIESEL_2500	柴油式２５００	ディーゼル２５００	Diesel 2500	3600	载重 25.5｜DEF 5｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DIESEL_3000	柴油式３０００	ディーゼル３０００	Diesel 3000	4800	载重 30.5｜DEF 5｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DIESEL_6000	柴油式６０００	ディーゼル６０００	Diesel 6000	15800	载重 60.5｜DEF 5｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DIESEL_7000	柴油式７０００	ディーゼル７０００	Diesel 7000	64800	载重 70.5｜DEF 5｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DIESEL_9000	柴油式９０００	ディーゼル９０００	Diesel 9000	128000	载重 90.5｜DEF 5｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_HEAVY_PACK	重型引擎	ヘヴィパック	Heavy Pack	14000	载重 148｜DEF 250｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_POWER_HEAVY_PACK	強力重型引擎	強力ヘヴィパック	Tough Heavy Pack	34000	载重 172｜DEF 250｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_SP_HEAVY_PACK	超強力重型引擎	超強力ヘヴィパック	Ultra Heavy Pack	64000	载重 212｜DEF 250｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_COOLEY	苦力式	クーリー	Coolie	14000	载重 33｜DEF 60｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_POWERFUL_COOLEY	強力苦力式	強力クーリー	Tough Coolie	21000	载重 39.6｜DEF 60｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_SUPER_COOLIE	最強苦力式	最強クーリー	Mighty Coolie	31500	载重 47.5｜DEF 60｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ULT_COOLIE	超絕苦力式	超絶クーリー	Ultra Coolie	47250	载重 57｜DEF 60｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_CYBRID	犀怪複合式	サイブリッド	Cybrid	8500	载重 53｜DEF 180｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_CYBRID_S	犀怪複合式S	サイブリッドS	Cybrid S	12300	载重 68｜DEF 180｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_CYBRID_SS	犀怪複合式SS	サイブリッドSS	Cybrid SS	25800	载重 83｜DEF 180｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_CYBRID_SSS	犀怪複合式SSS	サイブリッドSSS	Cybrid SSS	125000	载重 93｜DEF 180｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_FRIEND	後援式	フレンド	Friend	11700	载重 39.5｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_GOOD_FRIEND	優秀後援式	グッドフレンド	Good Friend	13100	载重 47.4｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_GIGA_FRIEND	特級後援式	ギガフレンド	Giga Friend	19000	载重 56.9｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_MIGHTY_FRIEND	強力後援式	強力フレンド	Mighty Friend	25000	载重 68.3｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_GOLD_FRIEND	黃金後援式	ゴールドフレンド	Gold Friend	35000	载重 81.9｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_OMEGA_FRIEND	終極後援式	オメガフレンド	Omega Friend	46000	载重 98.3｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_LAST_FRIEND	頂尖後援式	ラストフレンド	Last Friend	90000	载重 117.9｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_IMPULSE	脈衝式	インパルス	Impulse	42000	载重 45｜DEF 60｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_IMPULSE_TURBO	渦輪脈衝式	インパルスターボ	Turbo Impulse	63000	载重 52.6｜DEF 60｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_IMPULSE_TURBO_II	渦輪脈衝式Ⅱ	インパルスターボⅡ	Turbo Impulse II	94500	载重 61.7｜DEF 60｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_V24_HULK	Ｖ２４浩克式	Ｖ２４ハルク	V24 Hulk	56000	载重 55｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_V32_HULK	Ｖ３２浩克式	Ｖ３２ハルク	V32 Hulk	84000	载重 64.2｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_V48_HULK	Ｖ４８浩克式	Ｖ４８ハルク	V48 Hulk	126000	载重 75.2｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_V64_HULK	Ｖ６４浩克式	Ｖ６４ハルク	V64 Hulk	189000	载重 88.5｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_RUDOLF	魯道夫式	ルドルフ	Rudolf	78000	载重 64.5｜DEF 85｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_RUDOLF_TURBO	渦輪魯道夫式	ルドルフターボ	Turbo Rudolf	117000	载重 74.4｜DEF 85｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_RUDOLF_TWIN_T	雙渦輪魯道夫式	ルドルフツインＴ	Twin Rudolf T	175500	载重 86.3｜DEF 85｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_OHC_CARMEN	ＯＨＣ卡門式	ＯＨＣカルメン	OHC Carmen	128000	载重 72.5｜DEF 95｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TURBO_CARMEN	渦輪卡門式	ターボカルメン	Turbo Carmen	192000	载重 83.4｜DEF 95｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_ROCKET_CARMEN	火箭卡門式	ロケットカルメン	Rocket Carmen	288000	载重 96.5｜DEF 95｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_GHIDORAH_DIESEL	步行機柴油式	歩行機ディーゼル	Ghidorah Diesel	3000	载重 63｜DEF 150｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_GHIDORAH_DIESEL_II	步行機柴油式Ⅱ	歩行機ディーゼルⅡ	Ghidorah Diesel II	58000	载重 75.6｜DEF 150｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_GHIDORAH_DIESEL_III	步行機柴油式Ⅲ	歩行機ディーゼルⅢ	Ghidorah Diesel III	128000	载重 90.7｜DEF 150｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ROMMEL_TURBINE	隆梅爾渦輪機	ロンメルタービン	Rommel Turbine	20000	载重 63｜DEF 150｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ROMMEL_TURBINE_W	隆梅爾渦輪機Ｗ	ロンメルタービンＷ	Rommel Turbine W	75000	载重 75.6｜DEF 150｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ROMMEL_TURBINE_Z	隆梅爾渦輪機Ｚ	ロンメルタービンＺ	Rommel Turbine Z	150000	载重 90.7｜DEF 150｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_SILPHEED_ALPHA	風精式α	シルフィードα	Silpheed α	210000	载重 80.5｜DEF 95｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_SILPHEED_BETA	風精式β	シルフィードβ	Silpheed β	240000	载重 92.4｜DEF 95｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_SILPHEED_GAMMA	風精式γ	シルフィードγ	Silpheed γ	260000	载重 106.7｜DEF 95｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_SILPHEED_OMEGA	風精式Ω	シルフィードΩ	Silpheed Ω	280000	载重 115｜DEF 95｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_GEHENNA_GEAR	普通煉獄式	ゲヘナギア	Gehenna Gear	65000	载重 96｜DEF 280｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_GEHENNA_RISING	加強煉獄式	ゲヘナストロンガー	Strong Gehenna	75000	载重 115.2｜DEF 200｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_GEHENNA_MAXIMUM	極致煉獄式	ゲヘナマクシマム	Maximum Gehenna	100000	载重 138.2｜DEF 100｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_TOTAL_ENGINE	整合式引擎	トータルエンジン	Total Engine	50000	载重 97｜DEF 220｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TOTAL_ENGINE_II	整合式引擎Ⅱ	トータルエンジンⅡ	Total Engine II	120000	载重 116.4｜DEF 220｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TOTAL_ENGINE_III	整合式引擎Ⅲ	トータルエンジンⅢ	Total Engine III	250000	载重 139.7｜DEF 220｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TOTAL_ENGINE_IV	整合式引擎Ⅳ	トータルエンジンⅣ	Total Engine IV	500000	载重 167.6｜DEF 220｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_TOTAL_ENGINE_V	整合式引擎Ⅴ	トータルエンジンⅤ	Total Engine V	800000	载重 201.1｜DEF 220｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_IDIOT_ENGINE	信天翁式引擎	アホエンジン	Moron Engine	20000	载重 114｜DEF 240｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_DUMB_IDIOT_ENGINE	強力信天翁式引擎	強力アホエンジン	Dumbass Engine	40000	载重 136.8｜DEF 240｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_STUPID_IDIOT_ENGINE	最強信天翁式引擎	最強アホエンジン	Idiot Engine	80000	载重 164.2｜DEF 240｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ULT_IDIOT_ENGINE	超絕信天翁式引擎	超絶アホエンジン	Imbecile Engine	160000	载重 197｜DEF 240｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_VENUS_JET	噴射金星式	ビーナスジェット	Venus Jet	400000	载重 78｜DEF 95｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_VENUS_JET_W	噴射金星式Ｗ	ビーナスジェットＷ	Venus Jet W	550000	载重 92｜DEF 95｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_VENUS_JET_S	噴射金星式Ｓ	ビーナスジェットＳ	Venus Jet S	750000	载重 108｜DEF 95｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_V48_KONG	Ｖ４８金剛式	Ｖ４８コング	V48 Kong	298000	载重 99｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_V66_KONG	Ｖ６６金剛式	Ｖ６６コング	V66 Kong	324000	载重 111｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_V100_KONG	Ｖ１００金剛式	Ｖ１００コング	V100 Kong	423000	载重 122｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_PHARAOHDYNE	掃蕩機達因	ザッパーダイン	Pharaohdyne	800000	载重 147｜DEF 220｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_DAEDALANCE	代達洛斯式	ダイダロッド	Daedarod	20000	载重 87｜DEF 120｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DAEDALANCE_II	代達洛斯式Ⅱ	ダイダロッドⅡ	Daedarod II	55000	载重 102｜DEF 120｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_DAEDALANCE_III	代達洛斯式Ⅲ	ダイダロッドⅢ	Daedarod III	100000	载重 125｜DEF 120｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_T-WREX	Ｔ－暴龍	Ｔ－レックス	T-Wrecks	2000	载重 66｜DEF 100｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_MOD_T-WREX	Ｔ－暴龍改	Ｔ－レックス改	Modded T-Wrecks	112000	载重 79.2｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ULT_T-WREX	Ｔ－暴龍極	Ｔ－レックス極	Ultra T-Wrecks	812000	载重 95｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_TAURUS_TURBINE_V	塔洛斯渦輪機V	タウロスタービンV	Taurus Turbine V	125000	载重 115｜DEF 100｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_SAURUS_ENGINE	恐龍引擎	サウルスエンジン	Saurus Engine	20000	载重 80｜DEF 200｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_SUPERSAURUS	超級恐龍	スーパーサウルス	Super Saurus	40000	载重 96｜DEF 200｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ULTRASAURUS	終極恐龍	ウルトラサウルス	Ultra Saurus	60000	载重 115.2｜DEF 200｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_ULTIMASAURUS	究極恐龍	アルテマサウルス	Ultima Saurus	100000	载重 138.2｜DEF 200｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_METEO_DRIVE	流星衝擊	メテオドライブ	Meteor Drive	90000	载重 128｜DEF 100｜ノーマル	アイテムの説明を入力してください	ノーマル
+4	ENGINE_GOD_FRIEND	神級後援式	ゴッドフレンド	God Friend	180810	载重 88｜DEF 75｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_UNPARALLELED_DRIVE	無雙衝擊	無双ドライブ	Peerless Drive	110000	载重 188｜DEF 100｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_THUNDER_DRIVE	閃電衝擊	サンダードライブ	Thunder Drive	250000	载重 123｜DEF 50｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_MOD_THUNDER_DRIVE	閃電衝擊改	サンダードライブ改	Modded Thunder Drive	500000	载重 126.3｜DEF 50｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_THUNDER_DRIVE_Z	閃電衝擊Ｚ	サンダードライブＺ	Thunder Drive Z	800000	载重 129.6｜DEF 50｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_FLAME_GOD	炎神	炎神	Flame God	8888	载重 88.9｜DEF 88｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_POWERED_JAWS	動力鉗	パワードジョーズ	Powered Jaws	39000	载重 100｜DEF 100｜ツイン	アイテムの説明を入力してください	ツイン
+4	ENGINE_BIG_BAND	大爆炸	ビッグバン	Big Bang	980000	载重 122｜DEF 120｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_INFINITY	無限	インフィニティ	Infinity	1400000	载重 154｜DEF 120｜無双	アイテムの説明を入力してください	無双
+4	ENGINE_OLD_FRIEND	舊型後援式	オールドフレンド	Old Friend	89800	载重 33｜DEF 50｜アシスト	アイテムの説明を入力してください	アシスト
+4	ENGINE_OLD_FRIEND_R	舊型後援式R	オールドフレンドR	Old Friend	12800	载重 33｜DEF 50｜アシスト	アイテムの説明を入力してください	アシスト
+5	VCID_DOUBLE_RUSH	雙重猛攻	ダブルラッシュ	Double Rush	30000	时机 ACTIVE_ALWAYS｜RASH	插入底盤插槽， 賦予特性的微型晶片。 同時發射孔１、孔２的兵器。	ACTIVE_ALWAYS
+5	VCID_TRIPLE_RUSH	三重猛攻	トリプルラッシュ	Triple Rush	100000	时机 ACTIVE_ALWAYS｜RASH	賦予特性的微型晶片。 可同時發射裝備於 孔１、孔２、孔３的兵器。	ACTIVE_ALWAYS
+5	VCID_QUAD_RUSH	四倍猛攻	クアッドラッシュ	Quad Rush	260000	时机 ACTIVE_ALWAYS｜RASH	賦予特性的微型晶片。 可同時發射裝備於 孔１～４的兵器。	ACTIVE_ALWAYS
+5	VCID_GRAND_RUSH	大型猛攻	グランドラッシュ	Grand Rush	480000	时机 ACTIVE_ALWAYS｜RASH	賦予特性的微型晶片。 可同時發射裝備於 孔１～５的所有兵器。	ACTIVE_ALWAYS
+5	VCID_CANNON_RUSH	大砲猛攻	キャノンラッシュ	Cannon Rush	280000	时机 ACTIVE_ALWAYS｜CANNON_RASH	賦予特性的微型晶片。 可同時發射所有 大砲類的兵器。	ACTIVE_ALWAYS
+5	VCID_VULCAN_RUSH	機槍猛攻	マシンガンラッシュ	Machine Gun Rush	5800	时机 ACTIVE_ALWAYS｜VULCAN_RASH	賦予特性的微型晶片。 可同時發射所有 機槍類的兵器。	ACTIVE_ALWAYS
+5	VCID_SE_RUSH	Ｓ－Ｅ猛攻	Ｓ－Ｅラッシュ	SE-R Rush	450000	时机 ACTIVE_ALWAYS｜SE_RASH	賦予特性的微型晶片。 可同時發射所有 Ｓ－Ｅ類的兵器。	ACTIVE_ALWAYS
+5	VCID_COMBO__1_2	連擊神話	連撃神話	Combo Myth	50000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	插入底盤的特性插槽後， 便能以孔１的兵器 連續攻擊２次。	ACTIVE_ALWAYS
+5	VCID_COMBO__1_3	三連擊神話	三連撃神話	Triple Myth	125000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	賦予特性的微型晶片。 可用裝備於孔１的兵器 連續攻擊３次。	ACTIVE_ALWAYS
+5	VCID_COMBO__1_5	虎穴五連擊	虎穴五連撃	Deadly Myth	144000	时机 ACTIVE_ALWAYS｜HASON_RENZOKU	以孔１的兵器連續攻擊５次！ 兵器有可能會過熱受損。	ACTIVE_ALWAYS
+5	VCID_COMBO__2_2	連擊神話Ｗ２	連撃神話Ｗ２	Combo Myth W2	50000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	插入底盤的特性插槽後， 便能以孔２的兵器 連續攻擊２次。	ACTIVE_ALWAYS
+5	VCID_COMBO__2_3	三連擊神話Ｗ２	三連撃神話Ｗ２	Triple Myth W2	125000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	賦予特性的微型晶片。 可用裝備於孔２的兵器 連續攻擊３次。	ACTIVE_ALWAYS
+5	VCID_COMBO__2_5	虎穴五連擊Ｗ２	虎穴五連撃Ｗ２	Deadly Myth W2	144000	时机 ACTIVE_ALWAYS｜HASON_RENZOKU	以孔２的兵器連續攻擊５次！ 兵器有可能會過熱受損。	ACTIVE_ALWAYS
+5	VCID_COMBO__3_2	連擊神話Ｗ３	連撃神話Ｗ３	Combo Myth W3	50000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	插入底盤的特性插槽後， 便能以孔３的兵器 連續攻擊２次。	ACTIVE_ALWAYS
+5	VCID_COMBO__3_3	三連擊神話Ｗ３	三連撃神話Ｗ３	Triple Myth W3	125000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	賦予特性的微型晶片。 可用裝備於孔３的兵器 連續攻擊３次。	ACTIVE_ALWAYS
+5	VCID_COMBO__3_5	虎穴五連擊Ｗ３	虎穴五連撃Ｗ３	Deadly Myth W3	144000	时机 ACTIVE_ALWAYS｜HASON_RENZOKU	以孔３的兵器連續攻擊５次！ 兵器有可能會過熱受損。	ACTIVE_ALWAYS
+5	VCID_COMBO__4_2	連擊神話Ｗ４	連撃神話Ｗ４	Combo Myth W4	50000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	插入底盤的特性插槽後， 便能以孔４的兵器 連續攻擊２次。	ACTIVE_ALWAYS
+5	VCID_COMBO__4_3	三連擊神話Ｗ４	三連撃神話Ｗ４	Triple Myth W4	125000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	賦予特性的微型晶片。 可用裝備於孔４的兵器 連續攻擊３次。	ACTIVE_ALWAYS
+5	VCID_COMBO__4_5	虎穴五連擊Ｗ４	虎穴五連撃Ｗ４	Deadly Myth W4	144000	时机 ACTIVE_ALWAYS｜HASON_RENZOKU	以孔４的兵器連續攻擊５次！ 兵器有可能會過熱受損。	ACTIVE_ALWAYS
+5	VCID_COMBO__5_2	連擊神話Ｗ５	連撃神話Ｗ５	Combo Myth W5	50000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	插入底盤的特性插槽後， 便能以孔５的兵器 連續攻擊２次。	ACTIVE_ALWAYS
+5	VCID_COMBO__5_3	三連擊神話Ｗ５	三連撃神話Ｗ５	Triple Myth W5	125000	时机 ACTIVE_ALWAYS｜RENZOKU_HASSYA	賦予特性的微型晶片。 可用裝備於孔５的兵器 連續攻擊３次。	ACTIVE_ALWAYS
+5	VCID_COMBO__5_5	虎穴五連擊Ｗ５	虎穴五連撃Ｗ５	Deadly Myth W5	144000	时机 ACTIVE_ALWAYS｜HASON_RENZOKU	以孔５的兵器連續攻擊５次！ 兵器有可能會過熱受損。	ACTIVE_ALWAYS
+5	VCID_LION_AFFINITY__1	虎穴會心擊	虎穴会心撃	Deadly Offset	55000	时机 ACTIVE_ALWAYS｜KOKETU	以兵器損傷風險作為代價， 使孔１兵器的會心出現機率 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_LION_AFFINITY__2	虎穴會心擊Ｗ２	虎穴会心撃Ｗ２	Deadly Offset W2	55000	时机 ACTIVE_ALWAYS｜KOKETU	以兵器損傷風險作為代價， 使孔２兵器的會心出現機率 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_LION_AFFINITY__3	虎穴會心擊Ｗ３	虎穴会心撃Ｗ３	Deadly Offset W3	55000	时机 ACTIVE_ALWAYS｜KOKETU	以兵器損傷風險作為代價， 使孔３兵器的會心出現機率 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_LION_AFFINITY__4	虎穴會心擊Ｗ４	虎穴会心撃Ｗ４	Deadly Offset W4	55000	时机 ACTIVE_ALWAYS｜KOKETU	以兵器損傷風險作為代價， 使孔４兵器的會心出現機率 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_LION_AFFINITY__5	虎穴會心擊Ｗ５	虎穴会心撃Ｗ５	Deadly Offset W5	55000	时机 ACTIVE_ALWAYS｜KOKETU	以兵器損傷風險作為代價， 使孔５兵器的會心出現機率 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_OVER_BLAST__1	過度爆炸	オーバーブラスト	Overblast	78000	时机 ACTIVE_ALWAYS｜OVER_BLAST	以兵器損傷風險作為代價， 使孔１兵器的攻擊力 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_OVER_BLAST__2	過度爆炸Ｗ２	オーバーブラストＷ２	Overblast W2	78000	时机 ACTIVE_ALWAYS｜OVER_BLAST	以兵器損傷風險作為代價， 使孔２兵器的攻擊力 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_OVER_BLAST__3	過度爆炸Ｗ３	オーバーブラストＷ３	Overblast W3	78000	时机 ACTIVE_ALWAYS｜OVER_BLAST	以兵器損傷風險作為代價， 使孔３兵器的攻擊力 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_OVER_BLAST__4	過度爆炸Ｗ４	オーバーブラストＷ４	Overblast W4	78000	时机 ACTIVE_ALWAYS｜OVER_BLAST	以兵器損傷風險作為代價， 使孔４兵器的攻擊力 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_OVER_BLAST__5	過度爆炸Ｗ５	オーバーブラストＷ５	Overblast W5	78000	时机 ACTIVE_ALWAYS｜OVER_BLAST	以兵器損傷風險作為代價， 使孔５兵器的攻擊力 大幅上升的特性晶片。	ACTIVE_ALWAYS
+5	VCID_DOUBLE_HEADER__1	加倍攻擊	ダブルヘッダー	Double Header	29800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔１兵器的 發射次數有30%的機率＋１。	PASSIVE
+5	VCID_DOUBLE_HEADER__2	加倍攻擊Ｗ２	ダブルヘッダーＷ２	Double Header W2	29800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔２兵器的 發射次數有30%的機率＋１。	PASSIVE
+5	VCID_DOUBLE_HEADER__3	加倍攻擊Ｗ３	ダブルヘッダーＷ３	Double Header W3	29800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔３兵器的 發射次數有30%的機率＋１。	PASSIVE
+5	VCID_DOUBLE_HEADER__4	加倍攻擊Ｗ４	ダブルヘッダーＷ４	Double Header W4	29800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔４兵器的 發射次數有30%的機率＋１。	PASSIVE
+5	VCID_DOUBLE_HEADER__5	加倍攻擊Ｗ５	ダブルヘッダーＷ５	Double Header W5	29800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔５兵器的 發射次數有30%的機率＋１。	PASSIVE
+5	VCID_TRIPLE_HEADER__1	三倍攻擊	トリプルヘッダー	Triple Header	39800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔１兵器的 發射次數有20%的機率＋２。	PASSIVE
+5	VCID_TRIPLE_HEADER__2	三倍攻擊Ｗ２	トリプルヘッダーＷ２	Triple Header W2	39800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔２兵器的 發射次數有20%的機率＋２。	PASSIVE
+5	VCID_TRIPLE_HEADER__3	三倍攻擊Ｗ３	トリプルヘッダーＷ３	Triple Header W3	39800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔３兵器的 發射次數有20%的機率＋２。	PASSIVE
+5	VCID_TRIPLE_HEADER__4	三倍攻擊Ｗ４	トリプルヘッダーＷ４	Triple Header W4	39800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔４兵器的 發射次數有20%的機率＋２。	PASSIVE
+5	VCID_TRIPLE_HEADER__5	三倍攻擊Ｗ５	トリプルヘッダーＷ５	Triple Header W5	39800	时机 PASSIVE｜HEADER	賦予特性的微型晶片。 裝備於孔５兵器的 發射次數有20%的機率＋２。	PASSIVE
+5	VCID_AFFINITY_HIT__1	會心一發	会心の一発	Affinity Shot	27000	时机 PASSIVE｜KAISIN	使裝備於孔１兵器的 會心一發的出現機率 上升。	PASSIVE
+5	VCID_AFFINITY_HIT__2	會心一發Ｗ２	会心の一発Ｗ２	Affinity Shot W2	27000	时机 PASSIVE｜KAISIN	使裝備於孔２兵器的 會心一發的出現機率 上升。	PASSIVE
+5	VCID_AFFINITY_HIT__3	會心一發Ｗ３	会心の一発Ｗ３	Affinity Shot W3	27000	时机 PASSIVE｜KAISIN	使裝備於孔３兵器的 會心一發的出現機率 上升。	PASSIVE
+5	VCID_AFFINITY_HIT__4	會心一發Ｗ４	会心の一発Ｗ４	Affinity Shot W4	27000	时机 PASSIVE｜KAISIN	使裝備於孔４兵器的 會心一發的出現機率 上升。	PASSIVE
+5	VCID_AFFINITY_HIT__5	會心一發Ｗ５	会心の一発Ｗ５	Affinity Shot W5	27000	时机 PASSIVE｜KAISIN	使裝備於孔５兵器的 會心一發的出現機率 上升。	PASSIVE
+5	VCID_RAPID_AFFINITY__1	會心連發	会心続発	Rapid Strike	55000	时机 PASSIVE｜KAISIN	使裝備於孔１兵器的 會心一發的出現機率 大幅上升。	PASSIVE
+5	VCID_RAPID_AFFINITY__2	會心連發Ｗ２	会心続発Ｗ２	Rapid Strike W2	55000	时机 PASSIVE｜KAISIN	使裝備於孔２兵器的 會心一發的出現機率 大幅上升。	PASSIVE
+5	VCID_RAPID_AFFINITY__3	會心連發Ｗ３	会心続発Ｗ３	Rapid Strike W3	55000	时机 PASSIVE｜KAISIN	使裝備於孔３兵器的 會心一發的出現機率 大幅上升。	PASSIVE
+5	VCID_RAPID_AFFINITY__4	會心連發Ｗ４	会心続発Ｗ４	Rapid Strike W4	55000	时机 PASSIVE｜KAISIN	使裝備於孔４兵器的 會心一發的出現機率 大幅上升。	PASSIVE
+5	VCID_RAPID_AFFINITY__5	會心連發Ｗ５	会心続発Ｗ５	Rapid Strike W5	55000	时机 PASSIVE｜KAISIN	使裝備於孔５兵器的 會心一發的出現機率 大幅上升。	PASSIVE
+5	VCID_W_ENGINE	Ｗ引擎	Ｗエンジン	W-Engine	980000	时机 PASSIVE｜W_ENGINE	改造戰車規格為Ｗ引擎， 變得能夠同時裝備２個引擎。 但會消耗３個特性插槽。	PASSIVE
+5	VCID_ENGINE_ASSIST	引擎輔助	エンジン補助	Engine Assist	128000	时机 PASSIVE｜ENGINE_HOJYO	提升引擎性能， 增加最大載重量的特性晶片。 但會消耗３個特性插槽。	PASSIVE
+5	VCID_INT_ASSIST	迎擊輔助	迎撃補助	Interception Assist	88000	时机 PASSIVE｜GEIGEKI	賦予特性的微型晶片。 提升迎擊兵器的 迎擊性能。	PASSIVE
+5	VCID_CANNON_SUPPORT	大砲輔助	キャノンサポート	Cannon Support	33000	时机 PASSIVE｜CANNON_SUPPORT	插入底盤的特性插槽後， 增加大砲類的 兵器威力。	PASSIVE
+5	VCID_VULCAN_SUPPORT	機槍輔助	マシンガンサポート	Machine Gun Support	7800	时机 PASSIVE｜VULCAN_SUPPORT	插入底盤的特性插槽後， 大幅增加機槍類的 兵器威力。	PASSIVE
+5	VCID_SE_SUPPORT	Ｓ－Ｅ輔助	Ｓ－Ｅサポート	S-E Support	48000	时机 PASSIVE｜SE_SUPPORT	插入底盤的特性插槽後， 增加Ｓ－Ｅ類的 兵器威力。	PASSIVE
+5	VCID_BEAM_BARRIER	反光束防護罩	対ビームバリア	Beam Barrier	3800	时机 PASSIVE｜BEAM_BARRIER	插入底盤插槽， 賦予特性的微型晶片。 底盤的光束防禦上升。	PASSIVE
+5	VCID_HEAT_BARRIER	耐熱防護罩	耐熱バリア	Heat Barrier	3800	时机 PASSIVE｜NETU_BARRIER	插入底盤插槽， 賦予特性的微型晶片。 底盤的熱防禦上升。	PASSIVE
+5	VCID_FROST_BARRIER	耐冰防護罩	耐冷バリア	Frost Barrier	3800	时机 PASSIVE｜REIKI_BARRIER	插入底盤插槽， 賦予特性的微型晶片。 底盤的冰霜防禦上升。	PASSIVE
+5	VCID_SHOCK_BARRIER	耐電防護罩	耐電バリア	Shock Barrier	3800	时机 PASSIVE｜DENKI_BARRIER	插入底盤插槽， 賦予特性的微型晶片。 底盤的電擊防禦上升。	PASSIVE
+5	VCID_SOUND_BARRIER	消音防護罩	防音バリア	Sound Barrier	3800	时机 PASSIVE｜OTO_BARRIER	插入底盤插槽， 賦予特性的微型晶片。 底盤的音波防禦上升。	PASSIVE
+5	VCID_ANTIAIRCRAFT__1	對空能力	対空能力	Anti-Air	55000	时机 PASSIVE｜ANTIAIRCRAFT	賦予裝備於孔１的兵器 對空性能。	PASSIVE
+5	VCID_ANTIAIRCRAFT__2	對空能力Ｗ２	対空能力Ｗ２	Anti-Air W2	55000	时机 PASSIVE｜ANTIAIRCRAFT	賦予裝備於孔２的兵器 對空性能。	PASSIVE
+5	VCID_ANTIAIRCRAFT__3	對空能力Ｗ３	対空能力Ｗ３	Anti-Air W3	55000	时机 PASSIVE｜ANTIAIRCRAFT	賦予裝備於孔３的兵器 對空性能。	PASSIVE
+5	VCID_ANTIAIRCRAFT__4	對空能力Ｗ４	対空能力Ｗ４	Anti-Air W4	55000	时机 PASSIVE｜ANTIAIRCRAFT	賦予裝備於孔４的兵器 對空性能。	PASSIVE
+5	VCID_ANTIAIRCRAFT__5	對空能力Ｗ５	対空能力Ｗ５	Anti-Air W5	55000	时机 PASSIVE｜ANTIAIRCRAFT	賦予裝備於孔５的兵器 對空性能。	PASSIVE

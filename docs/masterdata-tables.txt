@@ -1,0 +1,63 @@
+# MasterData 数据表清单
+
+来源：`METAL MAX Xeno Reborn_Data\StreamingAssets\aa\Windows\catalog.json` 中的 Addressables 地址，
+与 `Mm24f.Master.MasterManager` 的属性一一对应。表本身是 ScriptableObject，装在 Addressables bundle 里。
+
+```
+类别        表名                              内容 / 可改的东西
+----------- --------------------------------- ------------------------------------------------
+物品        MasterData/MmItemHumanWeapon       人物武器：攻击力、属性、射程、消耗
+            MasterData/MmItemHumanProtector    人物防具：防御、抗性
+            MasterData/MmItemHumanOther        人物其他道具：回复、消耗品效果
+            MasterData/MmItemVehicleWeapon     车载武器：伤害、弹药、射速、攻击范围
+            MasterData/MmItemVehicleEngine     引擎：出力、载重、油耗
+            MasterData/MmItemVehicleTraitChip  特性芯片：词条与数值
+            MasterData/MmItemSupplier          收购/供货商：买卖价、库存
+载具        MasterData/MmChassis               车体：耐久、载重、槽位
+            MasterData/MmChassisMount          车体挂载点定义
+            MasterData/MmColorPalette          涂装色板
+战斗        MasterData/MmEnemy                 敌人：HP、攻防、经验、掉落
+            MasterData/MmEnemyAct              敌人行动脚本
+            MasterData/MmSkill                 技能：效果、倍率、消耗
+            MasterData/MmSkillTree             技能树：节点、前置、等级
+            MasterData/MmBuff                  Buff / Debuff 定义
+            MasterData/MmActSpecial            特殊行动
+            MasterData/MmBulletDamageBySpecies 弹药对种族伤害倍率
+            MasterData/MmBulletAccuracyByDefenceType 弹药对防御类型命中倍率
+            MasterData/MmEffect                战斗特效绑定（另见 MmBattleEffect）
+角色        MasterData/MmCharacter             角色：成长、初始属性
+            MasterData/MmCharaModel            角色模型映射
+            MasterData/MmHumanAnimation        动作表
+成长        MasterData/MmLevel                 等级曲线、经验需求
+            MasterData/MmJob                   职业定义
+经济与流程  MasterData/MmShop                  商店：售卖清单、价格系数
+            MasterData/MmWeaponRecipe          武器改造配方
+            MasterData/MmWanted                赏金首：目标、奖励
+            MasterData/MmTrophy                成就
+            MasterData/MmAlcohol               酒类道具
+地图        MasterData/MmMap                   地图定义
+            MasterData/MmMapObj                地图物件
+            MasterData/MmMapObjType            物件类型
+            MasterData/MmMapPath               路径
+            MasterData/MmMapPathPoint          路径点
+            MasterData/MmMonsterSpawner        刷怪点：怪物、数量、条件
+            MasterData/MmTravelPoint           传送点
+            MasterData/MmWorldMap              世界地图标记（见 MasterManager.get_WorldMap）
+任务与文本  MasterData/MmQuestGuide            任务引导
+            MasterData/MmMessageText           全部 UI 与对话文本（按 msgid 索引，含 4 语言列）
+            MasterData/MmRecord                图鉴/记录
+            MasterData/MmFlag                  剧情 flag 定义
+系统        MasterData/MmSystemConst           系统常量（单一）
+            MasterData/MmSystemConstList       系统常量列表
+```
+
+## 使用方式
+
+- 运行时访问：`MasterManager` 的 `get_MessageTexts()`、`get_Enemies()`、`get_Shops()` 等属性直接返回已加载的表对象
+- 热重载：`MasterManager.Reload()` / `LoadAll()` / `OnSetInstance()`
+- 离线编辑：改 bundle 内的 ScriptableObject，再回包；`MasterManager.EXPORT_DIR` / `RESOURCES_DIR` 字段提示存在导出路径机制，待验证
+
+## 注意
+
+`MmMessageText` 里 `CHN` 列对应的是繁体中文（游戏语言枚举只有 `JPN / ENG / CHN / KOR`）。
+本项目不做简体补丁，此表只用于必要修正。

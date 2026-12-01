@@ -1,0 +1,475 @@
+using System.Collections.Generic;
+using Mm24f.Battle;
+using Mm24f.Character;
+using Mm24f.Core;
+using UnityEngine;
+
+namespace MMXR.PartyVehicle
+{
+    /// <summary>
+    /// 准星指着的那只敌人头顶一张小信息卡：名字 + 血条 + 五项属性耐性 + 距离档 + 敌对状态。
+    /// 数据口径跟游戏自己的敌人信息面板（ActionMenuInfomation）一致：
+    ///   耐性取 FireResistance/LightningResistance/SonicResistance/ColdResistance/BeamResistance，
+    ///   条长 = clamp(-耐性 / PARAMETER_MAX_RESISTANCE, 0, 1)（越弱条越长），
+    ///   < ATTRIBUTE_EFFECTIVE_ENEMY_RED 标红，< ATTRIBUTE_EFFECTIVE_ENEMY_BLUE 标蓝；
+    ///   Range 按玩家到敌人的距离分 Near(&lt;11m) / Medium(&lt;51m) / Distant；
+    ///   Condition = 战斗中或警戒等级>0 为 Hostile，否则 Non-hostile。
+    /// 只有被准星指着时才出现，移开 1.5 s 淡出，不做常驻 HUD。
+    /// </summary>
+    internal static class EnemyHpBar
+    {
+        private static EnemyBrain[] _cache = new EnemyBrain[0];
+        private static float _nextScan;
+        private static EnemyBrain _target;
+        private static float _showUntil;
+        private static Texture2D _white;
+        private static GUIStyle _label;
+        private static GUIStyle _name;
+        private static GUIStyle _hpText;
+        private static GUIStyle _row;
+        private static Font _font;
+        private static GUIStyle _foot;
+        private static readonly Dictionary<int, float> _topCache = new Dictionary<int, float>();
+        private static readonly Dictionary<int, float> _topStamp = new Dictionary<int, float>();
+
+        private static readonly List<int> _pruneScratch = new List<int>();
+
+        private static void PruneTop()
+        {
+            _pruneScratch.Clear();
+            float now = Time.unscaledTime;
+            foreach (KeyValuePair<int, float> kv in _topStamp)
+            {
+                if (now - kv.Value > 30f)
+                {
+                    _pruneScratch.Add(kv.Key);
+                }
+            }
+            for (int i = 0; i < _pruneScratch.Count; i++)
+            {
+                _topStamp.Remove(_pruneScratch[i]);
+                _topCache.Remove(_pruneScratch[i]);
+            }
+            _pruneScratch.Clear();
+        }
+
+        private const float CardW = 184f;
+        private const float BarH = 5f;
+        private const float RowH = 12f;
+
+        internal static bool Enabled = true;
+
+        internal static void Tick()
+        {
+            if (!Enabled || PatchUpdateFollowState.EnemyHpBar < 0.5f)
+            {
+                _target = null;
+                return;
+            }
+            if (Time.unscaledTime >= _nextScan)
+            {
+                _nextScan = Time.unscaledTime + 1f;
+                _cache = Object.FindObjectsOfType<EnemyBrain>();
+            }
+            Camera cam = Cam();
+            if (cam == null)
+            {
+                _target = null;
+                return;
+            }
+            float best = PatchUpdateFollowState.EnemyHpBarAimDeg;
+            EnemyBrain found = null;
+            Vector3 camPos = cam.transform.position;
+            Vector3 camFwd = cam.transform.forward;
+            float maxDist = PatchUpdateFollowState.EnemyHpBarRange;
+            for (int i = 0; i < _cache.Length; i++)
+            {
+                EnemyBrain b = _cache[i];
+                if (b == null || !b.isActiveAndEnabled)
+                {
+                    continue;
+                }
+                EnemyEntity e = b.GetEntity();
+                if (e == null || e.Hp <= 0)
+                {
+                    continue;
+                }
+                Vector3 p = b.transform.position;
+                if (Vector3.Distance(camPos, p) > maxDist)
+                {
+                    continue;
+                }
+                float ang = Vector3.Angle(camFwd, (p - camPos).normalized);
+                if (ang > best)
+                {
+                    continue;
+                }
+                best = ang;
+                found = b;
+            }
+            _target = found;
+            if (found != null)
+            {
+                _showUntil = Time.unscaledTime + 1.5f;
+            }
+        }
+
+        internal static void Draw()
+        {
+            if (_target == null || Time.unscaledTime > _showUntil)
+            {
+                return;
+            }
+            EnemyBrain b = _target;
+            if (b == null || !b.isActiveAndEnabled)
+            {
+                _target = null;
+                return;
+            }
+            EnemyEntity e = b.GetEntity();
+            if (e == null || e.Hp <= 0)
+            {
+                _target = null;
+                return;
+            }
+            Camera cam = Cam();
+            if (cam == null)
+            {
+                return;
+            }
+            float alpha = Mathf.Clamp01((_showUntil - Time.unscaledTime) / 0.3f);
+            if (alpha <= 0f)
+            {
+                return;
+            }
+            Vector3 anchor = new Vector3(b.transform.position.x, TopY(b) + 0.9f, b.transform.position.z);
+            Vector3 sp = cam.WorldToScreenPoint(anchor);
+            if (sp.z <= 0f)
+            {
+                return;
+            }
+            float cx = sp.x;
+            float bottom = Screen.height - sp.y;
+
+            float nameH = 15f;
+            float hpLineH = BarH + 15f;
+            float resistH = 5f * RowH;
+            float footH = 13f;
+            float cardH = nameH + hpLineH + resistH + footH + 6f;
+            float left = cx - CardW * 0.5f;
+            float top = bottom - cardH;
+
+            Texture2D tex = Tex();
+            GUI.depth = 1;
+            Color old = GUI.color;
+
+            // 背板：淡黑圆角感靠两层矩形做出来，不加边框线，避免抢视线
+            GUI.color = new Color(0f, 0f, 0f, 0.42f * alpha);
+            GUI.DrawTexture(new Rect(left - 4f, top - 3f, CardW + 8f, cardH + 6f), tex);
+            GUI.color = new Color(0f, 0f, 0f, 0.30f * alpha);
+            GUI.DrawTexture(new Rect(left - 2f, top - 1f, CardW + 4f, cardH + 2f), tex);
+
+            // 名字
+            GUI.color = new Color(0.94f, 0.95f, 0.97f, alpha);
+            GUI.Label(new Rect(left, top, CardW, nameH), e.MasterData.Name, NameStyle());
+
+            float y = top + nameH;
+
+            // 血条
+            float pct = Mathf.Clamp01((float)e.Hp / Mathf.Max(1, e.HpMax));
+            GUI.color = new Color(0f, 0f, 0f, 0.7f * alpha);
+            GUI.DrawTexture(new Rect(left, y, CardW, BarH), tex);
+            GUI.color = new Color(0.92f, 0.93f, 0.95f, 0.92f * alpha);
+            GUI.DrawTexture(new Rect(left, y, CardW * pct, BarH), tex);
+            GUI.color = new Color(0.92f, 0.93f, 0.95f, 0.9f * alpha);
+            // 数字不再压在白色填充条上，改到条下面一行，避免白底白字
+            GUI.Label(new Rect(left + 1f, y + BarH + 1f, CardW - 2f, 12f), e.Hp + " / " + e.HpMax, HpTextStyle());
+            y += hpLineH + 3f;
+
+            // 五项耐性：条越长为越弱
+            int maxRes = Const.GetInt("PARAMETER_MAX_RESISTANCE");
+            int redAt = Const.GetInt("ATTRIBUTE_EFFECTIVE_ENEMY_RED");
+            int blueAt = Const.GetInt("ATTRIBUTE_EFFECTIVE_ENEMY_BLUE");
+            ResistRow(tex, left, ref y, 0, e.FireResistance, maxRes, redAt, blueAt, alpha);
+            ResistRow(tex, left, ref y, 1, e.LightningResistance, maxRes, redAt, blueAt, alpha);
+            ResistRow(tex, left, ref y, 2, e.SonicResistance, maxRes, redAt, blueAt, alpha);
+            ResistRow(tex, left, ref y, 3, e.ColdResistance, maxRes, redAt, blueAt, alpha);
+            ResistRow(tex, left, ref y, 4, e.BeamResistance, maxRes, redAt, blueAt, alpha);
+
+            // 原版这两栏的标题（Range / Condition）不画，只留带色的值 + 直线距离
+            float dist = Vector3.Distance(PlayerPos(b), b.transform.position);
+            string range = RangeText(dist);
+            string cond = ConditionText(b);
+            GUIStyle fs = FootStyle();
+            float fx = left;
+            GUI.color = new Color(255f / 255f, 190f / 255f, 0f, alpha);      // 琥珀色：Near/Medium/Distant
+            GUI.Label(new Rect(fx, y + 1f, CardW, 12f), range, fs);
+            fx += fs.CalcSize(new GUIContent(range)).x + 10f;
+            string distText = Mathf.RoundToInt(dist) + " m";
+            GUI.color = new Color(0.80f, 0.81f, 0.85f, 0.95f * alpha);
+            GUI.Label(new Rect(fx, y + 1f, CardW, 12f), distText, fs);
+            fx += fs.CalcSize(new GUIContent(distText)).x + 10f;
+            GUI.color = new Color(255f / 255f, 76f / 255f, 74f / 255f, alpha);  // 原版面板的红：Hostile / Non-hostile
+            GUI.Label(new Rect(fx, y + 1f, CardW, 12f), cond, fs);
+
+            GUI.color = old;
+        }
+
+        private static void ResistRow(Texture2D tex, float left, ref float y, int icon, int value, int max, int redAt, int blueAt, float alpha)
+        {
+            float pctRes = Mathf.Clamp01((float)(-value) / Mathf.Max(1, max));
+            Color ink;
+            Texture2D glyph = AttributeIcons.Get(icon);
+            if (value < redAt)
+            {
+                // 原版 UiUtils.ColorType.RED：255,141,141
+                ink = new Color(1f, 141f / 255f, 141f / 255f, alpha);
+            }
+            else if (value < blueAt)
+            {
+                // 原版 UiUtils.ColorType.BLUE：124,242,255
+                ink = new Color(124f / 255f, 242f / 255f, 1f, alpha);
+            }
+            else
+            {
+                ink = new Color(1f, 1f, 1f, alpha);
+            }
+            float iconSize = 11f;
+            GUI.color = ink;
+            GUI.DrawTexture(new Rect(left, y - 1f, iconSize, iconSize), glyph, ScaleMode.ScaleToFit);
+            float nx = left + iconSize + 4f;
+            GUI.Label(new Rect(nx, y - 1f, 44f, RowH + 2f), NameOf(icon), RowStyle());
+            float bx = nx + 44f;
+            float bw = CardW - (bx - left) - 24f;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f * alpha);
+            GUI.DrawTexture(new Rect(bx, y + 2f, bw, 4f), tex);
+            GUI.color = ink;
+            GUI.DrawTexture(new Rect(bx, y + 2f, bw * pctRes, 4f), tex);
+            GUI.Label(new Rect(bx + bw + 4f, y - 1f, 22f, RowH + 2f), value.ToString(), BarStyle());
+            y += RowH;
+        }
+
+        private static readonly string[] ResistMsgIds = { "ui_000_00_0030", "ui_000_00_0031", "ui_000_00_0032", "ui_000_00_0033", "ui_000_00_0034" };
+        private static readonly string[] ResistFallback = { "Flame", "Electric", "Sonic", "Cold", "Beam" };
+
+        /// <summary>取游戏本地化文案，读不到就退回英文，跟着游戏语言切换。</summary>
+        private static string Msg(string id, string fallback)
+        {
+            try
+            {
+                string s = TextUtils.GetMessage(id);
+                return string.IsNullOrEmpty(s) ? fallback : s;
+            }
+            catch (System.Exception)
+            {
+                return fallback;
+            }
+        }
+
+        private static string NameOf(int icon)
+        {
+            int i = Mathf.Clamp(icon, 0, ResistFallback.Length - 1);
+            return Msg(ResistMsgIds[i], ResistFallback[i]);
+        }
+
+        /// <summary>
+        /// IMGUI 默认字体没有中日韩字形，切到中日韩语言时名字会变方块。
+        /// 这里挂一份系统动态字体（雅黑/黑体/Meiryo），同时不影响英文。
+        /// </summary>
+        private static Font UiFont()
+        {
+            if (_font == null)
+            {
+                try
+                {
+                    _font = Font.CreateDynamicFontFromOSFont(
+                        new string[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Meiryo", "Yu Gothic UI", "MS Gothic" }, 12);
+                }
+                catch (System.Exception)
+                {
+                    _font = null;
+                }
+            }
+            return _font;
+        }
+
+        private static string RangeText(float d)
+        {
+            if (d < 11f)
+            {
+                return Msg("ui_340_00_0001", "Near");
+            }
+            return d < 51f ? Msg("ui_340_00_0002", "Medium") : Msg("ui_340_00_0003", "Distant");
+        }
+
+        private static Vector3 PlayerPos(EnemyBrain b)
+        {
+            try
+            {
+                GameManager gm = Singleton<GameManager>.Instance;
+                if (gm != null)
+                {
+                    return gm.GetPlayerTransform().position;
+                }
+            }
+            catch (System.Exception)
+            {
+            }
+            return b.transform.position;
+        }
+
+        private static string ConditionText(EnemyBrain b)
+        {
+            try
+            {
+                if (BattleManager.IsInWar)
+                {
+                    return Msg("ui_340_00_0004", "Hostile");
+                }
+                if (b.GetAi().CautionLevel > 0f)
+                {
+                    return Msg("ui_340_00_0004", "Hostile");
+                }
+            }
+            catch (System.Exception)
+            {
+            }
+            return Msg("ui_340_00_0005", "Non-hostile");
+        }
+
+        /// <summary>卡片挂在模型包围盒顶端上方，大小怪都不会压在身上。</summary>
+        private static float TopY(EnemyBrain b)
+        {
+            int id = b.GetInstanceID();
+            float cached;
+            if (_topCache.TryGetValue(id, out cached))
+            {
+                float stamp;
+                if (_topStamp.TryGetValue(id, out stamp) && Time.unscaledTime - stamp < 2f)
+                {
+                    return cached;
+                }
+            }
+            float top = b.transform.position.y + 1.2f;
+            Renderer[] rs = b.GetComponentsInChildren<Renderer>();
+            for (int i = 0; i < rs.Length; i++)
+            {
+                if (rs[i] != null && rs[i].enabled)
+                {
+                    float y = rs[i].bounds.max.y;
+                    if (y > top)
+                    {
+                        top = y;
+                    }
+                }
+            }
+            _topCache[id] = top;
+            _topStamp[id] = Time.unscaledTime;
+            // 敌人实例 id 只增不减，定期清掉 30 s 没再访问的键，避免字典无界增长
+            if (_topStamp.Count > 512)
+            {
+                PruneTop();
+            }
+            return top;
+        }
+
+        private static Camera Cam()
+        {
+            CamController cc = Singleton<CamController>.Instance;
+            return cc != null ? cc.Camera : null;
+        }
+
+        private static Texture2D Tex()
+        {
+            if (_white == null)
+            {
+                _white = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                _white.SetPixel(0, 0, Color.white);
+                _white.Apply();
+                _white.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return _white;
+        }
+
+        private static GUIStyle NameStyle()
+        {
+            if (_name == null)
+            {
+                _name = new GUIStyle(GUI.skin.label);
+                _name.fontSize = 12;
+                _name.alignment = TextAnchor.UpperLeft;
+                _name.padding = new RectOffset(0, 0, 0, 0);
+                _name.normal.textColor = Color.white;
+                _name.font = UiFont();
+                _name.fontStyle = FontStyle.Bold;
+            }
+            return _name;
+        }
+
+        private static GUIStyle BarStyle()
+        {
+            if (_label == null)
+            {
+                _label = new GUIStyle(GUI.skin.label);
+                _label.fontSize = 10;
+                _label.alignment = TextAnchor.MiddleCenter;
+                _label.padding = new RectOffset(0, 0, 0, 0);
+                _label.normal.textColor = Color.white;
+                _label.font = UiFont();
+            }
+            return _label;
+        }
+
+        private static GUIStyle RowStyle()
+        {
+            if (_row == null)
+            {
+                _row = new GUIStyle(GUI.skin.label);
+                _row.fontSize = 9;
+                _row.alignment = TextAnchor.MiddleLeft;
+                _row.padding = new RectOffset(0, 0, 0, 0);
+                _row.normal.textColor = Color.white;
+                _row.font = UiFont();
+            }
+            return _row;
+        }
+
+        private static GUIStyle FootStyle()
+        {
+            if (_foot == null)
+            {
+                _foot = new GUIStyle(GUI.skin.label);
+                _foot.fontSize = 10;
+                _foot.alignment = TextAnchor.MiddleLeft;
+                _foot.padding = new RectOffset(0, 0, 0, 0);
+                _foot.normal.textColor = Color.white;
+                _foot.font = UiFont();
+            }
+            return _foot;
+        }
+
+        private static GUIStyle HpTextStyle()
+        {
+            if (_hpText == null)
+            {
+                _hpText = new GUIStyle(GUI.skin.label);
+                _hpText.fontSize = 10;
+                _hpText.alignment = TextAnchor.UpperLeft;
+                _hpText.padding = new RectOffset(0, 0, 0, 0);
+                // 深色描边，压在浅色半透明背板或亮色地形上都不会糊
+                _hpText.normal.textColor = new Color(0.95f, 0.96f, 0.98f);
+                _hpText.font = UiFont();
+                _hpText.hover.textColor = _hpText.normal.textColor;
+                _hpText.border = new RectOffset(0, 0, 0, 0);
+            }
+            return _hpText;
+        }
+    }
+}
+
+
+
+
+
+
+
