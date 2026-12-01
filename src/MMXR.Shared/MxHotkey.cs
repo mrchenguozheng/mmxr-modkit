@@ -25,6 +25,27 @@ namespace MMXR.Shared
         private static readonly List<MxHotkeyEntry> _entries = new List<MxHotkeyEntry>();
         private static MxHotkeyHost _host;
 
+        // 注册字符串的字数上限：面板是单列，任何一段超长都会把整块拉成全屏宽，
+        // 所以统一在登记入口截断并留一行警告，插件写超长只影响自己那一行，不改面板形状。
+        internal const int MaxPlugin = 16;   // 插件名（组标题）
+        internal const int MaxId = 40;       // 动作 id（唯一键）
+        internal const int MaxLabel = 24;    // 动作显示名
+        internal const int MaxHint = 60;     // 用途/hint 一句话
+        internal const int MaxState = 8;     // 多态每档名
+        internal const int MaxStates = 8;    // 多态档数
+
+        /// <summary>按字数上限截断；超长时记一条警告，告知是谁、哪一项、原长多少。</summary>
+        internal static string Clip(string value, int max, string what, string plugin)
+        {
+            if (value == null || value.Length <= max)
+            {
+                return value;
+            }
+            MxLog.W("注册字符串超长已截断：" + plugin + " · " + what + " " + value.Length + " → " + max
+                + " 字（" + value + "）");
+            return value.Substring(0, max);
+        }
+
         /// <summary>登记一个快捷键，返回最终分配到的键（可能因为冲突和默认值不同）。</summary>
         public static KeyCode Register(string plugin, string id, string label, KeyCode defaultKey, bool ctrl = false, string hint = null)
         {
@@ -70,6 +91,10 @@ namespace MMXR.Shared
         {
             try
             {
+                plugin = Clip(plugin, MaxPlugin, "插件名", plugin);
+                id = Clip(id, MaxId, "动作 id", plugin);
+                label = Clip(label, MaxLabel, "动作名", plugin);
+                hint = Clip(hint, MaxHint, "用途", plugin);
                 EnsureHost();
                 if (plugin != OverlayPlugin || id != OverlayId)
                 {
@@ -99,6 +124,25 @@ namespace MMXR.Shared
 
         private static KeyCode RegisterCore(string plugin, string id, string label, KeyCode defaultKey, bool ctrl, string hint, string[] states)
         {
+            plugin = Clip(plugin, MaxPlugin, "插件名", plugin);
+            id = Clip(id, MaxId, "动作 id", plugin);
+            label = Clip(label, MaxLabel, "动作名", plugin);
+            hint = Clip(hint, MaxHint, "用途", plugin);
+            if (states != null)
+            {
+                if (states.Length > MaxStates)
+                {
+                    MxLog.W("多态档数超上限已截断：" + plugin + " · " + label + " " + states.Length + " → " + MaxStates + " 档");
+                    string[] cut = new string[MaxStates];
+                    Array.Copy(states, cut, MaxStates);
+                    states = cut;
+                }
+                for (int i = 0; i < states.Length; i++)
+                {
+                    states[i] = Clip(states[i], MaxState, "档位名", plugin);
+                }
+            }
+
             EnsureHost();
 
             // 面板自己也要占一个键，先登记，免得被别人抢走
@@ -240,8 +284,8 @@ namespace MMXR.Shared
             {
                 Plugin = OverlayPlugin,
                 Id = OverlayId,
-                Label = "快捷键面板",
-                Hint = "左上角常驻；按一次收起，再按一次展开"
+                Label = Clip("快捷键面板", MaxLabel, "动作名", OverlayPlugin),
+                Hint = Clip("左上角常驻；按一次收起，再按一次展开", MaxHint, "用途", OverlayPlugin)
             };
             _entries.Add(e);
             // 它是最底层依赖，先占 F1：别的插件想要 F1 只能在后面抢

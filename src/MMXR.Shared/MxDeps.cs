@@ -77,10 +77,12 @@ namespace MMXR.Shared
             _providers[guid] = new Provider
             {
                 Guid = guid,
-                Name = string.IsNullOrEmpty(name) ? guid : name,
+                Name = string.IsNullOrEmpty(name) ? guid : MxHotkey.Clip(name, MxHotkey.MaxPlugin, "依赖方名称", guid),
                 Version = string.IsNullOrEmpty(version) ? "0.0.0" : version,
                 // 不写就沿用上一次声明过的，免得重复登记把用途抹掉
-                Purpose = string.IsNullOrEmpty(purpose) ? (old == null ? null : old.Purpose) : purpose
+                Purpose = string.IsNullOrEmpty(purpose)
+                    ? (old == null ? null : old.Purpose)
+                    : MxHotkey.Clip(purpose, MxHotkey.MaxHint, "用途", guid)
             };
 
             // 允许在 Start 之后才 Provide：补登之后重新核对一遍，别让晚到的插件漏检
