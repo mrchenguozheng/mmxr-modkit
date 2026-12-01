@@ -10,11 +10,17 @@ namespace MMXR.Shared
         /// <summary>F1 一览离屏幕边缘的距离，由面板自己给（排版中心不再额外加边距）。</summary>
         private const float PanelInset = 8f;
 
-        private bool _visible = true;
+        /// <summary>面板默认收起：它只是查询用的，不该一进游戏就压在左上角。</summary>
+        private bool _visible = false;
         private GUIStyle _row;
         private GUIStyle _head;
         private GUIStyle _title;
         private GUIStyle _desc;
+
+        // 滚轮：只有鼠标停在面板上、且内容确实超出可视高度时才生效
+        private float _scroll;
+        private float _maxScroll;
+        private Rect _panelRect;
 
         private static readonly Color InkOn = new Color(0.55f, 0.94f, 0.62f);
         private static readonly Color InkOff = new Color(0.58f, 0.59f, 0.62f);
@@ -22,7 +28,7 @@ namespace MMXR.Shared
 
         private void Start()
         {
-            // 自己这一条也要有开关色：面板默认展开
+            // 面板默认收起，这里同步它的开关色
             MxHotkey.SetState("center.panel", _visible);
             // 先把 MMXR 各插件的 BepInEx 日志灌进日志缓存（F6 回看里能直接看到全部，不用翻 .log）
             MxDiag.AttachLogListener();
@@ -67,6 +73,8 @@ namespace MMXR.Shared
                         _visible = !_visible;
                         e.HasState = true;
                         e.State = _visible;
+                        // 每次重新展开都从顶部看起，不保留上次的滚动位置
+                        _scroll = 0f;
                     }
                     else
                     {
@@ -76,6 +84,38 @@ namespace MMXR.Shared
             }
             catch (Exception)
             {
+            }
+            HandleWheel();
+        }
+
+        /// <summary>
+        /// 滚轮只做两件事：鼠标必须停在面板矩形内、并且内容确实超出可视高度。
+        /// IMGUI 不能独占输入，游戏本身仍会收到同一个滚轮，所以作用域要尽量小。
+        /// </summary>
+        private void HandleWheel()
+        {
+            if (!_visible || _maxScroll <= 0f || MxUiGate.Hidden)
+            {
+                return;
+            }
+            try
+            {
+                Vector3 mp = Input.mousePosition;
+                Vector2 gui = new Vector2(mp.x, Screen.height - mp.y);
+                if (!_panelRect.Contains(gui))
+                {
+                    return;
+                }
+                float d = Input.GetAxis("Mouse ScrollWheel");
+                if (Mathf.Abs(d) > 0.001f)
+                {
+                    _scroll = Mathf.Clamp(_scroll - d * 54f, 0f, _maxScroll);
+                    MxLog.I("面板滚动 " + Mathf.RoundToInt(_scroll) + "/" + Mathf.RoundToInt(_maxScroll));
+                }
+            }
+            catch (Exception)
+            {
+                // 输入轴被改过名就静默跳过，不影响面板本身
             }
         }
 
@@ -153,113 +193,95 @@ namespace MMXR.Shared
                 }
             }
 
-            // 一列固定占屏宽 1/4；装不下就往右再加一列，最多自身 + 向右扩展 3 次
-            float colW = Mathf.Floor((Screen.width - PanelInset) / 4f);
+            // 单列：宽度按内容算（最长条目 + 键位列），不再按屏宽分列；装不下就靠滚轮上下看
             float padX = 8f;
-            int capRows = Mathf.FloorToInt((Screen.height - PanelInset - 8f - 32f - rowH) / rowH);
-            if (capRows < 4)
+            float rightPad = 16f;   // 给右侧滚动条留出位置
+            float minLabel = 300f;   // 单列不缺宽度，给足一行的余地，减少省略号
+            if (labelW < minLabel)
             {
-                capRows = 4;
+                labelW = minLabel;
             }
-            float maxLabel = colW - padX - 22f - 14f - keyW - padX;
+            float maxLabel = Screen.width - PanelInset * 2f - 22f - 14f - keyW - rightPad;
             if (labelW > maxLabel)
             {
                 labelW = Mathf.Max(40f, maxLabel);
             }
+            float w = Mathf.Min(Screen.width - PanelInset * 2f, 22f + labelW + 14f + keyW + rightPad);
 
-            List<List<string>> cols = new List<List<string>>();
-            List<int> colRows = new List<int>();
-            List<string> cur = new List<string>();
-            int used = 0;
-            int hidden = 0;
+            int rows = 0;
             for (int i = 0; i < names.Count; i++)
             {
                 string nm = names[i];
-                string purpose = MxDeps.PurposeOf(nm);
-                int rowsN = 1 + (string.IsNullOrEmpty(purpose) ? 0 : 1) + groups[nm].Count;
-                if (used > 0 && used + rowsN > capRows)
-                {
-                    cols.Add(cur);
-                    colRows.Add(used);
-                    cur = new List<string>();
-                    used = 0;
-                    if (cols.Count >= 4)
-                    {
-                        // 已经有 4 列，后面的组只留页脚计数，不再往右扩
-                        hidden += names.Count - i;
-                        break;
-                    }
-                }
-                cur.Add(nm);
-                used += rowsN;
-            }
-            if (cur.Count > 0)
-            {
-                cols.Add(cur);
-                colRows.Add(used);
+                rows += 1 + (string.IsNullOrEmpty(MxDeps.PurposeOf(nm)) ? 0 : 1) + groups[nm].Count;
             }
 
-            int maxColRows = 0;
-            for (int i = 0; i < colRows.Count; i++)
-            {
-                if (colRows[i] > maxColRows)
-                {
-                    maxColRows = colRows[i];
-                }
-            }
-            float w = cols.Count * colW;
-            float h = Mathf.Min(Screen.height - PanelInset - 8f, 32f + maxColRows * rowH + 8f);
+            const float headerH = 28f;
+            const float footPad = 8f;
+            float contentH = rows * rowH;
+            float availBody = Screen.height - PanelInset - 8f - headerH - footPad;
+            float bodyH = Mathf.Min(contentH, availBody);
+            _maxScroll = Mathf.Max(0f, contentH - bodyH);
+            _scroll = Mathf.Clamp(_scroll, 0f, _maxScroll);
+            float h = headerH + bodyH + footPad;
             Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
                 MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
+            _panelRect = box;
             GUI.color = new Color(0f, 0f, 0f, 0.95f);
             GUI.DrawTexture(box, Texture2D.whiteTexture);
             GUI.color = Color.white;
 
-            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f),
-                Fit("快捷键　" + MxHotkey.Describe("center.panel") + " 收起", _title, w - 16f), _title);
-
-            for (int c = 0; c < cols.Count; c++)
+            string title = "快捷键　" + MxHotkey.Describe("center.panel") + " 收起";
+            if (_maxScroll > 0f)
             {
-                float x = box.x + c * colW;
-                float y = box.y + 28f;
-                List<string> col = cols[c];
-                for (int gi = 0; gi < col.Count; gi++)
+                title += "　滚轮 ↓";
+            }
+            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), Fit(title, _title, w - 16f), _title);
+
+            // 内容放进 BeginGroup：超出可视高度的部分被裁掉，靠 _scroll 上下平移
+            GUI.BeginGroup(new Rect(box.x, box.y + headerH, w, bodyH));
+            float y = -_scroll;
+            for (int gi = 0; gi < names.Count; gi++)
+            {
+                string nm = names[gi];
+                GUI.color = new Color(1f, 190f / 255f, 0f, 1f);
+                GUI.Label(new Rect(padX, y, w - padX * 2f, rowH), Fit(nm, _head, w - padX * 2f), _head);
+                y += rowH;
+                // 插件自己声明的用途，灰字打一行，让玩家知道这组是干什么的
+                string purpose = Fit(MxDeps.PurposeOf(nm), _desc, w - padX * 2f - 8f);
+                if (!string.IsNullOrEmpty(purpose))
                 {
-                    string nm = col[gi];
-                    GUI.color = new Color(1f, 190f / 255f, 0f, 1f);
-                    GUI.Label(new Rect(x + 8f, y, colW - 16f, rowH), nm, _head);
+                    GUI.color = new Color(0.62f, 0.66f, 0.72f, 1f);
+                    GUI.Label(new Rect(padX + 8f, y, w - padX * 2f - 8f, rowH), purpose, _desc);
                     y += rowH;
-                    // 插件自己声明的用途，灰字打一行，让玩家知道这组是干什么的
-                    // 列宽固定为屏宽 1/4，长用途必须自己截断，否则会顶到下一列的地盘
-                    string purpose = Fit(MxDeps.PurposeOf(nm), _desc, colW - 24f);
-                    if (!string.IsNullOrEmpty(purpose))
-                    {
-                        GUI.color = new Color(0.62f, 0.66f, 0.72f, 1f);
-                        GUI.Label(new Rect(x + 16f, y, colW - 24f, rowH), purpose, _desc);
-                        y += rowH;
-                    }
-                    List<MxHotkeyEntry> g = groups[nm];
-                    for (int j = 0; j < g.Count; j++)
-                    {
-                        MxHotkeyEntry e = g[j];
-                        Color ink = e.Passive
-                            ? InkNeutral
-                            : (e.States != null
-                                ? (e.StateIndex == 0 ? InkOff : InkOn)
-                                : (e.HasState ? (e.State ? InkOn : InkOff) : InkNeutral));
-                        GUI.color = ink;
-                        GUI.Label(new Rect(x + 22f, y, labelW + 2f, rowH), Fit(RowText(e), _row, labelW + 2f), _row);
-                        GUI.Label(new Rect(x + 22f + labelW + 14f, y, keyW + 4f, rowH), MxHotkey.KeyText(e), _row);
-                        y += rowH;
-                    }
+                }
+                List<MxHotkeyEntry> g = groups[nm];
+                for (int j = 0; j < g.Count; j++)
+                {
+                    MxHotkeyEntry e = g[j];
+                    Color ink = e.Passive
+                        ? InkNeutral
+                        : (e.States != null
+                            ? (e.StateIndex == 0 ? InkOff : InkOn)
+                            : (e.HasState ? (e.State ? InkOn : InkOff) : InkNeutral));
+                    GUI.color = ink;
+                    GUI.Label(new Rect(padX + 14f, y, labelW + 2f, rowH), Fit(RowText(e), _row, labelW + 2f), _row);
+                    GUI.Label(new Rect(padX + 14f + labelW + 14f, y, keyW + 4f, rowH), MxHotkey.KeyText(e), _row);
+                    y += rowH;
                 }
             }
-            if (hidden > 0)
+            GUI.EndGroup();
+
+            // 滚动条：右边一条细线，橙色滑块表示当前位置
+            if (_maxScroll > 0f && bodyH > 20f)
             {
-                float x = box.x + (cols.Count - 1) * colW;
-                GUI.color = new Color(0.62f, 0.66f, 0.72f, 1f);
-                GUI.Label(new Rect(x + 8f, box.y + h - rowH - 2f, colW - 16f, rowH),
-                    "…另有 " + hidden + " 组（已满 4 列）", _desc);
+                float trackY = box.y + headerH + 4f;
+                float trackH = bodyH - 8f;
+                GUI.color = new Color(1f, 1f, 1f, 0.18f);
+                GUI.DrawTexture(new Rect(box.x + w - 3f, trackY, 2f, trackH), Texture2D.whiteTexture);
+                float thumbH = Mathf.Max(16f, trackH * bodyH / contentH);
+                float thumbY = trackY + (trackH - thumbH) * (_scroll / _maxScroll);
+                GUI.color = new Color(1f, 190f / 255f, 0f, 0.85f);
+                GUI.DrawTexture(new Rect(box.x + w - 3f, thumbY, 2f, thumbH), Texture2D.whiteTexture);
             }
             GUI.color = Color.white;
         }

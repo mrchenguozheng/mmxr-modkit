@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.Hud</AssemblyName>
-    <Version>1.18.4</Version>
+    <Version>1.18.8</Version>
     <RootNamespace>MMXR.Hud</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
