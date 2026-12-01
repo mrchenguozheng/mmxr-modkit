@@ -81,6 +81,23 @@ namespace MMXR.Shared
 
         private void OnGUI()
         {
+            // 别的 OnGUI（游戏的加载画面等）会改全局 GUI.matrix 且不一定还原；
+            // 面板继承到那个缩放，就会出现启动几秒后字忽然变小（实测组名 66px → 62px）。
+            // 这里强制按 1:1 像素画，画完再把矩阵还回去。
+            Matrix4x4 saved = GUI.matrix;
+            try
+            {
+                GUI.matrix = Matrix4x4.identity;
+                DrawPanel();
+            }
+            finally
+            {
+                GUI.matrix = saved;
+            }
+        }
+
+        private void DrawPanel()
+        {
             if (Event.current.type != EventType.Repaint)
             {
                 return;
@@ -144,7 +161,7 @@ namespace MMXR.Shared
             {
                 capRows = 4;
             }
-            float maxLabel = colW - padX - 18f - 14f - keyW - padX;
+            float maxLabel = colW - padX - 22f - 14f - keyW - padX;
             if (labelW > maxLabel)
             {
                 labelW = Mathf.Max(40f, maxLabel);
@@ -214,11 +231,11 @@ namespace MMXR.Shared
                     y += rowH;
                     // 插件自己声明的用途，灰字打一行，让玩家知道这组是干什么的
                     // 列宽固定为屏宽 1/4，长用途必须自己截断，否则会顶到下一列的地盘
-                    string purpose = Fit(MxDeps.PurposeOf(nm), _desc, colW - 26f);
+                    string purpose = Fit(MxDeps.PurposeOf(nm), _desc, colW - 24f);
                     if (!string.IsNullOrEmpty(purpose))
                     {
                         GUI.color = new Color(0.62f, 0.66f, 0.72f, 1f);
-                        GUI.Label(new Rect(x + 18f, y, colW - 26f, rowH), purpose, _desc);
+                        GUI.Label(new Rect(x + 16f, y, colW - 24f, rowH), purpose, _desc);
                         y += rowH;
                     }
                     List<MxHotkeyEntry> g = groups[nm];
@@ -231,8 +248,8 @@ namespace MMXR.Shared
                                 ? (e.StateIndex == 0 ? InkOff : InkOn)
                                 : (e.HasState ? (e.State ? InkOn : InkOff) : InkNeutral));
                         GUI.color = ink;
-                        GUI.Label(new Rect(x + 18f, y, labelW + 2f, rowH), Fit(RowText(e), _row, labelW + 2f), _row);
-                        GUI.Label(new Rect(x + 18f + labelW + 14f, y, keyW + 4f, rowH), MxHotkey.KeyText(e), _row);
+                        GUI.Label(new Rect(x + 22f, y, labelW + 2f, rowH), Fit(RowText(e), _row, labelW + 2f), _row);
+                        GUI.Label(new Rect(x + 22f + labelW + 14f, y, keyW + 4f, rowH), MxHotkey.KeyText(e), _row);
                         y += rowH;
                     }
                 }
@@ -289,31 +306,27 @@ namespace MMXR.Shared
             {
                 return;
             }
-            Font font = null;
-            try
-            {
-                font = Font.CreateDynamicFontFromOSFont(
-                    new string[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Meiryo", "Yu Gothic UI", "MS Gothic" }, 12);
-            }
-            catch (Exception)
-            {
-            }
+
+            // 统一用 Unity 内置字体、统一 12px，四个样式只靠颜色和缩进区分。
+            // 不用 Font.CreateDynamicFontFromOSFont：动态字体按 font.fontSize 栅格化，字号一变就要重建图集，
+            // 启动那几秒会在两个尺寸之间跳（实测组名 66px → 62px）；内置字体不存在这个问题。
             _row = new GUIStyle(GUI.skin.label);
             _row.fontSize = 12;
-            _row.font = font;
+            _row.fontStyle = FontStyle.Normal;
+            _row.wordWrap = false;
+            _row.richText = false;
             _row.normal.textColor = new Color(0.9f, 0.91f, 0.94f);
 
+            // 组名：橙色，顶格
             _head = new GUIStyle(_row);
-            _head.fontStyle = FontStyle.Normal;
             _head.normal.textColor = new Color(1f, 190f / 255f, 0f);
 
+            // 标题行：白色，行高稍高
             _title = new GUIStyle(_row);
-            _title.fontSize = 13;
-            _title.fontStyle = FontStyle.Normal;
             _title.normal.textColor = Color.white;
 
+            // 用途说明：灰蓝，缩进一级
             _desc = new GUIStyle(_row);
-            _desc.fontSize = 11;
             _desc.normal.textColor = new Color(0.62f, 0.66f, 0.72f);
         }
     }
