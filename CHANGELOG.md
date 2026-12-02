@@ -4,6 +4,15 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.19.0：公开发布准备（Nexus + GitHub Release）
+
+- **`[BepInDependency("BepInEx", "5.4.0")]` 试过，不可用，已撤**：BepInEx 5 的依赖表只查已加载插件，核心自身不在表里，结果 14 个插件全被判「missing dependencies: BepInEx (v5.4.0 or newer)」拒绝加载（日志 23 条 `Could not load`，标题时间回落到 16 s、BootSkip 不生效）。改成运行期自报：`MxDeps.BepInExVersion` 读 `BepInEx.dll` 程序集版本（本机 5.4.23），低于 5.4.0 记 Error、否则正常一行 `运行环境：BepInEx 5.4.23`；`插件声明 完成` 行尾也带上 BepInEx 版本，方便收 bug 报告。
+  - 另：`Paths.BepInExVersion` 在这版 BepInEx 里不存在（CS0117），别再用。
+- **版本口径统一**：`MasterOverrides` 从 0.2.0 并入 1.19.0，并加入 `deploy.ps1` 的 `$pluginDirs`（以后跟着发布号走）。发布包里所有 `[BepInPlugin]` 版本 = 包版本。
+- **新增 `scripts\pack.ps1`**：发布包只从"已验证的部署目录"取件，不另拼一份 bin。校验：tag 必须精确指向 HEAD 且工作区干净；包内恰好 15 个 dll、无 `DEV_`；每个 dll 的 `ProductVersion` 必须等于 `<版本>+<git sha>`（手编/旧构建混入即中止）；二进制 ASCII+UTF16 双扫 `C:\My\`、`C:\Users\`、`bridge\cmd.txt` 等本机痕迹。产出 `dist\MMXR-<ver>.zip` + `.sha256`。
+- **发布文案与素材**：`docs\release\` 下有 `README.en.md`、`README.zh-CN.md`、`LICENSE`（MIT + 非官方声明）、`NEXUS.md`（短描述 ≤255 字符 + BBCode 全文）、`icon.png`（256×256，自绘坦克剪影，不含游戏素材）。
+- **实机**：`构建 1.19.0+4cd9b96`，到 title 11.1 s，`通过：17 个 dll 在位，日志断言全过`；日志新增 `运行环境：BepInEx 5.4.23`。
+
 ### 1.18.20：调试历史倒过来（最新在最下方）
 
 - **排序修正**：`F6` 回看面板原来是自下而上画的——标题压在最底、`#1` 在标题上面往上堆，最新的反而在屏幕最上。改成自上而下：标题在最上，序号递增往下，**最新一条贴面板底边**，新日志从下方进来，符合读日志的直觉（最新的一眼在最后）。

@@ -83,6 +83,28 @@ namespace MMXR.Shared
             }
         }
 
+        /// <summary>
+        /// 跑我们的 BepInEx 版本，取 BepInEx.dll 的程序集版本（本机实测 5.4.23.2）。
+        /// 不写成 [BepInDependency("BepInEx", …)]：BepInEx 5 的依赖表只查已加载插件，核心自身不在里面，
+        /// 那样写会让每个插件都被判「缺依赖」直接拒绝加载（1.19.0 实测，23 条 Could not load）。
+        /// 也不用 Paths.BepInExVersion —— 这版 BepInEx 没有这个成员（CS0117）。
+        /// </summary>
+        public static string BepInExVersion
+        {
+            get
+            {
+                try
+                {
+                    Version v = typeof(BepInEx.BaseUnityPlugin).Assembly.GetName().Version;
+                    return v == null ? null : Trim(v);
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
+        }
+
         private static string Trim(Version v)
         {
             if (v == null)
@@ -150,6 +172,21 @@ namespace MMXR.Shared
             _verified = true;
             EnsureSharedProvider();
 
+            // 运行环境先报一句：版本过低时不做拒绝（插件已经加载出来了），但要让日志与调试面板一眼看见
+            string bep = BepInExVersion;
+            if (bep == null)
+            {
+                MxLog.W("运行环境：读不到 BepInEx 版本（预期 5.4.x）");
+            }
+            else if (Compare(bep, "5.4.0") < 0)
+            {
+                MxLog.E("运行环境：BepInEx " + bep + " 低于要求的 5.4.0，补丁行为不可预期");
+            }
+            else
+            {
+                MxLog.I("运行环境：BepInEx " + bep);
+            }
+
             int bad = 0;
             for (int i = 0; i < _needs.Count; i++)
             {
@@ -208,7 +245,8 @@ namespace MMXR.Shared
                     + (string.IsNullOrEmpty(kv.Value.Purpose) ? "" : " — " + kv.Value.Purpose));
             }
             MxLog.I("插件声明 完成：共 " + n2 + " 个插件，共享库 MMXR.Shared " + SharedVersion
-                + (BuildStamp == null ? "（手编版本，无构建指纹）" : "（构建 " + BuildStamp + "）"));
+                + (BuildStamp == null ? "（手编版本，无构建指纹）" : "（构建 " + BuildStamp + "）")
+                + "，BepInEx " + (bep == null ? "未知" : bep));
             MxDiag.Log("MMXR " + SharedVersion + " 就绪：" + n2 + " 个插件，依赖检查 " + (bad == 0 ? "全部满足" : bad + " 条不满足"));
         }
 

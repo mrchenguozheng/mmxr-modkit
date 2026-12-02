@@ -67,6 +67,7 @@ out/             构建产物与中间输出
 12. **构建路径与工程边界都在 `Directory.Build.props` + `deploy.ps1` 里，代码不再自带绝对路径。** 三条硬约束：① 游戏路径只写一处（`GameDir`），改一次全工程生效；② `MMXR.Shared` 不许引用 `Assembly-CSharp`、不许 `using Mm24f`——否则 13 个插件一起绑死游戏版本；③ 同一个 `HarmonyPatch` 目标不许出现在两个可投放插件里，否则两份前缀叠加、行为取决于 Harmony 顺序。后两条由 `deploy.ps1` 在编译前 `throw`，不是注释纪律。验收交给 `scripts\verify.ps1`（部署 → 启动 → 断言日志与目录 → 截图），人只看最后一行「通过 / 失败 N 条」。
 
 13. **源码树即投放清单，归档件单独放。** `src\` 下每个目录要么在 `deploy.ps1` 的 `$parts`/`$devParts` 里，要么在 `src\_parked\`。长期不投放的工程（旧合并树、试验面板、一次性验证）不留在 `src\` 根下——`MMXR.Vehicle` 这种旧合并树最危险：它和四个在用插件打同一批方法，一旦有人把它加回清单就是静默双补丁。
+14. **公开发布只走 Nexus + GitHub Release，包由 `pack.ps1` 从已验证的部署目录出。** 发布包 = `verify.ps1` 验过的那 15 个 dll，不另拼一份 bin；强校验 tag 精确指向 HEAD、`ProductVersion == 版本+sha`、包内无 `DEV_`、二进制无双扫到本机路径。Thunderstore 不上：该游戏没有 BepInExPack 依赖包，得先自己发一个，收益与成本不匹配。文案与图标在 `docs\release\`，`NEXUS.md` 里的短描述按 255 字符上限写。
 
 ## 已完成
 

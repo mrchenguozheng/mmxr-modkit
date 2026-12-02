@@ -1,0 +1,121 @@
+# MMXR — Metal Max Xeno Reborn mod pack
+
+A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x).
+15 DLLs, 14 plugins. **It never overwrites `Assembly-CSharp.dll`** — every
+change is a runtime Harmony patch, so the game files stay untouched and
+uninstalling is just deleting the DLLs.
+
+Version in this package: see `CHANGELOG.md` / the release page.
+
+## Requirements
+
+- Windows x64
+- METAL MAX Xeno Reborn on Steam
+- [BepInEx 5.4.x](https://github.com/BepInEx/BepInEx/releases) (x64, Mono build) installed in the game folder
+  - Not tested with BepInEx 6 / IL2CPP. Each plugin declares a BepInEx 5.4 dependency, and BepInEx will refuse to load them on an incompatible runtime.
+
+## Install
+
+1. Install BepInEx 5.4.x into the game folder and run the game once so that
+   `BepInEx\plugins` exists.
+2. Extract this archive **into the game root** so the DLLs land in
+   `...\Metal Max Xeno Reborn\BepInEx\plugins\`.
+3. Start the game.
+
+Nothing else is required: no launcher, no config editing, no game file backup.
+
+## Uninstall
+
+Delete these 15 files from `BepInEx\plugins\`:
+
+```
+MMXR.Shared.dll  MMXR.Party.dll  MMXR.Combat.dll  MMXR.Aggro.dll
+MMXR.Dlc.dll     MMXR.Hud.dll    MMXR.Lights.dll  MMXR.Loot.dll
+MMXR.Treasure.dll MMXR.Portrait.dll MMXR.Trophy.dll
+MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
+```
+
+Your configs in `BepInEx\config` can be left in place; they are ignored when
+the plugins are gone.
+
+## Hotkeys
+
+| Key | Action |
+|---|---|
+| F1 | Plugin list / status panel (the "一览" panel) |
+| F2 | Key hint panel for the current situation |
+| F3 | Unit info cycle: off → distance only → distance + HP |
+| F5 | Solid minimap backing |
+| F6 | Debug history (cached log lines, newest at the bottom) |
+| F8 | Aggro suppression toggle (enemies stop noticing you) |
+| F9 | Party-follow diagnostics |
+| F10 | Party-follow CSV telemetry on/off (writes `BepInEx\config\mmxr-telemetry.csv`) |
+
+All keys are rebindable in `BepInEx\config\mmxr_keys.txt`; `mmxr_keys_defaults.txt`
+holds the defaults. Delete both files to restore defaults.
+
+## What it does
+
+- **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
+- **Party follow (`MMXR.Party`)** — party vehicles and humans follow the player
+  properly instead of parking in the dirt; includes follow-state diagnostics.
+- **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
+  intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
+- **Aggro (`MMXR.Aggro`)** — enemy awareness distances per rank, F8 to freeze.
+- **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
+  distance tag, unit info cycle.
+- **Loot (`MMXR.Loot`)** — drop / craft / shop rarity forced to the highest tier.
+- **Treasure (`MMXR.Treasure`)** — original glow effect on the nearest chest /
+  resource node.
+- **Lights (`MMXR.Lights`)** — vehicle and humanoid spotlight range/brightness.
+- **Portrait (`MMXR.Portrait`)** — forces the original (Oda Non) portrait set
+  instead of the Reborn artwork, and can replace textures by name via
+  `BepInEx\portraits\skin.ini`. No game bundle is touched.
+- **Trophy (`MMXR.Trophy`)** — restores the platinum trophy that ships broken
+  in the vanilla game.
+- **DLC gate (`MMXR.Dlc`)** — lets a save load when DLC ownership flags differ.
+- **Master Overrides** — tweak MasterData tables from
+  `BepInEx\config\mmxr_overrides.txt` (one rule per line), no repacking.
+- **KeyHud** — on-screen key hints (F2).
+- **DebugOverlay** — F6 log history viewer.
+
+## Config files (`BepInEx\config`)
+
+`mmxr_overrides.txt`, `mmxr-tuning.json`, `mmxr-aggro.json`, `mmxr-se.json`,
+`mmxr-intercept.json`, `mmxr_keys.txt`, `mmxr_keys_defaults.txt`. All are
+created on demand with sane defaults; delete a file to reset that part.
+
+## Compatibility
+
+- **No save modification.** Saves are read, never written; no anti-cheat, no
+  network, no telemetry unless you press F10.
+- Works alongside texture/model replays that only replace assets.
+- **Conflicts with `Assembly-CSharp.dll` replacement mods** such as
+  "Easy to change illustrations" and "Endless Hell Mod": those replace the
+  whole managed assembly, which changes the very methods this pack patches.
+  Expect failed patches or doubled behaviour. Use one approach at a time.
+
+## Known issues
+
+- `LOOT 补丁暂挂 PatchShopBuyWindow: HarmonyException IL Compile Error` — one
+  shop patch is skipped on this game build; everything else loads. Harmless.
+- Party-vehicle icons on the minimap are implemented but not yet verified with
+  a save that actually has follower vehicles.
+
+## Troubleshooting
+
+Check `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`.
+The pack logs a build fingerprint line:
+
+```
+插件声明 完成：共 13 个插件，共享库 MMXR.Shared 1.19.0（构建 1.19.0+<sha>）
+```
+
+If that line is missing, BepInEx did not load the DLLs (wrong folder, wrong
+BepInEx build, or a duplicate GUID from an older install). Include that line and
+the first 30 lines of `Player.log` in any bug report.
+
+## Credits
+
+Fan-made. Not affiliated with KADOKAWA Games / PQube. No game assets are
+redistributed. Code: MIT (see `LICENSE`).

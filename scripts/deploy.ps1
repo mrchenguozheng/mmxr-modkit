@@ -12,7 +12,7 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
     'MMXR.Party', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
-    'MMXR.Treasure', 'MMXR.Portrait', 'MMXR.Trophy', 'BootSkip', 'KeyHud', 'DebugOverlay'
+    'MMXR.Treasure', 'MMXR.Portrait', 'MMXR.Trophy', 'MasterOverrides', 'BootSkip', 'KeyHud', 'DebugOverlay'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"

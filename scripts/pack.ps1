@@ -1,0 +1,125 @@
+# 发布包打包：只从"已验证的部署目录"取件，不重新拼一份自己的 bin 产物。
+# 这样「发布包 = verify.ps1 验过的那 15 个 dll」，不会出现包里的二进制和自检过的不是同一份。
+#
+# 前置：HEAD 必须已经打了 tag v<Version>，且工作区干净。
+# 用法：
+#   git tag -a v1.19.0 -m "..."      # 先打 tag
+#   .\scripts\pack.ps1 -Version 1.19.0            # 停游戏 → 部署（含三道守卫）→ 取件 → 校验 → 出 zip
+#   .\scripts\pack.ps1 -Version 1.19.0 -SkipDeploy  # 用当前 plugins 目录已有的件（已自行 verify 过）
+param(
+    [Parameter(Mandatory = $true)][string]$Version,
+    [switch]$SkipDeploy
+)
+
+$ErrorActionPreference = 'Stop'
+$root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
+$game = 'C:\My\steamapps\common\Metal Max Xeno Reborn'
+$plugins = Join-Path $game 'BepInEx\plugins'
+$dist = Join-Path $root 'dist'
+$docDir = Join-Path $root 'docs\release'
+
+# 正式包只认这 15 个文件（顺序无关，仅为清单）：共享库 + 14 个插件。
+# 开发件（DEV_AgentBridge / DEV_DebugMenuLoader）不在其中——它们靠 127.0.0.1 通道控制游戏，不该出现在别人的机器上。
+$parts = @(
+    'MMXR.Shared.dll', 'MMXR.Party.dll', 'MMXR.Combat.dll', 'MMXR.Aggro.dll', 'MMXR.Dlc.dll',
+    'MMXR.Hud.dll', 'MMXR.Lights.dll', 'MMXR.Loot.dll', 'MMXR.Treasure.dll', 'MMXR.Portrait.dll',
+    'MMXR.Trophy.dll', 'MasterOverrides.dll', 'BootSkip.dll', 'KeyHud.dll', 'DebugOverlay.dll'
+)
+
+# ── 0. 发布前提：tag 与工作区状态 ───────────────────────────────────────────
+$sha = (& git -C $root rev-parse --short HEAD).Trim()
+$tag = (& git -C $root describe --tags --exact-match HEAD 2>$null)
+if (-not $tag) {
+    throw "HEAD（$sha）没有精确 tag。先 git tag -a v$Version -m `"MMXR $Version`"，否则发布包无法回溯到源码。"
+}
+if ($tag.Trim() -ne "v$Version") {
+    throw "tag 不匹配：HEAD 上是 $($tag.Trim())，本次要打 $Version。"
+}
+$dirty = (& git -C $root status --porcelain)
+if ($dirty) {
+    throw ("工作区有未提交改动，发布包会和 tag 对不上：`n" + (($dirty | Select-Object -First 8) -join "`n"))
+}
+"发布前提 OK：tag $($tag.Trim())，HEAD $sha，工作区干净"
+
+# ── 1. 部署（部署脚本自带三道守卫 + 构建指纹），或直接使用已验证的现有件 ──
+if (-not $SkipDeploy) {
+    Get-Process | Where-Object { $_.Path -like '*Metal Max Xeno Reborn*' } | Stop-Process -Force -ErrorAction SilentlyContinue
+    & (Join-Path $root 'scripts\deploy.ps1') -Version $Version
+}
+
+# ── 2. 取件到 dist\MMXR-<ver>\BepInEx\plugins（只拷白名单） ───────────────
+$stage = Join-Path $dist "MMXR-$Version"
+if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+$stagePlugins = Join-Path $stage 'BepInEx\plugins'
+New-Item -ItemType Directory -Path $stagePlugins -Force | Out-Null
+
+foreach ($n in $parts) {
+    $src = Join-Path $plugins $n
+    if (-not (Test-Path -LiteralPath $src)) { throw "部署目录缺件：$n（先跑 deploy.ps1 -Version $Version）" }
+    Copy-Item -LiteralPath $src -Destination (Join-Path $stagePlugins $n) -Force
+}
+"取件完成：$($parts.Count) 个 dll"
+
+# ── 3. 校验（任一失败即中止，不产出 zip） ────────────────────────────────
+$files = Get-ChildItem -LiteralPath $stagePlugins -Filter '*.dll' -File
+if ($files.Count -ne $parts.Count) {
+    throw "包内 dll 数 $($files.Count) != $($parts.Count)：$((($files | ForEach-Object { $_.Name }) -join '、'))"
+}
+foreach ($f in $files) {
+    if ($f.Name -like 'DEV_*') { throw "开发件混进发布包：$($f.Name)" }
+    if ($f.Length -lt 1024) { throw "文件过小，可能是空壳：$($f.Name)" }
+}
+"校验 OK：$($files.Count) 个 dll，无 DEV_ 前缀件"
+
+# 3.1 构建指纹必须对得上本次 tag：ProductVersion 形如 1.19.0+<sha>
+$badStamp = @()
+foreach ($n in $parts) {
+    $vi = (Get-Item -LiteralPath (Join-Path $stagePlugins $n)).VersionInfo
+    $pv = $vi.ProductVersion
+    if (-not $pv -or $pv -notmatch ('^' + [regex]::Escape($Version) + '\+' + [regex]::Escape($sha) + '$')) {
+        $badStamp += "$n -> '$pv'"
+    }
+}
+if ($badStamp.Count -gt 0) {
+    throw ("构建指纹不符（手编 dll 或旧构建混入）：`n" + ($badStamp -join "`n"))
+}
+"校验 OK：15 个 dll 的构建指纹均为 $Version+$sha"
+
+# 3.2 二进制里不许出现本机路径 / bridge 通道 / 开发件痕迹（UTF-16 字符串常量也要扫）
+$forbidden = @('C:\My\Modding', 'C:\Users\', 'C:\My\steamapps', 'DEV_AgentBridge', 'bridge\cmd.txt', 'bridge\out.txt')
+$hits = @()
+foreach ($n in $parts) {
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $stagePlugins $n))
+    $ascii = [Text.Encoding]::ASCII.GetString($bytes)
+    $utf16 = [Text.Encoding]::Unicode.GetString($bytes)
+    foreach ($p in $forbidden) {
+        if ($ascii.Contains($p) -or $utf16.Contains($p)) { $hits += "$n 含「$p」" }
+    }
+}
+if ($hits.Count -gt 0) {
+    throw ("发布包里出现本机路径/开发件痕迹：`n" + ($hits -join "`n"))
+}
+"校验 OK：无本机路径、无 bridge 通道、无开发件引用"
+
+# ── 4. 文档随包走 ─────────────────────────────────────────────────────────
+Copy-Item -LiteralPath (Join-Path $docDir 'README.en.md') -Destination (Join-Path $stage 'README.md') -Force
+Copy-Item -LiteralPath (Join-Path $docDir 'README.zh-CN.md') -Destination (Join-Path $stage 'README.zh-CN.md') -Force
+Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
+Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
+"文档 OK：README.md / README.zh-CN.md / LICENSE / CHANGELOG.md"
+
+# ── 5. 出 zip + 校验和 ────────────────────────────────────────────────────
+$zip = Join-Path $dist "MMXR-$Version.zip"
+if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+$hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+$size = [math]::Round((Get-Item -LiteralPath $zip).Length / 1MB, 2)
+Set-Content -LiteralPath (Join-Path $dist "MMXR-$Version.sha256") -Value "$hash  MMXR-$Version.zip" -NoNewline
+
+""
+"发布包：dist\MMXR-$Version.zip（$size MB）"
+"SHA256：$hash"
+"包内结构："
+Get-ChildItem -LiteralPath $stage -Name | ForEach-Object { "  $_" }
+"          BepInEx\plugins\  ($($files.Count) 个 dll)"
+"下一步：Nexus 上传 zip（描述模板 docs\release\NEXUS.md）；GitHub Release 附件 zip + sha256。"

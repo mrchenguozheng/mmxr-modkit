@@ -24,7 +24,7 @@ namespace MMXR.Party
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.Party, "MMXR 队伍跟随", "1.18.20")]
+    [BepInPlugin(MxId.Party, "MMXR 队伍跟随", "1.19.0")]
     public class PartyPlugin : BaseUnityPlugin
     {
         internal static PartyPlugin Instance;

@@ -1,0 +1,105 @@
+# MMXR — 《重装机兵 Xeno：重生》插件包
+
+面向 **METAL MAX Xeno Reborn**（Steam 版，1.0.x）的 BepInEx 5 插件合集。
+15 个 dll、14 个插件。**不替换 `Assembly-CSharp.dll`**：所有改动都是运行时
+Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll。
+
+## 前置
+
+- Windows 64 位
+- Steam 版游戏
+- [BepInEx 5.4.x](https://github.com/BepInEx/BepInEx/releases)（x64 / Mono 版）装进游戏根目录
+  - 每个插件都声明了 BepInEx 5.4 依赖，6.x / IL2CPP 环境会被 BepInEx 直接拒绝加载，不会半死不活地跑。
+
+## 安装
+
+1. 先把 BepInEx 5.4.x 装进游戏目录，启动一次游戏，确认 `BepInEx\plugins` 已生成。
+2. 把本压缩包**解压到游戏根目录**，dll 落到
+   `...\Metal Max Xeno Reborn\BepInEx\plugins\`。
+3. 启动游戏。
+
+不需要改配置、不需要备份游戏文件、不需要额外启动器。
+
+## 卸载
+
+删掉 `BepInEx\plugins\` 里这 15 个文件：
+
+```
+MMXR.Shared.dll  MMXR.Party.dll  MMXR.Combat.dll  MMXR.Aggro.dll
+MMXR.Dlc.dll     MMXR.Hud.dll    MMXR.Lights.dll  MMXR.Loot.dll
+MMXR.Treasure.dll MMXR.Portrait.dll MMXR.Trophy.dll
+MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
+```
+
+`BepInEx\config` 里的配置可以留着，插件不在就没人读它们。
+
+## 按键
+
+| 键 | 作用 |
+|---|---|
+| F1 | 插件一览 / 状态面板 |
+| F2 | 当前情境下的按键提示 |
+| F3 | 单位信息切换：不显示 → 仅距离 → 距离 + 血量 |
+| F5 | 小地图实心底色 |
+| F6 | 调试历史（缓存日志，最新在最下方） |
+| F8 | 警戒抑制开关（敌人不再主动发现你） |
+| F9 | 队伍跟随诊断 |
+| F10 | 队伍跟随 CSV 遥测开关（写 `BepInEx\config\mmxr-telemetry.csv`） |
+
+键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
+两个文件都删掉即恢复默认。
+
+## 功能
+
+- **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
+- **队伍跟随（MMXR.Party）**：队友车和人形正常跟车，不再卡在地形里；附跟随诊断。
+- **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。
+- **警戒（MMXR.Aggro）**：按等级调敌人发现距离，F8 冻结警戒。
+- **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
+- **掉落品质（MMXR.Loot）**：掉落 / 制造 / 商店产出强制最高星级。
+- **宝箱光效（MMXR.Treasure）**：最近的宝箱 / 资源点挂原版光效。
+- **车灯（MMXR.Lights）**：车辆与人形聚光灯亮度、射程。
+- **立绘（MMXR.Portrait）**：强制使用原版（織田 non）立绘套，并可用
+  `BepInEx\portraits\skin.ini` 按名字替换贴图；不动任何 bundle。
+- **奖杯（MMXR.Trophy）**：补上原版缺失的白金奖杯。
+- **DLC 闸门（MMXR.Dlc）**：DLC 拥有标记不一致时仍能读档。
+- **Master Overrides**：用 `BepInEx\config\mmxr_overrides.txt` 改 MasterData 表，一行一条规则，不用重打包。
+- **按键提示（KeyHud）**：F2 屏幕提示。
+- **日志回看（DebugOverlay）**：F6 缓存日志查看。
+
+## 配置文件（`BepInEx\config`）
+
+`mmxr_overrides.txt`、`mmxr-tuning.json`、`mmxr-aggro.json`、`mmxr-se.json`、
+`mmxr-intercept.json`、`mmxr_keys.txt`、`mmxr_keys_defaults.txt`。都是按需生成、
+带默认值；删掉哪个就重置哪部分。
+
+## 兼容性
+
+- **不改存档**：只读不写，无反作弊、不联网、无遥测（除你手动按 F10）。
+- 与只替换贴图 / 模型的资源型 mod 可以共存。
+- **与替换 `Assembly-CSharp.dll` 的 mod 冲突**（例如 Nexus 上的
+  "Easy to change illustrations"、"Endless Hell Mod"）：那类做法整文件覆盖托管程序集，
+  正好改掉本包要打补丁的方法，同装大概率补丁失配或行为翻倍。两种方式只选一种。
+
+## 已知问题
+
+- `LOOT 补丁暂挂 PatchShopBuyWindow: HarmonyException IL Compile Error`：这个版本上
+  一条商店补丁被跳过，其余全部生效，无害。
+- 小地图上的队友载具图标逻辑已实现，但手头没有带队友车的存档，尚未实证。
+
+## 排查
+
+日志在 `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`。
+本包会打一行构建指纹：
+
+```
+插件声明 完成：共 13 个插件，共享库 MMXR.Shared 1.19.0（构建 1.19.0+<sha>）
+```
+
+没有这一行说明 dll 没被加载（目录放错、BepInEx 版本不对、或旧版残留造成 GUID 冲突）。
+反馈问题时附上这一行和 `Player.log` 前 30 行即可。
+
+## 声明
+
+玩家自制，与 KADOKAWA Games / PQube 无关；包内不含任何游戏资源。
+代码许可 MIT，见 `LICENSE`。
