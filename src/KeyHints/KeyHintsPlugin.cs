@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.19.4")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.19.5")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
@@ -665,6 +665,11 @@ namespace MMXR.KeyHints
             }
 
             var mainW = maxR - minL;
+            for (var i = 0; i < _mmxrLines.Count; i++)
+            {
+                var lw = _stFoot.CalcSize(new GUIContent(_mmxrLines[i])).x;
+                if (lw > mainW) { mainW = lw; }
+            }
 
             var padW = 0f;
             var padH = 0f;
@@ -689,7 +694,7 @@ namespace MMXR.KeyHints
             var w = PanelPad * 2f + _mainColW + (_hasPad ? ColumnGap + padW : 0f);
             if (w < 160f) { w = 160f; }
             _panelW = Mathf.Round(w);
-            _panelH = Mathf.Round(36f + Mathf.Max(mainH, padH) + _mmxrLines.Count * 15f + (float)(_mmxrLines.Count > 0 ? 12 : 0) + 30f);
+            _panelH = Mathf.Round(36f + Mathf.Max(mainH, padH) + _mmxrLines.Count * 15f + 8f + 30f);
             _dirty = false;
         }
 
@@ -728,7 +733,7 @@ namespace MMXR.KeyHints
             var fitY = (Screen.height - 40f) / panelH;
             if (s > fitX) { s = fitX; }
             if (s > fitY) { s = fitY; }
-            if (s < 0.55f) { s = 0.55f; }
+            if (s < 0.45f) { s = 0.45f; }
 
             var old = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1f));
