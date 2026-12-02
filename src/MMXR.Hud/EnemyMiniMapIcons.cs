@@ -286,7 +286,8 @@ namespace MMXR.Vehicle
                 rangeSqr = r * r;
             }
 
-            EnemyBrain[] all = UnityEngine.Object.FindObjectsOfType<EnemyBrain>();
+            // 敌人清单走共享缓存（1 Hz、与血条/距离同一份），这里不再自己 2 s 扫一遍
+            EnemyBrain[] all = EnemyCache.All();
             List<KeyValuePair<float, int>> hits = new List<KeyValuePair<float, int>>(all.Length);
             List<Transform> cand = new List<Transform>(all.Length);
             List<bool> candBoss = new List<bool>(all.Length);

@@ -19,6 +19,9 @@ namespace MMXR.Shared
         /// <summary>全场景敌人清单：血条与距离标签共用，没人要就不扫。</summary>
         public const string EnemyTargets = "hud.enemy.targets";
 
+        /// <summary>场上载具清单：队伍跟随与小地图队友箭头共用。由 MMXR 队伍跟随 提供。</summary>
+        public const string WorldVehicles = "world.vehicles";
+
         internal sealed class Svc
         {
             public string Id;
@@ -31,6 +34,14 @@ namespace MMXR.Shared
             public bool Running;
             public bool Started;
         }
+
+        // 消费者可能比提供方先声明（BepInEx 的 Awake 顺序不保证），先记账，Provide 时补进来
+        private static readonly Dictionary<string, List<string>> _pending =
+            new Dictionary<string, List<string>>(StringComparer.Ordinal);
+
+        // 服务槽：提供方把扫描结果放进来，消费方自己 cast —— 类型不能进共享库
+        private static readonly Dictionary<string, object> _slots =
+            new Dictionary<string, object>(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, Svc> _svcs = new Dictionary<string, Svc>(StringComparer.Ordinal);
         private static readonly List<Svc> _order = new List<Svc>();
@@ -63,18 +74,41 @@ namespace MMXR.Shared
             s.Provider = provider;
             s.Name = string.IsNullOrEmpty(name) ? id : MxHotkey.Clip(name, MxHotkey.MaxLabel, "服务名", provider);
             s.Purpose = string.IsNullOrEmpty(purpose) ? null : MxHotkey.Clip(purpose, MxHotkey.MaxHint, "服务用途", provider);
+
+            List<string> pend;
+            if (_pending.TryGetValue(id, out pend))
+            {
+                _pending.Remove(id);
+                for (int i = 0; i < pend.Count; i++)
+                {
+                    if (!s.Consumers.Contains(pend[i]))
+                    {
+                        s.Consumers.Add(pend[i]);
+                    }
+                }
+            }
             Resolve(s);
         }
 
         /// <summary>消费者声明「我要这份数据」。同一个消费者重复调只算一次。</summary>
         public static void Demand(string id, string consumer)
         {
-            Svc s;
-            if (!_svcs.TryGetValue(id, out s) || string.IsNullOrEmpty(consumer))
+            if (string.IsNullOrEmpty(consumer))
             {
-                if (!_svcs.ContainsKey(id))
+                return;
+            }
+            Svc s;
+            if (!_svcs.TryGetValue(id, out s))
+            {
+                List<string> pend;
+                if (!_pending.TryGetValue(id, out pend))
                 {
-                    MxLog.W("服务未知：" + id + " 被 " + consumer + " 要求，但没人 Provide");
+                    pend = new List<string>();
+                    _pending[id] = pend;
+                }
+                if (!pend.Contains(consumer))
+                {
+                    pend.Add(MxHotkey.Clip(consumer, MxHotkey.MaxLabel, "消费者名", id));
                 }
                 return;
             }
@@ -99,6 +133,23 @@ namespace MMXR.Shared
                 return;
             }
             Resolve(s);
+        }
+
+        /// <summary>提供方每次扫完把快照放进槽里；同 id 覆盖上一份。</summary>
+        public static void Publish(string id, object snapshot)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return;
+            }
+            _slots[id] = snapshot;
+        }
+
+        /// <summary>取最近一份快照；没有就返回 null。消费方自己 cast 成具体类型。</summary>
+        public static object Fetch(string id)
+        {
+            object o;
+            return _slots.TryGetValue(id, out o) ? o : null;
         }
 
         /// <summary>现在有没有消费者。提供方逐帧/逐次取数前问这个，false 就别干活。</summary>

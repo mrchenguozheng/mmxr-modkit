@@ -11,7 +11,7 @@ namespace MMXR.Dlc
     /// 免得 DLC 下架/退款/家庭共享失效之后，自己打了几百小时的档被标成不可用。
     /// 只动返回值，不伪造 Aoc.IsHave，不影响 DLC 内容本身的可用性判断。
     /// </summary>
-    [BepInPlugin(MxId.Dlc, "MMXR DLC 闸门", "1.18.14")]
+    [BepInPlugin(MxId.Dlc, "MMXR DLC 闸门", "1.18.15")]
     public class DlcPlugin : BaseUnityPlugin
     {
         private Harmony _harmony;
@@ -32,9 +32,7 @@ namespace MMXR.Dlc
                 Core.Log = BepInEx.Logging.Logger.CreateLogSource("MMXR DLC 闸门");
             }
 
-            MxHotkey.RegisterPassive("MMXR DLC 闸门", "dlc.passive", "存档闸门",
-                "MMXR DLC 闸门 被动生效，无按键");
-
+            // 纯放行补丁：没有开关、没有可感知差异，不登记到插件中心一览
             _harmony = new Harmony(MxId.Dlc);
             PatchClasses();
             Core.Log.LogInfo("MMXR DLC 闸门 版本 " + Info.Metadata.Version + " 已加载");

@@ -4,6 +4,16 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.15：第二、三个消费者到位（敌人图标走缓存、场上载具变跨插件服务），DLC 闸门退出面板
+
+- **跨插件真跑通**：新增服务 `world.vehicles`（"场上载具"），由 `MMXR 队伍跟随` 提供、1 Hz 扫 `VehicleAiInput`，队伍跟随的 HIDING 看门狗与 HUD 小地图队友箭头读同一份快照。HUD 原来自己 1 s 扫一遍，删掉。同一个 `VehicleAiInput` 扫描点从 2 处变 1 处。
+- **敌人目标加第三消费者**：小地图敌人图标原来自己 2 s 扫一遍 `EnemyBrain`，改读 `EnemyCache.All()`（1 Hz、与血条/距离同一份）。`EnemyBrain` 扫描点从 2 处变 1 处。
+- **MxService 补两件事**：① `Publish / Fetch` 数据槽——快照以 `object` 放着，消费方自己 cast 成 `VehicleAiInput[]`，共享库仍然不引用 `Assembly-CSharp`；② 晚到消费者记账——`Demand` 可以早于 `Provide`（BepInEx 的 Awake 顺序不保证），先记在 `_pending`，`Provide` 时补进来。实测日志正是这个顺序：`场上载具 ← 信息界面·小地图（1 个消费者）` → 补上 `队伍跟随` 后变 2 个。
+- **DLC 闸门退出面板**：`DlcPlugin` 删掉 `RegisterPassive`（纯放行、没有任何开关与数值差异）。Master Overrides 保留——它改写数值表，是"为什么数值变了"的解释行。
+- **可观测性**：`VehicleScan` 在快照数量变化时打 `场上载具 快照=N 辆`；小地图队友箭头在 `Fetch` 拿到 null 时只警告一次，避免每 1 s 刷屏。
+- **实测**：`服务检查 完成：登记 2 项，启用 2 项，跳过 0 项`；`敌人目标 ← 小地图、血条、距离（3 个消费者）`、`场上载具 ← 小地图、队伍跟随（2 个消费者）`；`场上载具 快照=0 辆 → 1 辆`，无空快照告警；面板两行服务都是"启用"（`bridge\shots\svc2.png`），默认收起后 HUD 与 21 个敌人小地图标记正常（`bridge\shots\svc2_final.png`）。13 个插件、14 条依赖、0 不满足。
+- **仍未迁**：人像扫描（单消费者、一次性）、CSV 遥测（单消费者）、跟随碰撞体缓存（单消费者）——没有第二个要的人，迁了只是多一层间接。
+
 ### 1.18.14：共享层加"服务"引用计数，先迁"敌人目标"验证；纯补丁件退出插件中心一览
 
 - **MxService（新）**：`Provide / Demand / Release / Active`，按消费者集合算引用计数。与 `MxDeps` 分工明确——`MxDeps` 说"谁依赖谁、版本够不够"（插件加载后收不回去），`MxService` 说"这块数据现在有没有人要"（可随时停启，是运行期成本开关）。`Demand` 晚到不写死，统一在 `MxHotkeyHost.Start` 里 `ResolveAll()` 对账并打表。

@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.18.14")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.18.15")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -21,6 +21,7 @@ namespace MMXR.Vehicle
 
         // 消费者标签：只影响日志与面板文字，改字不改结构
         private const string BarConsumer = "信息界面·血条";
+        private const string MinimapConsumer = "信息界面·小地图";
         private const string TagConsumer = "信息界面·距离";
         /// <summary>信息显示档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
         internal static int Mode = 2;
@@ -39,6 +40,9 @@ namespace MMXR.Vehicle
             // 敌人清单登记成共享库服务：信息显示切到「不显示」时两个消费者都释放，扫描随之停掉
             MxService.Provide(MxService.EnemyTargets, "MMXR 信息界面", "敌人目标",
                 "全场景敌人清单（1 Hz 扫描），血条与距离标签共用");
+            // 小地图图标常驻：敌人图标与队友箭头都要这两份数据，不随信息显示档位停
+            MxService.Demand(MxService.EnemyTargets, MinimapConsumer);
+            MxService.Demand(MxService.WorldVehicles, MinimapConsumer);
             Mode = 2;
             ApplyMode(false);
             MxHotkey.SetState("unitinfo.minimap", PatchMiniMapSolid.Enabled);
@@ -157,6 +161,8 @@ namespace MMXR.Vehicle
             }
             MxService.Release(MxService.EnemyTargets, BarConsumer);
             MxService.Release(MxService.EnemyTargets, TagConsumer);
+            MxService.Release(MxService.EnemyTargets, MinimapConsumer);
+            MxService.Release(MxService.WorldVehicles, MinimapConsumer);
             PatchMiniMapEnemyIcons.Cleanup();
             PatchMiniMapPartyIcons.Cleanup();
             TargetDistanceTag.Reset();

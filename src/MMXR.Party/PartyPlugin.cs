@@ -24,7 +24,7 @@ namespace MMXR.Party
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.Party, "MMXR 队伍跟随", "1.18.14")]
+    [BepInPlugin(MxId.Party, "MMXR 队伍跟随", "1.18.15")]
     public class PartyPlugin : BaseUnityPlugin
     {
         internal static PartyPlugin Instance;
@@ -54,6 +54,11 @@ namespace MMXR.Party
             MxHotkey.Register("MMXR 队伍跟随", "party.telemetry", "CSV 遥测", KeyCode.F10, false,
                 "开始/结束跟随遥测记录");
 
+            // 场上载具清单登记成服务：HUD 小地图队友箭头也读这一份，不再各自扫
+            MxService.Provide(MxService.WorldVehicles, "MMXR 队伍跟随", "场上载具",
+                "场上所有载具（1 Hz 扫描），队伍跟随与小地图队友箭头共用");
+            MxService.Demand(MxService.WorldVehicles, "队伍跟随");
+
             // 不能整包 PatchAll：只要有一个补丁类在挂载时把游戏类型提前初始化，Harmony 会中断整批。
             // 改成逐类挂 + 失败的排队重试。
             PatchClasses();
@@ -78,6 +83,8 @@ namespace MMXR.Party
 
         private void OnDestroy()
         {
+            MxService.Release(MxService.WorldVehicles, "队伍跟随");
+            VehicleScan.Reset();
             if (_harmony != null)
             {
                 _harmony.UnpatchSelf();
@@ -189,7 +196,7 @@ namespace MMXR.Party
             {
             }
 
-            VehicleAiInput[] all = UnityEngine.Object.FindObjectsOfType<VehicleAiInput>();
+            VehicleAiInput[] all = VehicleScan.All();
             for (int i = 0; i < all.Length; i++)
             {
                 VehicleAiInput ai = all[i];

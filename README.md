@@ -57,7 +57,10 @@ out/             构建产物与中间输出
 
 8. **F1 一览不滚动，改成预排页 + F1 翻页。** 内容在 `MxHotkeyHost.BuildLayout` 里按“屏幕高度能放几行”算页数、按等分位置吸附到最近的组名行切开（不把同一个插件劈到两页），结果缓存进 `_pageStarts`；`DrawPanel` 每帧只画当前页，面板高度随本页行数变化。F1 语义：收起 → 显示第 1 页；非末页 → 下一页；末页 → 收起。滚轮、滚动条、缓动全部移除，不再有滚动相关调参项。
 
+
 9. **跨插件共用的数据走 `MxService`，不进 Shared 的代码层。** 共享库只放接口与注册表（`Provide / Demand / Release / Active`），真正取数的仍是普通插件（当前是 `MMXR 信息界面` 提供的 `hud.enemy.targets`）；`Shared` 不引用 `Assembly-CSharp`，这条不能破，否则 13 个插件一起绑死到游戏版本。有消费者才跑、归零即停，状态在 F1 的"MMXR 服务"区块里显性化。反过来，纯 Harmony 补丁件（如奖杯）只声明依赖与 guid，不进 F1 一览。
+
+10. **`MxService` 的数据槽契约。** 快照是 `object`（`Publish` 放、`Fetch` 取、消费方 cast），共享库不认游戏类型；快照里是活组件引用，只用一轮，整份每秒换新，跨场景靠下一轮覆盖，不留长时间引用；消费者可以在提供方之前 `Demand`（先记 `_pending`、`Provide` 时补账）。目前两项服务：`hud.enemy.targets`（3 个消费者）、`world.vehicles`（2 个消费者，跨插件）。
 
 ## 已完成
 

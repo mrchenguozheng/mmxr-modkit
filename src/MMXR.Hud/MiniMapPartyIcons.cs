@@ -41,6 +41,7 @@ namespace MMXR.Vehicle
         private static GameObject _parent;
         private static string _playerEntityId;
         private static float _nextScan;
+        private static bool _snapWarned;
         private static Type _miniType;
         private static PropertyInfo _pMapScale;
         private static PropertyInfo _pDrawScale;
@@ -297,7 +298,23 @@ namespace MMXR.Vehicle
             {
             }
 
-            VehicleAiInput[] all = UnityEngine.Object.FindObjectsOfType<VehicleAiInput>();
+            // 载具清单由 MMXR 队伍跟随 的服务给（1 Hz 扫描、两边共用），这里不再自己扫
+            object snap = MxService.Fetch(MxService.WorldVehicles);
+            VehicleAiInput[] all = snap as VehicleAiInput[];
+            if (all == null)
+            {
+                // 服务没人提供或还没扫过：只报一次，别每 1 s 刷屏
+                if (!_snapWarned)
+                {
+                    _snapWarned = true;
+                    MxLog.W("小地图队友箭头：载具服务快照为空，等服务先扫一轮");
+                }
+                all = new VehicleAiInput[0];
+            }
+            else
+            {
+                _snapWarned = false;
+            }
             for (int i = 0; i < all.Length; i++)
             {
                 VehicleAiInput ai = all[i];
