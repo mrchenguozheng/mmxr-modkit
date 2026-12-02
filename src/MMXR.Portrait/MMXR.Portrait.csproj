@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.Portrait</AssemblyName>
-    <Version>1.18.11</Version>
+    <Version>1.18.13</Version>
     <RootNamespace>MMXR.Portrait</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

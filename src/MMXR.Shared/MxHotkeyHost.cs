@@ -17,10 +17,13 @@ namespace MMXR.Shared
         private GUIStyle _title;
         private GUIStyle _desc;
 
-        // 滚轮：只有鼠标停在面板上、且内容确实超出可视高度时才生效
-        private float _scroll;
-        private float _maxScroll;
-        private Rect _panelRect;
+        // 分页：内容一次排好，按可视高度切成几页，F1 每按一次换下一页
+        // 同一帧内同一键重复上报只认一次：PostMessage/队列里 down 可能被算两遍，一次按键翻两页
+        private static int _lastFireFrame = -1;
+
+        private int _page = 0;
+        private int _pageCount = 1;
+        private readonly List<int> _pageStarts = new List<int>();
 
         private void Start()
         {
@@ -64,13 +67,35 @@ namespace MMXR.Shared
                     {
                         continue;
                     }
+                    if (Time.frameCount == _lastFireFrame)
+                    {
+                        continue;
+                    }
+                    _lastFireFrame = Time.frameCount;
                     if (e.Id == "center.panel")
                     {
-                        _visible = !_visible;
                         e.HasState = true;
+                        if (!_visible)
+                        {
+                            // 默认收起，第一次按 F1 展开到第一页
+                            _visible = true;
+                            _page = 0;
+
+                        }
+                        else if (_page + 1 < _pageCount)
+                        {
+                            _page++;
+                            MxLog.I("面板翻页 " + (_page + 1) + "/" + _pageCount);
+                        }
+                        else
+                        {
+                            // 最后一页再按一次就收起
+                            _visible = false;
+                            _page = 0;
+
+                        }
                         e.State = _visible;
-                        // 每次重新展开都从顶部看起，不保留上次的滚动位置
-                        _scroll = 0f;
+
                     }
                     else
                     {
@@ -81,38 +106,7 @@ namespace MMXR.Shared
             catch (Exception)
             {
             }
-            HandleWheel();
-        }
 
-        /// <summary>
-        /// 滚轮只做两件事：鼠标必须停在面板矩形内、并且内容确实超出可视高度。
-        /// IMGUI 不能独占输入，游戏本身仍会收到同一个滚轮，所以作用域要尽量小。
-        /// </summary>
-        private void HandleWheel()
-        {
-            if (!_visible || _maxScroll <= 0f || MxUiGate.Hidden)
-            {
-                return;
-            }
-            try
-            {
-                Vector3 mp = Input.mousePosition;
-                Vector2 gui = new Vector2(mp.x, Screen.height - mp.y);
-                if (!_panelRect.Contains(gui))
-                {
-                    return;
-                }
-                float d = Input.GetAxis("Mouse ScrollWheel");
-                if (Mathf.Abs(d) > 0.001f)
-                {
-                    _scroll = Mathf.Clamp(_scroll - d * 54f, 0f, _maxScroll);
-                    MxLog.I("面板滚动 " + Mathf.RoundToInt(_scroll) + "/" + Mathf.RoundToInt(_maxScroll));
-                }
-            }
-            catch (Exception)
-            {
-                // 输入轴被改过名就静默跳过，不影响面板本身
-            }
         }
 
         private void OnGUI()
@@ -174,28 +168,27 @@ namespace MMXR.Shared
             float padX = MxTheme.GroupX;
             GUI.depth = 0;
             float w = _builtW;
-            float contentH = _rows.Count * rowH;
             float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
-            float availBody = Screen.height - PanelInset - 8f - headerH - footPad;
-            float bodyH = Mathf.Min(contentH, availBody);
-            _maxScroll = Mathf.Max(0f, contentH - bodyH);
-            _scroll = Mathf.Clamp(_scroll, 0f, _maxScroll);
+
+            // 每一页的行数在 BuildLayout 里按可视高度均分，这里只画当前页那一段
+            int from = _pageStarts[_page];
+            int to = _page + 1 < _pageCount ? _pageStarts[_page + 1] : _rows.Count;
+            int shown = Mathf.Max(0, to - from);
+            float bodyH = shown * rowH;
             float h = headerH + bodyH + footPad;
             Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
                 MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
-            _panelRect = box;
             GUI.color = MxTheme.Backdrop;
             GUI.DrawTexture(box, Texture2D.whiteTexture);
             GUI.color = Color.white;
 
-            string title = _maxScroll > 0f ? _builtTitle + "　滚轮 ↓" : _builtTitle;
+            string title = _pageCount > 1 ? _builtTitle + "　" + (_page + 1) + "/" + _pageCount : _builtTitle;
             GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), title, _title);
 
-            // 内容放进 BeginGroup：超出可视高度的部分被裁掉，靠 _scroll 上下平移
             GUI.BeginGroup(new Rect(box.x, box.y + headerH, w, bodyH));
-            float y = -_scroll;
-            for (int i = 0; i < _rows.Count; i++)
+            float y = 0f;
+            for (int i = from; i < to; i++)
             {
                 PanelRow r = _rows[i];
                 GUI.color = r.Ink;
@@ -215,19 +208,6 @@ namespace MMXR.Shared
                 y += rowH;
             }
             GUI.EndGroup();
-
-            // 滚动条：右边一条细线，橙色滑块表示当前位置
-            if (_maxScroll > 0f && bodyH > 20f)
-            {
-                float trackY = box.y + headerH + 4f;
-                float trackH = bodyH - 8f;
-                GUI.color = MxTheme.ScrollTrack;
-                GUI.DrawTexture(new Rect(box.x + w - 3f, trackY, 2f, trackH), Texture2D.whiteTexture);
-                float thumbH = Mathf.Max(16f, trackH * bodyH / contentH);
-                float thumbY = trackY + (trackH - thumbH) * (_scroll / _maxScroll);
-                GUI.color = MxTheme.ScrollThumb;
-                GUI.DrawTexture(new Rect(box.x + w - 3f, thumbY, 2f, thumbH), Texture2D.whiteTexture);
-            }
             GUI.color = Color.white;
         }
 
@@ -295,7 +275,7 @@ namespace MMXR.Shared
             _builtW = w;
             _builtLabelW = labelW;
             _builtKeyW = keyW;
-            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + " 收起", w - 16f);
+            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + (_pageCount > 1 ? " 翻页" : " 收起"), w - 16f);
 
             for (int gi = 0; gi < names.Count; gi++)
             {
@@ -337,6 +317,50 @@ namespace MMXR.Shared
 
             _builtVersion = MxHotkey.Version;
             _builtScreenW = Screen.width;
+            // 按可视高度切页：优先在组名那一行断开，尽量不让同一个插件的条目跨两页
+            float availBody = Screen.height - PanelInset - 8f - MxTheme.HeaderHeight - 8f;
+            int maxRows = Mathf.Max(1, (int)(availBody / MxTheme.RowHeight));
+            int pages = Mathf.Max(1, Mathf.CeilToInt(_rows.Count / (float)maxRows));
+            _pageStarts.Clear();
+            _pageStarts.Add(0);
+            int prev = 0;
+            for (int pIndex = 1; pIndex < pages; pIndex++)
+            {
+                // 按等分位置找最近的组名，让各页行数接近，又不把同一个插件劈开
+                int target = Mathf.RoundToInt(_rows.Count * pIndex / (float)pages);
+                int cand = -1;
+                for (int d = 0; d < _rows.Count; d++)
+                {
+                    int a = target - d;
+                    if (a > prev + 1 && a < _rows.Count && _rows[a].Kind == 0)
+                    {
+                        cand = a;
+                        break;
+                    }
+                    int b = target + d;
+                    if (b > prev + 1 && b < _rows.Count && _rows[b].Kind == 0)
+                    {
+                        cand = b;
+                        break;
+                    }
+                }
+                if (cand < 0)
+                {
+                    cand = target;
+                }
+                if (cand <= prev + 1 || cand >= _rows.Count)
+                {
+                    continue;
+                }
+                _pageStarts.Add(cand);
+                prev = cand;
+            }
+            _pageCount = _pageStarts.Count;
+            _pageCount = _pageStarts.Count;
+            if (_page >= _pageCount)
+            {
+                _page = 0;
+            }
             _builtScreenH = Screen.height;
             _builtTheme = MxTheme.Signature;
         }

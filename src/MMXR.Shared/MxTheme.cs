@@ -25,9 +25,6 @@ namespace MMXR.Shared
         internal static readonly Color InkOff = new Color(0.58f, 0.59f, 0.62f);
         internal static readonly Color InkNeutral = new Color(0.9f, 0.91f, 0.94f);
 
-        // 滚动条
-        internal static readonly Color ScrollTrack = new Color(1f, 1f, 1f, 0.18f);
-        internal static readonly Color ScrollThumb = new Color(1f, 190f / 255f, 0f, 0.85f);
 
         // 数值：每帧绘制前只读这几个属性，值本身一秒查一次文件
         internal static float RowHeight { get { return MxTuning.Get("PanelRowH", 18f); } }

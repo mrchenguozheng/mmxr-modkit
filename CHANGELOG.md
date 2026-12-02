@@ -4,6 +4,20 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.13：F1 一览改成预排页 + F1 翻页（不再滚动）
+
+- **不做滚动**：删掉 `HandleWheel`、平滑缓动 `SmoothScroll`、`_scroll`/`_scrollTarget`/`_maxScroll`/`_panelRect` 与滚动条绘制，`MxTheme` 里的 `ScrollTrack`/`ScrollThumb`/`ScrollStep` 一并删除。
+- **按屏幕切成页**：`BuildLayout` 末尾按“可视高度能放几行”算页数 `ceil(总行/容量)`，再按等分数在每一页边界附近吸附到最近的组名行，让各页行数接近且不把同一个插件劈成两页；结果写进 `List<int> _pageStarts`，`_pageCount` 即页数。
+- **只画当前页**：`DrawPanel` 用 `_pageStarts[_page]` 到下一页起点作行区间，面板高度 = 本页行数 × 行高（页短则面板也短），标题在多页时追加 `n/m`。
+- **F1 语义**：收起状态下按 F1 → 显示第 1 页；已在某页且不是末页 → 下一页；在末页 → 收起并回到第 1 页。加同帧去重守卫 `_lastFireFrame`，避免一次按键被算两遍。
+- **实测**（`bridge\shots\page1.png`、`page2_eq.png`）：720p 下 43 行切成 2 页，第 1 页从“MMXR 战斗改造”之上开始、第 2 页从“MMXR 日志回看”组头开始，均 21–22 行，标题显示 `1/2`、`2/2`；13 插件、14 条依赖、0 不满足。
+
+### 1.18.12：滚轮步长加大并加缓动（后被 1.18.13 的分页取代）
+
+- 滚轮一格从固定 `d * 54f` 改为 `d * MxTheme.ScrollStep`（默认 120，热改键 `PanelScrollStep`）。
+- 加 `_scrollTarget` + 指数缓动 `1 - exp(-18*dt)`，滚轮只改目标位、每帧逼近，避免一格跳 6 行的生硬感。
+- 滚轮读取从 `Input.GetAxis("Mouse ScrollWheel")`（带回弹、一格会拖成多帧）换成 `Input.mouseScrollDelta.y`（逐帧原始增量）。
+- 结论是仍然“太跳”，因此 1.18.13 直接改成分页，本版代码已不存在。
 ### 1.18.11：把 CS2 模组 UI 里值得借的三件事落到插件面板（主题表、度量表、主题指纹）
 
 - **主题表**：新增 `MMXR.Shared\MxTheme`，F1 一览的颜色（标题白、组名橙、用途灰蓝、条目浅灰、开/关、滚动条、底色）与字号、行高、三档缩进、最小标签宽、右侧留白、标题高全部集中在这里；`MxHotkeyHost` 里不再有字面量的 `new Color(...)` 与 `const float rowH = 18f`。
