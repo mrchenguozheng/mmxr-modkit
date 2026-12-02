@@ -20,6 +20,7 @@
 - `portraits_reborn.jpg` / `portraits_odanon.jpg`：两版官方立绘并排。
 - `pc000_front.jpg` … `pc011_front.jpg`：单角色正面；同名 `_face.jpg` 是脸部。
 - `toni_party_front.jpg` / `toni_npc_front.jpg`：Toni 队伍版与 NPC 版对照，证明“两套衣服”是两套独立模型。
+- `pom_details.jpg`：Po-M 顶视图、头部、躯干、腰胯、腿部五连特写。
 
 ## 三版对照的关键结论
 
@@ -166,15 +167,15 @@ Ittica, female, late teens; magenta twin-tails with orange inner streaks reachin
 
 ### 8. Po-M（pc009）
 
-特征锁：银色长直发+齐刘海（发长过胸）、橙色内层、蓝眼、白绿拼色紧身维护壳（包覆机械躯体）、银色大耳机+细麦克风、白色长靴、太阳穴接口。
+特征锁：银色长直发+齐刘海（发长过胸）、橙色内层（后颈最明显）、蓝眼、白绿薄壳维护层（薄荷前片+白侧片+炭灰细缝，贴体包覆机械躯体）、灰色高领环+两个圆钉、两枚白色椭圆胸垫、中央拉链缝、大腿外侧同心圆关节环、圆膝壳、胫前缝、靴口炭灰铆钉带、白色长靴+深色鞋头、银色大耳罩+细麦克风、太阳穴接口。
 
 ```text
-Po-M, female, early 20s, artificial humanoid android; long straight silver hair with blunt bangs reaching mid-back, orange underlayer visible in the inner strands; calm teal-blue eyes; pale synthetic skin; white and mint-green skin-tight maintenance shell covering a mechanical body, clean color-block panels and subtle joint rings at shoulders, elbows and knees, not ordinary fabric clothing and not heavy plate armor; large silver over-ear headset with rounded ear cups and a thin boom microphone; white knee-high boots with dark toe caps; small mechanical ports at her temples.
+Po-M, female, early 20s, artificial humanoid android; long straight silver hair with blunt bangs reaching mid-back, warm orange underlayer strongest at the nape and inner strands; calm teal-blue eyes; pale synthetic skin with a slight gray tint; large silver over-ear headset with rounded ear cups, dark inner rings and a thin boom microphone crossing under the chin; high gray collar ring with two round studs. Her body is covered by a thin, body-hugging white-and-mint maintenance shell over a mechanical frame: mint-green front torso panel, white side and limb panels, fine charcoal seam grooves, a thin central zipper seam from collar to crotch, two small white oval chest pads; the shell is smooth and thin, with fine grooves rather than raised armor plates. High-cut hip line; two concentric circular joint rings on the outer side of each thigh; rounded white knee caps with a subtle seam; a thin front seam down each shin; a narrow dark riveted band at the top of each white knee-high boot; boots with dark toe caps; small mechanical ports at her temples.
 ```
 
-负向追加：`short bob, brown hair, tan skin, green skin, long hair in brown, casual clothes, glasses, heavy plate armor, ordinary cloth`
+负向追加：`short bob, brown hair, tan skin, green skin, long hair in brown, casual clothes, glasses, thick armor plates, raised plate edges, shoulder pads, armor greaves, ordinary cloth`
 
-备注：Po-M 是人造人形机器人。外面那层白绿壳不是普通紧身衣，而是包住机械躯体的维护壳/仿生外皮，所以允许有面板接缝和关节环；但也不能画成重型板甲。
+备注：Po-M 是人造人形机器人。外面那层白绿壳不是普通紧身衣，而是贴体的维护壳/仿生外皮：躯干是薄荷前片+白侧片，四肢是白色薄壳，接缝和关节环是炭灰色细线。允许有面板接缝和关节环，但不能画成重型板甲；一加厚就会变成机器人装甲，失掉“紧身维护壳”的味道。
 
 ### 9. Jingoro（pc010）
 
@@ -203,7 +204,7 @@ D'Annunzio, male, 50s, dark-skinned and heavily muscular; bald head; thick eyebr
 Toni 和 Po-M 已各出一版，用来验证提示词能不能锁住模型特征：
 
 - `docs\characters\preview\toni_v3.png`：二游赛璐璐，蓝眼、橙色前胸片、深棕绑带束腰、完整过膝袜+橙色装饰块+袜口绑带。前两版把袜子画成破洞，已修正。
-- `docs\characters\preview\pom_v3.png`：长银发+橙色内层、大耳机+麦克风、白绿维护壳。前两版分别把头发画成短波波头、外壳画成硬质装甲，已修正为连续维护壳。
+- `docs\characters\preview\pom_v5.png`：长银发+橙色内层、大耳机+麦克风、白绿薄壳，细缝+大腿关节环+靴口铆钉带。v4 把维护壳画成厚装甲，已否决。
 - `docs\characters\preview\toni_compare.png` / `pom_compare.png`：左模型、中官方立绘、右新图，三栏同高对照。
 
 ## 验收
