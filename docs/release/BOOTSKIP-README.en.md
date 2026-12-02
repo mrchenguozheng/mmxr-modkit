@@ -2,7 +2,8 @@
 
 A single BepInEx plugin for **METAL MAX Xeno Reborn** (Steam). It skips the
 publisher logo sequence (KADOKAWA / 24frame) at launch, so the title screen
-comes up in about 9 seconds instead of ~16.
+comes up in about 11 seconds instead of ~16 on the test machine (the logo
+movie is ~5 s of that).
 
 One DLL. No shared library, no config file, no hotkey, no save modification.
 

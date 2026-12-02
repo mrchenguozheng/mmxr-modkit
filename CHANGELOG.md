@@ -13,6 +13,7 @@
   - `MMXR.Treasure`（`mmxr.treasure`）：描述从"最近的宝箱挂原版光效"改为**替换或追加箱子的发光效果**（实例化原版 `FX_MAP_Treasure_Scrap_01` 预制体给最近的箱子/资源点，不改原资源）。
 - **文档同步**：`docs\release\` 双语 README、`NEXUS.md`、`docs\plugin-center-registry.md`、根 `README.md` 措辞全部按上口径改；guid 与文件名一律不动。
 - **版本**：全部 csproj 与 `[BepInPlugin]` 由 1.19.0 升到 1.19.1（`MxDeps.cs` 注释里的「1.19.0 实测」是历史记录，保留）。
+- **单件空环境实测**：把 `plugins\` 里除 `BootSkip.dll` 外的 16 个 dll 全部挪走后启动——日志只有 1 条 `Loading [MMXR 开机跳过 1.19.1]`，紧跟 `开机 Logo 已跳过`，零 `Could not load`，进标题画面正常。测完 17 个 dll 已原样还原。
 
 ### 1.19.0：公开发布准备（Nexus + GitHub Release）
 
