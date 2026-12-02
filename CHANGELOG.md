@@ -4,6 +4,14 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.14：共享层加"服务"引用计数，先迁"敌人目标"验证；纯补丁件退出插件中心一览
+
+- **MxService（新）**：`Provide / Demand / Release / Active`，按消费者集合算引用计数。与 `MxDeps` 分工明确——`MxDeps` 说"谁依赖谁、版本够不够"（插件加载后收不回去），`MxService` 说"这块数据现在有没有人要"（可随时停启，是运行期成本开关）。`Demand` 晚到不写死，统一在 `MxHotkeyHost.Start` 里 `ResolveAll()` 对账并打表。
+- **迁移"敌人目标"**：`MMXR.Hud\EnemyCache` 从裸缓存改成服务 `hud.enemy.targets`，由 `HudPlugin` 提供；血条与距离标签各自 `Demand/Release`，跟随信息显示档位。`All()` 先问 `MxService.Active`，false 时清空旧数组（跨场景不攥已销毁对象）、`_nextScan` 归零，重新有人要时立刻扫一遍。切到"不显示"档即停扫，不再有 `FindObjectsOfType`。
+- **进 F1 面板**：新增"MMXR 服务"区块（组名 + 灰字用途 + 一行 `敌人目标 ← 消费者`，键位列显示"启用/跳过"，绿/灰），服务状态变化经 `MxService.Signature` 触发重建；`_builtTitle` 挪到切页之后计算，"翻页/收起"文案不再受上一次页数影响。
+- **奖杯退出面板**：`TrophyPlugin` 删掉 `RegisterPassive`，纯 Harmony 补丁件不再占一览里的一行；依赖声明与 guid 保留，依赖检查照旧 14 条。
+- **实测**：启用态 `服务 启用：敌人目标 ← 信息界面·血条、信息界面·距离（2 个消费者）`，面板 `启用`（`bridge\shots\svc_on.png`）；临时把信息显示默认档改为"不显示"，日志变 `服务 暂停：敌人目标（无消费者）` / `服务检查 完成：登记 1 项，启用 0 项，跳过 1 项`，面板 `跳过` 且屏幕上信息卡与距离一起消失（`bridge\shots\svc_off.png`）；还原后 43 行仍 2 页、默认收起、HUD 正常（`bridge\shots\svc_final.png`）。13 个插件、14 条依赖、0 不满足。
+- **坑**：源文件是 CRLF，PowerShell 里用含 `\n` 的多行 `Replace` 必然失配（本次两次静默没生效，靠 mtime 与 grep 才发现），一律先归一化成 LF 再替换。
 ### 1.18.13：F1 一览改成预排页 + F1 翻页（不再滚动）
 
 - **不做滚动**：删掉 `HandleWheel`、平滑缓动 `SmoothScroll`、`_scroll`/`_scrollTarget`/`_maxScroll`/`_panelRect` 与滚动条绘制，`MxTheme` 里的 `ScrollTrack`/`ScrollThumb`/`ScrollStep` 一并删除。

@@ -34,6 +34,8 @@ namespace MMXR.Shared
             MxLog.I("调试历史 已接管 MMXR 日志（含 BepInEx 行，F6 可回看）");
             // 所有插件的 Awake 都已经跑完，这里统一核对依赖声明
             MxDeps.VerifyAll();
+            // 所有消费者声明都到位了，这里统一算服务引用计数：谁在提供、谁在消费、启用还是跳过
+            MxService.ResolveAll();
         }
 
         private void Update()
@@ -140,6 +142,7 @@ namespace MMXR.Shared
         private static float _builtScreenW = -1f;
         private static float _builtScreenH = -1f;
         private static int _builtTheme;
+        private static int _builtService = int.MinValue;
         private static float _builtW;
         private static float _builtLabelW;
         private static float _builtKeyW;
@@ -159,7 +162,7 @@ namespace MMXR.Shared
             }
             EnsureStyles();
 
-            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width || _builtScreenH != Screen.height || _builtTheme != MxTheme.Signature)
+            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width || _builtScreenH != Screen.height || _builtTheme != MxTheme.Signature || _builtService != MxService.Signature)
             {
                 BuildLayout();
             }
@@ -258,6 +261,24 @@ namespace MMXR.Shared
                 }
             }
 
+            if (MxService.Count > 0)
+            {
+                List<MxService.Svc> svcs0 = MxService.List();
+                for (int i = 0; i < svcs0.Count; i++)
+                {
+                    float lw = MxText.Width(_row, ServiceText(svcs0[i]));
+                    if (lw > labelW)
+                    {
+                        labelW = lw;
+                    }
+                }
+                float kw = MxText.Width(_row, "启用");
+                if (kw > keyW)
+                {
+                    keyW = kw;
+                }
+            }
+
             // 单列：宽度按内容算（最长条目 + 键位列），装不下就靠滚轮上下看
             float rightPad = MxTheme.RightPad;   // 给右侧滚动条留出位置
             float minLabel = MxTheme.MinLabel;   // 单列不缺宽度，给足一行的余地，减少省略号
@@ -275,7 +296,6 @@ namespace MMXR.Shared
             _builtW = w;
             _builtLabelW = labelW;
             _builtKeyW = keyW;
-            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + (_pageCount > 1 ? " 翻页" : " 收起"), w - 16f);
 
             for (int gi = 0; gi < names.Count; gi++)
             {
@@ -310,6 +330,36 @@ namespace MMXR.Shared
                         Text = MxText.Fit(_row, RowText(e), labelW + 2f),
                         Key = MxHotkey.KeyText(e),
                         Ink = ink,
+                        Kind = 2
+                    });
+                }
+            }
+
+            // 服务区块：共享库登记的服务单列一屏，谁提供、谁在要、现在启用还是跳过
+            if (MxService.Count > 0)
+            {
+                _rows.Add(new PanelRow
+                {
+                    Text = MxText.Fit(_head, "MMXR 服务", w - 16f),
+                    Ink = MxTheme.Group,
+                    Kind = 0
+                });
+                _rows.Add(new PanelRow
+                {
+                    Text = MxText.Fit(_desc, "能被多个插件共用的数据；没有消费者时整块不启动", w - 24f),
+                    Ink = MxTheme.Purpose,
+                    Kind = 1
+                });
+                List<MxService.Svc> svcs = MxService.List();
+                for (int i = 0; i < svcs.Count; i++)
+                {
+                    MxService.Svc s = svcs[i];
+                    bool on = MxService.Active(s.Id);
+                    _rows.Add(new PanelRow
+                    {
+                        Text = MxText.Fit(_row, ServiceText(s), labelW + 2f),
+                        Key = on ? "启用" : "跳过",
+                        Ink = on ? MxTheme.InkOn : MxTheme.InkOff,
                         Kind = 2
                     });
                 }
@@ -356,14 +406,20 @@ namespace MMXR.Shared
                 prev = cand;
             }
             _pageCount = _pageStarts.Count;
-            _pageCount = _pageStarts.Count;
             if (_page >= _pageCount)
             {
                 _page = 0;
             }
+            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + (_pageCount > 1 ? " 翻页" : " 收起"), w - 16f);
             _builtScreenH = Screen.height;
             _builtTheme = MxTheme.Signature;
+            _builtService = MxService.Signature;
         }
+        private static string ServiceText(MxService.Svc s)
+        {
+            return s.Name + " ← " + MxService.ConsumersText(s);
+        }
+
         private static string RowText(MxHotkeyEntry e)
         {
             if (e.Passive)

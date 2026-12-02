@@ -13,11 +13,15 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.18.13")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.18.14")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
         internal static readonly List<Type> Pending = new List<Type>();
+
+        // 消费者标签：只影响日志与面板文字，改字不改结构
+        private const string BarConsumer = "信息界面·血条";
+        private const string TagConsumer = "信息界面·距离";
         /// <summary>信息显示档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
         internal static int Mode = 2;
         private float _nextRetry;
@@ -32,6 +36,9 @@ namespace MMXR.Vehicle
                 new string[] { "不显示", "仅距离", "全部" }, KeyCode.F3, false,
                 "三档循环：不显示 / 仅距离 / 全部（信息卡+距离）");
             MxHotkey.Register("MMXR 信息界面", "unitinfo.minimap", "小地图实心", KeyCode.F5, false, "小地图底色改为实心");
+            // 敌人清单登记成共享库服务：信息显示切到「不显示」时两个消费者都释放，扫描随之停掉
+            MxService.Provide(MxService.EnemyTargets, "MMXR 信息界面", "敌人目标",
+                "全场景敌人清单（1 Hz 扫描），血条与距离标签共用");
             Mode = 2;
             ApplyMode(false);
             MxHotkey.SetState("unitinfo.minimap", PatchMiniMapSolid.Enabled);
@@ -88,10 +95,32 @@ namespace MMXR.Vehicle
         {
             EnemyHpBar.Enabled = Mode == 2;
             TargetDistanceTag.Enabled = Mode >= 1;
+            SyncServiceDemand();
             MxHotkey.SetState("unitinfo.mode", Mode);
             if (announce)
             {
                 MxLog.I("信息显示 档位：" + ModeName(Mode));
+            }
+        }
+
+        /// <summary>把两个消费方的开关同步成服务引用计数；服务自己会按 0 → 停、>0 → 启 打日志。</summary>
+        private static void SyncServiceDemand()
+        {
+            if (EnemyHpBar.Enabled)
+            {
+                MxService.Demand(MxService.EnemyTargets, BarConsumer);
+            }
+            else
+            {
+                MxService.Release(MxService.EnemyTargets, BarConsumer);
+            }
+            if (TargetDistanceTag.Enabled)
+            {
+                MxService.Demand(MxService.EnemyTargets, TagConsumer);
+            }
+            else
+            {
+                MxService.Release(MxService.EnemyTargets, TagConsumer);
             }
         }
 
@@ -126,6 +155,8 @@ namespace MMXR.Vehicle
             catch (Exception)
             {
             }
+            MxService.Release(MxService.EnemyTargets, BarConsumer);
+            MxService.Release(MxService.EnemyTargets, TagConsumer);
             PatchMiniMapEnemyIcons.Cleanup();
             PatchMiniMapPartyIcons.Cleanup();
             TargetDistanceTag.Reset();

@@ -10,7 +10,7 @@ namespace MMXR.Vehicle
     /// 宝箱光效插件：从 Addressables 取原版 FX_MAP_Treasure_Scrap_01 并只实例化给最近的箱子。
     /// 唯一长期持有资源引用的模块，单独一个 dll，出问题停用它就行。
     /// </summary>
-    [BepInPlugin(MxId.Treasure, "MMXR 宝箱光效", "1.18.13")]
+    [BepInPlugin(MxId.Treasure, "MMXR 宝箱光效", "1.18.14")]
     public class TreasurePlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

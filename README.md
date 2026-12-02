@@ -54,7 +54,10 @@ out/             构建产物与中间输出
 
 6. **插件 guid 是身份，不是描述：`mmxr.` + 8 位十六进制（哈希源名的 SHA-256 前 4 字节）。** 显示名、用途、代号都可以随功能改，guid 不改、不复用；功能拆分给新插件分配新哈希。代码一律引用 `MMXR.Shared\MxId.cs` 的常量，登记表在 `docs\plugin-center-registry.md`。F1 一览按「中文功能名 / 灰字用途 / 键位」显示，插件必须 `Provide` 用途，被动插件用 `RegisterPassive` 声明。
 7. **F1 一览的外观走主题表。** 颜色、缩进、行高集中在 `src\MMXR.Shared\MxTheme.cs`；行高、三档缩进、最小标签宽、右侧留白、标题高可通过 `mmxr-tuning.json` 的 `PanelRowH` / `PanelGroupX` / `PanelPurposeX` / `PanelEntryX` / `PanelMinLabel` / `PanelRightPad` / `PanelHeaderH` 热改，下一次重建布局即生效（颜色是常量，`MxTuning` 只解析数字键）。文字宽度走 `src\MMXR.Shared\MxText.cs` 的字符宽度缓存（每字符量一次、之后累加），裁字先用累加值定位再用真实测量确认，最坏 2–3 次 `CalcSize`。
+
 8. **F1 一览不滚动，改成预排页 + F1 翻页。** 内容在 `MxHotkeyHost.BuildLayout` 里按“屏幕高度能放几行”算页数、按等分位置吸附到最近的组名行切开（不把同一个插件劈到两页），结果缓存进 `_pageStarts`；`DrawPanel` 每帧只画当前页，面板高度随本页行数变化。F1 语义：收起 → 显示第 1 页；非末页 → 下一页；末页 → 收起。滚轮、滚动条、缓动全部移除，不再有滚动相关调参项。
+
+9. **跨插件共用的数据走 `MxService`，不进 Shared 的代码层。** 共享库只放接口与注册表（`Provide / Demand / Release / Active`），真正取数的仍是普通插件（当前是 `MMXR 信息界面` 提供的 `hud.enemy.targets`）；`Shared` 不引用 `Assembly-CSharp`，这条不能破，否则 13 个插件一起绑死到游戏版本。有消费者才跑、归零即停，状态在 F1 的"MMXR 服务"区块里显性化。反过来，纯 Harmony 补丁件（如奖杯）只声明依赖与 guid，不进 F1 一览。
 
 ## 已完成
 

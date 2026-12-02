@@ -23,7 +23,7 @@ namespace MMXR.Trophy
     /// 不伪造任何其他奖杯、不论证赏金猎人的派生逻辑、不改老存档的其他字段。
     /// 补进存档后，游戏自带的 AchievementManager.Update 会在 2 秒内把它推给 Steam。
     /// </summary>
-    [BepInPlugin(MxId.Trophy, "MMXR 奖杯", "1.18.13")]
+    [BepInPlugin(MxId.Trophy, "MMXR 奖杯", "1.18.14")]
     public class TrophyPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -34,9 +34,9 @@ namespace MMXR.Trophy
 
         private void Awake()
         {
+            // 纯补丁件：不登记到插件中心一览（不进 F1 面板），只声明依赖与身份供依赖检查用
             MxDeps.RequireShared("MMXR 奖杯", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.Trophy, "MMXR 奖杯", Info.Metadata.Version.ToString(), "补齐原版缺失的白金奖杯");
-            MxHotkey.RegisterPassive("MMXR 奖杯", "platinum.passive", "奖杯", "MMXR 奖杯 被动生效，无按键");
             Log = Logger;
             if (Log == null)
             {
