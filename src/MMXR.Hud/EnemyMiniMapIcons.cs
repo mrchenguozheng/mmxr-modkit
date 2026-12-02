@@ -485,23 +485,7 @@ namespace MMXR.Vehicle
         /// <summary>清 scene 里所有 mmxr_minimap_enemy* 图标（热重载后旧实例建的残留）。</summary>
         private static void PurgeSceneIcons()
         {
-            Image[] all = Resources.FindObjectsOfTypeAll<Image>();
-            for (int i = 0; i < all.Length; i++)
-            {
-                Image img = all[i];
-                if (img == null || img.gameObject == null)
-                {
-                    continue;
-                }
-                if (!img.gameObject.scene.IsValid())
-                {
-                    continue;
-                }
-                if (img.gameObject.name.StartsWith(IconPrefix, StringComparison.Ordinal))
-                {
-                    UnityEngine.Object.Destroy(img.gameObject);
-                }
-            }
+            MiniMapIconPurge.ByPrefix(IconPrefix);
         }
 
         internal static void Cleanup()

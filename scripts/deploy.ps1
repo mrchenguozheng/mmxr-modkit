@@ -63,14 +63,58 @@ $devParts = @(
     @{ Dir = 'BootSkip';        Out = 'BootSkip.dll' },
     @{ Dir = 'DebugMenuLoader'; Out = 'DebugMenuLoader.dll' }
 )
+
+# ── 构建指纹 ────────────────────────────────────────────────────────────────
+# 每个 dll 里写 1.18.x+<git sha>，插件启动日志会把它打出来。
+# 这样「哪份 dll 在跑」不靠文件时间戳，二进制自证；手编的 dll 没有 "+"，一眼能看出来。
+$gitSha = (& git -C $root rev-parse --short HEAD 2>$null)
+if (-not $gitSha) { $gitSha = 'nogit' } else { $gitSha = "$gitSha".Trim() }
+$stamp = "$Version+$gitSha"
+
+# ── 守卫①：补丁目标唯一性 ──────────────────────────────────────────────────
+# 同一个 (类型, 方法, 参数表) 不允许出现在两个不同的可投放插件里。
+# 曾经 src\MMXR.Vehicle 是 1.17.1 的旧合并树，与 Party/Aggro/Dlc/Combat 打同一批方法；
+# 它没进投放清单所以没事，但谁手滑加一行就是双补丁、Harmony 顺序说了算，静默错。
+# 同一个插件内多个类打同一目标（如 HUD 的两份小地图补丁）是合法用法，不算冲突。
+$srcOf = $root + '\src'
+$tapTargets = @{}
+foreach ($p in $parts) {
+    $seen = @{}
+    foreach ($cs in (Get-ChildItem -LiteralPath "$srcOf\$($p.Dir)" -Filter '*.cs' -File -Recurse)) {
+        $raw = Get-Content -LiteralPath $cs.FullName -Raw
+        foreach ($m in [regex]::Matches($raw, '\[HarmonyPatch\(typeof\((?<t>[\w\.]+)\),\s*"(?<n>[^"]+)"(?<par>,\s*new\s+Type\[\]\s*\{[^}]*\})?\)\]')) {
+            $sig = $m.Groups['t'].Value + '#' + $m.Groups['n'].Value + (($m.Groups['par'].Value -replace '\s', ''))
+            $seen[$sig] = $true
+        }
+    }
+    foreach ($sig in $seen.Keys) {
+        if ($tapTargets.ContainsKey($sig)) {
+            throw "补丁目标冲突：$sig 同时由「$($tapTargets[$sig])」和「$($p.Dir)」打补丁——两份插件同时加载会叠加前缀，行为不可预期"
+        }
+        $tapTargets[$sig] = $p.Dir
+    }
+}
+"守卫 OK：补丁目标唯一（$($tapTargets.Count) 个目标）"
+
+# ── 守卫②：共享库不许认识游戏程序集 ──────────────────────────────────────
+# MMXR.Shared 一旦引用 Assembly-CSharp，13 个插件就一起绑死到游戏版本。
+if ((Get-Content -LiteralPath $sharedProj -Raw) -match '<Reference Include="Assembly-CSharp"') {
+    throw '共享库越界：MMXR.Shared.csproj 引用了 Assembly-CSharp，会拖死全部插件'
+}
+$sharedHits = Get-ChildItem -LiteralPath "$srcOf\MMXR.Shared" -Filter '*.cs' -File | Select-String -Pattern 'using Mm24f|using Mm24f\.'
+if ($sharedHits) {
+    throw ('共享库越界：MMXR.Shared 里出现游戏命名空间引用 -> ' + (($sharedHits | ForEach-Object { $_.Filename + ':' + $_.LineNumber }) -join '、'))
+}
+"守卫 OK：共享库不引用游戏程序集"
+
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-    $log = & dotnet build "$pj" --configuration Release -v minimal 2>&1
+    $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" 2>&1
     if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
         $log | Select-Object -Last 8 | Out-Host
         throw "编译失败：$($p.Dir)"
     }
-    "编译 OK：$($p.Dir)"
+    "编译 OK：$($p.Dir) [$stamp]"
 }
 
 # 只留一套：清掉所有历史命名（PartyVehicle.*、旧的 MMXR.Vehicle_v*、PvShared/PvHud/PvLights/PvLoot/PvTreasure）
@@ -92,7 +136,7 @@ foreach ($p in $parts) {
 if ($Dev) {
     foreach ($p in $devParts) {
         $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-        $log = & dotnet build "$pj" --configuration Release -v minimal 2>&1
+        $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" 2>&1
         if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
             $log | Select-Object -Last 8 | Out-Host
             throw "编译失败（开发件）：$($p.Dir)"
@@ -110,7 +154,19 @@ if ($Dev) {
 }
 $extra = ''
 if ($Dev) { $extra = '（含 3 个开发件）' }
-"已部署 $($parts.Count) 个 dll（核心 $Version）$extra，重启游戏后由 BepInEx 加载生效"
+"已部署 $($parts.Count) 个 dll（核心 $Version，构建 $stamp）$extra，重启游戏后由 BepInEx 加载生效"
+
+# 清单外的 dll：不是我们投的，但会一起被 BepInEx 加载，先摆出来给人看（不删，可能是别人的东西）
+$expect = @($parts | ForEach-Object { $_.Out })
+if ($Dev) { $expect += @($devParts | ForEach-Object { $_.Out }) }
+$stray = Get-ChildItem -LiteralPath $dst -Filter '*.dll' -File | Where-Object { $expect -notcontains $_.Name }
+if ($stray) {
+    "注意：plugins 里有清单外的 dll（BepInEx 会照常加载）：" + (($stray | ForEach-Object { $_.Name }) -join '、')
+}
+$junk = Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -match '\.(old\d*|g\d|f\d|b\d|c\d|d\d|e\d)$' }
+if ($junk) {
+    "注意：plugins 里有 $($junk.Count) 个手工备份副本（不会被加载，但会让人误判目录状态）"
+}
 
 # 附带的维护脚本：清理 Doorstop 每次注入留下的 doorstop_<hex>.log（游戏根目录，不轮转不清）
 $cleaner = "$root\scripts\clean-doorstop-logs.ps1"

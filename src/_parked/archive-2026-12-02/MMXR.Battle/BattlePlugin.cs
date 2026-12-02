@@ -14,7 +14,7 @@ namespace MMXR.Battle
     /// 「警戒抑制」是改 EnemyAiController 的行为，跟队友战车跟随没有关系，
     /// 一直挂在 Vehicle 下面只是因为它最早是在调战车时顺手写的。
     /// </summary>
-    [BepInPlugin(MxId.Battle, "MMXR 警戒抑制", "1.17.1")]
+    [BepInPlugin(MxId.Battle, "MMXR 警戒抑制", "1.18.17")]
     public class BattlePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;

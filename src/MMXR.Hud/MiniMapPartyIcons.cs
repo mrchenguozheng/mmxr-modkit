@@ -241,23 +241,7 @@ namespace MMXR.Vehicle
         /// <summary>把场景里所有 "mmxr_minimap_party" 物体删掉（只删场景对象，不碰资源）。</summary>
         private static void PurgeSceneIcons()
         {
-            Image[] all = Resources.FindObjectsOfTypeAll<Image>();
-            for (int i = 0; i < all.Length; i++)
-            {
-                Image img = all[i];
-                if (img == null || img.gameObject == null)
-                {
-                    continue;
-                }
-                if (!img.gameObject.scene.IsValid())
-                {
-                    continue;
-                }
-                if (img.gameObject.name == "mmxr_minimap_party")
-                {
-                    UnityEngine.Object.Destroy(img.gameObject);
-                }
-            }
+            MiniMapIconPurge.ByExactName("mmxr_minimap_party");
         }
 
         /// <summary>插件卸载（含热重载）时由 VehiclePlugin.OnDestroy 调，别把标记留在场景里。</summary>
@@ -299,7 +283,7 @@ namespace MMXR.Vehicle
             }
 
             // 载具清单由 MMXR 队伍跟随 的服务给（1 Hz 扫描、两边共用），这里不再自己扫
-            object snap = MxService.Fetch(MxService.WorldVehicles);
+            object snap = MxService.Fetch(MxService.WorldVehicles, HudPlugin.MinimapConsumer);
             VehicleAiInput[] all = snap as VehicleAiInput[];
             if (all == null)
             {

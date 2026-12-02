@@ -64,6 +64,10 @@ out/             构建产物与中间输出
 
 11. **开发件与正式投放分家：`deploy.ps1` 默认只投 14 个核心件，`-Dev` 才带 `AgentBridge / BootSkip / DebugMenuLoader`。** 这三个各自带版本号、不跟 1.18.x 版本钉走；不带 `-Dev` 时脚本只检查目录里有没有旧二进制并提示版本漂移，不覆盖。理由：它们是给自己验证用的——bridge 是唯一输入通道（`127.0.0.1:7391`），DebugMenuLoader 是 bridge 的 `debugmenu` 反射目标，BootSkip 省重启时间——别人拿到包里不该有这些。顺带定了纯补丁口径：不留 `Update`、不轮询场景、不每帧反射；BootSkip 现在只在 `CompanyLogo.Start` 前缀里做三件事（`_end = true`、关宿主、`return false`），实测标题时间 7.7 / 9.8 秒（两次冷启），旧版 Logo 轮询版是 56–66 秒。
 
+12. **构建路径与工程边界都在 `Directory.Build.props` + `deploy.ps1` 里，代码不再自带绝对路径。** 三条硬约束：① 游戏路径只写一处（`GameDir`），改一次全工程生效；② `MMXR.Shared` 不许引用 `Assembly-CSharp`、不许 `using Mm24f`——否则 13 个插件一起绑死游戏版本；③ 同一个 `HarmonyPatch` 目标不许出现在两个可投放插件里，否则两份前缀叠加、行为取决于 Harmony 顺序。后两条由 `deploy.ps1` 在编译前 `throw`，不是注释纪律。验收交给 `scripts\verify.ps1`（部署 → 启动 → 断言日志与目录 → 截图），人只看最后一行「通过 / 失败 N 条」。
+
+13. **源码树即投放清单，归档件单独放。** `src\` 下每个目录要么在 `deploy.ps1` 的 `$parts`/`$devParts` 里，要么在 `src\_parked\`。长期不投放的工程（旧合并树、试验面板、一次性验证）不留在 `src\` 根下——`MMXR.Vehicle` 这种旧合并树最危险：它和四个在用插件打同一批方法，一旦有人把它加回清单就是静默双补丁。
+
 ## 已完成
 
 - **存档加密完全破解**：AES-128-CBC（无填充）+ 两层 gzip/base64，密钥与 IV 取自 `Mm24f.Library.Crypt` 的编译期常量。解包 → 回写闭环已验证，内层 JSON 与原档逐字符一致。详见 `docs/save-format.md`，工具 `scripts/save_tool.py`。

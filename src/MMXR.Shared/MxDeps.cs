@@ -57,6 +57,32 @@ namespace MMXR.Shared
             get { return Trim(typeof(MxDeps).Assembly.GetName().Version); }
         }
 
+        /// <summary>构建指纹：deploy.ps1 传进来的 1.18.x+&lt;git sha&gt;。手编的 dll 这里是空。</summary>
+        public static string BuildStamp
+        {
+            get
+            {
+                try
+                {
+                    object[] attrs = typeof(MxDeps).Assembly.GetCustomAttributes(
+                        typeof(System.Reflection.AssemblyInformationalVersionAttribute), false);
+                    if (attrs != null && attrs.Length > 0)
+                    {
+                        string s = ((System.Reflection.AssemblyInformationalVersionAttribute)attrs[0]).InformationalVersion;
+                        // 只有 deploy 传过 -p:InformationalVersion 才会带 "+"
+                        if (!string.IsNullOrEmpty(s) && s.IndexOf('+') > 0)
+                        {
+                            return s;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                }
+                return null;
+            }
+        }
+
         private static string Trim(Version v)
         {
             if (v == null)
@@ -181,7 +207,8 @@ namespace MMXR.Shared
                 MxLog.I("插件 已声明：" + kv.Value.Name + " " + kv.Value.Version + "（" + kv.Key + "）"
                     + (string.IsNullOrEmpty(kv.Value.Purpose) ? "" : " — " + kv.Value.Purpose));
             }
-            MxLog.I("插件声明 完成：共 " + n2 + " 个插件，共享库 MMXR.Shared " + SharedVersion);
+            MxLog.I("插件声明 完成：共 " + n2 + " 个插件，共享库 MMXR.Shared " + SharedVersion
+                + (BuildStamp == null ? "（手编版本，无构建指纹）" : "（构建 " + BuildStamp + "）"));
             MxDiag.Log("MMXR " + SharedVersion + " 就绪：" + n2 + " 个插件，依赖检查 " + (bad == 0 ? "全部满足" : bad + " 条不满足"));
         }
 

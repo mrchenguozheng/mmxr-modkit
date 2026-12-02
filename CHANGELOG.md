@@ -4,6 +4,20 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.17：工程化收口（构建配置集中、部署守卫、启动自检脚本）
+
+- **僵尸工程归档**：`MMXR.Vehicle`（1.17.1 的旧合并树，与 Party/Aggro/Dlc/Combat 打同一批方法）、`MMXR.Battle`（警戒抑制，从未进过投放清单）、`KeyPanel`（2690 行、无 `BepInPlugin`、从未参与编译）、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe` 全部 `git mv` 到 `src\_parked\archive-2026-12-02\`。`src\` 根下现在正好 17 个目录 = 14 个核心件 + 3 个开发件。
+- **构建配置集中到 `Directory.Build.props`**：`GameDir` / `BepInExCore` / `GameManaged` 三个属性替代了散在 19 个 csproj 里的约 230 条绝对 `HintPath`，换游戏路径只改一处。同时关掉 SDK 的 `IncludeSourceRevisionInInformationalVersion`（它会把完整 sha 拼到我们传的短 sha 后面）。
+- **构建指纹**：`deploy.ps1` 给每次 `dotnet build` 传 `-p:InformationalVersion=<版本>+<git 短 sha>`，插件启动日志打成 `共享库 MMXR.Shared 1.18.16（构建 1.18.16+28f0e5e）`。手编的 dll 没有 `（构建 …）` 这一段，一眼能看出。
+- **`ProjectReference` 取代 Shared 的 dll 引用**：7 个插件的 `<Reference Include="MMXR.Shared">` 改成工程引用，Shared 版本与插件必然同源，不会再出现「插件用了昨天的 Shared.dll」。
+- **部署守卫**（跑在编译之前，失败就 `throw`）：
+  1. *补丁目标唯一性*：扫描所有可投放插件的 `[HarmonyPatch(typeof(X), "Y")]`，同一个 `类型#方法#参数表` 出现在两个插件里就报错。当前 21 个目标、无冲突。用临时探针（在 Trophy 里写一份 `VehicleAiInput.GetTransition` 前缀）实测触发：`补丁目标冲突：VehicleAiInput#GetTransition 同时由「MMXR.Party」和「MMXR.Trophy」打补丁`。同插件内多类打同一目标（HUD 的两份小地图补丁）不算冲突。
+  2. *共享库边界*：`MMXR.Shared.csproj` 出现 `<Reference Include="Assembly-CSharp">`、或 Shared 的 .cs 里出现 `using Mm24f` 就报错。
+- **`scripts\verify.ps1`（启动自检）**：停游戏 → 部署 → 启动 → 清空 `bridge\out.txt` 后轮询 `scene` 到 `title_bg`（避免把上一轮的应答当成本轮）→ 等日志 flush → 断言插件数 13、依赖 0 不满足、服务启用数、构建指纹、无「越权取数/丢弃快照/登记冲突」、无意外异常（白名单 `Fallback handler` 与 `LOOT 补丁暂挂`）→ 检查 17 个 dll 在位 → 截图 `bridge\shots\verify.png`。失败返回非零并列出每条。实测：`到 title_bg：9.1 s`、`通过：17 个 dll 在位，日志断言全过`。
+- **MxService 四条运行时断言**：`Publish` 时服务不 Active → 丢弃快照并警告；同一 id 被两个提供方 `Provide` → 「服务 登记冲突」；`Fetch(id, consumer)` 未 `Demand` → 「服务 越权取数」；服务停用即清空数据槽；`ResolveAll` 末尾显性列出「无提供方」的服务。`MiniMapPartyIcons` 改用带消费者名的 `Fetch` 重载。
+- **小地图清理合并**：`EnemyMiniMapIcons` 与 `MiniMapPartyIcons` 各写一份的 `Resources.FindObjectsOfTypeAll<Image>()` 全量清除逻辑收进 `MiniMapIconPurge`（`ByPrefix` / `ByExactName`），实现只有一份，调用时机仍各自独立。
+- **版本统一**：`MMXR.Battle` 原来 csproj 写 1.17.4、`BepInPlugin` 写 1.17.1，与其它插件不同号；这次统一到发布号。`deploy.ps1` 的 `$pluginDirs` 补上 `MMXR.Battle`，避免它的版本永远不跟着升。
+
 ### 1.18.16：BootSkip 改纯补丁、开发件收进 `-Dev` 开关、停用目录清空
 
 - **BootSkip 重写为纯 Harmony 补丁**：删掉 `Update` 轮询、0.4 秒场景探测和逐帧反射。判据来自反编译——整个启动流程只等一个静态字段 `CompanyLogo._end`（`AppInitializer` 两处 `WaitUntil(CompanyLogo.IsEnd())`），而它只在 `Exec()` 协程末尾置 true。于是只留一个 `CompanyLogo.Start` 前缀：反射把 `_end` 置 true、`SetActive(false)` 关掉宿主、`return false` 不启动 `Exec`。日志只剩一行 `开机 Logo 已跳过：不启动 Exec，_end 直接置 true`。

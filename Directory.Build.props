@@ -1,0 +1,20 @@
+<Project>
+  <!--
+    公共构建配置。现在每个插件的 csproj 只写自己的差异，路径只在这里出现一次：
+      GameDir       —— 游戏根目录（改一次全工程生效）
+      BepInExCore   —— BepInEx\core（BepInEx.dll、0Harmony.dll）
+      GameManaged   —— METAL MAX Xeno Reborn_Data\Managed（Assembly-CSharp 与各 Unity 模块）
+
+    版本指纹不在这里拼：deploy.ps1 会给每个 dotnet build 传 -p:InformationalVersion=1.18.x+<git sha>，
+    插件启动日志把它打出来。单独手编时没有这个参数，dll 里就没有指纹，一眼能看出是手编的。
+  -->
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">C:\My\steamapps\common\Metal Max Xeno Reborn</GameDir>
+    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
+    <GameManaged>$(GameDir)\METAL MAX Xeno Reborn_Data\Managed</GameManaged>
+    <LangVersion Condition="'$(LangVersion)' == ''">latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath Condition="'$(AppendTargetFrameworkToOutputPath)' == ''">false</AppendTargetFrameworkToOutputPath>
+    <!-- SDK 默认会把 SourceRevisionId 追加成 +<完整 sha>，和 deploy 传的 +<短 sha> 拼成两段，关掉 -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

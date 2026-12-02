@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.18.15")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.18.17")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -21,7 +21,7 @@ namespace MMXR.Vehicle
 
         // 消费者标签：只影响日志与面板文字，改字不改结构
         private const string BarConsumer = "信息界面·血条";
-        private const string MinimapConsumer = "信息界面·小地图";
+        internal const string MinimapConsumer = "信息界面·小地图";
         private const string TagConsumer = "信息界面·距离";
         /// <summary>信息显示档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
         internal static int Mode = 2;

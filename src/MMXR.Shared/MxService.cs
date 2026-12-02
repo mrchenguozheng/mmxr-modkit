@@ -46,6 +46,17 @@ namespace MMXR.Shared
         private static readonly Dictionary<string, Svc> _svcs = new Dictionary<string, Svc>(StringComparer.Ordinal);
         private static readonly List<Svc> _order = new List<Svc>();
 
+        // 运行时断言的告警去重：同一件事只喊一次，避免提供方每秒扫一次就刷一行
+        private static readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
+
+        private static void WarnOnce(string key, string msg)
+        {
+            if (_warned.Add(key))
+            {
+                MxLog.W(msg);
+            }
+        }
+
         // 服务状态的版本号：F1 面板据此判断要不要重建布局
         private static int _signature;
         internal static int Signature { get { return _signature; } }
@@ -70,6 +81,11 @@ namespace MMXR.Shared
                 s = new Svc { Id = id };
                 _svcs[id] = s;
                 _order.Add(s);
+            }
+            else if (!string.IsNullOrEmpty(s.Provider) && !string.Equals(s.Provider, provider, StringComparison.Ordinal))
+            {
+                // 断言②：同一个服务被两个提供方登记，后面那个会盖掉前面的——必须显性化
+                WarnOnce("dup:" + id, "服务 登记冲突：" + id + " 已由「" + s.Provider + "」提供，又被「" + provider + "」重复登记（后者覆盖，先查是不是多投了插件）");
             }
             s.Provider = provider;
             s.Name = string.IsNullOrEmpty(name) ? id : MxHotkey.Clip(name, MxHotkey.MaxLabel, "服务名", provider);
@@ -135,11 +151,16 @@ namespace MMXR.Shared
             Resolve(s);
         }
 
-        /// <summary>提供方每次扫完把快照放进槽里；同 id 覆盖上一份。</summary>
+        /// <summary>提供方每次扫完把快照放进槽里；同 id 覆盖上一份。没人在要就丢弃——不许绕过引用计数偷偷供数。</summary>
         public static void Publish(string id, object snapshot)
         {
             if (string.IsNullOrEmpty(id))
             {
+                return;
+            }
+            if (!Active(id))
+            {
+                WarnOnce("pub:" + id, "服务 丢弃快照：" + id + " 当前没有消费者，Publish 被忽略（提供方应先问 Active）");
                 return;
             }
             _slots[id] = snapshot;
@@ -148,6 +169,23 @@ namespace MMXR.Shared
         /// <summary>取最近一份快照；没有就返回 null。消费方自己 cast 成具体类型。</summary>
         public static object Fetch(string id)
         {
+            object o;
+            return _slots.TryGetValue(id, out o) ? o : null;
+        }
+
+        /// <summary>带消费者名的取数：没 Demand 过就来拿，等于绕过引用计数，会警告一次。</summary>
+        public static object Fetch(string id, string consumer)
+        {
+            Svc s;
+            if (!_svcs.TryGetValue(id, out s))
+            {
+                WarnOnce("fetchunknown:" + id + ":" + consumer, "服务 未知取数：" + consumer + " 取了没有提供方的服务 " + id);
+                return null;
+            }
+            if (!string.IsNullOrEmpty(consumer) && !s.Consumers.Contains(consumer))
+            {
+                WarnOnce("fetchundemanded:" + id + ":" + consumer, "服务 越权取数：" + consumer + " 没 Demand 就 Fetch " + id + "（该服务的消费者应只在需要时登记）");
+            }
             object o;
             return _slots.TryGetValue(id, out o) ? o : null;
         }
@@ -178,7 +216,8 @@ namespace MMXR.Shared
                     on++;
                 }
             }
-            MxLog.I("服务检查 完成：登记 " + _order.Count + " 项，启用 " + on + " 项，跳过 " + (_order.Count - on) + " 项");
+            MxLog.I("服务检查 完成：登记 " + _order.Count + " 项，启用 " + on + " 项，跳过 " + (_order.Count - on) + " 项"
+                + (_pending.Count > 0 ? "；无提供方：" + string.Join("、", new List<string>(_pending.Keys).ToArray()) : ""));
         }
 
         private static void Resolve(Svc s)
@@ -197,6 +236,12 @@ namespace MMXR.Shared
             s.Started = true;
             s.Running = running;
             _signature++;
+
+            // 停了就把快照扔掉：避免消费者回来时先读到一份已经过期的数据
+            if (!running)
+            {
+                _slots.Remove(s.Id);
+            }
 
             string who = ConsumersText(s);
             if (running)

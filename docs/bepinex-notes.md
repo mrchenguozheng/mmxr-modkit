@@ -81,6 +81,23 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 
 不带 `-Dev` 时脚本只检查 `plugins\` 里有没有这三个旧二进制，有就打印提示、不覆盖——避免用 1.18.15 的核心件配 11-29 的 bridge 这种版本漂移。
 
+## 构建配置与两道守卫
+
+路径只在 `Directory.Build.props` 写一次：`GameDir`（游戏根）、`BepInExCore`、`GameManaged`。各 csproj 只写自己额外需要的程序集，插件之间引用 `MMXR.Shared` 一律用 `ProjectReference`（不再是 `bin\Release\MMXR.Shared.dll` 的 dll 引用，避免拿到旧共享库）。
+
+`deploy.ps1` 在编译**之前**跑两道守卫，命中就 `throw`：
+
+1. **补丁目标唯一性**：扫描所有可投放插件源码里的 `[HarmonyPatch(typeof(X), "Y")]`，拼接 `类型#方法#参数表`，同一个签名出现在两个插件里即失败。这条防的是「旧合并树被误加回清单」，当前扫描 21 个目标、0 冲突。同一插件内多个类打同一目标是合法用法（HUD 两份小地图补丁就是），不算冲突。
+2. **共享库边界**：`MMXR.Shared.csproj` 出现 `<Reference Include="Assembly-CSharp">`，或 Shared 的 `.cs` 里出现 `using Mm24f`，即失败。
+
+部署同时写构建指纹：每次 `dotnet build` 带 `-p:InformationalVersion=<版本>+<git 短 sha>`，启动日志里是 `共享库 MMXR.Shared 1.18.17（构建 1.18.17+xxxxxxx）`。没有 `（构建 …）` 就是手编的 dll。
+
+`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 断言日志（13 个插件、依赖 0 不满足、服务启用数、构建指纹、无服务断言告警、无白名单外异常）→ 检查 17 个 dll 在位 → 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。
+
+## 归档
+
+`src\_parked\` 放不投放的工程，`archive-2026-12-02\` 是这一轮的：`MMXR.Vehicle`（1.17.1 旧合并树）、`MMXR.Battle`（警戒抑制，未投放）、`KeyPanel`、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe`。判断标准只有一条：`src\` 根下每个目录要么在 `deploy.ps1` 的清单里，要么在 `_parked\`。归档后 `src\` 正好 17 个目录 = 14 核心 + 3 开发。
+
 ## 改表要用的关键路径
 
 - `Mm24f.Core.MasterManager` 静态单例 → `_xxx` 私有字段（如 `_messageText`、`_enemy`）
