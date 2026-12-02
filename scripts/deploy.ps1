@@ -1,5 +1,5 @@
 # 部署整套插件（启动加载，无热重载）：
-#   共享库 MMXR.Shared.dll + 队伍/战斗/警戒/DLC + MMXR.Hud/Lights/Loot/Treasure/Portrait/Trophy.dll
+#   共享库 MMXR.Shared.dll + TeamFollow/Combat/Aggro/Dlc + MMXR.Hud/Lights/Loot/ChestGlow/Portrait/Achievements.dll
 # 生效方式：重启游戏，由 BepInEx 在启动时加载。
 # 用法：.\scripts\deploy.ps1 -Version 1.16.41
 #       .\scripts\deploy.ps1 -Version 1.16.41 -Dev   # 连开发件一起投（AgentBridge / BootSkip / DebugMenuLoader）
@@ -11,8 +11,8 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 所有插件一起升版：源码里的 [BepInPlugin] 版本串 + 各自 csproj 的 <Version> 统一钉成本次发布号。
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
-    'MMXR.Party', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
-    'MMXR.Treasure', 'MMXR.Portrait', 'MMXR.Trophy', 'MasterOverrides', 'BootSkip', 'KeyHud', 'DebugOverlay'
+    'MMXR.TeamFollow', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
+    'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHud', 'DebugOverlay'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -40,16 +40,16 @@ Set-Content -LiteralPath $sharedProj -Value $sharedRaw -NoNewline
 # 八个工程逐个编译：共享库必须最先
 $parts = @(
     @{ Dir = 'MMXR.Shared';   Out = 'MMXR.Shared.dll' },
-    @{ Dir = 'MMXR.Party';    Out = 'MMXR.Party.dll' },
+    @{ Dir = 'MMXR.TeamFollow';    Out = 'MMXR.TeamFollow.dll' },
     @{ Dir = 'MMXR.Combat';   Out = 'MMXR.Combat.dll' },
     @{ Dir = 'MMXR.Aggro';    Out = 'MMXR.Aggro.dll' },
     @{ Dir = 'MMXR.Dlc';      Out = 'MMXR.Dlc.dll' },
     @{ Dir = 'MMXR.Hud';      Out = 'MMXR.Hud.dll' },
     @{ Dir = 'MMXR.Lights';   Out = 'MMXR.Lights.dll' },
     @{ Dir = 'MMXR.Loot';     Out = 'MMXR.Loot.dll' },
-    @{ Dir = 'MMXR.Treasure'; Out = 'MMXR.Treasure.dll' },
+    @{ Dir = 'MMXR.ChestGlow'; Out = 'MMXR.ChestGlow.dll' },
     @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
-    @{ Dir = 'MMXR.Trophy';   Out = 'MMXR.Trophy.dll' },
+    @{ Dir = 'MMXR.Achievements';   Out = 'MMXR.Achievements.dll' },
     @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
     @{ Dir = 'BootSkip';      Out = 'BootSkip.dll' },
     @{ Dir = 'KeyHud';        Out = 'KeyHud.dll' },
@@ -141,7 +141,7 @@ foreach ($p in $parts) {
     "编译 OK：$($p.Dir) [$stamp]"
 }
 
-# 只留一套：清掉所有历史命名（PartyVehicle.*、旧的 MMXR.Vehicle_v*、PvShared/PvHud/PvLights/PvLoot/PvTreasure）
+# 只留一套：清掉所有历史命名（PartyVehicle.*、旧的 MMXR.Vehicle_v*、PvShared/PvHud/PvLights/PvLoot/PvTreasure，含 MMXR.Trophy/Party/Treasure.dll）
 $old = Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -match '^(PartyVehicle.*|MMXR.*|PvShared|PvHud|PvLights|PvLoot|PvTreasure)\.dll$' }
 $old | Remove-Item -Force
 foreach ($n in @('PartyVehicle.bin', 'PvShell.dll.off', 'PvShell.dll')) {

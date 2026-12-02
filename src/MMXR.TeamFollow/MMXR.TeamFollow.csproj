@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <AssemblyName>MMXR.Party</AssemblyName>
-    <Version>1.19.1</Version>
-    <RootNamespace>MMXR.Party</RootNamespace>
+    <AssemblyName>MMXR.TeamFollow</AssemblyName>
+    <Version>1.19.2</Version>
+    <RootNamespace>MMXR.TeamFollow</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

@@ -22,7 +22,7 @@ namespace MMXR.Shared
         public const string Vehicle = "mmxr.5a3c01d1";
 
         /// <summary>队友车与步行队员跟随、编队、跟随诊断（F9）与 CSV 遥测（F10）。</summary>
-        public const string Party = "mmxr.f5e95443";
+        public const string TeamFollow = "mmxr.f5e95443";
 
         /// <summary>SE 连射与迎击互保（数值由 Master Overrides 提供）。</summary>
         public const string Combat = "mmxr.b592e24a";
@@ -52,13 +52,13 @@ namespace MMXR.Shared
         public const string Loot = "mmxr.25fc5485";
 
         /// <summary>宝箱与资源点光效。</summary>
-        public const string Treasure = "mmxr.ebeb2fad";
+        public const string ChestGlow = "mmxr.ebeb2fad";
 
         /// <summary>立绘套装切换与贴图替换。</summary>
         public const string Portrait = "mmxr.21de58b0";
 
         /// <summary>补齐原版缺失的白金成就。</summary>
-        public const string Trophy = "mmxr.18d942d0";
+        public const string Achievements = "mmxr.18d942d0";
 
         /// <summary>按配置文件改写 MasterData 表（战斗改造的数值前提）。</summary>
         public const string MasterOverrides = "mmxr.715a173d";

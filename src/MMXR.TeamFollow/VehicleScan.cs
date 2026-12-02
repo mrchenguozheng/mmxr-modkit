@@ -3,7 +3,7 @@ using Mm24f.Character;
 using MMXR.Shared;
 using UnityEngine;
 
-namespace MMXR.Party
+namespace MMXR.TeamFollow
 {
     /// <summary>
     /// 场上载具清单，1 Hz 扫一次，登记成共享库服务 <see cref="MxService.WorldVehicles"/>。

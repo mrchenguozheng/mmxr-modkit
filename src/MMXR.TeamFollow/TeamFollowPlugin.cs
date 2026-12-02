@@ -9,7 +9,7 @@ using Mm24f.Map;
 using MMXR.Shared;
 using UnityEngine;
 
-namespace MMXR.Party
+namespace MMXR.TeamFollow
 {
     /// <summary>
     /// 队友跟随：让「有人乘坐、但不是玩家在开」的战车在非战斗时也留在场景里，
@@ -24,10 +24,10 @@ namespace MMXR.Party
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.Party, "MMXR 队友战车跟随", "1.19.1")]
-    public class PartyPlugin : BaseUnityPlugin
+    [BepInPlugin(MxId.TeamFollow, "MMXR 队友战车跟随", "1.19.2")]
+    public class TeamFollowPlugin : BaseUnityPlugin
     {
-        internal static PartyPlugin Instance;
+        internal static TeamFollowPlugin Instance;
         private Harmony _harmony;
         private float _nextScan;
 
@@ -40,7 +40,7 @@ namespace MMXR.Party
         {
             Instance = this;
             MxDeps.RequireShared("MMXR 队友战车跟随", MxDeps.MinApiVersion);
-            MxDeps.Provide(MxId.Party, "MMXR 队友战车跟随", Info.Metadata.Version.ToString(),
+            MxDeps.Provide(MxId.TeamFollow, "MMXR 队友战车跟随", Info.Metadata.Version.ToString(),
                 "队友车与步行队员跟随、编队、跟随诊断与遥测");
             // 正常由 BepInEx 加载时 Logger 已经注入；经 PvShell 运行时注入时自己兜一个日志源。
             Core.Log = Logger;
@@ -48,7 +48,7 @@ namespace MMXR.Party
             {
                 Core.Log = BepInEx.Logging.Logger.CreateLogSource("MMXR 队友战车跟随");
             }
-            _harmony = new Harmony(MxId.Party);
+            _harmony = new Harmony(MxId.TeamFollow);
             MxHotkey.Register("MMXR 队友战车跟随", "party.diag", "跟随诊断", KeyCode.F9, false,
                 "立刻打印一次队友跟随诊断");
             MxHotkey.Register("MMXR 队友战车跟随", "party.telemetry", "CSV 遥测", KeyCode.F10, false,
@@ -95,7 +95,7 @@ namespace MMXR.Party
         private void PatchClasses()
         {
             PendingPatches.Clear();
-            Type[] all = typeof(PartyPlugin).Assembly.GetTypes();
+            Type[] all = typeof(TeamFollowPlugin).Assembly.GetTypes();
             int ok = 0;
             for (int i = 0; i < all.Length; i++)
             {

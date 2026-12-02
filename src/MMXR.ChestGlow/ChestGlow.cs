@@ -14,7 +14,7 @@ namespace MMXR.Vehicle
     /// 开箱后游戏自己 RemoveMapObject，我们的光晕随之撤掉。
     /// 每个箱子：脚下蓝白柔光 + 一根细长向上的蓝色光柱（原版废料堆同款，远处一眼可辨）+ 80 m 内最多 8 盏小点光。
     /// </summary>
-    internal static class TreasureGlow
+    internal static class ChestGlow
     {
         private const float ScanEvery = 1.5f;
         private const float HaloSize = 1.35f;
@@ -89,7 +89,7 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
 
         internal static void Tick()
         {
-            if (MxTuning.Get("TreasureGlow", 1f) < 0.5f)
+            if (MxTuning.Get("ChestGlow", 1f) < 0.5f)
             {
                 // 关掉时要把已经生成的光晕/光柱/点光收干净，否则会一直留在场景里
                 if (_halo.Count > 0 || _light.Count > 0)
@@ -137,7 +137,7 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
 
             // 原版废料堆的蓝光只在你身上有金属探测器时才出现（MapObject.CheckActionTargetCursorHide 同款判定），
             // 这里照同一口径：没探测器就整块不显示，捡到以后才亮。
-            if (MxTuning.Get("TreasureGlowRequireDetector", 0f) > 0.5f && !HasDetector())
+            if (MxTuning.Get("ChestGlowRequireDetector", 0f) > 0.5f && !HasDetector())
             {
                 CullAll();
                 return;

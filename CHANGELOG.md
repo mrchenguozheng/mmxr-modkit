@@ -4,6 +4,16 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.19.2：三个短名一并改掉
+
+- **短名按功能重命名**（用户指出 `MMXR.Trophy` 这类短名也不准确）：
+  - `MMXR.Trophy` → **`MMXR.Achievements`**（显示名 `MMXR 成就`）
+  - `MMXR.Party` → **`MMXR.TeamFollow`**（显示名 `MMXR 队友战车跟随`）
+  - `MMXR.Treasure` → **`MMXR.ChestGlow`**（显示名 `MMXR 宝箱光效`）
+  目录、csproj、`AssemblyName`、`RootNamespace`、`.cs` 命名空间、类名（`AchievementsPlugin` / `TeamFollowPlugin` / `ChestGlowPlugin` / `ChestGlow`）、`MxId` 常量名同步；**guid 与哈希源名不动**（`mmxr.trophy` / `mmxr.party` / `mmxr.treasure`），老配置文件名、服务绑定不受影响。
+- **旧 dll 必须清**：改名前的 `MMXR.Trophy.dll` / `MMXR.Party.dll` / `MMXR.Treasure.dll` 与新版同 guid，同时存在就是两份实例打同一批补丁。`deploy.ps1` 的 `MMXR.*` 清扫本来就会删它们；`verify.ps1` 新增这三条旧名断言，手拷升级时会被拦下来。
+- **同步**：`deploy.ps1` / `verify.ps1` / `pack.ps1` 清单、双语 README 的 dll 名录、`plugin-center-registry.md` 代号（`achievements` / `teamfollow` / `chestglow`）、`CHANGELOG`。
+- 版本 1.19.1 → **1.19.2**（文件名变了，包与 tag 一起换）。
 ### 1.19.1：BootSkip 单飞 + 三处正名
 
 - **BootSkip 出独立包**：`BootSkip` 是唯一真正零依赖的件——`BootSkip.csproj` 不引 `MMXR.Shared`、源码零 `Mx*` 调用，单 dll 约 5.6 KB。新增 `pack.ps1 -Standalone`，额外产出 `dist\MMXR-BootSkip-<ver>.zip`（只含 `BepInEx\plugins\BootSkip.dll` + 独立 README/LICENSE）。校验单 dll、构建指纹、禁词，并额外断言二进制里没有 `MMXR.Shared` 字样。主包仍含同一个 `BootSkip.dll`；两包同 guid 同文件，文案明确「装了主包就别再装这个」。
@@ -11,7 +21,7 @@
   - `MMXR.Trophy`（`mmxr.trophy`）：`MMXR 奖杯` → **`MMXR 成就`**。Steam 版就是成就，原版 bug 是只缺白金那一条（Steam 卡 42/43），不是"奖杯挂了"。
   - `MMXR.Party`（`mmxr.party`）：`MMXR 队伍跟随` → **`MMXR 队友战车跟随`**。实际行为是队友驾驶（非玩家驾驶）的战车按玩家车头方向一字纵队跟随，不是"整个队伍跟车"。
   - `MMXR.Treasure`（`mmxr.treasure`）：描述从"最近的宝箱挂原版光效"改为**替换或追加箱子的发光效果**（实例化原版 `FX_MAP_Treasure_Scrap_01` 预制体给最近的箱子/资源点，不改原资源）。
-- **文档同步**：`docs\release\` 双语 README、`NEXUS.md`、`docs\plugin-center-registry.md`、根 `README.md` 措辞全部按上口径改；guid 与文件名一律不动。
+- **文档同步**：`docs\release\` 双语 README、`NEXUS.md`、`docs\plugin-center-registry.md`、根 `README.md` 措辞全部按上口径改；guid 与文件名一律不动（短名留到 1.19.2 才改）。
 - **版本**：全部 csproj 与 `[BepInPlugin]` 由 1.19.0 升到 1.19.1（`MxDeps.cs` 注释里的「1.19.0 实测」是历史记录，保留）。
 - **单件空环境实测**：把 `plugins\` 里除 `BootSkip.dll` 外的 16 个 dll 全部挪走后启动——日志只有 1 条 `Loading [MMXR 开机跳过 1.19.1]`，紧跟 `开机 Logo 已跳过`，零 `Could not load`，进标题画面正常。测完 17 个 dll 已原样还原。
 
@@ -49,7 +59,7 @@
 - **构建指纹**：`deploy.ps1` 给每次 `dotnet build` 传 `-p:InformationalVersion=<版本>+<git 短 sha>`，插件启动日志打成 `共享库 MMXR.Shared 1.18.16（构建 1.18.16+28f0e5e）`。手编的 dll 没有 `（构建 …）` 这一段，一眼能看出。
 - **`ProjectReference` 取代 Shared 的 dll 引用**：7 个插件的 `<Reference Include="MMXR.Shared">` 改成工程引用，Shared 版本与插件必然同源，不会再出现「插件用了昨天的 Shared.dll」。
 - **部署守卫**（跑在编译之前，失败就 `throw`）：
-  1. *补丁目标唯一性*：扫描所有可投放插件的 `[HarmonyPatch(typeof(X), "Y")]`，同一个 `类型#方法#参数表` 出现在两个插件里就报错。当前 21 个目标、无冲突。用临时探针（在 Trophy 里写一份 `VehicleAiInput.GetTransition` 前缀）实测触发：`补丁目标冲突：VehicleAiInput#GetTransition 同时由「MMXR.Party」和「MMXR.Trophy」打补丁`。同插件内多类打同一目标（HUD 的两份小地图补丁）不算冲突。
+  1. *补丁目标唯一性*：扫描所有可投放插件的 `[HarmonyPatch(typeof(X), "Y")]`，同一个 `类型#方法#参数表` 出现在两个插件里就报错。当前 21 个目标、无冲突。用临时探针（在 Trophy 里写一份 `VehicleAiInput.GetTransition` 前缀）实测触发：`补丁目标冲突：VehicleAiInput#GetTransition 同时由「MMXR.TeamFollow」和「MMXR.Achievements」打补丁`。同插件内多类打同一目标（HUD 的两份小地图补丁）不算冲突。
   2. *共享库边界*：`MMXR.Shared.csproj` 出现 `<Reference Include="Assembly-CSharp">`、或 Shared 的 .cs 里出现 `using Mm24f` 就报错。
 - **`scripts\verify.ps1`（启动自检）**：停游戏 → 部署 → 启动 → 清空 `bridge\out.txt` 后轮询 `scene` 到 `title_bg`（避免把上一轮的应答当成本轮）→ 等日志 flush → 断言插件数 13、依赖 0 不满足、服务启用数、构建指纹、无「越权取数/丢弃快照/登记冲突」、无意外异常（白名单 `Fallback handler` 与 `LOOT 补丁暂挂`）→ 检查 17 个 dll 在位 → 截图 `bridge\shots\verify.png`。失败返回非零并列出每条。实测：`到 title_bg：9.1 s`、`通过：17 个 dll 在位，日志断言全过`。
 - **MxService 四条运行时断言**：`Publish` 时服务不 Active → 丢弃快照并警告；同一 id 被两个提供方 `Provide` → 「服务 登记冲突」；`Fetch(id, consumer)` 未 `Demand` → 「服务 越权取数」；服务停用即清空数据槽；`ResolveAll` 末尾显性列出「无提供方」的服务。`MiniMapPartyIcons` 改用带消费者名的 `Fetch` 重载。
@@ -79,7 +89,7 @@
 - **MxService（新）**：`Provide / Demand / Release / Active`，按消费者集合算引用计数。与 `MxDeps` 分工明确——`MxDeps` 说"谁依赖谁、版本够不够"（插件加载后收不回去），`MxService` 说"这块数据现在有没有人要"（可随时停启，是运行期成本开关）。`Demand` 晚到不写死，统一在 `MxHotkeyHost.Start` 里 `ResolveAll()` 对账并打表。
 - **迁移"敌人目标"**：`MMXR.Hud\EnemyCache` 从裸缓存改成服务 `hud.enemy.targets`，由 `HudPlugin` 提供；血条与距离标签各自 `Demand/Release`，跟随信息显示档位。`All()` 先问 `MxService.Active`，false 时清空旧数组（跨场景不攥已销毁对象）、`_nextScan` 归零，重新有人要时立刻扫一遍。切到"不显示"档即停扫，不再有 `FindObjectsOfType`。
 - **进 F1 面板**：新增"MMXR 服务"区块（组名 + 灰字用途 + 一行 `敌人目标 ← 消费者`，键位列显示"启用/跳过"，绿/灰），服务状态变化经 `MxService.Signature` 触发重建；`_builtTitle` 挪到切页之后计算，"翻页/收起"文案不再受上一次页数影响。
-- **奖杯退出面板**：`TrophyPlugin` 删掉 `RegisterPassive`，纯 Harmony 补丁件不再占一览里的一行；依赖声明与 guid 保留，依赖检查照旧 14 条。
+- **奖杯退出面板**：`AchievementsPlugin` 删掉 `RegisterPassive`，纯 Harmony 补丁件不再占一览里的一行；依赖声明与 guid 保留，依赖检查照旧 14 条。
 - **实测**：启用态 `服务 启用：敌人目标 ← 信息界面·血条、信息界面·距离（2 个消费者）`，面板 `启用`（`bridge\shots\svc_on.png`）；临时把信息显示默认档改为"不显示"，日志变 `服务 暂停：敌人目标（无消费者）` / `服务检查 完成：登记 1 项，启用 0 项，跳过 1 项`，面板 `跳过` 且屏幕上信息卡与距离一起消失（`bridge\shots\svc_off.png`）；还原后 43 行仍 2 页、默认收起、HUD 正常（`bridge\shots\svc_final.png`）。13 个插件、14 条依赖、0 不满足。
 - **坑**：源文件是 CRLF，PowerShell 里用含 `\n` 的多行 `Replace` 必然失配（本次两次静默没生效，靠 mtime 与 grep 才发现），一律先归一化成 LF 再替换。
 ### 1.18.13：F1 一览改成预排页 + F1 翻页（不再滚动）

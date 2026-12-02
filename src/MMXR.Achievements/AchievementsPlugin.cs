@@ -8,7 +8,7 @@ using Mm24f.Master;
 using UnityEngine;
 using MMXR.Shared;
 
-namespace MMXR.Trophy
+namespace MMXR.Achievements
 {
     /// <summary>
     /// 成就补齐：只缺 ACH_METAL_TO_THE_MAX（白金成就，Steam 侧显示为 42/43；内部 ID MMXR_WSRGG1SQ）时把它自己补上。
@@ -23,8 +23,8 @@ namespace MMXR.Trophy
     /// 不伪造任何其他成就、不论证赏金猎人的派生逻辑、不改老存档的其他字段。
     /// 补进存档后，游戏自带的 AchievementManager.Update 会在 2 秒内把它推给 Steam。
     /// </summary>
-    [BepInPlugin(MxId.Trophy, "MMXR 成就", "1.19.1")]
-    public class TrophyPlugin : BaseUnityPlugin
+    [BepInPlugin(MxId.Achievements, "MMXR 成就", "1.19.2")]
+    public class AchievementsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         internal static readonly List<Type> Pending = new List<Type>();
@@ -36,14 +36,14 @@ namespace MMXR.Trophy
         {
             // 纯补丁件：不登记到插件中心一览（不进 F1 面板），只声明依赖与身份供依赖检查用
             MxDeps.RequireShared("MMXR 成就", MxDeps.MinApiVersion);
-            MxDeps.Provide(MxId.Trophy, "MMXR 成就", Info.Metadata.Version.ToString(), "补齐原版缺失的白金成就（Steam 成就 42/43）");
+            MxDeps.Provide(MxId.Achievements, "MMXR 成就", Info.Metadata.Version.ToString(), "补齐原版缺失的白金成就（Steam 成就 42/43）");
             Log = Logger;
             if (Log == null)
             {
                 Log = BepInEx.Logging.Logger.CreateLogSource("MMXR");
             }
-            _harmony = new Harmony(MxId.Trophy);
-            MxPatches.PatchAll(_harmony, GetType().Assembly, "TROPHY", Pending);
+            _harmony = new Harmony(MxId.Achievements);
+            MxPatches.PatchAll(_harmony, GetType().Assembly, "ACHIEVEMENTS", Pending);
         }
 
         private void Update()
@@ -51,7 +51,7 @@ namespace MMXR.Trophy
             if (Pending.Count > 0 && Time.unscaledTime >= _nextRetry)
             {
                 _nextRetry = Time.unscaledTime + 3f;
-                MxPatches.Retry(_harmony, "TROPHY", Pending);
+                MxPatches.Retry(_harmony, "ACHIEVEMENTS", Pending);
             }
 
             if (TrophyFix.Settled || Time.unscaledTime < _nextProbe)

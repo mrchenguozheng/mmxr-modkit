@@ -11,7 +11,7 @@ namespace MMXR.Vehicle
     /// 掉落/经济插件：把掉落、制造、商店的产出星级强制到最高。
     /// 唯一会碰物品数据的一块，独立挂载，这个补丁挂不上也不影响别的插件。
     /// </summary>
-    [BepInPlugin(MxId.Loot, "MMXR 掉落品质", "1.19.1")]
+    [BepInPlugin(MxId.Loot, "MMXR 掉落品质", "1.19.2")]
     public class LootPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

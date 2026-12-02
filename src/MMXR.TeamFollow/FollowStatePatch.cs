@@ -17,7 +17,7 @@ using Mm24f.Library;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace MMXR.Party
+namespace MMXR.TeamFollow
 {
     [HarmonyPatch(typeof(VehicleAiInput), "UpdateFollowState")]
     internal static class PatchUpdateFollowState
