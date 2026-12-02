@@ -62,7 +62,7 @@ out/             构建产物与中间输出
 
 10. **`MxService` 的数据槽契约。** 快照是 `object`（`Publish` 放、`Fetch` 取、消费方 cast），共享库不认游戏类型；快照里是活组件引用，只用一轮，整份每秒换新，跨场景靠下一轮覆盖，不留长时间引用；消费者可以在提供方之前 `Demand`（先记 `_pending`、`Provide` 时补账）。目前两项服务：`hud.enemy.targets`（3 个消费者）、`world.vehicles`（2 个消费者，跨插件）。
 
-11. **开发件与正式投放分家：`deploy.ps1` 默认只投 14 个核心件，`-Dev` 才带 `AgentBridge / BootSkip / DebugMenuLoader`。** 这三个各自带版本号、不跟 1.18.x 版本钉走；不带 `-Dev` 时脚本只检查目录里有没有旧二进制并提示版本漂移，不覆盖。理由：它们是给自己验证用的——bridge 是唯一输入通道（`127.0.0.1:7391`），DebugMenuLoader 是 bridge 的 `debugmenu` 反射目标，BootSkip 省重启时间——别人拿到包里不该有这些。顺带定了纯补丁口径：不留 `Update`、不轮询场景、不每帧反射；BootSkip 现在只在 `CompanyLogo.Start` 前缀里做三件事（`_end = true`、关宿主、`return false`），实测标题时间 7.7 / 9.8 秒（两次冷启），旧版 Logo 轮询版是 56–66 秒。
+11. **开发件与正式投放分家：`deploy.ps1` 默认只投 14 个核心件，`-Dev` 才带 `DEV_AgentBridge / DEV_BootSkip / DEV_DebugMenuLoader`。** 开发件强制 `DEV_` 前缀，文件名与 `[BepInPlugin]` 显示名同一串：目录里一眼分得清，日志里 `grep DEV_` 拿全套；核心件不许带这个前缀，部署守卫会拦。三个件各自带版本号、不跟 1.18.x 版本钉走；不带 `-Dev` 时脚本只检查目录里有没有旧二进制并提示版本漂移，不覆盖，同时无条件清掉无前缀旧名（否则会和 `DEV_` 版重复加载）。理由：它们是给自己验证用的——bridge 是唯一输入通道（`127.0.0.1:7391`），DebugMenuLoader 是 bridge 的 `debugmenu` 反射目标，BootSkip 省重启时间——别人拿到包里不该有这些。顺带定了纯补丁口径：不留 `Update`、不轮询场景、不每帧反射；BootSkip 现在只在 `CompanyLogo.Start` 前缀里做三件事（`_end = true`、关宿主、`return false`），实测标题时间 7.7 / 9.8 秒（两次冷启），旧版 Logo 轮询版是 56–66 秒。
 
 12. **构建路径与工程边界都在 `Directory.Build.props` + `deploy.ps1` 里，代码不再自带绝对路径。** 三条硬约束：① 游戏路径只写一处（`GameDir`），改一次全工程生效；② `MMXR.Shared` 不许引用 `Assembly-CSharp`、不许 `using Mm24f`——否则 13 个插件一起绑死游戏版本；③ 同一个 `HarmonyPatch` 目标不许出现在两个可投放插件里，否则两份前缀叠加、行为取决于 Harmony 顺序。后两条由 `deploy.ps1` 在编译前 `throw`，不是注释纪律。验收交给 `scripts\verify.ps1`（部署 → 启动 → 断言日志与目录 → 截图），人只看最后一行「通过 / 失败 N 条」。
 

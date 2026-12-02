@@ -32,7 +32,7 @@ namespace MMXR.AgentBridge
     ///   invoke &lt;Type&gt; &lt;Method&gt;      反射调无参方法
     ///   say &lt;text&gt;                   打标记
     /// </summary>
-    [BepInPlugin("mmxr.agentbridge", "Agent Bridge", "0.1.0")]
+    [BepInPlugin("mmxr.agentbridge", "DEV_AgentBridge", "0.1.0")]
     public class Plugin : BaseUnityPlugin
     {
         private const string Root = @"C:\My\Modding Projects\Metal Max Xeno Reborn Modding\bridge";

@@ -55,13 +55,16 @@ $parts = @(
     @{ Dir = 'DebugOverlay';  Out = 'DebugOverlay.dll' }
 )
 # 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。
-#   AgentBridge     — 进程内控制通道（截图/点击/dump）；外部模拟键鼠被 UIPI 拦死，验证只能靠它
-#   BootSkip        — 跳过开机企业 Logo（纯补丁，无轮询）
-#   DebugMenuLoader — 游戏调试面板开关，由 AgentBridge 的 debugmenu 命令反射调用
+# 强制前缀 DEV_（文件名与显示名都用同一串）：目录里一眼能分出哪些是给自己验证的，
+# 日志里 grep DEV_ 就能拿到全部开发件；正式包里混进一个 DEV_ 也一眼可见。
+#   DEV_AgentBridge     — 进程内控制通道（截图/点击/dump）；外部模拟键鼠被 UIPI 拦死，验证只能靠它
+#   DEV_BootSkip        — 跳过开机企业 Logo（纯补丁，无轮询）
+#   DEV_DebugMenuLoader — 游戏调试面板开关，由 AgentBridge 的 debugmenu 命令反射调用
+$DEV_PREFIX = 'DEV_'
 $devParts = @(
-    @{ Dir = 'AgentBridge';     Out = 'AgentBridge.dll' },
-    @{ Dir = 'BootSkip';        Out = 'BootSkip.dll' },
-    @{ Dir = 'DebugMenuLoader'; Out = 'DebugMenuLoader.dll' }
+    @{ Dir = 'AgentBridge';     Build = 'AgentBridge.dll';     Out = 'DEV_AgentBridge.dll' },
+    @{ Dir = 'BootSkip';        Build = 'BootSkip.dll';        Out = 'DEV_BootSkip.dll' },
+    @{ Dir = 'DebugMenuLoader'; Build = 'DebugMenuLoader.dll'; Out = 'DEV_DebugMenuLoader.dll' }
 )
 
 # ── 构建指纹 ────────────────────────────────────────────────────────────────
@@ -107,6 +110,27 @@ if ($sharedHits) {
 }
 "守卫 OK：共享库不引用游戏程序集"
 
+# ── 守卫③：开发件强制 DEV_ 前缀，核心件不许带 ──────────────────────────────
+# 文件名与 [BepInPlugin] 显示名必须同一串前缀：plugins\ 里一眼分得清，日志里 grep DEV_ 拿全套。
+function Get-BepName([string]$dir) {
+    foreach ($cs in (Get-ChildItem -LiteralPath (Join-Path $srcOf $dir) -Filter '*.cs' -File -Recurse)) {
+        $m = [regex]::Match((Get-Content -LiteralPath $cs.FullName -Raw), '\[BepInPlugin\("[^"]*",\s*"([^"]+)"')
+        if ($m.Success) { return $m.Groups[1].Value }
+    }
+    return $null
+}
+foreach ($p in $devParts) {
+    $n = Get-BepName $p.Dir
+    if (-not $n) { throw "开发件「$($p.Dir)」找不到 BepInPlugin 显示名" }
+    if (-not $n.StartsWith($DEV_PREFIX)) { throw "开发件命名违规：$($p.Dir) 的显示名「$n」缺 $DEV_PREFIX 前缀" }
+    if (-not $p.Out.StartsWith($DEV_PREFIX)) { throw "开发件命名违规：$($p.Dir) 的投放文件名「$($p.Out)」缺 $DEV_PREFIX 前缀" }
+}
+foreach ($p in $parts) {
+    $n = Get-BepName $p.Dir
+    if ($n -and $n.StartsWith($DEV_PREFIX)) { throw "核心件命名违规：$($p.Dir) 的显示名「$n」带了 $DEV_PREFIX，核心件不许带开发前缀" }
+}
+"守卫 OK：开发件 $DEV_PREFIX 前缀齐全（$($devParts.Count) 个），核心件无开发前缀"
+
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
     $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" 2>&1
@@ -132,6 +156,15 @@ foreach ($p in $parts) {
     "投放：$($p.Out)"
 }
 
+# 开发件强制前缀：旧的无前缀文件名先清掉，否则会和 DEV_ 版同时被 BepInEx 加载（双补丁/双 bridge）
+foreach ($n in @('AgentBridge.dll', 'BootSkip.dll', 'DebugMenuLoader.dll')) {
+    $f = Join-Path $dst $n
+    if (Test-Path -LiteralPath $f) {
+        Remove-Item -LiteralPath $f -Force
+        "移除旧名：$n（开发件已改为 $DEV_PREFIX 前缀）"
+    }
+}
+
 # 开发件：-Dev 时才编译 + 投放；不带 -Dev 时只查目录里有没有旧二进制，提醒版本漂移
 if ($Dev) {
     foreach ($p in $devParts) {
@@ -141,7 +174,7 @@ if ($Dev) {
             $log | Select-Object -Last 8 | Out-Host
             throw "编译失败（开发件）：$($p.Dir)"
         }
-        $built = "$root\src\$($p.Dir)\bin\Release\$($p.Out)"
+        $built = "$root\src\$($p.Dir)\bin\Release\$($p.Build)"
         Copy-Item -LiteralPath $built -Destination (Join-Path $dst $p.Out) -Force
         "投放（开发件）：$($p.Out)"
     }

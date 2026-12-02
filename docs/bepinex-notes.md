@@ -71,15 +71,15 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 
 ## 开发件与正式投放分开
 
-`scripts\deploy.ps1` 默认只投 14 个核心件（`MMXR.Shared` + 13 个插件，版本钉 1.18.x）。三个开发件各自带自己的版本号，只有加 `-Dev` 才编译并投放：
+`scripts\deploy.ps1` 默认只投 14 个核心件（`MMXR.Shared` + 13 个插件，版本钉 1.18.x）。三个开发件强制 `DEV_` 前缀（文件名与 `[BepInPlugin]` 显示名同一串），只有加 `-Dev` 才编译并投放；部署时无条件清掉无前缀旧名，避免两版同时加载：
 
 | 开发件 | 为什么留 |
 |---|---|
-| `AgentBridge` | 进程内控制通道（`127.0.0.1:7391`，`bridge\cmd.txt` 写命令）。游戏窗口被 UIPI 保护，外部 `PostMessage` / `SendInput` 全部无效，截图与点击只能走它 |
-| `DebugMenuLoader` | `AgentBridge` 的 `debugmenu <面板>` 靠反射调 `Loader.Toggle`，缺了它 bridge 一半命令失效 |
-| `BootSkip` | 省每次重启的 Logo 演出（实测标题时间从 1 分钟级降到 8 秒级） |
+| `DEV_AgentBridge` | 进程内控制通道（`127.0.0.1:7391`，`bridge\cmd.txt` 写命令）。游戏窗口被 UIPI 保护，外部 `PostMessage` / `SendInput` 全部无效，截图与点击只能走它 |
+| `DEV_DebugMenuLoader` | `DEV_AgentBridge` 的 `debugmenu <面板>` 靠反射调 `Loader.Toggle`，缺了它 bridge 一半命令失效 |
+| `DEV_BootSkip` | 省每次重启的 Logo 演出（实测标题时间从 1 分钟级降到 9 秒级） |
 
-不带 `-Dev` 时脚本只检查 `plugins\` 里有没有这三个旧二进制，有就打印提示、不覆盖——避免用 1.18.15 的核心件配 11-29 的 bridge 这种版本漂移。
+前缀由守卫③强制：开发件显示名/文件名缺 `DEV_` 就 `throw`，核心件带了也 `throw`；`verify.ps1` 另外把无前缀旧名的残留判为失败。
 
 ## 构建配置与两道守卫
 

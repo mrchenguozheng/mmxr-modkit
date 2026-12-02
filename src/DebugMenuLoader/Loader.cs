@@ -20,7 +20,7 @@ namespace MMXR.DebugMenu
     /// 这里按名字切换任意一个面板，入口是静态 <see cref="Toggle(string)"/>，由 AgentBridge 的
     /// <c>debugmenu &lt;面板名&gt;</c> 反射调用；0.10.0 起不绑任何游戏内热键，开关一律从游戏外发命令。
     /// </summary>
-    [BepInPlugin("mmxr.debugmenu", "Debug Menu Loader", "0.11.1")]
+    [BepInPlugin("mmxr.debugmenu", "DEV_DebugMenuLoader", "0.11.1")]
     public class Loader : BaseUnityPlugin
     {
         private const string SceneKey = "DebugMenu";

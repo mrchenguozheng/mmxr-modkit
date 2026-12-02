@@ -4,6 +4,13 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.18：开发件强制 `DEV_` 前缀（文件名 + 显示名）
+
+- **前缀统一为 `DEV_`**：`DEV_AgentBridge.dll`（`DEV_AgentBridge`）、`DEV_BootSkip.dll`（`DEV_BootSkip`）、`DEV_DebugMenuLoader.dll`（`DEV_DebugMenuLoader`）。文件名与 `[BepInPlugin]` 显示名同一串前缀——`plugins\` 里一眼分得清，`Player.log` 里 `grep DEV_` 就能拿到全套开发件。
+- **守卫③（部署前）**：开发件的显示名与投放文件名都必须以 `DEV_` 开头，核心件不许带；违反即 `throw`。用临时改名实测触发：`开发件命名违规：BootSkip 的显示名「Boot Skip」缺 DEV_ 前缀`，随后还原。
+- **旧名清除**：部署时无条件删 `AgentBridge.dll` / `BootSkip.dll` / `DebugMenuLoader.dll`，避免无前缀旧名与 `DEV_` 版同时被 BepInEx 加载（双 bridge / 双补丁）。`verify.ps1` 也会把旧名残留判为 FAIL。
+- **实测**（`plugins\` 已被清空后从零投放）：日志 16 条 `Loading [...]`，前三条正是 `DEV_AgentBridge 0.1.0` / `DEV_BootSkip 0.1.0` / `DEV_DebugMenuLoader 0.11.1`，其余 13 条核心件照旧；`通过：17 个 dll 在位，日志断言全过`。
+
 ### 1.18.17：工程化收口（构建配置集中、部署守卫、启动自检脚本）
 
 - **僵尸工程归档**：`MMXR.Vehicle`（1.17.1 的旧合并树，与 Party/Aggro/Dlc/Combat 打同一批方法）、`MMXR.Battle`（警戒抑制，从未进过投放清单）、`KeyPanel`（2690 行、无 `BepInPlugin`、从未参与编译）、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe` 全部 `git mv` 到 `src\_parked\archive-2026-12-02\`。`src\` 根下现在正好 17 个目录 = 14 个核心件 + 3 个开发件。

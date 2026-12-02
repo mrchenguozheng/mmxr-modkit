@@ -20,7 +20,7 @@ namespace MMXR.BootSkip
     ///   1. 反射把 _end 置 true（等价于原版播完之后的状态）；
     ///   2. 关掉 CompanyLogo 宿主，避免那几块 Canvas 在等 Title 的时候空亮一帧。
     /// </summary>
-    [BepInPlugin("mmxr.bootskip", "Boot Skip", "0.1.0")]
+    [BepInPlugin("mmxr.bootskip", "DEV_BootSkip", "0.1.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
