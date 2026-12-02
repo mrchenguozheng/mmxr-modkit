@@ -22,10 +22,6 @@ namespace MMXR.Shared
         private float _maxScroll;
         private Rect _panelRect;
 
-        private static readonly Color InkOn = new Color(0.55f, 0.94f, 0.62f);
-        private static readonly Color InkOff = new Color(0.58f, 0.59f, 0.62f);
-        private static readonly Color InkNeutral = new Color(0.9f, 0.91f, 0.94f);
-
         private void Start()
         {
             // 面板默认收起，这里同步它的开关色
@@ -149,6 +145,7 @@ namespace MMXR.Shared
         private static int _builtVersion = int.MinValue;
         private static float _builtScreenW = -1f;
         private static float _builtScreenH = -1f;
+        private static int _builtTheme;
         private static float _builtW;
         private static float _builtLabelW;
         private static float _builtKeyW;
@@ -168,17 +165,17 @@ namespace MMXR.Shared
             }
             EnsureStyles();
 
-            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width || _builtScreenH != Screen.height)
+            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width || _builtScreenH != Screen.height || _builtTheme != MxTheme.Signature)
             {
                 BuildLayout();
             }
 
-            const float rowH = 18f;
-            const float padX = 8f;
+            float rowH = MxTheme.RowHeight;
+            float padX = MxTheme.GroupX;
             GUI.depth = 0;
             float w = _builtW;
             float contentH = _rows.Count * rowH;
-            const float headerH = 28f;
+            float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
             float availBody = Screen.height - PanelInset - 8f - headerH - footPad;
             float bodyH = Mathf.Min(contentH, availBody);
@@ -188,7 +185,7 @@ namespace MMXR.Shared
             Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
                 MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
             _panelRect = box;
-            GUI.color = new Color(0f, 0f, 0f, 0.95f);
+            GUI.color = MxTheme.Backdrop;
             GUI.DrawTexture(box, Texture2D.whiteTexture);
             GUI.color = Color.white;
 
@@ -208,12 +205,12 @@ namespace MMXR.Shared
                 }
                 else if (r.Kind == 1)
                 {
-                    GUI.Label(new Rect(padX + 8f, y, w - padX * 2f - 8f, rowH), r.Text, _desc);
+                    GUI.Label(new Rect(MxTheme.PurposeX, y, w - MxTheme.PurposeX - padX, rowH), r.Text, _desc);
                 }
                 else
                 {
-                    GUI.Label(new Rect(padX + 14f, y, _builtLabelW + 2f, rowH), r.Text, _row);
-                    GUI.Label(new Rect(padX + 14f + _builtLabelW + 14f, y, _builtKeyW + 4f, rowH), r.Key, _row);
+                    GUI.Label(new Rect(MxTheme.EntryX, y, _builtLabelW + 2f, rowH), r.Text, _row);
+                    GUI.Label(new Rect(MxTheme.EntryX + _builtLabelW + 14f, y, _builtKeyW + 4f, rowH), r.Key, _row);
                 }
                 y += rowH;
             }
@@ -224,11 +221,11 @@ namespace MMXR.Shared
             {
                 float trackY = box.y + headerH + 4f;
                 float trackH = bodyH - 8f;
-                GUI.color = new Color(1f, 1f, 1f, 0.18f);
+                GUI.color = MxTheme.ScrollTrack;
                 GUI.DrawTexture(new Rect(box.x + w - 3f, trackY, 2f, trackH), Texture2D.whiteTexture);
                 float thumbH = Mathf.Max(16f, trackH * bodyH / contentH);
                 float thumbY = trackY + (trackH - thumbH) * (_scroll / _maxScroll);
-                GUI.color = new Color(1f, 190f / 255f, 0f, 0.85f);
+                GUI.color = MxTheme.ScrollThumb;
                 GUI.DrawTexture(new Rect(box.x + w - 3f, thumbY, 2f, thumbH), Texture2D.whiteTexture);
             }
             GUI.color = Color.white;
@@ -268,12 +265,12 @@ namespace MMXR.Shared
                 List<MxHotkeyEntry> g = groups[names[i]];
                 for (int j = 0; j < g.Count; j++)
                 {
-                    float lw = _row.CalcSize(new GUIContent(RowText(g[j]))).x;
+                    float lw = MxText.Width(_row, RowText(g[j]));
                     if (lw > labelW)
                     {
                         labelW = lw;
                     }
-                    float kw = _row.CalcSize(new GUIContent(MxHotkey.KeyText(g[j]))).x;
+                    float kw = MxText.Width(_row, MxHotkey.KeyText(g[j]));
                     if (kw > keyW)
                     {
                         keyW = kw;
@@ -282,40 +279,40 @@ namespace MMXR.Shared
             }
 
             // 单列：宽度按内容算（最长条目 + 键位列），装不下就靠滚轮上下看
-            float rightPad = 16f;   // 给右侧滚动条留出位置
-            const float minLabel = 300f;   // 单列不缺宽度，给足一行的余地，减少省略号
+            float rightPad = MxTheme.RightPad;   // 给右侧滚动条留出位置
+            float minLabel = MxTheme.MinLabel;   // 单列不缺宽度，给足一行的余地，减少省略号
             if (labelW < minLabel)
             {
                 labelW = minLabel;
             }
-            float maxLabel = Screen.width - PanelInset * 2f - 22f - 14f - keyW - rightPad;
+            float maxLabel = Screen.width - PanelInset * 2f - MxTheme.EntryX - 14f - keyW - rightPad;
             if (labelW > maxLabel)
             {
                 labelW = Mathf.Max(40f, maxLabel);
             }
-            float w = Mathf.Min(Screen.width - PanelInset * 2f, 22f + labelW + 14f + keyW + rightPad);
+            float w = Mathf.Min(Screen.width - PanelInset * 2f, MxTheme.EntryX + labelW + 14f + keyW + rightPad);
 
             _builtW = w;
             _builtLabelW = labelW;
             _builtKeyW = keyW;
-            _builtTitle = Fit("快捷键　" + MxHotkey.Describe("center.panel") + " 收起", _title, w - 16f);
+            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + " 收起", w - 16f);
 
             for (int gi = 0; gi < names.Count; gi++)
             {
                 string nm = names[gi];
                 _rows.Add(new PanelRow
                 {
-                    Text = Fit(nm, _head, w - 16f),
-                    Ink = new Color(1f, 190f / 255f, 0f, 1f),
+                    Text = MxText.Fit(_head, nm, w - 16f),
+                    Ink = MxTheme.Group,
                     Kind = 0
                 });
-                string purpose = Fit(MxDeps.PurposeOf(nm), _desc, w - 24f);
+                string purpose = MxText.Fit(_desc, MxDeps.PurposeOf(nm), w - 24f);
                 if (!string.IsNullOrEmpty(purpose))
                 {
                     _rows.Add(new PanelRow
                     {
                         Text = purpose,
-                        Ink = new Color(0.62f, 0.66f, 0.72f, 1f),
+                        Ink = MxTheme.Purpose,
                         Kind = 1
                     });
                 }
@@ -324,13 +321,13 @@ namespace MMXR.Shared
                 {
                     MxHotkeyEntry e = g[j];
                     Color ink = e.Passive
-                        ? InkNeutral
+                        ? MxTheme.InkNeutral
                         : (e.States != null
-                            ? (e.StateIndex == 0 ? InkOff : InkOn)
-                            : (e.HasState ? (e.State ? InkOn : InkOff) : InkNeutral));
+                            ? (e.StateIndex == 0 ? MxTheme.InkOff : MxTheme.InkOn)
+                            : (e.HasState ? (e.State ? MxTheme.InkOn : MxTheme.InkOff) : MxTheme.InkNeutral));
                     _rows.Add(new PanelRow
                     {
-                        Text = Fit(RowText(e), _row, labelW + 2f),
+                        Text = MxText.Fit(_row, RowText(e), labelW + 2f),
                         Key = MxHotkey.KeyText(e),
                         Ink = ink,
                         Kind = 2
@@ -341,25 +338,8 @@ namespace MMXR.Shared
             _builtVersion = MxHotkey.Version;
             _builtScreenW = Screen.width;
             _builtScreenH = Screen.height;
+            _builtTheme = MxTheme.Signature;
         }
-        private static string Fit(string text, GUIStyle style, float maxW)
-        {
-            if (string.IsNullOrEmpty(text) || style == null)
-            {
-                return text;
-            }
-            if (style.CalcSize(new GUIContent(text)).x <= maxW)
-            {
-                return text;
-            }
-            int n = text.Length;
-            while (n > 1 && style.CalcSize(new GUIContent(text.Substring(0, n) + "…")).x > maxW)
-            {
-                n--;
-            }
-            return text.Substring(0, n) + "…";
-        }
-
         private static string RowText(MxHotkeyEntry e)
         {
             if (e.Passive)
@@ -373,7 +353,6 @@ namespace MMXR.Shared
             }
             return (e.HasState ? (e.State ? "[开] " : "[关] ") : "") + e.Label;
         }
-
         private void EnsureStyles()
         {
             if (_row != null)
@@ -385,23 +364,23 @@ namespace MMXR.Shared
             // 不用 Font.CreateDynamicFontFromOSFont：动态字体按 font.fontSize 栅格化，字号一变就要重建图集，
             // 启动那几秒会在两个尺寸之间跳（实测组名 66px → 62px）；内置字体不存在这个问题。
             _row = new GUIStyle(GUI.skin.label);
-            _row.fontSize = 12;
+            _row.fontSize = MxTheme.FontSize;
             _row.fontStyle = FontStyle.Normal;
             _row.wordWrap = false;
             _row.richText = false;
-            _row.normal.textColor = new Color(0.9f, 0.91f, 0.94f);
+            _row.normal.textColor = MxTheme.Text;
 
             // 组名：橙色，顶格
             _head = new GUIStyle(_row);
-            _head.normal.textColor = new Color(1f, 190f / 255f, 0f);
+            _head.normal.textColor = MxTheme.Group;
 
             // 标题行：白色，行高稍高
             _title = new GUIStyle(_row);
-            _title.normal.textColor = Color.white;
+            _title.normal.textColor = MxTheme.Title;
 
             // 用途说明：灰蓝，缩进一级
             _desc = new GUIStyle(_row);
-            _desc.normal.textColor = new Color(0.62f, 0.66f, 0.72f);
+            _desc.normal.textColor = MxTheme.Purpose;
         }
     }
 }

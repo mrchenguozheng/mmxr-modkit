@@ -4,6 +4,14 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.11：把 CS2 模组 UI 里值得借的三件事落到插件面板（主题表、度量表、主题指纹）
+
+- **主题表**：新增 `MMXR.Shared\MxTheme`，F1 一览的颜色（标题白、组名橙、用途灰蓝、条目浅灰、开/关、滚动条、底色）与字号、行高、三档缩进、最小标签宽、右侧留白、标题高全部集中在这里；`MxHotkeyHost` 里不再有字面量的 `new Color(...)` 与 `const float rowH = 18f`。
+- **数值可热改**：`MxTheme` 的行高/缩进/最小标签宽/右侧留白/标题高走 `MxTuning.Get`，对应 `mmxr-tuning.json` 的 `PanelRowH`、`PanelGroupX`、`PanelPurposeX`、`PanelEntryX`、`PanelMinLabel`、`PanelRightPad`、`PanelHeaderH`；颜色仍是常量（`MxTuning` 只解析数字键）。
+- **度量表**：新增 `MMXR.Shared\MxText`，按字符缓存 `GUIStyle.CalcSize` 的单字宽度，`Width()` 改成逐字累加；`Fit()` 先用累加值算出能塞几个字，再用真实测量确认并允许 ±1 字回调，最多 2–3 次精确测量，不再对每个子串反复 `CalcSize`（原先最坏几十次）。
+- **接上度量**：`BuildLayout` 的标签列宽、键位列宽改走 `MxText.Width`，标题/组名/用途/条目四处裁字改走 `MxText.Fit`，本地私有 `Fit` 删除。
+- **主题指纹**：`MxHotkeyHost` 记录 `_builtTheme = MxTheme.Signature`，主题数值或分辨率、热键版本任一变化才重建布局，改 `mmxr-tuning.json` 后下一帧自动重排。
+- **验证**：临时把条目文本加长到超过屏幕半宽，实拍确认省略号落在同一列、键位列不位移（`bridge\shots\theme_clip2.png`）；还原后正常态与 1.18.10 外观一致（`bridge\shots\theme_final2.png`）。日志 13 插件 / 14 依赖 / 0 不满足，唯一警告仍是既存的 LOOT `PatchShopBuyWindow` IL 编译失败。
 ### 1.18.10：性能收口（人像只扫一次、敌人扫描共用、面板布局缓存）
 
 - **人像**：去掉每 2 秒一次的目录热扫，`PortraitSkin` 只在插件 `Awake` 里扫一次、之后全程走缓存；换套件需要重启游戏。这样主线程不再周期性做 `Directory.GetFiles` + 每图一次 mtime。

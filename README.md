@@ -53,6 +53,8 @@ out/             构建产物与中间输出
 5. **代理是自编的带日志 doorstop，会往游戏根目录写 `doorstop_<hex>.log`，每次启动一份、不轮转不留上限。** 频繁重启（尤其启动中途被杀、重复拉起）会让数量快速上涨——四天攒到 952 份、约 1.8 MB，多数停在 `Hooks installed`。这些只是注入记录，删掉不影响加载。维护脚本 `scripts\clean-doorstop-logs.ps1` 会随部署投放到 `BepInEx\plugins\`，默认删 1 天前、保留最新 20 份；细节见 `docs/bepinex-notes.md`。
 
 6. **插件 guid 是身份，不是描述：`mmxr.` + 8 位十六进制（哈希源名的 SHA-256 前 4 字节）。** 显示名、用途、代号都可以随功能改，guid 不改、不复用；功能拆分给新插件分配新哈希。代码一律引用 `MMXR.Shared\MxId.cs` 的常量，登记表在 `docs\plugin-center-registry.md`。F1 一览按「中文功能名 / 灰字用途 / 键位」显示，插件必须 `Provide` 用途，被动插件用 `RegisterPassive` 声明。
+7. **F1 一览的外观走主题表。** 颜色、缩进、行高集中在 `src\MMXR.Shared\MxTheme.cs`；行高、三档缩进、最小标签宽、右侧留白、标题高可通过 `mmxr-tuning.json` 的 `PanelRowH` / `PanelGroupX` / `PanelPurposeX` / `PanelEntryX` / `PanelMinLabel` / `PanelRightPad` / `PanelHeaderH` 热改，下一次重建布局即生效（颜色是常量，`MxTuning` 只解析数字键）。文字宽度走 `src\MMXR.Shared\MxText.cs` 的字符宽度缓存（每字符量一次、之后累加），裁字先用累加值定位再用真实测量确认，最坏 2–3 次 `CalcSize`。
+
 ## 已完成
 
 - **存档加密完全破解**：AES-128-CBC（无填充）+ 两层 gzip/base64，密钥与 IV 取自 `Mm24f.Library.Crypt` 的编译期常量。解包 → 回写闭环已验证，内层 JSON 与原档逐字符一致。详见 `docs/save-format.md`，工具 `scripts/save_tool.py`。
