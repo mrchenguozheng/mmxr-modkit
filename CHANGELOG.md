@@ -1,5 +1,18 @@
 # CHANGELOG
 
+### 1.20.2：平衡覆盖扩到 204 条（只差命中 +6 没进包）
+
+- `mmxr_overrides.txt` 从 9 条扩到 204 条，分 6 段：
+  - 迎击 SE 命中率 9 条（18~65 → 45~90）
+  - 迎击 SE 无限弹 9 条（`_magazine 0`，不消耗弹药、零费用）
+  - 迎击 SE 减重 9 条（`_weight ×0.6`）
+  - 迎击 SE 耐久 18 条（`_defence` / `_defenceMax` 绝对值，338~1350）
+  - 车辆 SE 减重 141 条（`_weight ×0.55`）
+  - 敌方攻击可迎击 18 条（`enemyAct._interceptable = true`，含ダイダロス砲撃/全門発射、軍艦サウルス全体砲弾攻撃、デストレーラー乱射…）
+- 仍未进包：141 条 `_accuracy +6`（本机自用，不随公开包）。
+- `pack.ps1` 断言改成 204 条 + 六段各自数量（9/9/9/18/141/18）+ 禁止出现 `+6` 命中规则。
+- 本机 `mmxr-tuning.json` 的 `NativeStopDist 4.5`、`mmxr_keys.txt` 的翻页键对调仍属本机偏好，未随包。
+
 ### 1.20.1：迎击命中率随包投放
 
 - 包内新增 `BepInEx\config\mmxr_overrides.txt`（9 条规则），把 9 件迎击 SE 的 `_accuracy` 从原版 18~65 抬到 45~90：`AT_PATRIOT` 45、`LASER_GORGON` 55、`BEAM_GUARDIAN` 90、`NOSE_DETECTOR` 55、`PHALANX_BREAKER` 45/55/65、`FLASH_INTERCEPT_MYTH` 70、`MACHINA_LIGHT_DISC` 80。

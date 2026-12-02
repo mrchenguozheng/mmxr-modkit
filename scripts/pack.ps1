@@ -112,20 +112,35 @@ Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $st
 Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
 "文档 OK：README.md / README.zh-CN.md / LICENSE / CHANGELOG.md"
 
-# 4.1 迎击命中率覆盖 ← 随包带一份默认配置（MasterOverrides 启动时读 BepInEx\config\mmxr_overrides.txt）
+# 4.1 平衡覆盖 ← 随包带一份默认配置（MasterOverrides 启动时读 BepInEx\config\mmxr_overrides.txt）
 $stageConfig = Join-Path $stage 'BepInEx\config'
 New-Item -ItemType Directory -Path $stageConfig -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $docDir 'mmxr_overrides.txt') -Destination (Join-Path $stageConfig 'mmxr_overrides.txt') -Force
 $ovText = Get-Content -LiteralPath (Join-Path $stageConfig 'mmxr_overrides.txt') -Raw
-$ovRules = @($ovText -split "`n" | Where-Object { $_.Trim() -ne '' -and -not $_.Trim().StartsWith('#') })
-if ($ovRules.Count -ne 9) { throw "迎击覆盖规则应为 9 条，实际 $($ovRules.Count) 条" }
-foreach ($r in $ovRules) {
-    if ($r -notmatch '_accuracy\|' -or $r -notmatch '^itemVehicleWeapon\|_itemId\|VWID_') {
-        throw "迎击覆盖规则格式不对：$r"
-    }
+$ovRules = @($ovText -split "`n" | Where-Object { $_.Trim() -ne '' -and -not $_.Trim().StartsWith('#') } | ForEach-Object { $_.Trim() })
+if ($ovRules.Count -ne 204) { throw "平衡覆盖规则应为 204 条，实际 $($ovRules.Count) 条" }
+$ovBad = @($ovRules | Where-Object {
+    $_ -notmatch '^itemVehicleWeapon\|_itemId\|VWID_.+\|_(accuracy|magazine|weight|defence|defenceMax)\|.+$' -and
+    $_ -notmatch '^enemyAct\|_itemId\|.+\|_interceptable\|true$'
+})
+if ($ovBad.Count -gt 0) { throw ("平衡覆盖规则格式不对：`n" + (($ovBad | Select-Object -First 3) -join "`n")) }
+$ovPlus6 = @($ovRules | Where-Object { $_ -match '^\|?\s*itemVehicleWeapon.*_accuracy\|\+6' }).Count
+if ($ovPlus6 -gt 0) { throw "命中 +6 那组没有随包，不该出现在发布配置里" }
+$ovGroups = [ordered]@{
+    '迎击命中率' = @($ovRules | Where-Object { $_ -match '^itemVehicleWeapon\|_itemId\|VWID_.+\|_accuracy\|[0-9]+$' }).Count
+    '迎击无限弹' = @($ovRules | Where-Object { $_ -match '\|_magazine\|0$' }).Count
+    '迎击减重×0.6' = @($ovRules | Where-Object { $_ -match '\|_weight\|\*0\.6$' }).Count
+    '迎击耐久' = @($ovRules | Where-Object { $_ -match '\|_defence(Max)?\|[0-9]+$' }).Count
+    'SE 减重×0.55' = @($ovRules | Where-Object { $_ -match '\|_weight\|\*0\.55$' }).Count
+    '敌弹可迎击' = @($ovRules | Where-Object { $_ -match '^enemyAct\|' }).Count
 }
-if ($ovText.Contains('C:\Users') -or $ovText.Contains('steamapps')) { throw '迎击覆盖文件里出现本机路径' }
-"配置 OK：BepInEx\config\mmxr_overrides.txt（9 条迎击命中率规则）"
+$ovExpect = @(9, 9, 9, 18, 141, 18)
+$ovNow = @($ovGroups.Values)
+for ($i = 0; $i -lt $ovExpect.Count; $i++) {
+    if ($ovNow[$i] -ne $ovExpect[$i]) { throw "平衡覆盖分段数量不对：$(@($ovGroups.Keys)[$i]) 应为 $($ovExpect[$i])，实际 $($ovNow[$i])" }
+}
+if ($ovText.Contains('C:\Users') -or $ovText.Contains('steamapps')) { throw '平衡覆盖文件里出现本机路径' }
+"配置 OK：BepInEx\config\mmxr_overrides.txt（204 条；命中9/弹9/减重9/耐久18/SE减重141/敌弹18）"
 
 # ── 5. 出 zip + 校验和 ────────────────────────────────────────────────────
 $zip = Join-Path $dist "MMXR-$Version.zip"
