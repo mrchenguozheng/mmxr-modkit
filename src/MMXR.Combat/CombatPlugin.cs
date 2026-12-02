@@ -14,7 +14,7 @@ namespace MMXR.Combat
     ///   - SeVolley：主武器攻击后追加一次主动 SE 齐射 + 战后回满（mmxr-se.json）
     ///   - TeamIntercept：全队互保迎击、大破仍可迎击、拦截飘字（mmxr-intercept.json）
     /// </summary>
-    [BepInPlugin(MxId.Combat, "MMXR 战斗改造", "1.19.7")]
+    [BepInPlugin(MxId.Combat, "MMXR 战斗改造", "1.19.8")]
     public class CombatPlugin : BaseUnityPlugin
     {
         private Harmony _harmony;

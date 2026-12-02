@@ -14,7 +14,7 @@ namespace MMXR.Shared
         internal const int FontSize = 12;
 
         // 背景与文字
-        internal static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.95f);
+        internal static readonly Color Backdrop = new Color(0.05f, 0.06f, 0.08f, 0.62f);
         internal static readonly Color Title = Color.white;
         internal static readonly Color Group = new Color(1f, 190f / 255f, 0f, 1f);
         internal static readonly Color Purpose = new Color(0.62f, 0.66f, 0.72f);
