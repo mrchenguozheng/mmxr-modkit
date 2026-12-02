@@ -143,12 +143,8 @@ namespace MMXR.Vehicle
             // 血条是纯展示，只画 Repaint 这一遍
             if (Event.current.type != EventType.Repaint) { return; }
             if (MxUiGate.Hidden) { return; }
-            // 距离先画（它优先）；原版面板接管后不再画旧 IMGUI 信息卡
+            // 距离先画（它优先）；敌人信息只走原版大面板，旧 IMGUI 小卡不再回退
             TargetDistanceTag.Draw();
-            if (!NativeEnemyInfoPanel.Ready)
-            {
-                EnemyHpBar.Draw();
-            }
         }
 
         private void OnDestroy()
