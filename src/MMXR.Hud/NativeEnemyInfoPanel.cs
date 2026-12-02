@@ -1,0 +1,539 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+using Mm24f.Character;
+using Mm24f.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using MMXR.Shared;
+
+namespace MMXR.Vehicle
+{
+    /// <summary>
+    /// 把攻击菜单里的原版敌人信息面板（<see cref="ActionMenuInformation"/>）复制一份到独立 HUD 画布。
+    /// 数据初始化仍走原版 Initialize(EnemyEntity, EnemyBrain)，所以抗性条、距离档、敌对状态的口径完全一致。
+    ///
+    /// 不能直接搬原对象：
+    ///   - ActionMenuInformation.Start() 会把自己 SetActive(false)；
+    ///   - ChangeActive / SetInformationActive 依赖攻击菜单的 MenuSlideInOut，直接搬会和菜单抢显隐。
+    /// 所以复制后先禁用副本上的 ActionMenuInformation 组件，阻止它的 Start，再手动 Initialize。
+    /// </summary>
+    internal static class NativeEnemyInfoPanel
+    {
+        private static ActionMenuInformation _source;
+        private static ActionMenuInformation _aimingPanel;
+        private static CanvasGroup _aimingGroup;
+        private static ActionMenuInformation _panel;
+        private static CanvasGroup _group;
+        private static GameObject _root;
+        private static EnemyBrain _target;
+        private static FieldInfo _infoField;
+        private static FieldInfo _buttonTextField;
+        private static bool _sourceWarned;
+        private static bool _readyWarned;
+        private static float _nextAcquire;
+        private static float _nextAimScan;
+        private static float _nextRefresh;
+        private static float _alpha;
+        private static float _targetAlpha;
+
+        internal static bool Ready
+        {
+            get { return _panel != null; }
+        }
+
+        internal static void SetTarget(EnemyBrain brain)
+        {
+            if (brain == null)
+            {
+                _target = null;
+                return;
+            }
+            if (_target != brain)
+            {
+                _target = brain;
+                _nextRefresh = 0f;
+            }
+        }
+
+        internal static void Tick()
+        {
+            if (_target == null)
+            {
+                FadeOut();
+                return;
+            }
+
+            EnemyEntity entity = null;
+            try
+            {
+                entity = _target.GetEntity();
+            }
+            catch (Exception)
+            {
+            }
+            if (entity == null || entity.Hp <= 0 || entity.MasterData == null || !_target.isActiveAndEnabled)
+            {
+                _target = null;
+                FadeOut();
+                return;
+            }
+
+            if (!Ready && !EnsurePanel())
+            {
+                FadeOut();
+                return;
+            }
+
+            RefreshAimingPanel();
+            if (MxUiGate.Hidden || SourceVisible())
+            {
+                FadeOut();
+                return;
+            }
+
+            if (!_panel.gameObject.activeSelf)
+            {
+                _panel.gameObject.SetActive(true);
+                _alpha = 0f;
+            }
+            _targetAlpha = 1f;
+
+            if (Time.unscaledTime >= _nextRefresh)
+            {
+                _nextRefresh = Time.unscaledTime + 0.3f;
+                Refresh(entity);
+            }
+            StepAlpha();
+        }
+
+        private static void RefreshAimingPanel()
+        {
+            if (Time.unscaledTime < _nextAimScan && _aimingPanel != null)
+            {
+                return;
+            }
+            _nextAimScan = Time.unscaledTime + 1f;
+            try
+            {
+                ActionMenuInformation[] infos = Resources.FindObjectsOfTypeAll<ActionMenuInformation>();
+                for (int i = 0; i < infos.Length; i++)
+                {
+                    ActionMenuInformation info = infos[i];
+                    if (info != null && info.gameObject.scene.IsValid() && PathOf(info.transform).Contains("Aiming(Clone)"))
+                    {
+                        if (_aimingPanel != info)
+                        {
+                            _aimingPanel = info;
+                            _aimingGroup = FindCanvasGroup(info.transform);
+                        }
+                        return;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+            _aimingPanel = null;
+            _aimingGroup = null;
+        }
+
+        private static bool SourceVisible()
+        {
+            try
+            {
+                if (_aimingPanel != null && _aimingPanel.gameObject.activeInHierarchy)
+                {
+                    if (_aimingGroup == null)
+                    {
+                        _aimingGroup = FindCanvasGroup(_aimingPanel.transform);
+                    }
+                    if (_aimingGroup != null)
+                    {
+                        return _aimingGroup.alpha > 0.01f;
+                    }
+                    return true;
+                }
+                return _source != null && _source.gameObject.activeInHierarchy;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static void Refresh(EnemyEntity entity)
+        {
+            if (_panel == null || _target == null)
+            {
+                return;
+            }
+            try
+            {
+                _panel.Initialize(entity, _target);
+            }
+            catch (Exception e)
+            {
+                if (!_readyWarned)
+                {
+                    _readyWarned = true;
+                    MxLog.W("原生敌人面板 刷新失败：" + e.Message);
+                }
+            }
+        }
+
+        private static void FadeOut()
+        {
+            _targetAlpha = 0f;
+            if (_panel != null && _panel.gameObject.activeSelf)
+            {
+                StepAlpha();
+            }
+        }
+
+        private static void StepAlpha()
+        {
+            if (_panel == null)
+            {
+                return;
+            }
+            if (_group != null)
+            {
+                _alpha = Mathf.MoveTowards(_alpha, _targetAlpha, Time.unscaledDeltaTime * 8f);
+                _group.alpha = _alpha;
+            }
+            else
+            {
+                _alpha = _targetAlpha;
+            }
+            if (_alpha <= 0.001f && _targetAlpha <= 0f)
+            {
+                _panel.gameObject.SetActive(false);
+                _alpha = 0f;
+            }
+        }
+
+        private static bool EnsurePanel()
+        {
+            if (_panel != null)
+            {
+                return true;
+            }
+            if (Time.unscaledTime < _nextAcquire)
+            {
+                return false;
+            }
+            _nextAcquire = Time.unscaledTime + 3f;
+
+            ActionMenuInformation source = FindSource();
+            if (source == null)
+            {
+                if (!_sourceWarned)
+                {
+                    _sourceWarned = true;
+                    MxLog.W("原生敌人面板 未找到 ActionMenuInformation，先保留旧信息卡");
+                }
+                return false;
+            }
+            _source = source;
+            try
+            {
+                Build(source);
+                MxLog.I("原生敌人面板 已接管 源=" + PathOf(source.transform) + " 画布=" + PathOfCanvas(source));
+                return true;
+            }
+            catch (Exception e)
+            {
+                MxLog.E("原生敌人面板 创建失败：" + e);
+                return false;
+            }
+        }
+
+        private static void Build(ActionMenuInformation source)
+        {
+            Canvas sourceCanvas = FindCanvas(source.transform);
+
+            _root = new GameObject("MMXR_NativeEnemyInfo");
+            UnityEngine.Object.DontDestroyOnLoad(_root);
+
+            Canvas canvas = _root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
+            canvas.pixelPerfect = sourceCanvas != null && sourceCanvas.pixelPerfect;
+
+            CanvasScaler scaler = _root.AddComponent<CanvasScaler>();
+            CopyScaler(sourceCanvas, scaler);
+
+            GameObject clone = UnityEngine.Object.Instantiate(source.gameObject, _root.transform, false);
+            clone.name = "MMXR_EnemyInfoPanel";
+            _panel = clone.GetComponent<ActionMenuInformation>();
+            if (_panel == null)
+            {
+                throw new Exception("clone 上没有 ActionMenuInformation");
+            }
+            _panel.enabled = false;
+
+            _group = clone.GetComponent<CanvasGroup>();
+            if (_group == null)
+            {
+                _group = clone.AddComponent<CanvasGroup>();
+            }
+            _group.blocksRaycasts = false;
+            _group.interactable = false;
+            _group.alpha = 0f;
+
+            RectTransform rect = clone.GetComponent<RectTransform>();
+            if (rect != null)
+            {
+                RectTransform activeRect = _aimingPanel == null ? null : _aimingPanel.GetComponent<RectTransform>();
+                RectTransform templateRect = source.GetComponent<RectTransform>();
+                RectTransform basis = activeRect != null ? activeRect : templateRect;
+                if (basis != null)
+                {
+                    rect.anchorMin = basis.anchorMin;
+                    rect.anchorMax = basis.anchorMax;
+                    rect.pivot = basis.pivot;
+                    rect.anchoredPosition = basis.anchoredPosition + new Vector2(
+                        MxTuning.Get("NativeEnemyPanelOffsetX", 0f),
+                        MxTuning.Get("NativeEnemyPanelOffsetY", -250f));
+                    rect.sizeDelta = basis.sizeDelta;
+                }
+                else
+                {
+                    rect.anchorMin = new Vector2(0f, 1f);
+                    rect.anchorMax = new Vector2(0f, 1f);
+                    rect.pivot = new Vector2(0f, 1f);
+                    rect.anchoredPosition = new Vector2(
+                        MxTuning.Get("NativeEnemyPanelX", 24f),
+                        MxTuning.Get("NativeEnemyPanelY", -450f));
+                }
+                float scale = MxTuning.Get("NativeEnemyPanelScale", 1f);
+                rect.localScale = new Vector3(scale, scale, 1f);
+                rect.localRotation = Quaternion.identity;
+            }
+
+            HideButtonText();
+            HidePath(clone.transform, "Information01/GuideButton");
+            HidePath(clone.transform, "Information01/Text_Close");
+            HidePath(clone.transform, "Information02/GuideButton");
+            HidePath(clone.transform, "Information02/Text_Close");
+            clone.SetActive(false);
+        }
+
+        private static void HidePath(Transform root, string path)
+        {
+            try
+            {
+                Transform t = root.Find(path);
+                if (t != null)
+                {
+                    t.gameObject.SetActive(false);
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private static void HideButtonText()
+        {
+            try
+            {
+                if (_buttonTextField == null)
+                {
+                    _buttonTextField = AccessTools.Field(typeof(ActionMenuInformation), "_buttonText");
+                }
+                if (_buttonTextField == null)
+                {
+                    return;
+                }
+                TextMeshProUGUI[] buttons = _buttonTextField.GetValue(_panel) as TextMeshProUGUI[];
+                if (buttons == null)
+                {
+                    return;
+                }
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    if (buttons[i] != null)
+                    {
+                        buttons[i].gameObject.SetActive(false);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private static ActionMenuInformation FindSource()
+        {
+            ActionMenuInformation template = null;
+            ActionMenuInformation active = null;
+            ActionMenuInformation fallback = null;
+            try
+            {
+                ActionMenuInformation[] infos = Resources.FindObjectsOfTypeAll<ActionMenuInformation>();
+                for (int i = 0; i < infos.Length; i++)
+                {
+                    ActionMenuInformation info = infos[i];
+                    if (info == null || !info.gameObject.scene.IsValid() || FindCanvas(info.transform) == null)
+                    {
+                        continue;
+                    }
+                    if (fallback == null)
+                    {
+                        fallback = info;
+                    }
+                    string path = PathOf(info.transform);
+                    if (path.Contains("Aiming(Clone)"))
+                    {
+                        active = info;
+                    }
+                    else if (path.Contains("/Aiming/"))
+                    {
+                        template = info;
+                    }
+                }
+                _aimingPanel = active;
+                _aimingGroup = active == null ? null : FindCanvasGroup(active.transform);
+                if (template != null)
+                {
+                    return template;
+                }
+                if (active != null)
+                {
+                    return active;
+                }
+                if (fallback != null)
+                {
+                    return fallback;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                if (_infoField == null)
+                {
+                    _infoField = AccessTools.Field(typeof(ActionMenuRoot), "_InformationComponent");
+                }
+                ActionMenuRoot[] roots = Resources.FindObjectsOfTypeAll<ActionMenuRoot>();
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    ActionMenuRoot root = roots[i];
+                    if (root == null || !root.gameObject.scene.IsValid())
+                    {
+                        continue;
+                    }
+                    ActionMenuInformation info = _infoField == null ? null : _infoField.GetValue(root) as ActionMenuInformation;
+                    if (info != null)
+                    {
+                        return info;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return null;
+        }
+
+        private static Canvas FindCanvas(Transform t)
+        {
+            while (t != null)
+            {
+                Canvas c = t.GetComponent<Canvas>();
+                if (c != null)
+                {
+                    return c;
+                }
+                t = t.parent;
+            }
+            return null;
+        }
+
+        private static CanvasGroup FindCanvasGroup(Transform t)
+        {
+            while (t != null)
+            {
+                CanvasGroup g = t.GetComponent<CanvasGroup>();
+                if (g != null)
+                {
+                    return g;
+                }
+                t = t.parent;
+            }
+            return null;
+        }
+
+        private static void CopyScaler(Canvas sourceCanvas, CanvasScaler dst)
+        {
+            CanvasScaler src = null;
+            if (sourceCanvas != null)
+            {
+                src = sourceCanvas.GetComponent<CanvasScaler>();
+            }
+            if (src != null)
+            {
+                dst.uiScaleMode = src.uiScaleMode;
+                dst.referenceResolution = src.referenceResolution;
+                dst.screenMatchMode = src.screenMatchMode;
+                dst.matchWidthOrHeight = src.matchWidthOrHeight;
+                dst.referencePixelsPerUnit = src.referencePixelsPerUnit;
+            }
+            else
+            {
+                dst.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                dst.referenceResolution = new Vector2(1920f, 1080f);
+                dst.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                dst.matchWidthOrHeight = 0.5f;
+                dst.referencePixelsPerUnit = 100f;
+            }
+        }
+
+        private static string PathOf(Transform t)
+        {
+            if (t == null)
+            {
+                return "(null)";
+            }
+            string path = t.name;
+            while (t.parent != null)
+            {
+                t = t.parent;
+                path = t.name + "/" + path;
+            }
+            return path;
+        }
+
+        private static string PathOfCanvas(ActionMenuInformation source)
+        {
+            Canvas c = FindCanvas(source.transform);
+            return c == null ? "(none)" : PathOf(c.transform);
+        }
+
+        internal static void Reset()
+        {
+            _target = null;
+            _targetAlpha = 0f;
+            _alpha = 0f;
+            if (_root != null)
+            {
+                UnityEngine.Object.Destroy(_root);
+            }
+            _root = null;
+            _panel = null;
+            _group = null;
+            _source = null;
+            _aimingPanel = null;
+            _aimingGroup = null;
+            _nextAcquire = 0f;
+            _nextAimScan = 0f;
+            _nextRefresh = 0f;
+        }
+    }
+}

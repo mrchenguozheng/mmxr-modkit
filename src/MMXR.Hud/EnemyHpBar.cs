@@ -95,12 +95,14 @@ namespace MMXR.Vehicle
             if (!Enabled || MxTuning.Get("EnemyHpBar", 1f) < 0.5f)
             {
                 _target = null;
+                NativeEnemyInfoPanel.SetTarget(null);
                 return;
             }
             Camera cam = Cam();
             if (cam == null)
             {
                 _target = null;
+                NativeEnemyInfoPanel.SetTarget(null);
                 return;
             }
             float best = MxTuning.Get("EnemyHpBarAimDeg", 8f);
@@ -139,6 +141,7 @@ namespace MMXR.Vehicle
                 found = b;
             }
             _target = found;
+            NativeEnemyInfoPanel.SetTarget(found);
             if (found != null)
             {
                 _showUntil = Time.unscaledTime + 1.5f;

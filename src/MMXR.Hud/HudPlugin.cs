@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.3")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.4")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -89,6 +89,7 @@ namespace MMXR.Vehicle
 
             EnemyHpBar.Tick();
             TargetDistanceTag.Tick();
+            NativeEnemyInfoPanel.Tick();
         }
 
         /// <summary>
@@ -142,9 +143,12 @@ namespace MMXR.Vehicle
             // 血条是纯展示，只画 Repaint 这一遍
             if (Event.current.type != EventType.Repaint) { return; }
             if (MxUiGate.Hidden) { return; }
-            // 距离先画（它优先），信息卡随后画时能直接读到本帧的距离位置来避让
+            // 距离先画（它优先）；原版面板接管后不再画旧 IMGUI 信息卡
             TargetDistanceTag.Draw();
-            EnemyHpBar.Draw();
+            if (!NativeEnemyInfoPanel.Ready)
+            {
+                EnemyHpBar.Draw();
+            }
         }
 
         private void OnDestroy()
@@ -166,6 +170,7 @@ namespace MMXR.Vehicle
             PatchMiniMapEnemyIcons.Cleanup();
             PatchMiniMapPartyIcons.Cleanup();
             TargetDistanceTag.Reset();
+            NativeEnemyInfoPanel.Reset();
         }
     }
 }
