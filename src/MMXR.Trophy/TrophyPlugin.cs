@@ -23,7 +23,7 @@ namespace MMXR.Trophy
     /// 不伪造任何其他奖杯、不论证赏金猎人的派生逻辑、不改老存档的其他字段。
     /// 补进存档后，游戏自带的 AchievementManager.Update 会在 2 秒内把它推给 Steam。
     /// </summary>
-    [BepInPlugin(MxId.Trophy, "MMXR 奖杯", "1.18.19")]
+    [BepInPlugin(MxId.Trophy, "MMXR 奖杯", "1.18.20")]
     public class TrophyPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;

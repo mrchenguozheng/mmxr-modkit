@@ -12,7 +12,7 @@ namespace MMXR.DebugOverlay
     /// 已整体删掉：屏幕上平时不留任何日志，想看就按 F6 把缓存倒出来，再按一次收起。
     /// 数据仍然由 MMXR.Shared 的 MxDiag 收集，这里只画。
     /// </summary>
-    [BepInPlugin(MxId.DebugOverlay, "MMXR 日志回看", "1.18.19")]
+    [BepInPlugin(MxId.DebugOverlay, "MMXR 日志回看", "1.18.20")]
     public class OverlayPlugin : BaseUnityPlugin
     {
         private const float Left = 14f;
@@ -112,10 +112,10 @@ namespace MMXR.DebugOverlay
             float lift = Mathf.Max(Bottom, Screen.height * BottomHintRatio);
             Rect slot = MxLayout.Place("MMXR 日志回看", "panel", MxRegion.BottomLeft,
                 new Vector2(width, rows.Count * line), MxAnchor.BottomLeft, new Vector2(Left, lift));
-            float bottom = slot.yMax;
+            // 从上往下排：标题在最上，序号递增往下，最新一条贴面板底边（新日志从下方进来）。
             for (int i = 0; i < rows.Count; i++)
             {
-                float y = bottom - (i + 1) * line;
+                float y = slot.y + i * line;
                 Rect rect = new Rect(slot.x, y, width, line);
 
                 GUI.color = new Color(0f, 0f, 0f, 0.66f);
