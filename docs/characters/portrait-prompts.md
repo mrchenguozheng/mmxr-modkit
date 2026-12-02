@@ -21,6 +21,7 @@
 - `pc000_front.jpg` … `pc011_front.jpg`：单角色正面；同名 `_face.jpg` 是脸部。
 - `toni_party_front.jpg` / `toni_npc_front.jpg`：Toni 队伍版与 NPC 版对照，证明“两套衣服”是两套独立模型。
 - `pom_details.jpg`：Po-M 顶视图、头部、躯干、腰胯、腿部五连特写。
+- `pom_screenshots.jpg`：Po-M 20 张原始截图拼图，1–20 格对应部位见第 8 节表格。
 
 ## 三版对照的关键结论
 
@@ -33,7 +34,7 @@
 | Maria | 紫高马尾、蓝丝带、紫披肩、黑胸衣 | 同，更夸张 | 同，写实化 | 按模型 |
 | Misaki | 深蓝长发、眼镜、青绿和风上衣 | 同 | 同 | 按模型 |
 | Ittica | 洋红双马尾、橙内层、双角、白粉裙 | 同，带尾巴 | 同 | 按模型 |
-| Po-M | 银色长直发+橙内层、蓝眼、白绿紧身维护壳 | 同 | 同，发色偏浅 | 按模型 |
+| Po-M | 前银短鲍伯+后橙长直发、蓝眼、白绿薄壳维护层 | 同 | 同，发色偏浅 | 按模型，后视必须全橙 |
 | Jingoro | 白色爆炸头、护目镜、白胡子 | 浅色短发+护目镜 | 白色爆炸头 | 取模型的爆炸头 |
 | D'Annunzio | 光头深肤、金耳环、项链、橄榄背心 | 同 | 同 | 按模型 |
 
@@ -167,15 +168,44 @@ Ittica, female, late teens; magenta twin-tails with orange inner streaks reachin
 
 ### 8. Po-M（pc009）
 
-特征锁：银色长直发+齐刘海（发长过胸）、橙色内层（后颈最明显）、蓝眼、白绿薄壳维护层（薄荷前片+白侧片+炭灰细缝，贴体包覆机械躯体）、灰色高领环+两个圆钉、两枚白色椭圆胸垫、中央拉链缝、大腿外侧同心圆关节环、圆膝壳、胫前缝、靴口炭灰铆钉带、白色长靴+深色鞋头、银色大耳罩+细麦克风、太阳穴接口。
+**20 张截图的部位索引**
+
+对应 `docs\characters\refs\pom_screenshots.jpg` 的 1–20 格（源文件 `out\charref\attachments_sheet.jpg`）。
+
+| 编号 | 截图内容 | 能确认的点 |
+|---|---|---|
+| 1 | 全身正面 | 整体比例、前银后橙发色、正面色块 |
+| 2 | 头发侧视（一侧） | 银前短发、橙后长发、鬓发 |
+| 3 | 头发顶视（单独 hair） | 发旋在头顶中央、银冠/橙后分区 |
+| 4 | 头发侧视（另一侧） | 前银后橙、橙色侧发框脸 |
+| 5 | face00 正面 | 脸型、眼型、眉鼻唇；眼睛黑是 Alpha 未接 |
+| 6 | face00 侧面 | 鼻梁、下颌、耳廓 |
+| 7 | face00 另一侧面 | 与另一侧对称，确认脸型 |
+| 8 | 手臂外侧/背面 | 黑手套、白前臂/上臂壳、黑肘关节 |
+| 9 | 手臂另一角度 | 腕/肘接缝、黑手套 |
+| 10 | 上臂外侧 | 深灰菱形臂章+浅色椭圆中心 |
+| 11 | 手臂内侧/底面 | 黑六角肘关节、上下臂壳分件 |
+| 12 | 背部躯干 | 炭灰背板、白肩甲、后颈圆口、黑腰带、薄荷臀板 |
+| 13 | 背部腰胯/腿 | 薄荷臀板灰三角、大腿双环、膝后黑垫、靴跟 |
+| 14 | 全身侧视（一侧） | 胸腰臀比例、发长、背板厚度 |
+| 15 | 全身正面 T-pose | 整体比例、服装正面 |
+| 16 | 全身侧视（另一侧） | 侧面接缝、左右对称 |
+| 17 | 鞋底 | 墨绿鞋底、灰色圆环/椭圆纹、鞋跟 |
+| 18 | 后发 | 后视全橙、发长到腰、发尾分层 |
+| 19 | 顶视全身 | 发旋、深灰头带、肩甲、臂章、胸垫 |
+| 20 | 全身正面近景 | 脸部、眼睛黑、整体色块 |
+
+特征锁：前银短鲍伯+齐刘海+银鬓发、后橙长直发（后视全橙，发长到腰）、发旋在头顶中央；窄而上挑的青蓝眼+白巩膜；苍白人造皮肤；大银耳罩+深灰头带+细麦克风；灰白高领环+双圆钉；薄荷前片+炭灰侧背+白肩/胯/四肢壳；双白椭圆胸垫；后背炭灰大板+后颈圆口+黑腰带+薄荷臀板灰三角；白臂壳+深灰菱形臂章+黑六角肘关节+炭灰手套；大腿两组同心圆关节环；蛋形膝壳+膝后黑椭圆垫；靴口铆钉板；白靴+深色鞋头/鞋跟/墨绿鞋底。
 
 ```text
-Po-M, female, early 20s, artificial humanoid android; long straight silver hair with blunt bangs reaching mid-back, warm orange underlayer strongest at the nape and inner strands; calm teal-blue eyes; pale synthetic skin with a slight gray tint; large silver over-ear headset with rounded ear cups, dark inner rings and a thin boom microphone crossing under the chin; high gray collar ring with two round studs. Her body is covered by a thin, body-hugging white-and-mint maintenance shell over a mechanical frame: mint-green front torso panel, white side and limb panels, fine charcoal seam grooves, a thin central zipper seam from collar to crotch, two small white oval chest pads; the shell is smooth and thin, with fine grooves rather than raised armor plates. High-cut hip line; two concentric circular joint rings on the outer side of each thigh; rounded white knee caps with a subtle seam; a thin front seam down each shin; a narrow dark riveted band at the top of each white knee-high boot; boots with dark toe caps; small mechanical ports at her temples.
+Po-M, female, early 20s, artificial humanoid android; slender, long-legged proportions with a full bust and narrow waist; pale synthetic skin with a slight porcelain-gray tint; narrow upturned teal-blue eyes with white sclera, cyan iris and a dark upper lash line; silver blunt bob in front, with straight bangs and silver sideburns ending at the jaw; the crown and front are silver, while the back and lower lengths are a full curtain of warm orange hair reaching the waist, with orange face-framing locks falling in front of the shoulders; a visible silver hair whorl at the crown. Large matte-silver over-ear headset with rounded ear cups, dark gray inner rings and a dark gray headband over the crown; a thin pale-gray boom microphone crossing under the chin; small mechanical ports at the temples. Off-white high collar ring with two small round studs; a thin central zipper seam running from the collar to the crotch, with two short white tabs below the collar. Thin, body-hugging maintenance shell: mint-green front torso panel, dark charcoal side and back under-suit, white shoulder yoke, white hip and limb shell panels; fine charcoal seam grooves, not raised armor. Two small white oval chest pads with thin charcoal outlines; high-cut hip line. The back has a large charcoal panel, white shoulder yoke with triangular seam details, a small circular port at the nape, a black lower-back band, and a rounded mint-green seat panel with a small gray triangular emblem at its top center. White upper-arm and forearm shells; a dark gray diamond-shaped panel with a pale oval center on each upper arm; an exposed black hexagonal mechanical elbow joint; dark oval elbow pads on the back; charcoal segmented gloves with white wrist cuffs. Two round joint rings on each outer thigh, each made of concentric circles; a thin vertical seam down the front of each thigh; large egg-shaped white knee caps with a short vertical center seam; a black oval pad behind each knee; a thin Y-shaped seam down each shin; a dark gray riveted panel at the top of each white knee-high boot; white boots with dark toe caps, dark heel counters, and dark green-black rubber soles with tread.
 ```
 
-负向追加：`short bob, brown hair, tan skin, green skin, long hair in brown, casual clothes, glasses, thick armor plates, raised plate edges, shoulder pads, armor greaves, ordinary cloth`
+负向追加：`all-silver hair, silver back hair, single-length silver hair, chin-length hair, brown hair, tan skin, green skin, black sclera, solid black eyes, empty black eye sockets, casual clothes, glasses, plain white bodysuit, white back panel, bare hands, skin-colored hands, thick armor plates, raised plate edges, shoulder pads, armor greaves, ordinary cloth`
 
-备注：Po-M 是人造人形机器人。外面那层白绿壳不是普通紧身衣，而是贴体的维护壳/仿生外皮：躯干是薄荷前片+白侧片，四肢是白色薄壳，接缝和关节环是炭灰色细线。允许有面板接缝和关节环，但不能画成重型板甲；一加厚就会变成机器人装甲，失掉“紧身维护壳”的味道。
+备注：Po-M 是人造人形机器人。外面那层白绿壳不是普通紧身衣，而是贴体的维护壳/仿生外皮：躯干正面是薄荷前片，侧面和背面是炭灰内层，肩、胯和四肢才是白色壳片；接缝和关节环是炭灰色细线。允许有面板接缝和关节环，但不能画成重型板甲；一加厚就会变成机器人装甲，失掉“紧身维护壳”的味道。
+
+备注：Blender 里眼睛发黑不是模型特征，是 `face00` 第二个材质槽的 Alpha 没接；实际是白巩膜+青虹膜+深色上眼线。画图不要照抄黑眼，也不要画成纯黑眼窝。
 
 ### 9. Jingoro（pc010）
 
@@ -206,6 +236,7 @@ Toni 和 Po-M 已各出一版，用来验证提示词能不能锁住模型特征
 - `docs\characters\preview\toni_v3.png`：二游赛璐璐，蓝眼、橙色前胸片、深棕绑带束腰、完整过膝袜+橙色装饰块+袜口绑带。前两版把袜子画成破洞，已修正。
 - `docs\characters\preview\pom_v5.png`：长银发+橙色内层、大耳机+麦克风、白绿薄壳，细缝+大腿关节环+靴口铆钉带。v4 把维护壳画成厚装甲，已否决。
 - `docs\characters\preview\toni_compare.png` / `pom_compare.png`：左模型、中官方立绘、右新图，三栏同高对照。
+- 2026-12-02：按 20 张截图重校 Po-M 提示词，补前银后橙分区、白巩膜青瞳、深灰头带、上臂菱形臂章、黑六角肘关节、炭灰手套、炭灰背板、薄荷臀板、膝后黑垫、墨绿鞋底等；未重出试画。
 
 ## 验收
 
