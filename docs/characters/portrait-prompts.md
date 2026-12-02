@@ -27,12 +27,12 @@
 |---|---|---|---|---|
 | Talis | 红发刺头、左手机械、红衣黑披风 | 同 | 同，写实化 | 三者一致，按模型 |
 | Yokky | **绿发**、护目镜、蓝工装 | **绿发**、蓝背心、大背包 | **金发+蓝贝雷帽** | 取模型的绿发，不取 Reborn 的金发 |
-| Toni | 棕发齐刘海、白衬衫+橙胸衣+橙格裙；另有 NPC 版 `PC002_01` | 白衬衫+橙胸衣+格裙 | 同，肩背更厚 | 队伍版 `PC002_00`，不取 NPC 外套版 |
+| Toni | 棕发齐刘海、白衬衫+橙色前胸片+深棕束腰+橙格裙；另有 NPC 版 `PC002_01` | 白衬衫+橙色胸片+深色束腰 | 同，蓝眼 | 队伍版 `PC002_00`，不取 NPC 外套版 |
 | Dylan | 金发、裸上身+黑胸带、黄黑裤 | 裸上身+铁链 | 裸上身+胸带 | 按模型 |
 | Maria | 紫高马尾、蓝丝带、紫披肩、黑胸衣 | 同，更夸张 | 同，写实化 | 按模型 |
 | Misaki | 深蓝长发、眼镜、青绿和风上衣 | 同 | 同 | 按模型 |
 | Ittica | 洋红双马尾、橙内层、双角、白粉裙 | 同，带尾巴 | 同 | 按模型 |
-| Po-M | 银发橙内层、蓝眼、白绿紧身衣 | 同 | 同 | 按模型 |
+| Po-M | 银色长直发+橙内层、蓝眼、白绿紧身衣 | 同 | 同，发色偏浅 | 按模型 |
 | Jingoro | 白色爆炸头、护目镜、白胡子 | 浅色短发+护目镜 | 白色爆炸头 | 取模型的爆炸头 |
 | D'Annunzio | 光头深肤、金耳环、项链、橄榄背心 | 同 | 同 | 按模型 |
 
@@ -75,7 +75,7 @@ gritty painterly illustration, visible brushwork, realistic proportions, dusty e
 **构图段（所有角色通用）**
 
 ```text
-bust portrait, waist-up, centered, facing the viewer, shoulders square, neutral calm expression, plain dark grey background, head and shoulders fill 60 percent of the frame, eyes on the upper third, no weapon or prop covering the face
+full-body character portrait, head to toe, standing, centered, facing the viewer, arms relaxed at the sides, neutral calm expression, plain dark grey background, head at the upper third, no weapon or prop covering the body
 ```
 
 **通用负向**
@@ -112,12 +112,13 @@ Yokky, male, late teens, lean; messy mint-green short hair; teal eyes; sun-tanne
 
 ### 3. Toni（pc002）
 
-特征锁：栗棕齐刘海长波波头、棕色眼、白泡泡袖衬衫+深色领结、橙色束腰胸衣、棕色皮质腰挂、橙格百褶短裙、深色破洞过膝袜、棕色绑带高跟鞋、皮护腕。
+特征锁：栗棕齐刘海长波波头、蓝色眼（Reborn 版；織田non 版为绿色）、白泡泡袖衬衫+深色领结、橙色前胸片、深棕绑带束腰、棕色皮质腰挂、橙格百褶短裙、深色破洞过膝袜、棕色绑带高跟鞋、皮护腕。
 
 ```text
-Toni, female, early 20s; chestnut-brown blunt bob with straight bangs; warm brown eyes; fair skin with light dirt smudges; white puff-sleeve blouse with a dark ribbon bow; orange corseted waist cincher; brown leather utility harness; orange tartan pleated mini skirt; dark torn thigh-high leggings; brown ankle-strap heels; leather wrist cuffs.```
+Toni, female, early 20s; chestnut-brown blunt bob with straight bangs; calm blue eyes; fair skin with light dirt smudges; white puff-sleeve blouse with a dark ribbon bow at the collar and a large orange front panel over the chest; dark brown leather laced underbust corset at the waist; brown leather utility harness and belt; orange tartan pleated mini skirt; dark torn thigh-high leggings with orange accents; brown ankle-strap heels; leather wrist cuffs.
+```
 
-负向追加：`olive shirt, green jacket, blonde hair, twin tails, full armor, helmet`
+负向追加：`olive shirt, green jacket, blonde hair, twin tails, brown eyes, full armor, helmet`
 
 备注：队伍版 `PC002_00` 就是白衬衫+橙胸衣+橙格裙，和两版立绘的服装结构一致，不存在“橄榄色上衣”。之前看到的橄榄色外套来自 `PC002_01`（NC002 剧情 NPC），不要混进队伍立绘。
 
@@ -163,13 +164,13 @@ Ittica, female, late teens; magenta twin-tails with orange inner streaks reachin
 
 ### 8. Po-M（pc009）
 
-特征锁：银色齐下巴波波头+橙色内层、蓝眼、白绿拼色紧身衣、银色大耳机、白色长靴、太阳穴接口。
+特征锁：银色长直发+齐刘海（发长过胸）、橙色内层、蓝眼、白绿拼色紧身衣、银色大耳机+细麦克风、白色长靴、太阳穴接口。
 
 ```text
-Po-M, female, early 20s; silver chin-length bob with an orange underlayer; calm blue eyes; white and mint-green skin-tight bodysuit with panel seams; large silver headset over her ears; white knee-high boots; small mechanical ports at her temples.
+Po-M, female, early 20s; long straight silver hair with blunt bangs reaching mid-back, orange underlayer visible in the inner strands; calm teal-blue eyes; pale skin; white and mint-green skin-tight bodysuit with smooth color-block panels and thin seam lines, not armor plating; large silver over-ear headset with rounded ear cups and a thin boom microphone; white knee-high boots with dark toe caps; small mechanical ports at her temples.
 ```
 
-负向追加：`long hair, pink hair, casual clothes, glasses`
+负向追加：`short bob, brown hair, tan skin, green skin, long hair in brown, casual clothes, glasses`
 
 ### 9. Jingoro（pc010）
 
@@ -192,6 +193,14 @@ D'Annunzio, male, 50s, dark-skinned and heavily muscular; bald head; thick eyebr
 ```
 
 负向追加：`hair, pale skin, slim build, armor, helmet`
+
+## 试画记录
+
+Toni 和 Po-M 已各出一版，用来验证提示词能不能锁住模型特征：
+
+- `docs\characters\preview\toni_v2.png`：二游赛璐璐，蓝眼、橙色前胸片、深棕绑带束腰。第一版把束腰画成棕色、眼睛画成棕色，已修正。
+- `docs\characters\preview\pom_v3.png`：长银发+橙色内层、大耳机+麦克风。前两版分别把头发画成短波波头、紧身衣画成硬质装甲，已修正为连续布料。
+- `docs\characters\preview\toni_compare.png` / `pom_compare.png`：左模型、中官方立绘、右新图，三栏同高对照。
 
 ## 验收
 
