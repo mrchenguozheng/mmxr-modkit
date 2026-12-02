@@ -36,8 +36,6 @@ namespace MMXR.Vehicle
         /// <summary>距离数字所在矩形的上沿，信息卡优先贴到它上方。</summary>
         internal static float Top;
 
-        private static EnemyBrain[] _cache = new EnemyBrain[0];
-        private static float _nextScan;
         private static FieldInfo _fActiveWeapon;
         private static EnemyBrain _target;
         private static string _text;
@@ -53,11 +51,6 @@ namespace MMXR.Vehicle
             {
                 _target = null;
                 return;
-            }
-            if (Time.unscaledTime >= _nextScan)
-            {
-                _nextScan = Time.unscaledTime + 1f;
-                _cache = UnityEngine.Object.FindObjectsOfType<EnemyBrain>();
             }
 
             Camera cam = Cam();
@@ -88,9 +81,11 @@ namespace MMXR.Vehicle
             Vector3 camPos = cam.transform.position;
             Vector3 camFwd = cam.transform.forward;
 
-            for (int i = 0; i < _cache.Length; i++)
+            float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
+            EnemyBrain[] all = EnemyCache.All();
+            for (int i = 0; i < all.Length; i++)
             {
-                EnemyBrain b = _cache[i];
+                EnemyBrain b = all[i];
                 if (b == null || !b.isActiveAndEnabled)
                 {
                     continue;
@@ -101,18 +96,24 @@ namespace MMXR.Vehicle
                     continue;
                 }
                 Vector3 p = b.transform.position;
-                Vector3 delta = p - player.position;
-                delta.y = 0f;
-                if (delta.magnitude > maxDist)
+                Vector3 flat = p - player.position;
+                flat.y = 0f;
+                if (flat.sqrMagnitude > maxDist * maxDist)
                 {
                     continue;
                 }
-                float ang = Vector3.Angle(camFwd, (p - camPos).normalized);
-                if (ang > best)
+                Vector3 delta = p - camPos;
+                float d2 = delta.sqrMagnitude;
+                if (d2 < 0.0001f)
                 {
                     continue;
                 }
-                best = ang;
+                float cosA = Vector3.Dot(camFwd, delta) / Mathf.Sqrt(d2);
+                if (cosA <= cosLimit)
+                {
+                    continue;
+                }
+                cosLimit = cosA;
                 found = b;
             }
 
@@ -319,7 +320,7 @@ namespace MMXR.Vehicle
         {
             _target = null;
             _text = null;
-            _cache = new EnemyBrain[0];
+            EnemyCache.Reset();
             _logged = false;
         }
     }

@@ -136,6 +136,24 @@ namespace MMXR.Shared
             }
         }
 
+        private struct PanelRow
+        {
+            public string Text;   // 已按列宽裁好的文本
+            public string Key;    // 键位列（只有条目行有）
+            public Color Ink;     // 颜色在重建时算好，逐帧只赋值
+            public int Kind;      // 0 组名、1 用途、2 条目
+        }
+
+        // 布局缓存：条目内容、状态、分辨率都没变时，逐帧只画不量（原先每帧 100+ 次 CalcSize 与几十个临时对象）
+        private static readonly List<PanelRow> _rows = new List<PanelRow>();
+        private static int _builtVersion = int.MinValue;
+        private static float _builtScreenW = -1f;
+        private static float _builtScreenH = -1f;
+        private static float _builtW;
+        private static float _builtLabelW;
+        private static float _builtKeyW;
+        private static string _builtTitle;
+
         private void DrawPanel()
         {
             if (Event.current.type != EventType.Repaint)
@@ -149,11 +167,81 @@ namespace MMXR.Shared
                 return;
             }
             EnsureStyles();
-            List<MxHotkeyEntry> list = MxHotkey.Entries();
-            GUI.depth = 0;
-            float rowH = 18f;
 
-            // 先按插件分组：一组 = 组名 + 灰字用途 + 若干条目，整组不跨列拆开
+            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width || _builtScreenH != Screen.height)
+            {
+                BuildLayout();
+            }
+
+            const float rowH = 18f;
+            const float padX = 8f;
+            GUI.depth = 0;
+            float w = _builtW;
+            float contentH = _rows.Count * rowH;
+            const float headerH = 28f;
+            const float footPad = 8f;
+            float availBody = Screen.height - PanelInset - 8f - headerH - footPad;
+            float bodyH = Mathf.Min(contentH, availBody);
+            _maxScroll = Mathf.Max(0f, contentH - bodyH);
+            _scroll = Mathf.Clamp(_scroll, 0f, _maxScroll);
+            float h = headerH + bodyH + footPad;
+            Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
+                MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
+            _panelRect = box;
+            GUI.color = new Color(0f, 0f, 0f, 0.95f);
+            GUI.DrawTexture(box, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+
+            string title = _maxScroll > 0f ? _builtTitle + "　滚轮 ↓" : _builtTitle;
+            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), title, _title);
+
+            // 内容放进 BeginGroup：超出可视高度的部分被裁掉，靠 _scroll 上下平移
+            GUI.BeginGroup(new Rect(box.x, box.y + headerH, w, bodyH));
+            float y = -_scroll;
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                PanelRow r = _rows[i];
+                GUI.color = r.Ink;
+                if (r.Kind == 0)
+                {
+                    GUI.Label(new Rect(padX, y, w - padX * 2f, rowH), r.Text, _head);
+                }
+                else if (r.Kind == 1)
+                {
+                    GUI.Label(new Rect(padX + 8f, y, w - padX * 2f - 8f, rowH), r.Text, _desc);
+                }
+                else
+                {
+                    GUI.Label(new Rect(padX + 14f, y, _builtLabelW + 2f, rowH), r.Text, _row);
+                    GUI.Label(new Rect(padX + 14f + _builtLabelW + 14f, y, _builtKeyW + 4f, rowH), r.Key, _row);
+                }
+                y += rowH;
+            }
+            GUI.EndGroup();
+
+            // 滚动条：右边一条细线，橙色滑块表示当前位置
+            if (_maxScroll > 0f && bodyH > 20f)
+            {
+                float trackY = box.y + headerH + 4f;
+                float trackH = bodyH - 8f;
+                GUI.color = new Color(1f, 1f, 1f, 0.18f);
+                GUI.DrawTexture(new Rect(box.x + w - 3f, trackY, 2f, trackH), Texture2D.whiteTexture);
+                float thumbH = Mathf.Max(16f, trackH * bodyH / contentH);
+                float thumbY = trackY + (trackH - thumbH) * (_scroll / _maxScroll);
+                GUI.color = new Color(1f, 190f / 255f, 0f, 0.85f);
+                GUI.DrawTexture(new Rect(box.x + w - 3f, thumbY, 2f, thumbH), Texture2D.whiteTexture);
+            }
+            GUI.color = Color.white;
+        }
+
+        /// <summary>
+        /// 重建整份布局：分组、列宽、每行最终文本与颜色都在这里定下，之后逐帧只画。
+        /// 只在登记内容/状态变化或分辨率变化时调用，因此这里多点分配不要紧。
+        /// </summary>
+        private void BuildLayout()
+        {
+            _rows.Clear();
+            List<MxHotkeyEntry> list = MxHotkey.Entries();
             List<string> names = new List<string>();
             Dictionary<string, List<MxHotkeyEntry>> groups = new Dictionary<string, List<MxHotkeyEntry>>();
             for (int i = 0; i < list.Count; i++)
@@ -193,10 +281,9 @@ namespace MMXR.Shared
                 }
             }
 
-            // 单列：宽度按内容算（最长条目 + 键位列），不再按屏宽分列；装不下就靠滚轮上下看
-            float padX = 8f;
+            // 单列：宽度按内容算（最长条目 + 键位列），装不下就靠滚轮上下看
             float rightPad = 16f;   // 给右侧滚动条留出位置
-            float minLabel = 300f;   // 单列不缺宽度，给足一行的余地，减少省略号
+            const float minLabel = 300f;   // 单列不缺宽度，给足一行的余地，减少省略号
             if (labelW < minLabel)
             {
                 labelW = minLabel;
@@ -208,51 +295,29 @@ namespace MMXR.Shared
             }
             float w = Mathf.Min(Screen.width - PanelInset * 2f, 22f + labelW + 14f + keyW + rightPad);
 
-            int rows = 0;
-            for (int i = 0; i < names.Count; i++)
-            {
-                string nm = names[i];
-                rows += 1 + (string.IsNullOrEmpty(MxDeps.PurposeOf(nm)) ? 0 : 1) + groups[nm].Count;
-            }
+            _builtW = w;
+            _builtLabelW = labelW;
+            _builtKeyW = keyW;
+            _builtTitle = Fit("快捷键　" + MxHotkey.Describe("center.panel") + " 收起", _title, w - 16f);
 
-            const float headerH = 28f;
-            const float footPad = 8f;
-            float contentH = rows * rowH;
-            float availBody = Screen.height - PanelInset - 8f - headerH - footPad;
-            float bodyH = Mathf.Min(contentH, availBody);
-            _maxScroll = Mathf.Max(0f, contentH - bodyH);
-            _scroll = Mathf.Clamp(_scroll, 0f, _maxScroll);
-            float h = headerH + bodyH + footPad;
-            Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
-                MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
-            _panelRect = box;
-            GUI.color = new Color(0f, 0f, 0f, 0.95f);
-            GUI.DrawTexture(box, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-
-            string title = "快捷键　" + MxHotkey.Describe("center.panel") + " 收起";
-            if (_maxScroll > 0f)
-            {
-                title += "　滚轮 ↓";
-            }
-            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), Fit(title, _title, w - 16f), _title);
-
-            // 内容放进 BeginGroup：超出可视高度的部分被裁掉，靠 _scroll 上下平移
-            GUI.BeginGroup(new Rect(box.x, box.y + headerH, w, bodyH));
-            float y = -_scroll;
             for (int gi = 0; gi < names.Count; gi++)
             {
                 string nm = names[gi];
-                GUI.color = new Color(1f, 190f / 255f, 0f, 1f);
-                GUI.Label(new Rect(padX, y, w - padX * 2f, rowH), Fit(nm, _head, w - padX * 2f), _head);
-                y += rowH;
-                // 插件自己声明的用途，灰字打一行，让玩家知道这组是干什么的
-                string purpose = Fit(MxDeps.PurposeOf(nm), _desc, w - padX * 2f - 8f);
+                _rows.Add(new PanelRow
+                {
+                    Text = Fit(nm, _head, w - 16f),
+                    Ink = new Color(1f, 190f / 255f, 0f, 1f),
+                    Kind = 0
+                });
+                string purpose = Fit(MxDeps.PurposeOf(nm), _desc, w - 24f);
                 if (!string.IsNullOrEmpty(purpose))
                 {
-                    GUI.color = new Color(0.62f, 0.66f, 0.72f, 1f);
-                    GUI.Label(new Rect(padX + 8f, y, w - padX * 2f - 8f, rowH), purpose, _desc);
-                    y += rowH;
+                    _rows.Add(new PanelRow
+                    {
+                        Text = purpose,
+                        Ink = new Color(0.62f, 0.66f, 0.72f, 1f),
+                        Kind = 1
+                    });
                 }
                 List<MxHotkeyEntry> g = groups[nm];
                 for (int j = 0; j < g.Count; j++)
@@ -263,33 +328,20 @@ namespace MMXR.Shared
                         : (e.States != null
                             ? (e.StateIndex == 0 ? InkOff : InkOn)
                             : (e.HasState ? (e.State ? InkOn : InkOff) : InkNeutral));
-                    GUI.color = ink;
-                    GUI.Label(new Rect(padX + 14f, y, labelW + 2f, rowH), Fit(RowText(e), _row, labelW + 2f), _row);
-                    GUI.Label(new Rect(padX + 14f + labelW + 14f, y, keyW + 4f, rowH), MxHotkey.KeyText(e), _row);
-                    y += rowH;
+                    _rows.Add(new PanelRow
+                    {
+                        Text = Fit(RowText(e), _row, labelW + 2f),
+                        Key = MxHotkey.KeyText(e),
+                        Ink = ink,
+                        Kind = 2
+                    });
                 }
             }
-            GUI.EndGroup();
 
-            // 滚动条：右边一条细线，橙色滑块表示当前位置
-            if (_maxScroll > 0f && bodyH > 20f)
-            {
-                float trackY = box.y + headerH + 4f;
-                float trackH = bodyH - 8f;
-                GUI.color = new Color(1f, 1f, 1f, 0.18f);
-                GUI.DrawTexture(new Rect(box.x + w - 3f, trackY, 2f, trackH), Texture2D.whiteTexture);
-                float thumbH = Mathf.Max(16f, trackH * bodyH / contentH);
-                float thumbY = trackY + (trackH - thumbH) * (_scroll / _maxScroll);
-                GUI.color = new Color(1f, 190f / 255f, 0f, 0.85f);
-                GUI.DrawTexture(new Rect(box.x + w - 3f, thumbY, 2f, thumbH), Texture2D.whiteTexture);
-            }
-            GUI.color = Color.white;
+            _builtVersion = MxHotkey.Version;
+            _builtScreenW = Screen.width;
+            _builtScreenH = Screen.height;
         }
-
-        /// <summary>
-        /// 像素级裁字：列宽是按屏宽算死的，DEMO 里能自动换行，游戏里 GUI.Label 只会硬切，
-        /// 所以这里自己按实测宽度从尾部逐字砍，砍到塞得下再补一个省略号。
-        /// </summary>
         private static string Fit(string text, GUIStyle style, float maxW)
         {
             if (string.IsNullOrEmpty(text) || style == null)

@@ -4,6 +4,16 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.10：性能收口（人像只扫一次、敌人扫描共用、面板布局缓存）
+
+- **人像**：去掉每 2 秒一次的目录热扫，`PortraitSkin` 只在插件 `Awake` 里扫一次、之后全程走缓存；换套件需要重启游戏。这样主线程不再周期性做 `Directory.GetFiles` + 每图一次 mtime。
+- **敌人扫描**：新增 `MMXR.Hud\EnemyCache`，`FindObjectsOfType<EnemyBrain>` 一秒一次、血条与距离标签共用同一份结果（原来两边各扫一遍）。
+- **角度判定**：两个 HUD 都从 `Vector3.Distance` + `Vector3.Angle`（每敌一次 acos）改成平方距离 + 点积/模长比 cos，按 cos 阈值取最近目标；逐敌数学运算里不再有开方以外的三角函数。
+- **血条文字**：`Hp / HpMax` 与五项耐性数字改成按值缓存（耐性走 −200..200 查表），逐帧不再 `int.ToString()` 与字符串拼接。
+- **面板**：`MxHotkeyHost` 增加布局缓存 `_rows`，分组、列宽、每行最终文本与颜色在 `MxHotkey.Version` 或分辨率变化时重建一次；逐帧只画，不再每帧 100+ 次 `CalcSize`、几十个 `GUIContent`/字符串。版本号在登记、`SetState`、`Cycle` 时自增。
+- **宝箱光效**：sprite 兜底模式（预制体加载失败时）的逐帧 `GetComponentsInChildren<SpriteRenderer>()` 与名字判断改成建光柱时缓存一次，之后只改 `color.a`。
+- **队伍跟随**：`_colCache`（transform→Collider）超过 256 条时清理已销毁的键，避免长时间游玩后无界增长。
+- 实测（`bridge\shots\opt_1.png` / `opt_f3.png` / `opt_wheel.png`）：面板外观与 1.18.9 一致，`F3` 切档后条目文字与颜色立即更新（说明版本号失效重建生效），滚轮仍可滚（`面板滚动 32/106` → `27/106`），距离标签在实机场景里正常显示（`134.3 m`），13 个插件、14 条依赖、0 不满足。
 ### 1.18.9：插件登记字符串统一限字数
 
 - 面板是单列，任何一段超长字符串都会把整块横向拉长；现在在登记入口统一截断，超长只影响它自己那一行。

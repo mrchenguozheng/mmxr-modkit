@@ -25,6 +25,10 @@ namespace MMXR.Shared
         private static readonly List<MxHotkeyEntry> _entries = new List<MxHotkeyEntry>();
         private static MxHotkeyHost _host;
 
+        // 登记内容或显示状态的版本号：面板据此判断要不要重建布局，内容没变就不重算
+        private static int _version;
+        internal static int Version { get { return _version; } }
+
         // 注册字符串的字数上限：面板是单列，任何一段超长都会把整块拉成全屏宽，
         // 所以统一在登记入口截断并留一行警告，插件写超长只影响自己那一行，不改面板形状。
         internal const int MaxPlugin = 16;   // 插件名（组标题）
@@ -114,6 +118,7 @@ namespace MMXR.Shared
                 e.Ctrl = false;
                 e.Shift = false;
                 e.Alt = false;
+                _version++;
                 MxLog.I("被动生效 " + plugin + " · " + label + "（不占键位）");
             }
             catch (Exception ex)
@@ -178,6 +183,7 @@ namespace MMXR.Shared
                 }
             }
             AssignFree(e, defaultKey, ctrl);
+            _version++;
             MxLog.I("快捷键 " + plugin + " · " + label + " = " + Describe(e)
                 + (states == null ? "" : "（" + states.Length + " 档：" + string.Join(" / ", states) + "）"));
             return e.Key;
@@ -205,6 +211,7 @@ namespace MMXR.Shared
             }
             e.HasState = true;
             e.State = on;
+            _version++;
         }
 
         /// <summary>登记/更新一个多态动作的当前档位，供面板显示 [档位名]。</summary>
@@ -217,6 +224,7 @@ namespace MMXR.Shared
             }
             e.HasState = true;
             e.StateIndex = Mathf.Clamp(index, 0, e.States.Length - 1);
+            _version++;
         }
 
         /// <summary>取多态动作当前档位；不是多态动作返回 -1。</summary>
@@ -236,6 +244,7 @@ namespace MMXR.Shared
             }
             e.HasState = true;
             e.StateIndex = (e.StateIndex + 1) % e.States.Length;
+            _version++;
             return e.StateIndex;
         }
 

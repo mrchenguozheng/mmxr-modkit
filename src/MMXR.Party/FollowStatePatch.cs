@@ -155,6 +155,25 @@ namespace MMXR.Party
 
         /// <summary>模型中心（碰撞体包围盒中心，只保留 XZ）：所有距离判定都以它为基准。</summary>
         private static readonly Dictionary<int, Collider> _colCache = new Dictionary<int, Collider>();
+        private static readonly List<int> _colPrune = new List<int>();
+
+        /// <summary>清掉已经销毁的碰撞体键：长期逛图时 AI 车反复生成，键会越积越多。</summary>
+        private static void PruneColliders()
+        {
+            _colPrune.Clear();
+            foreach (KeyValuePair<int, Collider> kv in _colCache)
+            {
+                if (kv.Value == null)
+                {
+                    _colPrune.Add(kv.Key);
+                }
+            }
+            for (int i = 0; i < _colPrune.Count; i++)
+            {
+                _colCache.Remove(_colPrune[i]);
+            }
+            _colPrune.Clear();
+        }
 
         internal static Vector3 CenterXZ(Transform t)
         {
@@ -168,6 +187,10 @@ namespace MMXR.Party
             {
                 c = t.GetComponent<Collider>();
                 _colCache[key] = c;
+                if (_colCache.Count > 256)
+                {
+                    PruneColliders();
+                }
             }
             if (c != null)
             {

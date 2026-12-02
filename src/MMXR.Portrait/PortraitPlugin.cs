@@ -14,7 +14,7 @@ namespace MMXR.Portrait
     ///      名字对不上或套件缺失就回退原版。
     /// 不动任何 bundle，删 dll 即恢复。
     /// </summary>
-    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.18.9")]
+    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.18.10")]
     public class PortraitPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -48,6 +48,7 @@ namespace MMXR.Portrait
 
             PortraitSkin.Root = OverrideDir.Value;
             PortraitSkin.SettingsName = SkinFile.Value;
+            // 只扫一次：目录内容在启动时定下，之后不再监控改动（要换套件就重启游戏）
             PortraitSkin.ScanNow();
 
             Harmony = new Harmony(MxId.Portrait);
@@ -62,12 +63,6 @@ namespace MMXR.Portrait
             {
                 MxLog.E("立绘 挂载失败 " + e);
             }
-        }
-
-        private void Update()
-        {
-            // 套件目录热扫：新加/改名/改 skin.ini 都不用重启
-            PortraitSkin.Tick();
         }
 
         private void OnDestroy()

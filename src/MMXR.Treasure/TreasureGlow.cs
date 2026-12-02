@@ -50,6 +50,9 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
         private static Sprite _glowSprite;
         private static Material _beamMat;
         private static readonly Dictionary<string, GameObject> _halo = new Dictionary<string, GameObject>();
+        // sprite 兜底模式下逐帧调色：组件数组和不透明度基数只算一次，之后只改 color.a
+        private static readonly Dictionary<string, SpriteRenderer[]> _haloSrs = new Dictionary<string, SpriteRenderer[]>();
+        private static readonly Dictionary<string, float[]> _haloBase = new Dictionary<string, float[]>();
         private static readonly Dictionary<string, Light> _light = new Dictionary<string, Light>();
         private static FieldInfo _fMapDic;
         private static readonly Dictionary<System.Type, Dictionary<string, FieldInfo>> _fieldCache =
@@ -222,11 +225,31 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
                 {
                     continue;
                 }
-                SpriteRenderer[] srs = kv.Value.GetComponentsInChildren<SpriteRenderer>();
-                for (int i = 0; i < srs.Length; i++)
+                SpriteRenderer[] srs;
+                float[] baseA;
+                if (!_haloSrs.TryGetValue(kv.Key, out srs) || srs == null || srs.Length == 0 || srs[0] == null)
                 {
+                    srs = kv.Value.GetComponentsInChildren<SpriteRenderer>();
+                    baseA = new float[srs.Length];
+                    for (int i = 0; i < srs.Length; i++)
+                    {
+                        baseA[i] = srs[i].name.StartsWith("beam") ? 0.9f : 0.8f;
+                    }
+                    _haloSrs[kv.Key] = srs;
+                    _haloBase[kv.Key] = baseA;
+                }
+                else
+                {
+                    baseA = _haloBase[kv.Key];
+                }
+                for (int i = 0; i < srs.Length && i < baseA.Length; i++)
+                {
+                    if (srs[i] == null)
+                    {
+                        continue;
+                    }
                     Color c = srs[i].color;
-                    c.a = (srs[i].name.StartsWith("beam") ? 0.9f : 0.8f) * k;
+                    c.a = baseA[i] * k;
                     srs[i].color = c;
                 }
             }

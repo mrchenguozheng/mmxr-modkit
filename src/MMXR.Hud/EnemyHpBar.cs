@@ -20,8 +20,6 @@ namespace MMXR.Vehicle
     /// </summary>
     internal static class EnemyHpBar
     {
-        private static EnemyBrain[] _cache = new EnemyBrain[0];
-        private static float _nextScan;
         private static EnemyBrain _target;
         private static float _showUntil;
         private static Texture2D _white;
@@ -32,6 +30,37 @@ namespace MMXR.Vehicle
         private static Font _font;
         private static GUIStyle _foot;
         private static readonly Dictionary<int, float> _topCache = new Dictionary<int, float>();
+        // 每帧都在画的字符串：血条文字按 hp 变化缓存，数字走 -200..200 的查表
+        private static string _hpTextCached;
+        private static int _hpTextHp = int.MinValue;
+        private static int _hpTextMax = int.MinValue;
+        private static readonly string[] _numText = BuildNumText();
+
+        private static string[] BuildNumText()
+        {
+            string[] a = new string[401];
+            for (int i = 0; i < a.Length; i++)
+            {
+                a[i] = (i - 200).ToString();
+            }
+            return a;
+        }
+
+        private static string NumText(int v)
+        {
+            return (v >= -200 && v <= 200) ? _numText[v + 200] : v.ToString();
+        }
+
+        private static string HpText(EnemyEntity e)
+        {
+            if (e.Hp != _hpTextHp || e.HpMax != _hpTextMax)
+            {
+                _hpTextHp = e.Hp;
+                _hpTextMax = e.HpMax;
+                _hpTextCached = e.Hp + " / " + e.HpMax;
+            }
+            return _hpTextCached;
+        }
         private static readonly Dictionary<int, float> _topStamp = new Dictionary<int, float>();
 
         private static readonly List<int> _pruneScratch = new List<int>();
@@ -68,11 +97,6 @@ namespace MMXR.Vehicle
                 _target = null;
                 return;
             }
-            if (Time.unscaledTime >= _nextScan)
-            {
-                _nextScan = Time.unscaledTime + 1f;
-                _cache = Object.FindObjectsOfType<EnemyBrain>();
-            }
             Camera cam = Cam();
             if (cam == null)
             {
@@ -84,9 +108,12 @@ namespace MMXR.Vehicle
             Vector3 camPos = cam.transform.position;
             Vector3 camFwd = cam.transform.forward;
             float maxDist = MxTuning.Get("EnemyHpBarRange", 200f);
-            for (int i = 0; i < _cache.Length; i++)
+            // cos 阈值取代 Vector3.Angle：省掉每个敌人一次 acos
+            float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
+            EnemyBrain[] all = EnemyCache.All();
+            for (int i = 0; i < all.Length; i++)
             {
-                EnemyBrain b = _cache[i];
+                EnemyBrain b = all[i];
                 if (b == null || !b.isActiveAndEnabled)
                 {
                     continue;
@@ -97,16 +124,18 @@ namespace MMXR.Vehicle
                     continue;
                 }
                 Vector3 p = b.transform.position;
-                if (Vector3.Distance(camPos, p) > maxDist)
+                Vector3 delta = p - camPos;
+                float d2 = delta.sqrMagnitude;
+                if (d2 > maxDist * maxDist || d2 < 0.0001f)
                 {
                     continue;
                 }
-                float ang = Vector3.Angle(camFwd, (p - camPos).normalized);
-                if (ang > best)
+                float cosA = Vector3.Dot(camFwd, delta) / Mathf.Sqrt(d2);
+                if (cosA <= cosLimit)
                 {
                     continue;
                 }
-                best = ang;
+                cosLimit = cosA;
                 found = b;
             }
             _target = found;
@@ -203,7 +232,7 @@ namespace MMXR.Vehicle
             GUI.DrawTexture(new Rect(left, y, CardW * pct, BarH), tex);
             GUI.color = new Color(0.92f, 0.93f, 0.95f, 0.9f * alpha);
             // 数字不再压在白色填充条上，改到条下面一行，避免白底白字
-            GUI.Label(new Rect(left + 1f, y + BarH + 1f, CardW - 2f, 12f), e.Hp + " / " + e.HpMax, HpTextStyle());
+            GUI.Label(new Rect(left + 1f, y + BarH + 1f, CardW - 2f, 12f), HpText(e), HpTextStyle());
             y += hpLineH + 3f;
 
             // 五项耐性：条越长为越弱
@@ -263,7 +292,7 @@ namespace MMXR.Vehicle
             GUI.DrawTexture(new Rect(bx, y + 2f, bw, 4f), tex);
             GUI.color = ink;
             GUI.DrawTexture(new Rect(bx, y + 2f, bw * pctRes, 4f), tex);
-            GUI.Label(new Rect(bx + bw + 4f, y - 1f, 22f, RowH + 2f), value.ToString(), BarStyle());
+            GUI.Label(new Rect(bx + bw + 4f, y - 1f, 22f, RowH + 2f), NumText(value), BarStyle());
             y += RowH;
         }
 

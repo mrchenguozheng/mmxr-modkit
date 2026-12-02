@@ -24,22 +24,11 @@ namespace MMXR.Portrait
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>(StringComparer.Ordinal);
 
         private static string _lastSignature = "";
-        private static float _nextScan;
 
         internal static string Folder => _folder;
         internal static int Count => Paths.Count;
 
         private static readonly string[] Exts = { ".png", ".jpg", ".jpeg" };
-
-        internal static void Tick()
-        {
-            if (Time.unscaledTime < _nextScan)
-            {
-                return;
-            }
-            _nextScan = Time.unscaledTime + 2f;
-            ScanNow();
-        }
 
         internal static void ScanNow()
         {
