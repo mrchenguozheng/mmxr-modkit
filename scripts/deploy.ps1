@@ -2,7 +2,8 @@
 #   共享库 MMXR.Shared.dll + 队伍/战斗/警戒/DLC + MMXR.Hud/Lights/Loot/Treasure/Portrait/Trophy.dll
 # 生效方式：重启游戏，由 BepInEx 在启动时加载。
 # 用法：.\scripts\deploy.ps1 -Version 1.16.41
-param([Parameter(Mandatory = $true)][string]$Version)
+#       .\scripts\deploy.ps1 -Version 1.16.41 -Dev   # 连开发件一起投（AgentBridge / BootSkip / DebugMenuLoader）
+param([Parameter(Mandatory = $true)][string]$Version, [switch]$Dev)
 
 $ErrorActionPreference = 'Stop'
 $root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
@@ -53,6 +54,15 @@ $parts = @(
     @{ Dir = 'KeyHud';        Out = 'KeyHud.dll' },
     @{ Dir = 'DebugOverlay';  Out = 'DebugOverlay.dll' }
 )
+# 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。
+#   AgentBridge     — 进程内控制通道（截图/点击/dump）；外部模拟键鼠被 UIPI 拦死，验证只能靠它
+#   BootSkip        — 跳过开机企业 Logo（纯补丁，无轮询）
+#   DebugMenuLoader — 游戏调试面板开关，由 AgentBridge 的 debugmenu 命令反射调用
+$devParts = @(
+    @{ Dir = 'AgentBridge';     Out = 'AgentBridge.dll' },
+    @{ Dir = 'BootSkip';        Out = 'BootSkip.dll' },
+    @{ Dir = 'DebugMenuLoader'; Out = 'DebugMenuLoader.dll' }
+)
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
     $log = & dotnet build "$pj" --configuration Release -v minimal 2>&1
@@ -78,7 +88,29 @@ foreach ($p in $parts) {
     "投放：$($p.Out)"
 }
 
-"已部署 $($parts.Count) 个 dll（核心 $Version），重启游戏后由 BepInEx 加载生效"
+# 开发件：-Dev 时才编译 + 投放；不带 -Dev 时只查目录里有没有旧二进制，提醒版本漂移
+if ($Dev) {
+    foreach ($p in $devParts) {
+        $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
+        $log = & dotnet build "$pj" --configuration Release -v minimal 2>&1
+        if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
+            $log | Select-Object -Last 8 | Out-Host
+            throw "编译失败（开发件）：$($p.Dir)"
+        }
+        $built = "$root\src\$($p.Dir)\bin\Release\$($p.Out)"
+        Copy-Item -LiteralPath $built -Destination (Join-Path $dst $p.Out) -Force
+        "投放（开发件）：$($p.Out)"
+    }
+} else {
+    $stale = Get-ChildItem -LiteralPath $dst -File | Where-Object { $devParts.Out -contains $_.Name }
+    if ($stale) {
+        "注意：plugins 里还有开发件旧二进制（未随本次刷新）：" + (($stale | ForEach-Object { $_.Name }) -join '、')
+        "      要最新版就加 -Dev 重新投放；正式给别人玩时应当先把它们挪走。"
+    }
+}
+$extra = ''
+if ($Dev) { $extra = '（含 3 个开发件）' }
+"已部署 $($parts.Count) 个 dll（核心 $Version）$extra，重启游戏后由 BepInEx 加载生效"
 
 # 附带的维护脚本：清理 Doorstop 每次注入留下的 doorstop_<hex>.log（游戏根目录，不轮转不清）
 $cleaner = "$root\scripts\clean-doorstop-logs.ps1"

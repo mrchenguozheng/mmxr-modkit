@@ -65,10 +65,21 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 |---|---|---|
 | MasterOverrides | `src\MasterOverrides` | 按 `BepInEx\config\mmxr_overrides.txt` 改表，规则 `表名\|id字段\|匹配值\|目标字段\|新值` |
 | DebugMenuLoader | `src\DebugMenuLoader` | F1 手动开关 `DebugSystemMenu`，父链激活 + 同级压制 + 方向键接管 |
-| HudClick | `src\HudClick` | 底部提示条挂 `HudButton` 桥；标题屏铺透明层接 `TitleController.OnTitle()`；标题屏任意键监听（`_title` 稳定 0.5 秒后接管，键盘/鼠标/手柄任意按下即过）；标题菜单六项（Continue / Load / New Game / Options / Select Language / Quit Game）点击触发各自 `MenuCursorTarget.OnDecide` |
-| BootSkip | `src\BootSkip` | 跳过公司 Logo：`_end` 置 true + 关 `Canvas/CompanyLogo` 子树 |
+| BootSkip | `src\BootSkip` | 跳过公司 Logo，**纯 Harmony 补丁**：`CompanyLogo.Start` 前缀里把静态 `_end` 置 true、关掉宿主、不启动 `Exec` 协程。不轮询、不逐帧反射 |
 
-`MasterDataDumper`、`TextOverride`、`DebugMenuProbe` 已移到 `plugins.disabled\`，需要时再挪回。
+`HudClick` 已退役（`AgentBridge` 的 `click` 命令取代了它）；`MasterDataDumper`、`TextOverride`、`DebugMenuProbe`、`PvShell`、`DebugBoard` 都不进游戏，源码留着当参考。`plugins.disabled\` 已清空。
+
+## 开发件与正式投放分开
+
+`scripts\deploy.ps1` 默认只投 14 个核心件（`MMXR.Shared` + 13 个插件，版本钉 1.18.x）。三个开发件各自带自己的版本号，只有加 `-Dev` 才编译并投放：
+
+| 开发件 | 为什么留 |
+|---|---|
+| `AgentBridge` | 进程内控制通道（`127.0.0.1:7391`，`bridge\cmd.txt` 写命令）。游戏窗口被 UIPI 保护，外部 `PostMessage` / `SendInput` 全部无效，截图与点击只能走它 |
+| `DebugMenuLoader` | `AgentBridge` 的 `debugmenu <面板>` 靠反射调 `Loader.Toggle`，缺了它 bridge 一半命令失效 |
+| `BootSkip` | 省每次重启的 Logo 演出（实测标题时间从 1 分钟级降到 8 秒级） |
+
+不带 `-Dev` 时脚本只检查 `plugins\` 里有没有这三个旧二进制，有就打印提示、不覆盖——避免用 1.18.15 的核心件配 11-29 的 bridge 这种版本漂移。
 
 ## 改表要用的关键路径
 

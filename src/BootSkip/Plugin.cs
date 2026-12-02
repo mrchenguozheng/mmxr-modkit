@@ -2,133 +2,86 @@ using System;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
+using HarmonyLib;
+using Mm24f.UI;
 using UnityEngine;
 
 namespace MMXR.BootSkip
 {
     /// <summary>
-    /// 开场企业 Logo（KADOKAWA / 24frame）是一段 Animator 演出，
-    /// 它自己支持跳过：把 SKIP 布尔打开，动画就会直接过渡到 Out 状态。
+    /// 跳过开场企业 Logo（KADOKAWA / 24frame）。纯补丁版：不再每 0.4 s 轮询场景、逐帧反射找 Animator。
+    ///
+    /// 判据来自反编译（out\decompile\CompanyLogo.cs + AppInitializer.cs）：
+    ///   整个启动流程只卡在一个静态字段上——CompanyLogo._end，唯一的读取点是 AppInitializer 的两处
+    ///   WaitUntil(() =&gt; CompanyLogo.IsEnd())；而 _end 只在 Exec() 协程末尾置 true。
+    ///   所以只要在 Start 那一刻把 _end 置上、并跳过 Exec 的启动，Logo 演出就完全不播，启动照常往下走。
+    ///
+    /// 两件事都在一个 Start 前缀里做完，全程零轮询、零逐帧开销：
+    ///   1. 反射把 _end 置 true（等价于原版播完之后的状态）；
+    ///   2. 关掉 CompanyLogo 宿主，避免那几块 Canvas 在等 Title 的时候空亮一帧。
     /// </summary>
     [BepInPlugin("mmxr.bootskip", "Boot Skip", "0.1.0")]
     public class Plugin : BaseUnityPlugin
     {
-        private ManualLogSource _log;
-        private float _next;
-        private bool _kadokawaSkipped;
-        private bool _frame24Skipped;
-        private bool _endSet;
-        private Type _type;
+        internal static ManualLogSource Log;
+        private Harmony _harmony;
 
         private void Awake()
         {
-            _log = Logger;
-        }
-
-        private void Update()
-        {
-            if (Time.unscaledTime < _next) { return; }
-            _next = Time.unscaledTime + 0.4f;
-
-            if (_type == null) { _type = FindType("Mm24f.UI.CompanyLogo"); }
-            if (_type == null) { return; }
-
-            // AppInitializer 和 Load() 都用 CompanyLogo.IsEnd() 卡着不往下走，
-            // 这个值只在 Exec 协程末尾才置 true，所以直接替它置上，正式启动流程照常继续。
-            if (!_endSet) { _endSet = ForceEnd(); }
-
-            var inst = UnityEngine.Object.FindObjectOfType(_type);
-            if (inst == null) { return; }
-
-            if (!_titleJumped) { TryJumpTitle(); }
-
-            if (inst == null) { return; }
-
-            if (!_visualHidden) { _visualHidden = HideVisual(inst); }
-            if (!_kadokawaSkipped) { _kadokawaSkipped = Skip(inst, "_anim_kadokawa", "kadokawa"); }
-            if (!_frame24Skipped) { _frame24Skipped = Skip(inst, "_anim_24frame", "24frame"); }
-        }
-
-        private bool _visualHidden;
-
-        /// <summary>
-        /// 光把逻辑放行不够，logo 的画布还在屏幕上播完才卸载。
-        /// 直接把它的画布和渲染器关掉，画面立刻消失。
-        /// </summary>
-        private bool HideVisual(UnityEngine.Object inst)
-        {
-            var comp = inst as Component;
-            if (comp == null) { return false; }
-
-            int hit = 0;
-            foreach (var fname in new[] { "_anim_base", "_anim_kadokawa", "_anim_24frame" })
+            Log = Logger;
+            if (Log == null)
             {
-                var f = _type.GetField(fname, BindingFlags.Instance | BindingFlags.NonPublic);
-                var a = f == null ? null : f.GetValue(inst) as Animator;
-                if (a == null) { continue; }
-
-                _log.LogInfo("anim " + fname + " @ " + PathOf(a.transform) + " kids=" + a.transform.childCount);
-
-                foreach (var g in a.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) { g.enabled = false; hit++; }
-                foreach (var r in a.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; hit++; }
+                Log = BepInEx.Logging.Logger.CreateLogSource("Boot Skip");
             }
+            _harmony = new Harmony("mmxr.bootskip");
+            _harmony.PatchAll(typeof(PatchCompanyLogoStart));
+        }
 
-            _log.LogInfo("logo visuals hidden: hit=" + hit);
-
-            // Canvas/CompanyLogo 就是整块 Logo 的宿主，直接停掉这棵子树，
-            // 动画再怎么改 alpha/scale 也拉不回来
-            var baseField = _type.GetField("_anim_base", BindingFlags.Instance | BindingFlags.NonPublic);
-            var baseAnim = baseField == null ? null : baseField.GetValue(inst) as Animator;
-            if (baseAnim != null && baseAnim.gameObject.activeSelf)
+        private void OnDestroy()
+        {
+            if (_harmony != null)
             {
-                baseAnim.gameObject.SetActive(false);
-                _log.LogInfo("logo root disabled: " + PathOf(baseAnim.transform));
+                _harmony.UnpatchSelf();
             }
-
-            return hit > 0;
         }
+    }
 
-        private static string PathOf(Transform t)
+    [HarmonyPatch(typeof(CompanyLogo), "Start")]
+    internal static class PatchCompanyLogoStart
+    {
+        private static bool Prefix(CompanyLogo __instance)
         {
-            var sb = new System.Text.StringBuilder(t.name);
-            for (var p = t.parent; p != null; p = p.parent) { sb.Insert(0, p.name + "/"); }
-            return sb.ToString();
-        }
-
-        private bool ForceEnd()
-        {
-            var f = _type.GetField("_end", BindingFlags.Static | BindingFlags.NonPublic);
-            if (f == null) { _log.LogWarning("no _end field"); return false; }
-
-            f.SetValue(null, true);
-            _log.LogInfo("logo end flag forced, boot continues");
-            return true;
-        }
-
-        private bool Skip(UnityEngine.Object inst, string field, string label)
-        {
-            var f = _type.GetField(field, BindingFlags.Instance | BindingFlags.NonPublic);
-            var anim = f == null ? null : f.GetValue(inst) as Animator;
-            if (anim == null) { return false; }
-
-            // 动画还没进到正式的 InOut 状态时不设，避免状态机被空状态吃掉
-            var st = anim.GetCurrentAnimatorStateInfo(0);
-            if (!st.IsName("CompanyLogoInOut") && st.length <= 0f) { return false; }
-
-            anim.SetBool("SKIP", true);
-            _log.LogInfo("logo skip: " + label);
-            return true;
-        }
-
-        private static Type FindType(string fullName)
-        {
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            // 不启动 Exec 协程，整段 Logo 演出（MenuIn → kadokawa → 24frame → MenuOut）直接不存在
+            if (Plugin.Log != null)
             {
-                Type t = null;
-                try { t = asm.GetType(fullName, false); } catch { }
-                if (t != null) { return t; }
+                Plugin.Log.LogInfo("开机 Logo 已跳过：不启动 Exec，_end 直接置 true");
             }
-            return null;
+            try
+            {
+                FieldInfo end = AccessTools.Field(typeof(CompanyLogo), "_end");
+                if (end != null)
+                {
+                    end.SetValue(null, true);
+                }
+            }
+            catch (Exception e)
+            {
+                if (Plugin.Log != null)
+                {
+                    Plugin.Log.LogWarning("置 _end 失败: " + e.Message);
+                }
+            }
+            try
+            {
+                if (__instance != null && __instance.gameObject.activeSelf)
+                {
+                    __instance.gameObject.SetActive(false);
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return false;
         }
     }
 }

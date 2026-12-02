@@ -62,6 +62,8 @@ out/             构建产物与中间输出
 
 10. **`MxService` 的数据槽契约。** 快照是 `object`（`Publish` 放、`Fetch` 取、消费方 cast），共享库不认游戏类型；快照里是活组件引用，只用一轮，整份每秒换新，跨场景靠下一轮覆盖，不留长时间引用；消费者可以在提供方之前 `Demand`（先记 `_pending`、`Provide` 时补账）。目前两项服务：`hud.enemy.targets`（3 个消费者）、`world.vehicles`（2 个消费者，跨插件）。
 
+11. **开发件与正式投放分家：`deploy.ps1` 默认只投 14 个核心件，`-Dev` 才带 `AgentBridge / BootSkip / DebugMenuLoader`。** 这三个各自带版本号、不跟 1.18.x 版本钉走；不带 `-Dev` 时脚本只检查目录里有没有旧二进制并提示版本漂移，不覆盖。理由：它们是给自己验证用的——bridge 是唯一输入通道（`127.0.0.1:7391`），DebugMenuLoader 是 bridge 的 `debugmenu` 反射目标，BootSkip 省重启时间——别人拿到包里不该有这些。顺带定了纯补丁口径：不留 `Update`、不轮询场景、不每帧反射；BootSkip 现在只在 `CompanyLogo.Start` 前缀里做三件事（`_end = true`、关宿主、`return false`），实测标题时间 7.7 / 9.8 秒（两次冷启），旧版 Logo 轮询版是 56–66 秒。
+
 ## 已完成
 
 - **存档加密完全破解**：AES-128-CBC（无填充）+ 两层 gzip/base64，密钥与 IV 取自 `Mm24f.Library.Crypt` 的编译期常量。解包 → 回写闭环已验证，内层 JSON 与原档逐字符一致。详见 `docs/save-format.md`，工具 `scripts/save_tool.py`。

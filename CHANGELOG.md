@@ -4,6 +4,14 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.16：BootSkip 改纯补丁、开发件收进 `-Dev` 开关、停用目录清空
+
+- **BootSkip 重写为纯 Harmony 补丁**：删掉 `Update` 轮询、0.4 秒场景探测和逐帧反射。判据来自反编译——整个启动流程只等一个静态字段 `CompanyLogo._end`（`AppInitializer` 两处 `WaitUntil(CompanyLogo.IsEnd())`），而它只在 `Exec()` 协程末尾置 true。于是只留一个 `CompanyLogo.Start` 前缀：反射把 `_end` 置 true、`SetActive(false)` 关掉宿主、`return false` 不启动 `Exec`。日志只剩一行 `开机 Logo 已跳过：不启动 Exec，_end 直接置 true`。
+- **启动耗时实测**：两次冷启动到 `title_bg` 分别 9.8 s / 7.7 s，旧版轮询方案 56–66 s（含完整 Logo 演出与等待）。
+- **`deploy.ps1` 加 `-Dev`**：默认仍只投 14 个核心件（版本钉 1.18.x）；`-Dev` 才额外编译并投放 `AgentBridge / BootSkip / DebugMenuLoader`。不带 `-Dev` 时若目录里还有这三个旧二进制，只打印提示、不覆盖，用来暴露版本漂移。部署输出末尾会写明“（含 3 个开发件）”。
+- **`plugins.disabled\` 清空**：删掉 `AgentBridge.dll.old`、`DebugMenuLoader.dll`、`HudClick.dll` 三份重复副本。`HudClick` 已被 `AgentBridge` 的 `click` 命令取代，`docs\bepinex-notes.md` 的插件表同步改掉。
+- **实测**：`Loading [Boot Skip 0.1.0]` 后紧跟跳过日志；13 个插件、14 条依赖 0 不满足、`服务检查 完成：登记 2 项，启用 2 项，跳过 0 项` 全部照旧；标题屏正常可点（`bridge\shots\boot_skip.png`）。
+
 ### 1.18.15：第二、三个消费者到位（敌人图标走缓存、场上载具变跨插件服务），DLC 闸门退出面板
 
 - **跨插件真跑通**：新增服务 `world.vehicles`（"场上载具"），由 `MMXR 队伍跟随` 提供、1 Hz 扫 `VehicleAiInput`，队伍跟随的 HIDING 看门狗与 HUD 小地图队友箭头读同一份快照。HUD 原来自己 1 s 扫一遍，删掉。同一个 `VehicleAiInput` 扫描点从 2 处变 1 处。
