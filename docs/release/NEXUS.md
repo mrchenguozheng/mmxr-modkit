@@ -35,11 +35,11 @@
 [/list]
 
 [size=4][b]Hotkeys[/b][/size]
-F1 plugin list · F2 (hold) contextual keys · F3 unit info · F5 solid minimap · F6 log history · F8 aggro off · F9 follow diagnostics · F10 CSV telemetry (opt-in). Other hotkeys only respond while F1 is open. All rebindable in [b]BepInEx\\config\\mmxr_keys.txt[/b].
+F1 plugin list · F2 (hold) contextual keys · F3 unit info · F5 solid minimap · F6 log history · F8 aggro off · F9 follow diagnostics. Other hotkeys only respond while F1 is open. All rebindable in [b]BepInEx\\config\\mmxr_keys.txt[/b].
 
 [size=4][b]Safety[/b][/size]
 [list]
-[*]No save modification, no network, no anti-cheat, no telemetry unless F10 is pressed.
+[*]No save modification, no network, no anti-cheat, no telemetry at all.
 [*]No game assets redistributed; fan-made, not affiliated with KADOKAWA/PQube.
 [*]BepInEx 6 / IL2CPP is explicitly rejected at load time (each plugin declares a 5.4 dependency).
 [/list]

@@ -49,7 +49,6 @@ the plugins are gone.
 | F6 | Debug history (cached log lines, newest at the bottom) |
 | F8 | Aggro suppression toggle (enemies stop noticing you) |
 | F9 | Party-follow diagnostics |
-| F10 | Party-follow CSV telemetry on/off (writes `BepInEx\config\mmxr-telemetry.csv`) |
 
 All keys are rebindable in `BepInEx\config\mmxr_keys.txt`; `mmxr_keys_defaults.txt`
 holds the defaults. Delete both files to restore defaults.
@@ -88,7 +87,7 @@ created on demand with sane defaults; delete a file to reset that part.
 ## Compatibility
 
 - **No save modification.** Saves are read, never written; no anti-cheat, no
-  network, no telemetry unless you press F10.
+  network, no telemetry (CSV telemetry exists only in dev builds).
 - Works alongside texture/model replays that only replace assets.
 - **Conflicts with `Assembly-CSharp.dll` replacement mods** such as
   "Easy to change illustrations" and "Endless Hell Mod": those replace the

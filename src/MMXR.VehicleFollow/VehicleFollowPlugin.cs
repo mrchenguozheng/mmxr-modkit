@@ -19,12 +19,12 @@ namespace MMXR.VehicleFollow
     ///   - VehicleAiInput.GetTransition：非战斗返回 FOLLOW 而不是 HIDING（DrivePatches）
     ///   - VehicleAiInput.UpdateFollowState：接管驱动、编队、掉队恢复（FollowStatePatch）
     ///   - 步行队员：不挂 HumanAiInput.UpdateFollowState，原版跟随照常工作
-    ///   - F9 跟随诊断 / F10 CSV 遥测
+    ///   - F9 跟随诊断 / F10 CSV 遥测（仅 -Dev 构建）
     ///
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.19.9")]
+    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.0")]
     public class VehicleFollowPlugin : BaseUnityPlugin
     {
         internal static VehicleFollowPlugin Instance;
@@ -51,8 +51,10 @@ namespace MMXR.VehicleFollow
             _harmony = new Harmony(MxId.VehicleFollow);
             MxHotkey.Register("MMXR 队友战车跟随", "party.diag", "跟随诊断", KeyCode.F9, false,
                 "立刻打印一次队友跟随诊断");
+#if MMXR_TELEMETRY
             MxHotkey.Register("MMXR 队友战车跟随", "party.telemetry", "CSV 遥测", KeyCode.F10, false,
                 "开始/结束跟随遥测记录");
+#endif
 
             // 场上载具清单登记成服务：HUD 小地图队友箭头也读这一份，不再各自扫
             MxService.Provide(MxService.WorldVehicles, "MMXR 队友战车跟随", "场上载具",
@@ -148,10 +150,12 @@ namespace MMXR.VehicleFollow
                 PatchUpdateFollowState.ForceLog();
                 Core.Event("诊断键 已打印跟随诊断");
             }
+#if MMXR_TELEMETRY
             if (MxHotkey.Pressed("party.telemetry"))
             {
                 Core.Event("CSV 遥测 " + (PatchUpdateFollowState.ToggleTelemetry() ? "开始" : "停止"));
             }
+#endif
 
             if (Time.unscaledTime < _nextScan)
             {

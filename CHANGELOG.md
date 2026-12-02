@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 1.20.0：公开构建不再带遥测，F10 只留在开发构建
+
+- CSV 遥测（F10）只有排查跟随参数时才用得上，而且要持续写盘，不适合放进公开包：用 `MMXR_TELEMETRY` 条件编译把遥测字段、`TickTelemetry`、F10 注册与分发全部包起来，公开发布构建里连字符串都不存在。
+- `deploy.ps1 -Dev` 自动加 `-p:MMXRTelemetry=1`，开发构建保留 F10；普通 `deploy.ps1` 不带该属性，产物即公开版。
+- 保留 F7 日志导出（`BepInEx\config\MMXR-logs.txt`，手动触发、体积几十 KB，方便玩家报问题时贴日志）。
+- 顺带补掉旧 dll 清扫漏洞：`KeyHud.dll` / `DebugOverlay.dll` 也一并清理，`verify.ps1` 把这两个名字加入遗留断言。
+
 ### 1.19.9：CSV 遥测加 32 MB 硬上限
 
 - 单行约 50–60 字节，按最多十几行/秒算，一小时也就几 MB；但误按 F10 后一直开着不关，几天下来仍会积累。

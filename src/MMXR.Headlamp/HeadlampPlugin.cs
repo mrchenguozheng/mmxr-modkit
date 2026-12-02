@@ -11,7 +11,7 @@ namespace MMXR.Vehicle
     /// 灯光插件：只对车辆/人形的 Spot 做 Postfix 调参，不参与任何逻辑或状态机。
     /// 只改战车聚光灯；参数全部走 mmxr-tuning.json 的 VehLight*。
     /// </summary>
-    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.19.9")]
+    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.0")]
     public class HeadlampPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

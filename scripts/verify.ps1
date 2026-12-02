@@ -150,7 +150,7 @@ $extra = $actual | Where-Object { $expect -notcontains $_ }
 if ($extra) { Add-Warn ('plugins 里有清单外的 dll：' + ($extra -join '、')) }
 
 # 开发件强制前缀：旧的无前缀名一旦残留，会和 DEV_ 版同时加载（双 bridge）；DEV_BootSkip 与正式 BootSkip 同 guid 更会打两遍补丁；三个改名前的 dll 与新版同 guid，也必须清掉
-foreach ($legacy in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll', 'MMXR.Trophy.dll', 'MMXR.Party.dll', 'MMXR.Treasure.dll', 'MMXR.TeamFollow.dll', 'MMXR.ShopRarity.dll', 'MMXR.Aggro.dll', 'MMXR.Lights.dll', 'MMXR.Dlc.dll')) {
+foreach ($legacy in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll', 'MMXR.Trophy.dll', 'MMXR.Party.dll', 'MMXR.Treasure.dll', 'MMXR.TeamFollow.dll', 'MMXR.ShopRarity.dll', 'MMXR.Aggro.dll', 'MMXR.Lights.dll', 'MMXR.Dlc.dll', 'KeyHud.dll', 'DebugOverlay.dll')) {
     if (Test-Path -LiteralPath (Join-Path $dst $legacy)) { Add-Fail "旧名残留：$legacy（会与 DEV_ 版 / 正式件重复加载）" }
 }
 

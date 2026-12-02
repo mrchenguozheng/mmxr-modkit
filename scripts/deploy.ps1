@@ -133,7 +133,7 @@ foreach ($p in $parts) {
 
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-    $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" 2>&1
+    $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
     if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
         $log | Select-Object -Last 8 | Out-Host
         throw "编译失败：$($p.Dir)"
@@ -142,7 +142,7 @@ foreach ($p in $parts) {
 }
 
 # 只留一套：清掉所有历史命名（PartyVehicle.*、旧的 MMXR.Vehicle_v*、PvShared/PvHud/PvLights/PvLoot/PvTreasure，含 MMXR.Trophy/Party/Treasure.dll）
-$old = Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -match '^(PartyVehicle.*|MMXR.*|PvShared|PvHud|PvLights|PvLoot|PvTreasure)\.dll$' }
+$old = Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -match '^(PartyVehicle.*|MMXR.*|PvShared|PvHud|PvLights|PvLoot|PvTreasure|KeyHud|DebugOverlay)\.dll$' }
 $old | Remove-Item -Force
 foreach ($n in @('PartyVehicle.bin', 'PvShell.dll.off', 'PvShell.dll')) {
     $f = Join-Path $dst $n
@@ -170,7 +170,7 @@ foreach ($n in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll')) 
 if ($Dev) {
     foreach ($p in $devParts) {
         $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-        $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" 2>&1
+        $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
         if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
             $log | Select-Object -Last 8 | Out-Host
             throw "编译失败（开发件）：$($p.Dir)"

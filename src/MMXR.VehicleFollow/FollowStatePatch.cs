@@ -209,7 +209,8 @@ namespace MMXR.VehicleFollow
             _logNowUntil = Time.unscaledTime + 0.3f;
         }
 
-        /// <summary>F10：把跟随状态写成 CSV，事后看曲线，不用盯着实时日志。</summary>
+        /// <summary>F10：把跟随状态写成 CSV，事后看曲线，不用盯着实时日志。只在开发构建（-Dev）里存在。</summary>
+#if MMXR_TELEMETRY
         private static bool _telemetry;
         private static float _nextTelemetry;
         private static string _telemetryPath;
@@ -224,6 +225,7 @@ namespace MMXR.VehicleFollow
             _telemetryBytes = 0;
             return _telemetry;
         }
+#endif
 
         /// <summary>参数从 BepInEx\config\mmxr-tuning.json 热读：只改数值、不重编译、不重载。</summary>
         private static string _tunePath;
@@ -323,6 +325,7 @@ namespace MMXR.VehicleFollow
             Core.Log.LogInfo("参数已更新（" + hit + " 项）");
         }
 
+#if MMXR_TELEMETRY
         internal static void TickTelemetry(float gap, int order, string id, Rigidbody rb, Transform t, float playerSpeed)
         {
             if (!_telemetry)
@@ -373,6 +376,7 @@ namespace MMXR.VehicleFollow
                 _telemetry = false;
             }
         }
+#endif
 
 
         // LayerMask.GetMask 每次都拼字符串，缓存一次就够
@@ -1018,7 +1022,9 @@ namespace MMXR.VehicleFollow
                     "NATIVE{10} {0} ord={8} dist={1:F1} gap={2:F1} sep={11:F1} chain={12} spd={3:F1} dir=({4:F2},{5:F2}) yaw={6:F0} tilt={7:F0} pSpeed={9:F1}",
                     ent.EntityId, dist, pdist, speed, dir.x, dir.z, yaw, tiltDeg, order, pSpeed,
                     manual ? "!F9" : (why != null ? "!" + why : ""), sep, chainUse));
-                TickTelemetry(pdist, order, ent.EntityId, rb, t, pSpeed);
+#if MMXR_TELEMETRY
+            TickTelemetry(pdist, order, ent.EntityId, rb, t, pSpeed);
+#endif
             }
 
             _takeover[key] = true;
@@ -1260,7 +1266,9 @@ namespace MMXR.VehicleFollow
                     Vector3 pp = CenterXZ(player.transform);
                     Vector3 cpos = CenterXZ(t);
                     float gap = new Vector2(cpos.x - pp.x, cpos.z - pp.z).magnitude;
+#if MMXR_TELEMETRY
                     TickTelemetry(gap, order, ent.EntityId, rigidbody, t, pSpeed);
+#endif
                     object trail = behavior != null && _fTrailType != null ? _fTrailType.GetValue(behavior) : null;
                     Core.Log.LogInfo(string.Format(
                         "{0} ord={3} sz={15:F1} sTgt={4:F1} dist={1:F1} gap={2:F1} pPos={5} cPos={14} tyaw={12:F0} cyaw={13:F0} playerSpeed={6:F1} pFwd={11:F2} cur={7:F2} rb={8:F2} beh={9} kin={10} trail={16} turn={17:F1} steer={18:F1}",

@@ -17,13 +17,8 @@ namespace MMXR.Shared
         private GUIStyle _title;
         private GUIStyle _desc;
 
-        // 分页：内容一次排好，按可视高度切成几页，F1 每按一次换下一页
-        // 同一帧内同一键重复上报只认一次：PostMessage/队列里 down 可能被算两遍，一次按键翻两页
+        // 同一帧内同一键重复上报只认一次：PostMessage/队列里 down 可能被算两遍，一次按键翻两下
         private static int _lastFireFrame = -1;
-
-        private int _page = 0;
-        private int _pageCount = 1;
-        private readonly List<int> _pageStarts = new List<int>();
 
         private void Start()
         {
@@ -84,7 +79,6 @@ namespace MMXR.Shared
                         // 全屏一页：F1 只做开/关
                         e.HasState = true;
                         _visible = !_visible;
-                        _page = 0;
                         e.State = _visible;
                     }
                     else
@@ -345,10 +339,6 @@ namespace MMXR.Shared
 
             _builtVersion = MxHotkey.Version;
             _builtScreenW = Screen.width;
-            _pageStarts.Clear();
-            _pageStarts.Add(0);
-            _pageCount = 1;
-            _page = 0;
             _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + " 收起", w - 16f);
             _builtScreenH = Screen.height;
             _builtTheme = MxTheme.Signature;

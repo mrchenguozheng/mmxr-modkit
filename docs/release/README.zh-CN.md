@@ -44,9 +44,8 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 | F6 | 调试历史（缓存日志，最新在最下方） |
 | F8 | 警戒抑制开关（敌人不再主动发现你） |
 | F9 | 队友战车跟随诊断 |
-| F10 | 队友战车跟随 CSV 遥测开关（写 `BepInEx\config\mmxr-telemetry.csv`） |
 
-其余快捷键只在 F1 一览打开时响应，收起后一律不触发。键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
+其余快捷键（F3/F5/F6/F8/F9）只在 F1 一览打开时响应，收起后一律不触发。键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
 两个文件都删掉即恢复默认。
 
 ## 功能
@@ -75,7 +74,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 
 ## 兼容性
 
-- **不改存档**：只读不写，无反作弊、不联网、无遥测（除你手动按 F10）。
+- **不改存档**：只读不写，无反作弊、不联网、不写遥测（CSV 遥测只存在于开发构建）。
 - 与只替换贴图 / 模型的资源型 mod 可以共存。
 - **与替换 `Assembly-CSharp.dll` 的 mod 冲突**（例如 Nexus 上的
   "Easy to change illustrations"、"Endless Hell Mod"）：那类做法整文件覆盖托管程序集，
