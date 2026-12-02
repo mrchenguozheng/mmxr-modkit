@@ -112,6 +112,21 @@ Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $st
 Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
 "文档 OK：README.md / README.zh-CN.md / LICENSE / CHANGELOG.md"
 
+# 4.1 迎击命中率覆盖 ← 随包带一份默认配置（MasterOverrides 启动时读 BepInEx\config\mmxr_overrides.txt）
+$stageConfig = Join-Path $stage 'BepInEx\config'
+New-Item -ItemType Directory -Path $stageConfig -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $docDir 'mmxr_overrides.txt') -Destination (Join-Path $stageConfig 'mmxr_overrides.txt') -Force
+$ovText = Get-Content -LiteralPath (Join-Path $stageConfig 'mmxr_overrides.txt') -Raw
+$ovRules = @($ovText -split "`n" | Where-Object { $_.Trim() -ne '' -and -not $_.Trim().StartsWith('#') })
+if ($ovRules.Count -ne 9) { throw "迎击覆盖规则应为 9 条，实际 $($ovRules.Count) 条" }
+foreach ($r in $ovRules) {
+    if ($r -notmatch '_accuracy\|' -or $r -notmatch '^itemVehicleWeapon\|_itemId\|VWID_') {
+        throw "迎击覆盖规则格式不对：$r"
+    }
+}
+if ($ovText.Contains('C:\Users') -or $ovText.Contains('steamapps')) { throw '迎击覆盖文件里出现本机路径' }
+"配置 OK：BepInEx\config\mmxr_overrides.txt（9 条迎击命中率规则）"
+
 # ── 5. 出 zip + 校验和 ────────────────────────────────────────────────────
 $zip = Join-Path $dist "MMXR-$Version.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }

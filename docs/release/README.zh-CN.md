@@ -52,7 +52,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
 - **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。F9 跟随诊断。
-- **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。
+- **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调；包内自带一份 `mmxr_overrides.txt`，把 9 件迎击 SE 的命中率从原版 18~65 抬到 45~90（不想要就删文件回到原版）。
 - **警戒（MMXR.AggroRange）**：按等级调敌人发现距离，F8 冻结警戒。
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
 - **产出星级（MMXR.RarityBoost）**：掉落 / 制造 / 商店的产出按概率抬星：+1/+2/+3/+4 依次 30%/10%/5%/2%，单件最多到 ★5，概率可在 mmxr-tuning.json 改。
@@ -70,7 +70,8 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 
 `mmxr_overrides.txt`、`mmxr-tuning.json`、`mmxr-aggro.json`、`mmxr-se.json`、
 `mmxr-intercept.json`、`mmxr_keys.txt`、`mmxr_keys_defaults.txt`。都是按需生成、
-带默认值；删掉哪个就重置哪部分。
+带默认值；删掉哪个就重置哪部分。其中 `mmxr_overrides.txt` 是包内唯一自带内容的
+一个（9 条迎击命中率规则），删掉即回到原版迎击率。
 
 ## 兼容性
 

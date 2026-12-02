@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 1.20.1：迎击命中率随包投放
+
+- 包内新增 `BepInEx\config\mmxr_overrides.txt`（9 条规则），把 9 件迎击 SE 的 `_accuracy` 从原版 18~65 抬到 45~90：`AT_PATRIOT` 45、`LASER_GORGON` 55、`BEAM_GUARDIAN` 90、`NOSE_DETECTOR` 55、`PHALANX_BREAKER` 45/55/65、`FLASH_INTERCEPT_MYTH` 70、`MACHINA_LIGHT_DISC` 80。
+- 只带命中率这一项；无限弹、减重、耐久 ×1.5 等其余 322 条本机规则不进公开包。
+- `pack.ps1` 出包时断言：该文件必须存在、恰好 9 条规则、格式为 `itemVehicleWeapon|_itemId|VWID_*|_accuracy|<值>`、不含本机路径。
+- 删掉该文件即回到原版迎击率；玩家已有同名配置时按 README 说明合并，不要整份覆盖。
+
 ### 1.20.0：公开构建不再带遥测，F10 只留在开发构建
 
 - CSV 遥测（F10）只有排查跟随参数时才用得上，而且要持续写盘，不适合放进公开包：用 `MMXR_TELEMETRY` 条件编译把遥测字段、`TickTelemetry`、F10 注册与分发全部包起来，公开发布构建里连字符串都不存在。

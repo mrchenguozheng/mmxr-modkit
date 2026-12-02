@@ -1,0 +1,16 @@
+# MMXR 迎击命中率覆盖 / Intercept accuracy overrides
+# 格式：表名|id字段|匹配值|目标字段|新值（一行一条，# 开头为注释）
+# 这 9 件迎击 SE 原版 _accuracy 是 18~65；这里抬到 45~90，配合「全队互保」机制使用。
+# 不想要就删掉整个文件（或这些行），游戏回到原版迎击率。
+# 已有自己的 mmxr_overrides.txt 时，把这些行合并进去即可，别整份覆盖。
+
+# ---- 迎击 SE 命中率 ----
+itemVehicleWeapon|_itemId|VWID_S_AT_PATRIOT|_accuracy|45
+itemVehicleWeapon|_itemId|VWID_S_LASER_GORGON|_accuracy|55
+itemVehicleWeapon|_itemId|VWID_S_BEAM_GUARDIAN|_accuracy|90
+itemVehicleWeapon|_itemId|VWID_S_NOSE_DETECTOR|_accuracy|55
+itemVehicleWeapon|_itemId|VWID_S_PHALANX_BREAKER|_accuracy|45
+itemVehicleWeapon|_itemId|VWID_S_PHALANX_BREAKER_2|_accuracy|55
+itemVehicleWeapon|_itemId|VWID_S_PHALANX_BREAKER_3|_accuracy|65
+itemVehicleWeapon|_itemId|VWID_S_FLASH_INTERCEPT_MYTH|_accuracy|70
+itemVehicleWeapon|_itemId|VWID_S_MACHINA_LIGHT_DISC|_accuracy|80

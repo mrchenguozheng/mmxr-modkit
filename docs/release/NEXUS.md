@@ -14,7 +14,7 @@
 [list]
 [*][b]BootSkip[/b] — skip the publisher logo and intro, title screen in ~9 s.
 *[b]Teammate vehicle follow[/b] — teammate-driven vehicles keep formation behind you instead of hiding in the terrain; walking members trail-follow.
-[*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable.
+[*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable; the archive also ships [b]BepInEx\\config\\mmxr_overrides.txt[/b] raising the 9 intercept SEs' accuracy from vanilla 18~65 to 45~90 (delete the file for vanilla rates).
 [*][b]Aggro[/b] — awareness ranges per enemy rank, plus an F8 kill switch.
 [*][b]HUD[/b] — enemy HP bars, minimap enemy/party icons, target distance tag, F3 unit-info cycle.
 [*][b]Loot[/b] — drop / craft / shop rarity forced to the top tier.

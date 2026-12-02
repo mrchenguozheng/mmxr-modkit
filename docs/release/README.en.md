@@ -60,6 +60,8 @@ holds the defaults. Delete both files to restore defaults.
   instead of hiding in the terrain once combat ends; walking party members trail-follow. F9 diagnostics.
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
+  The package ships `mmxr_overrides.txt` raising the 9 intercept SEs'
+  accuracy from vanilla 18~65 to 45~90; delete the file to restore vanilla rates.
 - **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, F8 to freeze.
 - **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
   distance tag, unit info cycle.
@@ -83,6 +85,8 @@ holds the defaults. Delete both files to restore defaults.
 `mmxr_overrides.txt`, `mmxr-tuning.json`, `mmxr-aggro.json`, `mmxr-se.json`,
 `mmxr-intercept.json`, `mmxr_keys.txt`, `mmxr_keys_defaults.txt`. All are
 created on demand with sane defaults; delete a file to reset that part.
+`mmxr_overrides.txt` is the only one shipped with content (the 9 intercept
+accuracy rules); delete it to restore vanilla rates.
 
 ## Compatibility
 
