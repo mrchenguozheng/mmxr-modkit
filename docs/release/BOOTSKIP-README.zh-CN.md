@@ -1,7 +1,7 @@
 # MMXR BootSkip — 跳过开机 Logo
 
 给 **METAL MAX Xeno Reborn**（Steam 版）用的单个 BepInEx 插件：跳过启动时的
-厂商 Logo 演出（KADOKAWA / 24frame），进标题约 11 秒（原版约 16 秒），少掉的约 5 秒就是那段 Logo 演出。
+厂商 Logo 演出（KADOKAWA / 24frame），进标题 9–11 秒（原版约 16 秒），省掉的就是那段 Logo 演出。
 
 一个 dll。不依赖共享库、没有配置文件、没有快捷键、不改存档。
 

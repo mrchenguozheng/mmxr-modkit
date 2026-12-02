@@ -9,7 +9,7 @@ One DLL, one job: skip the KADOKAWA / 24frame logo at startup so METAL MAX Xeno 
 [center][size=5][b]MMXR BootSkip[/b][/size]
 [size=3]skip the startup logo, nothing else[/size][/center]
 
-A single BepInEx plugin for METAL MAX Xeno Reborn. The publisher logo sequence (KADOKAWA / 24frame) is skipped, so the title screen arrives in about [b]11 seconds[/b] instead of ~16 — the logo movie is ~5 s of that.
+A single BepInEx plugin for METAL MAX Xeno Reborn. The publisher logo sequence (KADOKAWA / 24frame) is skipped, so the title screen arrives in [b]9-11 seconds[/b] instead of ~16 — those are the seconds the logo movie eats.
 
 [b]What it does not do:[/b] no gameplay changes, no config file, no hotkey, no save modification, no extra DLLs. Just one plugin that neutralises the logo movie.
 
