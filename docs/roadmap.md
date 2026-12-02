@@ -57,7 +57,11 @@
 
 ### 6.5 拍照模式插件（用户点名，后续做）
 
-目标：自由机位、隐藏 UI、暂停/慢动作、景深与滤镜、直接输出 PNG。实现上单独一个插件，不改战斗逻辑；相机挂在 `Camera` 层，UI 用 Canvas 组整体隐藏，暂停走 `Time.timeScale`，截图用 `ScreenCapture` 或 RenderTexture。等主线发布收尾后单独排期。
+目标：自由机位、隐藏 UI、暂停/慢动作、景深与滤镜、直接输出 PNG。单独插件，不改战斗逻辑。
+
+可行性已确认：`CamController.RequestExclusive()` 可接管主相机，`TimeManager.SystemTime.Pause()` 可安全暂停，`PerspectiveCanvas.RequestCanvasHide()` 可隐藏透视 UI，`AgentBridge.Shot()` 已验证原生分辨率截图。难点在覆盖层/世界空间 UI 的完整隐藏、暂停后的输入隔离，以及 `FreeCamera` 会继续写相机位置；主相机后处理层是否可复用也需实机确认。
+
+详细入口、实现路线、分档范围和验证清单见 `docs\photomode-feasibility.md`。等主线发布收尾后单独排期。
 
 ## 第四档：高投入
 
