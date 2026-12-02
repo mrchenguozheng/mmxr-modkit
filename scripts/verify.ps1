@@ -132,16 +132,16 @@ if (-not (Test-Path -LiteralPath $log)) {
     }
     if ($bad) { Add-Fail "日志里有意外异常：$($bad[0])" }
 
-    if ($text -notmatch '开机 Logo 已跳过') { Add-Warn '没看到 BootSkip 的跳过日志（-Dev 没带 BootSkip？）' }
+    if ($text -notmatch '开机 Logo 已跳过') { Add-Warn '没看到 BootSkip 的跳过日志（BootSkip.dll 是正式件，没生效？）' }
 }
 
 # ── 4. 目录清单 ────────────────────────────────────────────────────────────
 $expect = @(
     'MMXR.Shared.dll', 'MMXR.Party.dll', 'MMXR.Combat.dll', 'MMXR.Aggro.dll', 'MMXR.Dlc.dll',
     'MMXR.Hud.dll', 'MMXR.Lights.dll', 'MMXR.Loot.dll', 'MMXR.Treasure.dll', 'MMXR.Portrait.dll', 'MMXR.Trophy.dll',
-    'MasterOverrides.dll', 'KeyHud.dll', 'DebugOverlay.dll'
+    'MasterOverrides.dll', 'BootSkip.dll', 'KeyHud.dll', 'DebugOverlay.dll'
 )
-if (-not $NoDev) { $expect += @('DEV_AgentBridge.dll', 'DEV_BootSkip.dll', 'DEV_DebugMenuLoader.dll') }
+if (-not $NoDev) { $expect += @('DEV_AgentBridge.dll', 'DEV_DebugMenuLoader.dll') }
 foreach ($n in $expect) {
     if (-not (Test-Path -LiteralPath (Join-Path $dst $n))) { Add-Fail "缺少 dll：$n" }
 }
@@ -149,9 +149,9 @@ $actual = Get-ChildItem -LiteralPath $dst -Filter '*.dll' -File | ForEach-Object
 $extra = $actual | Where-Object { $expect -notcontains $_ }
 if ($extra) { Add-Warn ('plugins 里有清单外的 dll：' + ($extra -join '、')) }
 
-# 开发件强制前缀：旧的无前缀名一旦残留，会和 DEV_ 版同时加载（双 bridge / 双补丁）
-foreach ($legacy in @('AgentBridge.dll', 'BootSkip.dll', 'DebugMenuLoader.dll')) {
-    if (Test-Path -LiteralPath (Join-Path $dst $legacy)) { Add-Fail "开发件旧名还在：$legacy（会与 DEV_ 版重复加载）" }
+# 开发件强制前缀：旧的无前缀名一旦残留，会和 DEV_ 版同时加载（双 bridge）；DEV_BootSkip 与正式 BootSkip 同 guid 更会打两遍补丁
+foreach ($legacy in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll')) {
+    if (Test-Path -LiteralPath (Join-Path $dst $legacy)) { Add-Fail "旧名残留：$legacy（会与 DEV_ 版 / 正式件重复加载）" }
 }
 
 # ── 5. 汇总 ────────────────────────────────────────────────────────────────

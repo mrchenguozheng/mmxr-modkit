@@ -41,9 +41,9 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 | `mmxr.21de58b0` | `mmxr.portrait`        | `portrait`    | MMXR 立绘           | 新档视觉模式 + `portraits\skin.ini` 贴图替换                     | 现行        |
 | `mmxr.18d942d0` | `mmxr.trophy`          | `platinum`    | MMXR 奖杯           | 补齐原版缺失的白金奖杯（ACH\_METAL\_TO\_THE\_MAX）                  | 现行        |
 | `mmxr.715a173d` | `mmxr.masteroverrides` | `mastertables` | Master Overrides  | 按 `mmxr_overrides.txt` 改写 MasterData 表；SE 连射 / 迎击的数值前提 | 现行        |
-| `mmxr.b3764b64` | `mmxr.agentbridge`     | `devcmd`      | Agent Bridge      | 进程内命令通道（截图、点击、状态、UI dump）                              | 开发工具，不进一览 |
-| `mmxr.7d054ae5` | `mmxr.bootskip`        | `bootskip`    | Boot Skip         | 跳过厂商启动画面                                               | 开发工具，不进一览 |
-| `mmxr.158d4649` | `mmxr.debugmenu`       | `debugmenu`   | Debug Menu Loader | 加载原版调试菜单                                               | 开发工具，不进一览 |
+| `mmxr.b3764b64` | `mmxr.agentbridge`     | `devcmd`      | DEV_AgentBridge   | 进程内命令通道（截图、点击、状态、UI dump）                              | 开发工具，不进一览 |
+| `mmxr.7d054ae5` | `mmxr.bootskip`        | `bootskip`    | MMXR 开机跳过       | 跳过厂商启动画面（正式件，`BootSkip.dll`）                              | 纯补丁，不进一览 |
+| `mmxr.158d4649` | `mmxr.debugmenu`       | `debugmenu`   | DEV_DebugMenuLoader | 加载原版调试菜单（由 `DEV_AgentBridge` 反射调用）                      | 开发工具，不进一览 |
 
 ## 拆分时的取号方式
 

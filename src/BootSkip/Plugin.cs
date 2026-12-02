@@ -19,8 +19,11 @@ namespace MMXR.BootSkip
     /// 两件事都在一个 Start 前缀里做完，全程零轮询、零逐帧开销：
     ///   1. 反射把 _end 置 true（等价于原版播完之后的状态）；
     ///   2. 关掉 CompanyLogo 宿主，避免那几块 Canvas 在等 Title 的时候空亮一帧。
+    ///
+    /// 这是正式件（BootSkip.dll）：开机跳 Logo 对所有人都是纯收益，进核心投放清单。
+    /// 开发件不会再产出第二份——同 guid 的 dll 同时加载会起两个实例、打两遍补丁。
     /// </summary>
-    [BepInPlugin("mmxr.bootskip", "DEV_BootSkip", "0.1.0")]
+    [BepInPlugin("mmxr.bootskip", "MMXR 开机跳过", "1.18.19")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -31,7 +34,7 @@ namespace MMXR.BootSkip
             Log = Logger;
             if (Log == null)
             {
-                Log = BepInEx.Logging.Logger.CreateLogSource("Boot Skip");
+                Log = BepInEx.Logging.Logger.CreateLogSource("MMXR 开机跳过");
             }
             _harmony = new Harmony("mmxr.bootskip");
             _harmony.PatchAll(typeof(PatchCompanyLogoStart));

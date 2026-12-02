@@ -12,7 +12,7 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
     'MMXR.Party', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
-    'MMXR.Treasure', 'MMXR.Portrait', 'MMXR.Trophy', 'KeyHud', 'DebugOverlay'
+    'MMXR.Treasure', 'MMXR.Portrait', 'MMXR.Trophy', 'BootSkip', 'KeyHud', 'DebugOverlay'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -51,6 +51,7 @@ $parts = @(
     @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
     @{ Dir = 'MMXR.Trophy';   Out = 'MMXR.Trophy.dll' },
     @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
+    @{ Dir = 'BootSkip';      Out = 'BootSkip.dll' },
     @{ Dir = 'KeyHud';        Out = 'KeyHud.dll' },
     @{ Dir = 'DebugOverlay';  Out = 'DebugOverlay.dll' }
 )
@@ -58,12 +59,11 @@ $parts = @(
 # 强制前缀 DEV_（文件名与显示名都用同一串）：目录里一眼能分出哪些是给自己验证的，
 # 日志里 grep DEV_ 就能拿到全部开发件；正式包里混进一个 DEV_ 也一眼可见。
 #   DEV_AgentBridge     — 进程内控制通道（截图/点击/dump）；外部模拟键鼠被 UIPI 拦死，验证只能靠它
-#   DEV_BootSkip        — 跳过开机企业 Logo（纯补丁，无轮询）
 #   DEV_DebugMenuLoader — 游戏调试面板开关，由 AgentBridge 的 debugmenu 命令反射调用
+# BootSkip 已转正：它是纯收益、要跟正式包一起发，走上面的 $parts（BootSkip.dll），开发件里不再留第二份。
 $DEV_PREFIX = 'DEV_'
 $devParts = @(
     @{ Dir = 'AgentBridge';     Build = 'AgentBridge.dll';     Out = 'DEV_AgentBridge.dll' },
-    @{ Dir = 'BootSkip';        Build = 'BootSkip.dll';        Out = 'DEV_BootSkip.dll' },
     @{ Dir = 'DebugMenuLoader'; Build = 'DebugMenuLoader.dll'; Out = 'DEV_DebugMenuLoader.dll' }
 )
 
@@ -157,11 +157,12 @@ foreach ($p in $parts) {
 }
 
 # 开发件强制前缀：旧的无前缀文件名先清掉，否则会和 DEV_ 版同时被 BepInEx 加载（双补丁/双 bridge）
-foreach ($n in @('AgentBridge.dll', 'BootSkip.dll', 'DebugMenuLoader.dll')) {
+# DEV_BootSkip.dll 一并清：BootSkip 已转正，同 guid 的旧开发件留着就是两个实例打同一补丁
+foreach ($n in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll')) {
     $f = Join-Path $dst $n
     if (Test-Path -LiteralPath $f) {
         Remove-Item -LiteralPath $f -Force
-        "移除旧名：$n（开发件已改为 $DEV_PREFIX 前缀）"
+        "移除旧名：$n（BootSkip 已转正 / 开发件已改 DEV_ 前缀）"
     }
 }
 
@@ -186,7 +187,7 @@ if ($Dev) {
     }
 }
 $extra = ''
-if ($Dev) { $extra = '（含 3 个开发件）' }
+if ($Dev) { $extra = "（含 $($devParts.Count) 个开发件）" }
 "已部署 $($parts.Count) 个 dll（核心 $Version，构建 $stamp）$extra，重启游戏后由 BepInEx 加载生效"
 
 # 清单外的 dll：不是我们投的，但会一起被 BepInEx 加载，先摆出来给人看（不删，可能是别人的东西）

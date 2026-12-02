@@ -4,6 +4,12 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.18.19：BootSkip 转正（`BootSkip.dll` / `MMXR 开机跳过`）
+
+- **进核心投放**：开机跳 Logo 对所有人都是纯收益，不再留在开发件里。核心件从 14 变 **15 个 dll**（`MMXR.Shared` + 14 个插件），`BootSkip.dll` 随包发放；显示名改成 `MMXR 开机跳过`，guid `mmxr.bootskip` 不变（身份不改）。
+- **开发件只剩两个**：`DEV_AgentBridge`、`DEV_DebugMenuLoader`（`-Dev` 才投）。`DEV_BootSkip` 退役，部署时无条件删除——它和正式件同 guid，同时加载就是两个实例打同一补丁。
+- **实测**：`Loading [MMXR 开机跳过 1.18.19]` 后紧跟 `开机 Logo 已跳过：不启动 Exec，_end 直接置 true`（全日志仅 1 条，无重复实例）；`plugins\` 里 `BootSkip.dll` 在位、`DEV_BootSkip.dll` 不存在；`已部署 15 个 dll（核心 1.18.19，构建 1.18.19+6e697d4）（含 2 个开发件）`，自检 `通过：17 个 dll 在位`。
+
 ### 1.18.18：开发件强制 `DEV_` 前缀（文件名 + 显示名）
 
 - **前缀统一为 `DEV_`**：`DEV_AgentBridge.dll`（`DEV_AgentBridge`）、`DEV_BootSkip.dll`（`DEV_BootSkip`）、`DEV_DebugMenuLoader.dll`（`DEV_DebugMenuLoader`）。文件名与 `[BepInPlugin]` 显示名同一串前缀——`plugins\` 里一眼分得清，`Player.log` 里 `grep DEV_` 就能拿到全套开发件。

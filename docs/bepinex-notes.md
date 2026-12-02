@@ -65,38 +65,40 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 |---|---|---|
 | MasterOverrides | `src\MasterOverrides` | 按 `BepInEx\config\mmxr_overrides.txt` 改表，规则 `表名\|id字段\|匹配值\|目标字段\|新值` |
 | DebugMenuLoader | `src\DebugMenuLoader` | F1 手动开关 `DebugSystemMenu`，父链激活 + 同级压制 + 方向键接管 |
-| BootSkip | `src\BootSkip` | 跳过公司 Logo，**纯 Harmony 补丁**：`CompanyLogo.Start` 前缀里把静态 `_end` 置 true、关掉宿主、不启动 `Exec` 协程。不轮询、不逐帧反射 |
+| BootSkip | `src\BootSkip` | **正式件**（`BootSkip.dll`，显示名 `MMXR 开机跳过`）：跳过公司 Logo，纯 Harmony 补丁——`CompanyLogo.Start` 前缀里把静态 `_end` 置 true、关掉宿主、不启动 `Exec` 协程。不轮询、不逐帧反射 |
 
 `HudClick` 已退役（`AgentBridge` 的 `click` 命令取代了它）；`MasterDataDumper`、`TextOverride`、`DebugMenuProbe`、`PvShell`、`DebugBoard` 都不进游戏，源码留着当参考。`plugins.disabled\` 已清空。
 
 ## 开发件与正式投放分开
 
-`scripts\deploy.ps1` 默认只投 14 个核心件（`MMXR.Shared` + 13 个插件，版本钉 1.18.x）。三个开发件强制 `DEV_` 前缀（文件名与 `[BepInPlugin]` 显示名同一串），只有加 `-Dev` 才编译并投放；部署时无条件清掉无前缀旧名，避免两版同时加载：
+`scripts\deploy.ps1` 默认投 15 个核心件（`MMXR.Shared` + 14 个插件，含 `BootSkip.dll`，版本钉 1.18.x）。开发件只剩两个，强制 `DEV_` 前缀（文件名与 `[BepInPlugin]` 显示名同一串），只有加 `-Dev` 才编译并投放；部署时无条件清掉无前缀旧名，避免两版同时加载：
 
 | 开发件 | 为什么留 |
 |---|---|
 | `DEV_AgentBridge` | 进程内控制通道（`127.0.0.1:7391`，`bridge\cmd.txt` 写命令）。游戏窗口被 UIPI 保护，外部 `PostMessage` / `SendInput` 全部无效，截图与点击只能走它 |
 | `DEV_DebugMenuLoader` | `DEV_AgentBridge` 的 `debugmenu <面板>` 靠反射调 `Loader.Toggle`，缺了它 bridge 一半命令失效 |
-| `DEV_BootSkip` | 省每次重启的 Logo 演出（实测标题时间从 1 分钟级降到 9 秒级） |
 
-前缀由守卫③强制：开发件显示名/文件名缺 `DEV_` 就 `throw`，核心件带了也 `throw`；`verify.ps1` 另外把无前缀旧名的残留判为失败。
+`BootSkip` 不在开发件里：它被转成正式件（开机跳 Logo 对所有人都是纯收益）。`DEV_BootSkip` 已退役，部署会删掉它——同 guid 的 dll 同时加载会起两个实例、打两遍补丁。
 
-## 构建配置与两道守卫
+前缀由守卫③强制：开发件显示名/文件名缺 `DEV_` 就 `throw`，核心件带了也 `throw`；`verify.ps1` 另外把无前缀旧名与 `DEV_BootSkip.dll` 的残留判为失败。
+
+## 构建配置与三道守卫
 
 路径只在 `Directory.Build.props` 写一次：`GameDir`（游戏根）、`BepInExCore`、`GameManaged`。各 csproj 只写自己额外需要的程序集，插件之间引用 `MMXR.Shared` 一律用 `ProjectReference`（不再是 `bin\Release\MMXR.Shared.dll` 的 dll 引用，避免拿到旧共享库）。
 
-`deploy.ps1` 在编译**之前**跑两道守卫，命中就 `throw`：
+`deploy.ps1` 在编译**之前**跑三道守卫，命中就 `throw`：
 
 1. **补丁目标唯一性**：扫描所有可投放插件源码里的 `[HarmonyPatch(typeof(X), "Y")]`，拼接 `类型#方法#参数表`，同一个签名出现在两个插件里即失败。这条防的是「旧合并树被误加回清单」，当前扫描 21 个目标、0 冲突。同一插件内多个类打同一目标是合法用法（HUD 两份小地图补丁就是），不算冲突。
 2. **共享库边界**：`MMXR.Shared.csproj` 出现 `<Reference Include="Assembly-CSharp">`，或 Shared 的 `.cs` 里出现 `using Mm24f`，即失败。
+3. **开发件前缀**：开发件的 `[BepInPlugin]` 显示名与投放文件名都必须以 `DEV_` 开头；核心件带了 `DEV_` 也失败。
 
-部署同时写构建指纹：每次 `dotnet build` 带 `-p:InformationalVersion=<版本>+<git 短 sha>`，启动日志里是 `共享库 MMXR.Shared 1.18.17（构建 1.18.17+xxxxxxx）`。没有 `（构建 …）` 就是手编的 dll。
+部署同时写构建指纹：每次 `dotnet build` 带 `-p:InformationalVersion=<版本>+<git 短 sha>`，启动日志里是 `共享库 MMXR.Shared 1.18.19（构建 1.18.19+xxxxxxx）`。没有 `（构建 …）` 就是手编的 dll。
 
-`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 断言日志（13 个插件、依赖 0 不满足、服务启用数、构建指纹、无服务断言告警、无白名单外异常）→ 检查 17 个 dll 在位 → 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。
+`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 断言日志（13 个登记插件、依赖 0 不满足、服务启用数、构建指纹、无服务断言告警、无白名单外异常）→ 检查 17 个 dll 在位 → 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。（`BootSkip` 不登记 MxDeps，所以「13 个插件」不变，实际加载的插件 dll 是 16 个。）
 
 ## 归档
 
-`src\_parked\` 放不投放的工程，`archive-2026-12-02\` 是这一轮的：`MMXR.Vehicle`（1.17.1 旧合并树）、`MMXR.Battle`（警戒抑制，未投放）、`KeyPanel`、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe`。判断标准只有一条：`src\` 根下每个目录要么在 `deploy.ps1` 的清单里，要么在 `_parked\`。归档后 `src\` 正好 17 个目录 = 14 核心 + 3 开发。
+`src\_parked\` 放不投放的工程，`archive-2026-12-02\` 是这一轮的：`MMXR.Vehicle`（1.17.1 旧合并树）、`MMXR.Battle`（警戒抑制，未投放）、`KeyPanel`、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe`。判断标准只有一条：`src\` 根下每个目录要么在 `deploy.ps1` 的清单里，要么在 `_parked\`。归档后 `src\` 正好 17 个目录 = 15 核心（含 BootSkip）+ 2 开发。
 
 ## 改表要用的关键路径
 
