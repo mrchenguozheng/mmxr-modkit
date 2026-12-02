@@ -69,6 +69,11 @@ namespace MMXR.Shared
                     {
                         continue;
                     }
+                    // 只有 F1 一览开着时，其它快捷键才响应（F1 本身始终可用）
+                    if (!_visible && e.Id != "center.panel")
+                    {
+                        continue;
+                    }
                     if (Time.frameCount == _lastFireFrame)
                     {
                         continue;
@@ -76,28 +81,11 @@ namespace MMXR.Shared
                     _lastFireFrame = Time.frameCount;
                     if (e.Id == "center.panel")
                     {
+                        // 全屏一页：F1 只做开/关
                         e.HasState = true;
-                        if (!_visible)
-                        {
-                            // 默认收起，第一次按 F1 展开到第一页
-                            _visible = true;
-                            _page = 0;
-
-                        }
-                        else if (_page + 1 < _pageCount)
-                        {
-                            _page++;
-                            MxLog.I("面板翻页 " + (_page + 1) + "/" + _pageCount);
-                        }
-                        else
-                        {
-                            // 最后一页再按一次就收起
-                            _visible = false;
-                            _page = 0;
-
-                        }
+                        _visible = !_visible;
+                        _page = 0;
                         e.State = _visible;
-
                     }
                     else
                     {
@@ -167,18 +155,18 @@ namespace MMXR.Shared
                 BuildLayout();
             }
 
-            float rowH = MxTheme.RowHeight;
             float padX = MxTheme.GroupX;
             GUI.depth = 0;
-            float w = _builtW;
+            // 全屏单页：宽度吃满，行高按总行数压到刚好的高度，不再翻页
+            float w = Screen.width - PanelInset * 2f;
             float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
-
-            // 每一页的行数在 BuildLayout 里按可视高度均分，这里只画当前页那一段
-            int from = _pageStarts[_page];
-            int to = _page + 1 < _pageCount ? _pageStarts[_page + 1] : _rows.Count;
-            int shown = Mathf.Max(0, to - from);
-            float bodyH = shown * rowH;
+            int total = _rows.Count;
+            float avail = Screen.height - PanelInset * 2f - headerH - footPad;
+            float rowH = total > 0
+                ? Mathf.Min(MxTheme.RowHeight, Mathf.Max(12f, avail / total))
+                : MxTheme.RowHeight;
+            float bodyH = total * rowH;
             float h = headerH + bodyH + footPad;
             Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
                 MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
@@ -186,12 +174,11 @@ namespace MMXR.Shared
             GUI.DrawTexture(box, Texture2D.whiteTexture);
             GUI.color = Color.white;
 
-            string title = _pageCount > 1 ? _builtTitle + "　" + (_page + 1) + "/" + _pageCount : _builtTitle;
-            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), title, _title);
+            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), _builtTitle, _title);
 
             GUI.BeginGroup(new Rect(box.x, box.y + headerH, w, bodyH));
             float y = 0f;
-            for (int i = from; i < to; i++)
+            for (int i = 0; i < total; i++)
             {
                 PanelRow r = _rows[i];
                 GUI.color = r.Ink;
@@ -286,12 +273,12 @@ namespace MMXR.Shared
             {
                 labelW = minLabel;
             }
-            float maxLabel = Screen.width - PanelInset * 2f - MxTheme.EntryX - 14f - keyW - rightPad;
+            float w = Screen.width - PanelInset * 2f;
+            float maxLabel = w - MxTheme.EntryX - 14f - keyW - rightPad;
             if (labelW > maxLabel)
             {
                 labelW = Mathf.Max(40f, maxLabel);
             }
-            float w = Mathf.Min(Screen.width - PanelInset * 2f, MxTheme.EntryX + labelW + 14f + keyW + rightPad);
 
             _builtW = w;
             _builtLabelW = labelW;
@@ -300,22 +287,13 @@ namespace MMXR.Shared
             for (int gi = 0; gi < names.Count; gi++)
             {
                 string nm = names[gi];
+                string purpose = MxDeps.PurposeOf(nm);
                 _rows.Add(new PanelRow
                 {
-                    Text = MxText.Fit(_head, nm, w - 16f),
+                    Text = MxText.Fit(_head, string.IsNullOrEmpty(purpose) ? nm : nm + "　—　" + purpose, w - 16f),
                     Ink = MxTheme.Group,
                     Kind = 0
                 });
-                string purpose = MxText.Fit(_desc, MxDeps.PurposeOf(nm), w - 24f);
-                if (!string.IsNullOrEmpty(purpose))
-                {
-                    _rows.Add(new PanelRow
-                    {
-                        Text = purpose,
-                        Ink = MxTheme.Purpose,
-                        Kind = 1
-                    });
-                }
                 List<MxHotkeyEntry> g = groups[nm];
                 for (int j = 0; j < g.Count; j++)
                 {
@@ -367,50 +345,11 @@ namespace MMXR.Shared
 
             _builtVersion = MxHotkey.Version;
             _builtScreenW = Screen.width;
-            // 按可视高度切页：优先在组名那一行断开，尽量不让同一个插件的条目跨两页
-            float availBody = Screen.height - PanelInset - 8f - MxTheme.HeaderHeight - 8f;
-            int maxRows = Mathf.Max(1, (int)(availBody / MxTheme.RowHeight));
-            int pages = Mathf.Max(1, Mathf.CeilToInt(_rows.Count / (float)maxRows));
             _pageStarts.Clear();
             _pageStarts.Add(0);
-            int prev = 0;
-            for (int pIndex = 1; pIndex < pages; pIndex++)
-            {
-                // 按等分位置找最近的组名，让各页行数接近，又不把同一个插件劈开
-                int target = Mathf.RoundToInt(_rows.Count * pIndex / (float)pages);
-                int cand = -1;
-                for (int d = 0; d < _rows.Count; d++)
-                {
-                    int a = target - d;
-                    if (a > prev + 1 && a < _rows.Count && _rows[a].Kind == 0)
-                    {
-                        cand = a;
-                        break;
-                    }
-                    int b = target + d;
-                    if (b > prev + 1 && b < _rows.Count && _rows[b].Kind == 0)
-                    {
-                        cand = b;
-                        break;
-                    }
-                }
-                if (cand < 0)
-                {
-                    cand = target;
-                }
-                if (cand <= prev + 1 || cand >= _rows.Count)
-                {
-                    continue;
-                }
-                _pageStarts.Add(cand);
-                prev = cand;
-            }
-            _pageCount = _pageStarts.Count;
-            if (_page >= _pageCount)
-            {
-                _page = 0;
-            }
-            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + (_pageCount > 1 ? " 翻页" : " 收起"), w - 16f);
+            _pageCount = 1;
+            _page = 0;
+            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + " 收起", w - 16f);
             _builtScreenH = Screen.height;
             _builtTheme = MxTheme.Signature;
             _builtService = MxService.Signature;

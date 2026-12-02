@@ -42,7 +42,7 @@ the plugins are gone.
 
 | Key | Action |
 |---|---|
-| F1 | Plugin list / status panel (the "一览" panel) |
+| F1 | Full-screen plugin list / status panel (press again to close) |
 | F2 (hold) | Original-game keys for the current situation |
 | F3 | Unit info cycle: off → distance only → distance + HP |
 | F5 | Solid minimap backing |

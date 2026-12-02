@@ -25,7 +25,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 
 | guid            | 哈希源名（归档）               | 当前代号          | 显示名               | 范围                                                     | 状态        |
 | --------------- | ---------------------- | ------------- | ----------------- | ------------------------------------------------------ | --------- |
-| `mmxr.a0eb60f1` | `mmxr.shared`          | `center`      | MMXR 插件中心         | 快捷键、屏幕区域、日志缓存、依赖与用途声明                                  | 现行        |
+| `mmxr.a0eb60f1` | `mmxr.shared`          | `center`      | MMXR 插件中心         | 全屏一页的快捷键一览（F1 开/关）；其它快捷键仅在 F1 打开时响应                                  | 现行        |
 | `mmxr.f5e95443` | `mmxr.party` | `teamvehiclefollow` | MMXR 队友战车跟随 | 队友战车编队跟随（步行队员交还原版跟随）、F9 诊断、F10 遥测（原 `vehicle` 的主体） | 现行 |
 | `mmxr.b592e24a` | `mmxr.combat` | `combat` | MMXR 战斗改造 | 主动 SE 连射、迎击互保；数值靠 Master Overrides（可选依赖），被动生效 | 现行 |
 | `mmxr.429809f7` | `mmxr.aggro` | `aggro` | MMXR 警戒 | 警戒视距按等级与威胁缩放、F8 冻结警戒值、`mmxr-aggro.json` 调参（并入原 `noaggro`） | 现行 |

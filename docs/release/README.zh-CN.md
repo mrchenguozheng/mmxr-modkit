@@ -37,7 +37,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 
 | 键 | 作用 |
 |---|---|
-| F1 | 插件一览 / 状态面板 |
+| F1 | 全屏插件一览 / 状态面板（再按一次收起） |
 | F2 | 当前情境下的按键提示 |
 | F3 | 单位信息切换：不显示 → 仅距离 → 距离 + 血量 |
 | F5 | 小地图实心底色 |
@@ -46,7 +46,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 | F9 | 队友战车跟随诊断 |
 | F10 | 队友战车跟随 CSV 遥测开关（写 `BepInEx\config\mmxr-telemetry.csv`） |
 
-键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
+其余快捷键只在 F1 一览打开时响应，收起后一律不触发。键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
 两个文件都删掉即恢复默认。
 
 ## 功能
