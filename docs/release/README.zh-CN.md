@@ -25,9 +25,9 @@ Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll�
 删掉 `BepInEx\plugins\` 里这 15 个文件：
 
 ```
-MMXR.Shared.dll  MMXR.TeamFollow.dll  MMXR.Combat.dll  MMXR.Aggro.dll
+MMXR.Shared.dll  MMXR.TeamVehicleFollow.dll  MMXR.Combat.dll  MMXR.Aggro.dll
 MMXR.Dlc.dll     MMXR.Hud.dll    MMXR.Lights.dll  MMXR.Loot.dll
-MMXR.ChestGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
+MMXR.PickupGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
 MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
 ```
 
@@ -52,12 +52,12 @@ MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
 ## 功能
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
-- **队友战车跟随（MMXR.TeamFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员走尾迹跟随。F9 跟随诊断。
+- **队友战车跟随（MMXR.TeamVehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员走尾迹跟随。F9 跟随诊断。
 - **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。
 - **警戒（MMXR.Aggro）**：按等级调敌人发现距离，F8 冻结警戒。
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
 - **掉落品质（MMXR.Loot）**：掉落 / 制造 / 商店产出强制最高星级。
-- **宝箱光效（MMXR.ChestGlow）**：给最近的箱子 / 资源点替换或追加原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），不改原资源文件。
+- **宝箱光效（MMXR.PickupGlow）**：给最近的箱子 / 资源点替换或追加原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），不改原资源文件。
 - **车灯（MMXR.Lights）**：车辆与人形聚光灯亮度、射程。
 - **立绘（MMXR.Portrait）**：强制使用原版（織田 non）立绘套，并可用
   `BepInEx\portraits\skin.ini` 按名字替换贴图；不动任何 bundle。

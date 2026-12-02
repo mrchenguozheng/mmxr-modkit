@@ -29,9 +29,9 @@ Nothing else is required: no launcher, no config editing, no game file backup.
 Delete these 15 files from `BepInEx\plugins\`:
 
 ```
-MMXR.Shared.dll  MMXR.TeamFollow.dll  MMXR.Combat.dll  MMXR.Aggro.dll
+MMXR.Shared.dll  MMXR.TeamVehicleFollow.dll  MMXR.Combat.dll  MMXR.Aggro.dll
 MMXR.Dlc.dll     MMXR.Hud.dll    MMXR.Lights.dll  MMXR.Loot.dll
-MMXR.ChestGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
+MMXR.PickupGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
 MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
 ```
 
@@ -57,7 +57,7 @@ holds the defaults. Delete both files to restore defaults.
 ## What it does
 
 - **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
-- **Teammate vehicle follow (`MMXR.TeamFollow`)** — teammate-driven vehicles keep following you in formation
+- **Teammate vehicle follow (`MMXR.TeamVehicleFollow`)** — teammate-driven vehicles keep following you in formation
   instead of hiding in the terrain once combat ends; walking party members trail-follow. F9 diagnostics.
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
@@ -65,7 +65,7 @@ holds the defaults. Delete both files to restore defaults.
 - **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
   distance tag, unit info cycle.
 - **Loot (`MMXR.Loot`)** — drop / craft / shop rarity forced to the highest tier.
-- **Treasure (`MMXR.ChestGlow`)** — replaces / adds the chest glow: instantiates the vanilla
+- **Treasure (`MMXR.PickupGlow`)** — replaces / adds the chest glow: instantiates the vanilla
   `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest or resource node.
 - **Lights (`MMXR.Lights`)** — vehicle and humanoid spotlight range/brightness.
 - **Portrait (`MMXR.Portrait`)** — forces the original (Oda Non) portrait set

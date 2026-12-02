@@ -17,7 +17,7 @@ using Mm24f.Library;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace MMXR.TeamFollow
+namespace MMXR.TeamVehicleFollow
 {
     [HarmonyPatch(typeof(VehicleAiInput), "GetTransition")]
     internal static class PatchGetTransition

@@ -8,7 +8,7 @@ using Mm24f.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace MMXR.TeamFollow
+namespace MMXR.TeamVehicleFollow
 {
     /// <summary>
     /// 步行队友的跟随，换成战车那套的做法。

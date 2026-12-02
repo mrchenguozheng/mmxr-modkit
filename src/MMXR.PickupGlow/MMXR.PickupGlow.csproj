@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <AssemblyName>MMXR.ChestGlow</AssemblyName>
-    <Version>1.19.2</Version>
-    <RootNamespace>MMXR.ChestGlow</RootNamespace>
+    <AssemblyName>MMXR.PickupGlow</AssemblyName>
+    <Version>1.19.3</Version>
+    <RootNamespace>MMXR.PickupGlow</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

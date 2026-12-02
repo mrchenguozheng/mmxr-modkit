@@ -23,8 +23,8 @@ $docDir = Join-Path $root 'docs\release'
 # 正式包只认这 15 个文件（顺序无关，仅为清单）：共享库 + 14 个插件。
 # 开发件（DEV_AgentBridge / DEV_DebugMenuLoader）不在其中——它们靠 127.0.0.1 通道控制游戏，不该出现在别人的机器上。
 $parts = @(
-    'MMXR.Shared.dll', 'MMXR.TeamFollow.dll', 'MMXR.Combat.dll', 'MMXR.Aggro.dll', 'MMXR.Dlc.dll',
-    'MMXR.Hud.dll', 'MMXR.Lights.dll', 'MMXR.Loot.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll',
+    'MMXR.Shared.dll', 'MMXR.TeamVehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.Aggro.dll', 'MMXR.Dlc.dll',
+    'MMXR.Hud.dll', 'MMXR.Lights.dll', 'MMXR.Loot.dll', 'MMXR.PickupGlow.dll', 'MMXR.Portrait.dll',
     'MMXR.Achievements.dll', 'MasterOverrides.dll', 'BootSkip.dll', 'KeyHud.dll', 'DebugOverlay.dll'
 )
 

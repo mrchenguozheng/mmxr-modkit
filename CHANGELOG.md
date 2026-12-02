@@ -4,6 +4,14 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.19.3：两个短名再按语义收紧
+
+- 1.19.2 的 `MMXR.TeamFollow` / `MMXR.ChestGlow` 只是"短"，含义被压掉了：`TeamFollow` 读起来仍是"队伍跟随"（正是被纠正过的说法），`ChestGlow` 只说了箱子、漏了资源点。本轮改成：
+  - `MMXR.TeamFollow` → **`MMXR.TeamVehicleFollow`**（队友 + 战车 + 跟随，三层都在名字里）
+  - `MMXR.ChestGlow` → **`MMXR.PickupGlow`**（拾取物光效，箱子与资源点同一套）
+  - `MMXR.Achievements` 保持（Steam 侧就是 Achievements，无需再动）。
+- 工程、`AssemblyName`、命名空间、类名、`MxId` 常量、registry 代号（`teamvehiclefollow` / `pickupglow`）同步；guid 与哈希源名仍不动。
+- `verify.ps1` 旧名断言再补 `MMXR.TeamFollow.dll` / `MMXR.ChestGlow.dll`，连同 1.19.2 的三个旧名一起拦。
 ### 1.19.2：三个短名一并改掉
 
 - **短名按功能重命名**（用户指出 `MMXR.Trophy` 这类短名也不准确）：

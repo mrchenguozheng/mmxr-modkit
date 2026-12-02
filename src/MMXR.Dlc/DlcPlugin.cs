@@ -11,7 +11,7 @@ namespace MMXR.Dlc
     /// 免得 DLC 下架/退款/家庭共享失效之后，自己打了几百小时的档被标成不可用。
     /// 只动返回值，不伪造 Aoc.IsHave，不影响 DLC 内容本身的可用性判断。
     /// </summary>
-    [BepInPlugin(MxId.Dlc, "MMXR DLC 闸门", "1.19.2")]
+    [BepInPlugin(MxId.Dlc, "MMXR DLC 闸门", "1.19.3")]
     public class DlcPlugin : BaseUnityPlugin
     {
         private Harmony _harmony;

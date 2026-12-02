@@ -11,8 +11,8 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 所有插件一起升版：源码里的 [BepInPlugin] 版本串 + 各自 csproj 的 <Version> 统一钉成本次发布号。
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
-    'MMXR.TeamFollow', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
-    'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHud', 'DebugOverlay'
+    'MMXR.TeamVehicleFollow', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
+    'MMXR.PickupGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHud', 'DebugOverlay'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -40,14 +40,14 @@ Set-Content -LiteralPath $sharedProj -Value $sharedRaw -NoNewline
 # 八个工程逐个编译：共享库必须最先
 $parts = @(
     @{ Dir = 'MMXR.Shared';   Out = 'MMXR.Shared.dll' },
-    @{ Dir = 'MMXR.TeamFollow';    Out = 'MMXR.TeamFollow.dll' },
+    @{ Dir = 'MMXR.TeamVehicleFollow';    Out = 'MMXR.TeamVehicleFollow.dll' },
     @{ Dir = 'MMXR.Combat';   Out = 'MMXR.Combat.dll' },
     @{ Dir = 'MMXR.Aggro';    Out = 'MMXR.Aggro.dll' },
     @{ Dir = 'MMXR.Dlc';      Out = 'MMXR.Dlc.dll' },
     @{ Dir = 'MMXR.Hud';      Out = 'MMXR.Hud.dll' },
     @{ Dir = 'MMXR.Lights';   Out = 'MMXR.Lights.dll' },
     @{ Dir = 'MMXR.Loot';     Out = 'MMXR.Loot.dll' },
-    @{ Dir = 'MMXR.ChestGlow'; Out = 'MMXR.ChestGlow.dll' },
+    @{ Dir = 'MMXR.PickupGlow'; Out = 'MMXR.PickupGlow.dll' },
     @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
     @{ Dir = 'MMXR.Achievements';   Out = 'MMXR.Achievements.dll' },
     @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
