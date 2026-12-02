@@ -25,10 +25,10 @@ Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll�
 删掉 `BepInEx\plugins\` 里这 15 个文件：
 
 ```
-MMXR.Shared.dll  MMXR.TeamVehicleFollow.dll  MMXR.Combat.dll  MMXR.Aggro.dll
-MMXR.Dlc.dll     MMXR.Hud.dll    MMXR.Lights.dll  MMXR.Loot.dll
-MMXR.PickupGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
-MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
+MMXR.Shared.dll  MMXR.VehicleFollow.dll  MMXR.Combat.dll  MMXR.AggroRange.dll
+MMXR.DlcGate.dll     MMXR.Hud.dll    MMXR.Headlamp.dll  MMXR.RarityBoost.dll
+MMXR.ChestGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
+MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 ```
 
 `BepInEx\config` 里的配置可以留着，插件不在就没人读它们。
@@ -52,20 +52,20 @@ MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
 ## 功能
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
-- **队友战车跟随（MMXR.TeamVehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员走尾迹跟随。F9 跟随诊断。
+- **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。F9 跟随诊断。
 - **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。
-- **警戒（MMXR.Aggro）**：按等级调敌人发现距离，F8 冻结警戒。
+- **警戒（MMXR.AggroRange）**：按等级调敌人发现距离，F8 冻结警戒。
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
-- **掉落品质（MMXR.Loot）**：掉落 / 制造 / 商店产出强制最高星级。
-- **宝箱光效（MMXR.PickupGlow）**：给最近的箱子 / 资源点替换或追加原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），不改原资源文件。
-- **车灯（MMXR.Lights）**：车辆与人形聚光灯亮度、射程。
+- **产出星级（MMXR.RarityBoost）**：掉落 / 制造 / 商店的产出按概率抬星：+1/+2/+3/+4 依次 30%/10%/5%/2%，单件最多到 ★5，概率可在 mmxr-tuning.json 改。
+- **宝箱光效（MMXR.ChestGlow）**：只给离玩家最近的道具箱挂原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），资源点不处理，不改原资源文件。
+- **车灯（MMXR.Headlamp）**：只调战车聚光灯的亮度、射程与颜色。
 - **立绘（MMXR.Portrait）**：强制使用原版（織田 non）立绘套，并可用
   `BepInEx\portraits\skin.ini` 按名字替换贴图；不动任何 bundle。
-- **成就（MMXR.Achievements）**：补上原版永远收不到的白金成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
-- **DLC 闸门（MMXR.Dlc）**：DLC 拥有标记不一致时仍能读档。
+- **成就（MMXR.Achievements）**：补上原版永远收不到的第 43 条成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
+- **DLC 闸门（MMXR.DlcGate）**：DLC 拥有标记不一致时仍能读档。
 - **Master Overrides**：用 `BepInEx\config\mmxr_overrides.txt` 改 MasterData 表，一行一条规则，不用重打包。
-- **按键提示（KeyHud）**：F2 屏幕提示。
-- **日志回看（DebugOverlay）**：F6 缓存日志查看。
+- **按键提示（KeyHints）**：按住 F2 显示当前情境可用的键，并标出属于哪个插件。
+- **日志回看（LogView）**：F6 回看 MMXR 自己的日志，缓存有硬上限，可导出文本。
 
 ## 配置文件（`BepInEx\config`）
 

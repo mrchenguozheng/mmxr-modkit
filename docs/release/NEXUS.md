@@ -18,13 +18,13 @@
 [*][b]Aggro[/b] — awareness ranges per enemy rank, plus an F8 kill switch.
 [*][b]HUD[/b] — enemy HP bars, minimap enemy/party icons, target distance tag, F3 unit-info cycle.
 [*][b]Loot[/b] — drop / craft / shop rarity forced to the top tier.
-*[b]Treasure[/b] — replaces/adds the chest glow: the vanilla FX_MAP_Treasure_Scrap_01 prefab on the nearest chest or resource node.
+*[b]Treasure[/b] — replaces/adds the chest glow: the vanilla FX_MAP_Treasure_Scrap_01 prefab on the nearest chest only (resource nodes untouched).
 [*][b]Lights[/b] — vehicle and humanoid spotlight range/brightness.
 [*][b]Portrait[/b] — original (Oda Non) portrait set instead of the Reborn artwork; textures replaceable via skin.ini.
 *[b]Achievements[/b] — restores the platinum achievement the vanilla build never unlocks (Steam stays at 42/43); no other achievement is touched.
 [*][b]DLC gate[/b] — a save still loads when DLC ownership flags disagree.
 [*][b]Master Overrides[/b] — edit MasterData tables from a text file, no repacking.
-[*][b]KeyHud / DebugOverlay[/b] — situational key hints (F2) and cached log history (F6).
+[*][b]KeyHints / LogView[/b] — hold F2 for keys usable right now (tagged by plugin); F6 shows MMXR's own log with a hard cache cap and text export.
 [/list]
 
 [size=4][b]Install[/b][/size]
@@ -35,7 +35,7 @@
 [/list]
 
 [size=4][b]Hotkeys[/b][/size]
-F1 plugin list · F2 key hints · F3 unit info · F5 solid minimap · F6 log history · F8 aggro off · F9 follow diagnostics · F10 CSV telemetry (opt-in). All rebindable in [b]BepInEx\\config\\mmxr_keys.txt[/b].
+F1 plugin list · F2 (hold) contextual keys · F3 unit info · F5 solid minimap · F6 log history · F8 aggro off · F9 follow diagnostics · F10 CSV telemetry (opt-in). All rebindable in [b]BepInEx\\config\\mmxr_keys.txt[/b].
 
 [size=4][b]Safety[/b][/size]
 [list]

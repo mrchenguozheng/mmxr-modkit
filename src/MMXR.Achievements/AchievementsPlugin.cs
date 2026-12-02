@@ -11,19 +11,19 @@ using MMXR.Shared;
 namespace MMXR.Achievements
 {
     /// <summary>
-    /// 成就补齐：只缺 ACH_METAL_TO_THE_MAX（白金成就，Steam 侧显示为 42/43；内部 ID MMXR_WSRGG1SQ）时把它自己补上。
+    /// 成就补齐：只缺 ACH_METAL_TO_THE_MAX 这第 43 条（Steam 侧显示为 42/43；内部 ID MMXR_WSRGG1SQ）时把它自己补上。
     ///
     /// 原版缺陷（out\decompile-all.cs 90321 与 trophies.json 对照得出）：
     /// UnlockTrophy 里那段「集齐就解锁」硬编码的是 MMXR_7MRIQJ5V，
     /// 而它在表里是 GOLD / ACH_BOUNTY_HUNTER；
-    /// 真正的白金成就 MMXR_WSRGG1SQ 在整个 Assembly-CSharp 里零引用，
-    /// 于是 Steam 永远收不到 SetAchievement → 卡 42/43（PS4 那边是平台自动发白金，所以没暴露）。
+    /// 真正的第 43 条 MMXR_WSRGG1SQ 在整个 Assembly-CSharp 里零引用，
+    /// 于是 Steam 永远收不到 SetAchievement → 卡 42/43（PS4 版由平台在 42 条之后自动发这条，所以没暴露）。
     ///
-    /// 做法（保守）：除白金外的 42 条全部已在存档里，才 UnlockTrophy(白金)。
+    /// 做法（保守）：除这第 43 条外的 42 条全部已在存档里，才 UnlockTrophy(第 43 条)。
     /// 不伪造任何其他成就、不论证赏金猎人的派生逻辑、不改老存档的其他字段。
     /// 补进存档后，游戏自带的 AchievementManager.Update 会在 2 秒内把它推给 Steam。
     /// </summary>
-    [BepInPlugin(MxId.Achievements, "MMXR 成就", "1.19.3")]
+    [BepInPlugin(MxId.Achievements, "MMXR 成就", "1.19.4")]
     public class AchievementsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -36,7 +36,7 @@ namespace MMXR.Achievements
         {
             // 纯补丁件：不登记到插件中心一览（不进 F1 面板），只声明依赖与身份供依赖检查用
             MxDeps.RequireShared("MMXR 成就", MxDeps.MinApiVersion);
-            MxDeps.Provide(MxId.Achievements, "MMXR 成就", Info.Metadata.Version.ToString(), "补齐原版缺失的白金成就（Steam 成就 42/43）");
+            MxDeps.Provide(MxId.Achievements, "MMXR 成就", Info.Metadata.Version.ToString(), "补齐原版永远不解锁的第 43 条成就（其余 42 条齐了才结算）");
             Log = Logger;
             if (Log == null)
             {
@@ -73,7 +73,7 @@ namespace MMXR.Achievements
 
     internal static class TrophyFix
     {
-        /// <summary>白金 ACH_METAL_TO_THE_MAX 的内部成就 ID（out\masterdata\trophies.json 第 1 条）。</summary>
+        /// <summary>第 43 条 ACH_METAL_TO_THE_MAX 的内部成就 ID（out\masterdata\trophies.json 第 1 条）。</summary>
         internal const string Platinum = "MMXR_WSRGG1SQ";
 
         private const string BountyHunter = "MMXR_7MRIQJ5V";
@@ -121,7 +121,7 @@ namespace MMXR.Achievements
                     Settled = true;
                     return;
                 }
-                // 除白金外必须 42 条全在（含由原版派生逻辑补的赏金猎人 MMXR_7MRIQJ5V）
+                // 除第 43 条外必须 42 条全在（含由原版派生逻辑补的赏金猎人 MMXR_7MRIQJ5V）
                 for (int i = 0; i < trophies.List.Count; i++)
                 {
                     MmTrophy.Param p = trophies.List[i];
@@ -138,7 +138,7 @@ namespace MMXR.Achievements
 
                 _grinding = true;
                 gm.UnlockTrophy(Platinum);
-                MxLog.I("成就 补发白金 " + Platinum + "（ACH_METAL_TO_THE_MAX）");
+                MxLog.I("成就 补发第 43 条 " + Platinum + "（ACH_METAL_TO_THE_MAX）");
                 Settled = true;
             }
             catch (Exception e)

@@ -189,7 +189,7 @@ bool hidden = MxUiGate.Hidden;                    // 常驻面板 OnGUI 开头�
 // 依赖方：在 Awake 里声明，所有插件 Awake 跑完后统一核对一次
 MxDeps.RequireShared("MMXR 信息界面", MxDeps.MinApiVersion);            // 依赖共享库
 MxDeps.Require("MMXR 信息界面", MxId.Battle, "1.16.0");                // 依赖另一个插件
-MxDeps.Require("MMXR 信息界面", MxId.Loot, "1.16.0", optional: true);  // 可选：缺了只警告
+MxDeps.Require("MMXR 信息界面", MxId.RarityBoost, "1.16.0", optional: true);  // 可选：缺了只警告
 
 // 被依赖方：可选，不写时共享库自动登记自己
 MxDeps.Provide(MxId.Battle, "MMXR 警戒抑制", Info.Metadata.Version.ToString());

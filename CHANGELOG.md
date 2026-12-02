@@ -1,5 +1,19 @@
 # CHANGELOG
 
+### 1.19.4：先收范围，再改名
+
+本轮按"每个插件只做一件事"重新划范围，然后按"对象 + 动作"重定短名，14 个插件一起改：
+
+- 改名：`MMXR.Party → MMXR.VehicleFollow`、`MMXR.Treasure → MMXR.ChestGlow`、`MMXR.Aggro → MMXR.AggroRange`、`MMXR.Dlc → MMXR.DlcGate`、`MMXR.Lights → MMXR.Headlamp`、`MMXR.Loot → MMXR.RarityBoost`、`KeyHud → KeyHints`、`DebugOverlay → LogView`；`MMXR.Trophy → MMXR.Achievements`。guid 与哈希源名全部不动。
+- 范围收敛：
+  - 队友跟随只管"有人乘坐、玩家没开"的战车，步行队员交还原版 `HumanAiInput.UpdateFollowState`。
+  - 宝箱光效只认 `Treasure`，资源点不再处理。
+  - 车灯只做战车聚光灯，人形手电整段删掉。
+  - 按键提示改为**按住 F2 显示**，只列当前情境可用的键，并标出所属插件。
+  - 日志回看只收 MMXR 自己的日志（缓存 32 条硬上限），F6 回看、F7 导出到 `BepInEx\config\MMXR-logs.txt`。
+- 产出星级（原掉落品质）：范围回到野外掉落 + 制造 + 商店三路，机制从"强制最高"改成**按概率抬星**：+1/+2/+3/+4 依次 30%/10%/5%/2%，封顶 ★5，四个概率都写进 `mmxr-tuning.json`。
+- `verify.ps1` 旧名断言改拦 `MMXR.ShopRarity.dll` / `MMXR.Aggro.dll` / `MMXR.Lights.dll` / `MMXR.Dlc.dll`，不再误拦现行的 `MMXR.ChestGlow.dll`。
+
 > 2026-12-01 注：本文件在 01:20 左右被一次脚本操作误截断（0 字节），1.11.16~46 的逐版本条目已丢失。
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
@@ -26,7 +40,7 @@
 
 - **BootSkip 出独立包**：`BootSkip` 是唯一真正零依赖的件——`BootSkip.csproj` 不引 `MMXR.Shared`、源码零 `Mx*` 调用，单 dll 约 5.6 KB。新增 `pack.ps1 -Standalone`，额外产出 `dist\MMXR-BootSkip-<ver>.zip`（只含 `BepInEx\plugins\BootSkip.dll` + 独立 README/LICENSE）。校验单 dll、构建指纹、禁词，并额外断言二进制里没有 `MMXR.Shared` 字样。主包仍含同一个 `BootSkip.dll`；两包同 guid 同文件，文案明确「装了主包就别再装这个」。
 - **正名三处（公开口径按用户实测纠正）**：
-  - `MMXR.Trophy`（`mmxr.trophy`）：`MMXR 奖杯` → **`MMXR 成就`**。Steam 版就是成就，原版 bug 是只缺白金那一条（Steam 卡 42/43），不是"奖杯挂了"。
+  - `MMXR.Trophy`（`mmxr.trophy`）：`MMXR 奖杯` → **`MMXR 成就`**。Steam 版就是成就，原版 bug 是只缺第 43 条（Steam 卡 42/43），不是"奖杯挂了"。
   - `MMXR.Party`（`mmxr.party`）：`MMXR 队伍跟随` → **`MMXR 队友战车跟随`**。实际行为是队友驾驶（非玩家驾驶）的战车按玩家车头方向一字纵队跟随，不是"整个队伍跟车"。
   - `MMXR.Treasure`（`mmxr.treasure`）：描述从"最近的宝箱挂原版光效"改为**替换或追加箱子的发光效果**（实例化原版 `FX_MAP_Treasure_Scrap_01` 预制体给最近的箱子/资源点，不改原资源）。
 - **文档同步**：`docs\release\` 双语 README、`NEXUS.md`、`docs\plugin-center-registry.md`、根 `README.md` 措辞全部按上口径改；guid 与文件名一律不动（短名留到 1.19.2 才改）。

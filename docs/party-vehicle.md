@@ -303,7 +303,7 @@ driver == null                    → NO_DRIVER
 | `Overlay.Clear("key")` / `ClearAll()` | 删行 |
 | `Overlay.Visible` | 总开关（F7 改的就是它） |
 
-其他插件复用要引用 `DebugOverlay.dll`（`Private=false`）。中文字体走 `Font.CreateDynamicFontFromOSFont` 取系统雅黑，IMGUI 默认 Arial 会显示方块；字号按屏幕高度 1~2 倍缩放。
+其他插件复用要引用 `LogView.dll`（`Private=false`）。中文字体走 `Font.CreateDynamicFontFromOSFont` 取系统雅黑，IMGUI 默认 Arial 会显示方块；字号按屏幕高度 1~2 倍缩放。
 
 PartyVehicle 侧接了两类内容：
 - 常驻行：顶部版本号与警戒抑制状态；每辆车一行 `车 ID [状态] lane sz arc dist lat gap v`，状态字是 `卡住等待 / 放弃找位 / 行进 / 熄火`。

@@ -19,7 +19,7 @@ namespace MMXR.Shared
     /// </summary>
     public static class MxHotkey
     {
-        private const string OverlayPlugin = "MMXR 插件中心";
+        private const string LogViewPlugin = "MMXR 插件中心";
         private const string OverlayId = "center.panel";
 
         private static readonly List<MxHotkeyEntry> _entries = new List<MxHotkeyEntry>();
@@ -100,7 +100,7 @@ namespace MMXR.Shared
                 label = Clip(label, MaxLabel, "动作名", plugin);
                 hint = Clip(hint, MaxHint, "用途", plugin);
                 EnsureHost();
-                if (plugin != OverlayPlugin || id != OverlayId)
+                if (plugin != LogViewPlugin || id != OverlayId)
                 {
                     RegisterOverlay();
                 }
@@ -151,7 +151,7 @@ namespace MMXR.Shared
             EnsureHost();
 
             // 面板自己也要占一个键，先登记，免得被别人抢走
-            if (plugin != OverlayPlugin || id != OverlayId)
+            if (plugin != LogViewPlugin || id != OverlayId)
             {
                 RegisterOverlay();
             }
@@ -285,16 +285,16 @@ namespace MMXR.Shared
 
         private static void RegisterOverlay()
         {
-            if (Find(OverlayPlugin, OverlayId) != null)
+            if (Find(LogViewPlugin, OverlayId) != null)
             {
                 return;
             }
             MxHotkeyEntry e = new MxHotkeyEntry
             {
-                Plugin = OverlayPlugin,
+                Plugin = LogViewPlugin,
                 Id = OverlayId,
-                Label = Clip("快捷键面板", MaxLabel, "动作名", OverlayPlugin),
-                Hint = Clip("左上角常驻；按一次收起，再按一次展开", MaxHint, "用途", OverlayPlugin)
+                Label = Clip("快捷键面板", MaxLabel, "动作名", LogViewPlugin),
+                Hint = Clip("左上角常驻；按一次收起，再按一次展开", MaxHint, "用途", LogViewPlugin)
             };
             _entries.Add(e);
             // 它是最底层依赖，先占 F1：别的插件想要 F1 只能在后面抢

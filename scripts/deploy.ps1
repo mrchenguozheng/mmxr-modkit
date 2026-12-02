@@ -11,8 +11,8 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 所有插件一起升版：源码里的 [BepInPlugin] 版本串 + 各自 csproj 的 <Version> 统一钉成本次发布号。
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
-    'MMXR.TeamVehicleFollow', 'MMXR.Combat', 'MMXR.Aggro', 'MMXR.Dlc', 'MMXR.Hud', 'MMXR.Lights', 'MMXR.Loot',
-    'MMXR.PickupGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHud', 'DebugOverlay'
+    'MMXR.VehicleFollow', 'MMXR.Combat', 'MMXR.AggroRange', 'MMXR.DlcGate', 'MMXR.Hud', 'MMXR.Headlamp', 'MMXR.RarityBoost',
+    'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -40,20 +40,20 @@ Set-Content -LiteralPath $sharedProj -Value $sharedRaw -NoNewline
 # 八个工程逐个编译：共享库必须最先
 $parts = @(
     @{ Dir = 'MMXR.Shared';   Out = 'MMXR.Shared.dll' },
-    @{ Dir = 'MMXR.TeamVehicleFollow';    Out = 'MMXR.TeamVehicleFollow.dll' },
+    @{ Dir = 'MMXR.VehicleFollow';    Out = 'MMXR.VehicleFollow.dll' },
     @{ Dir = 'MMXR.Combat';   Out = 'MMXR.Combat.dll' },
-    @{ Dir = 'MMXR.Aggro';    Out = 'MMXR.Aggro.dll' },
-    @{ Dir = 'MMXR.Dlc';      Out = 'MMXR.Dlc.dll' },
+    @{ Dir = 'MMXR.AggroRange';    Out = 'MMXR.AggroRange.dll' },
+    @{ Dir = 'MMXR.DlcGate';      Out = 'MMXR.DlcGate.dll' },
     @{ Dir = 'MMXR.Hud';      Out = 'MMXR.Hud.dll' },
-    @{ Dir = 'MMXR.Lights';   Out = 'MMXR.Lights.dll' },
-    @{ Dir = 'MMXR.Loot';     Out = 'MMXR.Loot.dll' },
-    @{ Dir = 'MMXR.PickupGlow'; Out = 'MMXR.PickupGlow.dll' },
+    @{ Dir = 'MMXR.Headlamp';   Out = 'MMXR.Headlamp.dll' },
+    @{ Dir = 'MMXR.RarityBoost';     Out = 'MMXR.RarityBoost.dll' },
+    @{ Dir = 'MMXR.ChestGlow'; Out = 'MMXR.ChestGlow.dll' },
     @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
     @{ Dir = 'MMXR.Achievements';   Out = 'MMXR.Achievements.dll' },
     @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
     @{ Dir = 'BootSkip';      Out = 'BootSkip.dll' },
-    @{ Dir = 'KeyHud';        Out = 'KeyHud.dll' },
-    @{ Dir = 'DebugOverlay';  Out = 'DebugOverlay.dll' }
+    @{ Dir = 'KeyHints';        Out = 'KeyHints.dll' },
+    @{ Dir = 'LogView';  Out = 'LogView.dll' }
 )
 # 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。
 # 强制前缀 DEV_（文件名与显示名都用同一串）：目录里一眼能分出哪些是给自己验证的，

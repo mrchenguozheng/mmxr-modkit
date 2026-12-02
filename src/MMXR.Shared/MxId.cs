@@ -22,16 +22,16 @@ namespace MMXR.Shared
         public const string Vehicle = "mmxr.5a3c01d1";
 
         /// <summary>队友车与步行队员跟随、编队、跟随诊断（F9）与 CSV 遥测（F10）。</summary>
-        public const string TeamVehicleFollow = "mmxr.f5e95443";
+        public const string VehicleFollow = "mmxr.f5e95443";
 
         /// <summary>SE 连射与迎击互保（数值由 Master Overrides 提供）。</summary>
         public const string Combat = "mmxr.b592e24a";
 
         /// <summary>警戒视距缩放 + F8 冻结警戒值。</summary>
-        public const string Aggro = "mmxr.429809f7";
+        public const string AggroRange = "mmxr.429809f7";
 
         /// <summary>DLC 存档闸门：CheckDLC 一律放行。</summary>
-        public const string Dlc = "mmxr.fa34ce80";
+        public const string DlcGate = "mmxr.fa34ce80";
 
         /// <summary>已退役：1.18.0 并入 Aggro。保留常量只为历史核对。</summary>
         public const string Battle = "mmxr.8840434f";
@@ -40,24 +40,24 @@ namespace MMXR.Shared
         public const string Hud = "mmxr.d1f98001";
 
         /// <summary>键鼠按键提示面板（F2）。</summary>
-        public const string KeyHud = "mmxr.39fc28ca";
+        public const string KeyHints = "mmxr.39fc28ca";
 
         /// <summary>日志缓存与 F6 回看。</summary>
-        public const string DebugOverlay = "mmxr.d0093929";
+        public const string LogView = "mmxr.d0093929";
 
         /// <summary>车辆/人形聚光灯调参。</summary>
-        public const string Lights = "mmxr.9a853c71";
+        public const string Headlamp = "mmxr.9a853c71";
 
         /// <summary>掉落、制造、商店星级强制。</summary>
-        public const string Loot = "mmxr.25fc5485";
+        public const string RarityBoost = "mmxr.25fc5485";
 
         /// <summary>宝箱与资源点光效。</summary>
-        public const string PickupGlow = "mmxr.ebeb2fad";
+        public const string ChestGlow = "mmxr.ebeb2fad";
 
         /// <summary>立绘套装切换与贴图替换。</summary>
         public const string Portrait = "mmxr.21de58b0";
 
-        /// <summary>补齐原版缺失的白金成就。</summary>
+        /// <summary>补齐原版永远不解锁的第 43 条成就。</summary>
         public const string Achievements = "mmxr.18d942d0";
 
         /// <summary>按配置文件改写 MasterData 表（战斗改造的数值前提）。</summary>

@@ -13,7 +13,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 
 2. **guid 永不复用**。插件下线就保留这一行，标 “已停用”，不让新插件捡旧哈希。
 
-3. **占不占 F1 一览，看有没有用户可操作的动作。** 有键位或多态的插件照常 `Register`，被动但用户能看见效果的写 `RegisterPassive`；纯 Harmony 补丁件（如奖杯：只发白金、没有任何开关）只 `MxDeps.Provide` 声明身份与用途，**不登记一览**，免得占一行灰字干扰阅读。跨插件共用的数据不占一览的插件行，走 `MxService`（`Provide / Demand / Release / Active`），在面板末尾的 “MMXR 服务” 区块里显示 `服务名 ← 消费者` 与 “启用/跳过”。
+3. **占不占 F1 一览，看有没有用户可操作的动作。** 有键位或多态的插件照常 `Register`，被动但用户能看见效果的写 `RegisterPassive`；纯 Harmony 补丁件（如成就：只补第 43 条、没有任何开关）只 `MxDeps.Provide` 声明身份与用途，**不登记一览**，免得占一行灰字干扰阅读。跨插件共用的数据不占一览的插件行，走 `MxService`（`Provide / Demand / Release / Active`），在面板末尾的 “MMXR 服务” 区块里显示 `服务名 ← 消费者` 与 “启用/跳过”。
 
 3. **代号随便改**。改代号零成本：只更新本表与 `MxId` 注释，不动常量值。发现含义又偏了就直接换，不必再“冻结”。
 
@@ -26,20 +26,20 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 | guid            | 哈希源名（归档）               | 当前代号          | 显示名               | 范围                                                     | 状态        |
 | --------------- | ---------------------- | ------------- | ----------------- | ------------------------------------------------------ | --------- |
 | `mmxr.a0eb60f1` | `mmxr.shared`          | `center`      | MMXR 插件中心         | 快捷键、屏幕区域、日志缓存、依赖与用途声明                                  | 现行        |
-| `mmxr.f5e95443` | `mmxr.party` | `teamvehiclefollow` | MMXR 队友战车跟随 | 队友战车编队跟随（步行队员尾迹跟随）、F9 诊断、F10 遥测（原 `vehicle` 的主体） | 现行 |
+| `mmxr.f5e95443` | `mmxr.party` | `teamvehiclefollow` | MMXR 队友战车跟随 | 队友战车编队跟随（步行队员交还原版跟随）、F9 诊断、F10 遥测（原 `vehicle` 的主体） | 现行 |
 | `mmxr.b592e24a` | `mmxr.combat` | `combat` | MMXR 战斗改造 | 主动 SE 连射、迎击互保；数值靠 Master Overrides（可选依赖），被动生效 | 现行 |
 | `mmxr.429809f7` | `mmxr.aggro` | `aggro` | MMXR 警戒 | 警戒视距按等级与威胁缩放、F8 冻结警戒值、`mmxr-aggro.json` 调参（并入原 `noaggro`） | 现行 |
 | `mmxr.fa34ce80` | `mmxr.dlc` | `dlc` | MMXR DLC 闸门 | 按存档标记关闭 DLC 内容闸门，被动生效 | 现行 |
 | `mmxr.5a3c01d1` | `mmxr.vehicle` | `squad` | MMXR 队伍与战斗 | （1.18.0 起拆成 party / combat / aggro / dlc） | 已停用 |
 | `mmxr.8840434f` | `mmxr.battle` | `noaggro` | MMXR 警戒抑制 | （1.18.0 起并入 aggro） | 已停用 |
 | `mmxr.d1f98001` | `mmxr.hud`             | `unitinfo`    | MMXR 信息界面         | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标             | 现行        |
-| `mmxr.39fc28ca` | `mmxr.keyhud`          | `keypanel`    | MMXR 按键提示         | 键鼠可用按键提示面板（F2）                                         | 现行        |
-| `mmxr.d0093929` | `mmxr.debugoverlay`    | `logview`     | MMXR 日志回看         | 日志缓存、F6 回看、接管 MMXR 的 BepInEx 日志                        | 现行        |
-| `mmxr.9a853c71` | `mmxr.lights`          | `headlamp`    | MMXR 车灯           | 车辆 / 人形聚光灯亮度与射程调参                                      | 现行        |
-| `mmxr.25fc5485` | `mmxr.loot`            | `loottier`    | MMXR 掉落品质         | 掉落、制造、商店产出星级强制最高                                       | 现行        |
-| `mmxr.ebeb2fad` | `mmxr.treasure`        | `pickupglow`  | MMXR 宝箱光效         | 最近的箱子 / 资源点替换或追加原版发光（FX\_MAP\_Treasure\_Scrap\_01 预制体） | 现行        |
+| `mmxr.39fc28ca` | `mmxr.keyhud`          | `keypanel`    | MMXR 按键提示         | 按住 F2 显示当前情境可用键并标注所属插件                                         | 现行        |
+| `mmxr.d0093929` | `mmxr.debugoverlay`    | `logview`     | MMXR 日志回看         | 只收 MMXR 自己的日志、缓存硬上限、F6 回看与导出                        | 现行        |
+| `mmxr.9a853c71` | `mmxr.lights`          | `headlamp`    | MMXR 车灯           | 只调战车聚光灯的亮度、射程与颜色                                      | 现行        |
+| `mmxr.25fc5485` | `mmxr.loot`            | `loottier`    | MMXR 产出星级         | 掉落 / 制造 / 商店产出按概率抬星（默认 30/10/5/2 %，封顶 ★5）                                       | 现行        |
+| `mmxr.ebeb2fad` | `mmxr.treasure`        | `pickupglow`  | MMXR 宝箱光效         | 只给离玩家最近的道具箱挂原版发光（FX\_MAP\_Treasure\_Scrap\_01 预制体），资源点不处理 | 现行        |
 | `mmxr.21de58b0` | `mmxr.portrait`        | `portrait`    | MMXR 立绘           | 新档视觉模式 + `portraits\skin.ini` 贴图替换                     | 现行        |
-| `mmxr.18d942d0` | `mmxr.trophy`          | `achievements` | MMXR 成就           | 补齐原版永远不解锁的白金成就（ACH\_METAL\_TO\_THE\_MAX，Steam 卡 42/43） | 现行        |
+| `mmxr.18d942d0` | `mmxr.trophy`          | `achievements` | MMXR 成就           | 补齐原版永远不解锁的第 43 条成就（ACH\_METAL\_TO\_THE\_MAX，Steam 卡 42/43） | 现行        |
 | `mmxr.715a173d` | `mmxr.masteroverrides` | `mastertables` | Master Overrides  | 按 `mmxr_overrides.txt` 改写 MasterData 表；SE 连射 / 迎击的数值前提 | 现行        |
 | `mmxr.b3764b64` | `mmxr.agentbridge`     | `devcmd`      | DEV_AgentBridge   | 进程内命令通道（截图、点击、状态、UI dump）                              | 开发工具，不进一览 |
 | `mmxr.7d054ae5` | `mmxr.bootskip`        | `bootskip`    | MMXR 开机跳过       | 跳过厂商启动画面（正式件，`BootSkip.dll`）                              | 纯补丁，不进一览 |
@@ -83,5 +83,5 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 * 2026-12-02：初版。原短名 guid（`mmxr.vehicle` 等）全部换成哈希；`mmxr.portrait.cfg` 由 deploy 改名为 `mmxr.21de58b0.cfg` 以保住立绘设置。新增 `Master Overrides` 行并让 `队伍与战斗` 对它声明可选依赖。
 
 * 2026-12-02（续）：解除「冻结」提法。哈希源名降为归档字段，新增可自由改的「当前代号」列（`vehicle → squad`、`battle → noaggro`、`hud → unitinfo`、`keyhud → keypanel`、`debugoverlay → logview`、`lights → headlamp`、`loot → loottier`、`treasure → pickupglow`、`trophy → platinum`、`masteroverrides → mastertables`、`shared → center`）。guid 全部不变。
-* 2026-12-02（续二）：三个插件换短名，`MMXR.Trophy → MMXR.Achievements`、`MMXR.Party → MMXR.TeamVehicleFollow`、`MMXR.Treasure → MMXR.PickupGlow`；dll/工程/命名空间同步，guid 与哈希源名不动（`mmxr.trophy` / `mmxr.party` / `mmxr.treasure`），代号更新为 `achievements` / `teamfollow` / `chestglow`。
-* 2026-12-02（续三）：两个代号再按语义收紧——`teamfollow → teamvehiclefollow`（点明"战车"）、`chestglow → pickupglow`（覆盖箱子与资源点，同原 `pickupglow`）；dll 名 `MMXR.TeamVehicleFollow` / `MMXR.PickupGlow`，guid 仍为 `mmxr.party` / `mmxr.treasure`。
+* 2026-12-02（续二）：三个插件换短名，`MMXR.Trophy → MMXR.Achievements`、`MMXR.Party → MMXR.VehicleFollow`、`MMXR.Treasure → MMXR.ChestGlow`；dll/工程/命名空间同步，guid 与哈希源名不动（`mmxr.trophy` / `mmxr.party` / `mmxr.treasure`），代号更新为 `achievements` / `teamfollow` / `chestglow`。
+* 2026-12-02（续三）：两个代号再按语义收紧——`teamfollow → teamvehiclefollow`（点明"战车"）、`chestglow → pickupglow`（覆盖箱子与资源点，同原 `pickupglow`）；dll 名 `MMXR.VehicleFollow` / `MMXR.ChestGlow`，guid 仍为 `mmxr.party` / `mmxr.treasure`。

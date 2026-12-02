@@ -29,10 +29,10 @@ Nothing else is required: no launcher, no config editing, no game file backup.
 Delete these 15 files from `BepInEx\plugins\`:
 
 ```
-MMXR.Shared.dll  MMXR.TeamVehicleFollow.dll  MMXR.Combat.dll  MMXR.Aggro.dll
-MMXR.Dlc.dll     MMXR.Hud.dll    MMXR.Lights.dll  MMXR.Loot.dll
-MMXR.PickupGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
-MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
+MMXR.Shared.dll  MMXR.VehicleFollow.dll  MMXR.Combat.dll  MMXR.AggroRange.dll
+MMXR.DlcGate.dll     MMXR.Hud.dll    MMXR.Headlamp.dll  MMXR.RarityBoost.dll
+MMXR.ChestGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
+MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 ```
 
 Your configs in `BepInEx\config` can be left in place; they are ignored when
@@ -43,7 +43,7 @@ the plugins are gone.
 | Key | Action |
 |---|---|
 | F1 | Plugin list / status panel (the "一览" panel) |
-| F2 | Key hint panel for the current situation |
+| F2 (hold) | Keys available right now, tagged by plugin |
 | F3 | Unit info cycle: off → distance only → distance + HP |
 | F5 | Solid minimap backing |
 | F6 | Debug history (cached log lines, newest at the bottom) |
@@ -57,27 +57,27 @@ holds the defaults. Delete both files to restore defaults.
 ## What it does
 
 - **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
-- **Teammate vehicle follow (`MMXR.TeamVehicleFollow`)** — teammate-driven vehicles keep following you in formation
+- **Teammate vehicle follow (`MMXR.VehicleFollow`)** — teammate-driven vehicles keep following you in formation
   instead of hiding in the terrain once combat ends; walking party members trail-follow. F9 diagnostics.
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
-- **Aggro (`MMXR.Aggro`)** — enemy awareness distances per rank, F8 to freeze.
+- **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, F8 to freeze.
 - **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
   distance tag, unit info cycle.
-- **Loot (`MMXR.Loot`)** — drop / craft / shop rarity forced to the highest tier.
-- **Treasure (`MMXR.PickupGlow`)** — replaces / adds the chest glow: instantiates the vanilla
-  `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest or resource node.
-- **Lights (`MMXR.Lights`)** — vehicle and humanoid spotlight range/brightness.
+- **Loot (`MMXR.RarityBoost`)** — drop / craft / shop rarity forced to the highest tier.
+- **Treasure (`MMXR.ChestGlow`)** — replaces / adds the chest glow: instantiates the vanilla
+  `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest only (resource nodes untouched).
+- **Lights (`MMXR.Headlamp`)** — vehicle and humanoid spotlight range/brightness.
 - **Portrait (`MMXR.Portrait`)** — forces the original (Oda Non) portrait set
   instead of the Reborn artwork, and can replace textures by name via
   `BepInEx\portraits\skin.ini`. No game bundle is touched.
 - **Achievements (`MMXR.Achievements`)** — restores the platinum achievement the vanilla build never unlocks
   (Steam stays at 42/43 forever). Only that one is granted; no other achievement is touched.
-- **DLC gate (`MMXR.Dlc`)** — lets a save load when DLC ownership flags differ.
+- **DLC gate (`MMXR.DlcGate`)** — lets a save load when DLC ownership flags differ.
 - **Master Overrides** — tweak MasterData tables from
   `BepInEx\config\mmxr_overrides.txt` (one rule per line), no repacking.
-- **KeyHud** — on-screen key hints (F2).
-- **DebugOverlay** — F6 log history viewer.
+- **KeyHints** — hold F2 to see the keys available right now, tagged with the plugin they belong to.
+- **LogView** — F6 history of MMXR's own log only, with a hard cache cap and text export.
 
 ## Config files (`BepInEx\config`)
 
