@@ -8,9 +8,10 @@
 - 官方立绘：同目录 `defaultlocalgroup_assets_portrait.bundle`，一个角色两套贴图：
   - `S_PC0xx_00.png`：Reborn 版，緒賀岳志画风。
   - `S_PC0xx_00_odanon.png`：Xeno 原版，織田non 画风。后缀就是画师名，这也证实了角色设计是織田non，3D 模型是开发组按设定做的。
-- 离线渲染：Blender 5.3，正交相机，正面/左侧/背面/右侧/脸部特写五张，贴图用包内 albedo。
+- 离线渲染：Blender 5.3，正交相机，正面/左侧/背面/右侧/脸部特写五张，贴图用包内 albedo，按子网格分材质。
 - 复现脚本：`tools\charref\export_models.py`（模型+贴图）、`tools\charref\export_portraits.py`（官方立绘）、`tools\charref\render_views.py`（Blender 五视图）。
-- 注意：模型贴图带烘焙脏污层，Toni、Yokky、D'Annunzio 的衣服在离线渲染里会偏灰或缺失。**结构看模型，颜色看立绘。**
+- 一个包里可能挂多个模型根节点（Toni 就有 `PC002_00` 和 `PC002_01`）。导出时只取 `PCxxx_00`，否则两套模型会叠在同一个渲染里。
+- 注意：模型贴图带烘焙脏污层，颜色比插画旧；**结构、配件、分层看模型，干净配色看立绘。**
 
 参考图都在 `docs\characters\refs\`：
 
@@ -18,6 +19,7 @@
 - `contact_face.jpg`：10 人脸部特写。
 - `portraits_reborn.jpg` / `portraits_odanon.jpg`：两版官方立绘并排。
 - `pc000_front.jpg` … `pc011_front.jpg`：单角色正面；同名 `_face.jpg` 是脸部。
+- `toni_party_front.jpg` / `toni_npc_front.jpg`：Toni 队伍版与 NPC 版对照，证明“两套衣服”是两套独立模型。
 
 ## 三版对照的关键结论
 
@@ -25,7 +27,7 @@
 |---|---|---|---|---|
 | Talis | 红发刺头、左手机械、红衣黑披风 | 同 | 同，写实化 | 三者一致，按模型 |
 | Yokky | **绿发**、护目镜、蓝工装 | **绿发**、蓝背心、大背包 | **金发+蓝贝雷帽** | 取模型的绿发，不取 Reborn 的金发 |
-| Toni | 棕发齐刘海、白衬衫被脏污压成橄榄色、橙格裙 | 白衬衫+橙胸衣+格裙 | 同，肩背更厚 | 发型/剪裁按模型，颜色按立绘的白+橙 |
+| Toni | 棕发齐刘海、白衬衫+橙胸衣+橙格裙；另有 NPC 版 `PC002_01` | 白衬衫+橙胸衣+格裙 | 同，肩背更厚 | 队伍版 `PC002_00`，不取 NPC 外套版 |
 | Dylan | 金发、裸上身+黑胸带、黄黑裤 | 裸上身+铁链 | 裸上身+胸带 | 按模型 |
 | Maria | 紫高马尾、蓝丝带、紫披肩、黑胸衣 | 同，更夸张 | 同，写实化 | 按模型 |
 | Misaki | 深蓝长发、眼镜、青绿和风上衣 | 同 | 同 | 按模型 |
@@ -35,6 +37,24 @@
 | D'Annunzio | 光头深肤、金耳环、项链、橄榄背心 | 同 | 同 | 按模型 |
 
 只有 Yokky 的发色和 Jingoro 的发型是两版立绘真正冲突的地方，模型分别站在了不同一边。新立绘必须以模型为准，否则换上去会和 3D 模型对不上。
+
+## 模型里的“两套衣服”是什么
+
+这不是两个可切换的皮肤，而是两类不同的东西，导出时必须分清楚。
+
+**Toni：真的有两套完整模型。**
+
+- `PC002_00/pc002_00`：队伍版。白泡泡袖衬衫、橙胸衣、橙格裙、过膝袜。`charaModel.json` 里 `PC002` 对应 `PC002_00`。
+- `PC002_01/pc002_01`：NPC 版。破旧橄榄色脏污罩衫/破布裙，没有格裙和胸衣，身上有大量污渍。`charaModel.json` 里单列为 `NC002`，`character.json` 里同样叫“トニ / 托妮”，但全部战斗数值为 0，是剧情里的临时 NPC 形态。
+- 两套根节点在 bundle 里都是 active，所以直接全量导入会把罩衫、衬衫、胸衣、格裙全叠在一起，看起来像“叠了两套衣服”。实际这两套不是同一套衣服的两个版本，NPC 版根本没有内层服装。
+
+**Yokky：只有一套，另一个是配件网格。**
+
+- 只有 `PC001_00` 一个根节点。
+- `cothes00` 是身体+背心+牛仔裤，内部按子网格分皮肤和衣服两种材质。
+- `cothes00_k` 是腰带、绿镜片仪表和背后的工具，属于配件，不是第二套衣服。
+
+其余 8 人都只有一个 `PCxxx_00` 根节点，不存在双模型。
 
 ## 通用提示词骨架
 
@@ -83,31 +103,30 @@ Talis, male, mid-20s, athletic build; crimson spiky hair with shaved undercut si
 特征锁：薄荷绿乱短发、青绿眼、晒黑的皮肤、额头上推起的黄铜护目镜、蓝色无袖工装背心+背带、宽松蓝工装裤、圆形绿镜片工具腰带、背后的机械爪。
 
 ```text
-Yokky, male, late teens, lean; messy mint-green short hair; teal eyes; sun-tanned skin with faint freckles; brass goggles pushed up on his forehead; sleeveless blue utility vest with harness and pouches over a bare chest; oversized baggy blue cargo pants; heavy leather tool belt with round green-lensed gauges; large mechanical salvage claw strapped to his back; fingerless gloves.
+Yokky, male, late teens, lean; messy mint-green short hair; teal eyes; sun-tanned skin with faint freckles; brass goggles pushed up on his forehead; sleeveless blue utility vest over a dark navy undershirt; oversized baggy blue cargo pants; heavy leather tool belt with round green-lensed gauges; large mechanical salvage claw strapped to his back; small tattoo on the side of his neck; fingerless gloves.
 ```
 
 负向追加：`blonde hair, blue beret, female, clean new clothes`
 
-备注：Reborn 立绘把头发改成了金色并加了贝雷帽，模型和織田non 版都是绿发，新图不要跟 Reborn 那一版。
+备注：Reborn 立绘把头发改成了金色并加了贝雷帽，模型和織田non 版都是绿发，新图不要跟 Reborn 那一版。腰带和背后的机械爪是独立配件网格，画胸像时可以不画，但不能把它当成第二套衣服。
 
 ### 3. Toni（pc002）
 
 特征锁：栗棕齐刘海长波波头、棕色眼、白泡泡袖衬衫+深色领结、橙色束腰胸衣、棕色皮质腰挂、橙格百褶短裙、深色破洞过膝袜、棕色绑带高跟鞋、皮护腕。
 
 ```text
-Toni, female, early 20s; chestnut-brown blunt bob with straight bangs; warm brown eyes; fair skin with light dirt smudges; white puff-sleeve blouse with a dark ribbon bow; orange corseted waist cincher; brown leather utility harness; orange tartan pleated mini skirt; dark torn thigh-high leggings; brown ankle-strap heels; leather wrist cuffs.
-```
+Toni, female, early 20s; chestnut-brown blunt bob with straight bangs; warm brown eyes; fair skin with light dirt smudges; white puff-sleeve blouse with a dark ribbon bow; orange corseted waist cincher; brown leather utility harness; orange tartan pleated mini skirt; dark torn thigh-high leggings; brown ankle-strap heels; leather wrist cuffs.```
 
 负向追加：`olive shirt, green jacket, blonde hair, twin tails, full armor, helmet`
 
-备注：模型上衣被脏污层压成橄榄色，两版立绘都是白衬衫，颜色按立绘。
+备注：队伍版 `PC002_00` 就是白衬衫+橙胸衣+橙格裙，和两版立绘的服装结构一致，不存在“橄榄色上衣”。之前看到的橄榄色外套来自 `PC002_01`（NC002 剧情 NPC），不要混进队伍立绘。
 
 ### 4. Dylan（pc003）
 
 特征锁：沙金刺状短发、金色眼、短山羊胡、晒黑肌肉体型、裸上身+黑色战术胸带、骨牙项链、黄黑条纹工装裤、骷髅护膝、腰侧铁链。
 
 ```text
-Dylan, male, 30s, muscular; short sandy-blond spiky hair; sharp gold eyes; short goatee; scarred bare torso with black tactical chest harness and a bone-tooth necklace; yellow-and-black striped cargo pants; skull-shaped knee guard; fingerless gloves; heavy chain hanging from his belt.
+Dylan, male, 30s, muscular; short sandy-blond spiky hair; sharp gold eyes; short goatee; scarred bare torso with black tactical chest harness and a necklace of small skulls; yellow-and-black striped cargo pants; skull-shaped knee guard; fingerless gloves; heavy chain hanging from his belt.
 ```
 
 负向追加：`shirt, full armor, helmet, clean skin, blue eyes`
