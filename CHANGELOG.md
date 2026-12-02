@@ -5,6 +5,7 @@
 - 新增 `MMXR.LanguageFix`：原版 `TitleController.SetRomTypeLanguage()` 的 `FULL` 分支会按 `_newInDefaultConstructor` 强制 `ChangeLanguageType("ENG")`；该标志是 `[NonSerialized]`，每次反序列化都会被私有构造置回 `true`，所以存档里的 `CHN` 每次启动都会被覆盖。
 - 补丁只在 `save_data10` 已存在时、在原方法执行前清掉该标志，保留玩家已保存的语言；首次启动没有系统设置槽时不碰，原版行为不变。
 - 不改存档、不拦 `ChangeLanguageType`，语言菜单仍可正常切换中/日/英/韩。
+- `MMXR.Hud` 1.20.4：准星锁定敌人时不再画自绘小信息卡，改为复制原版攻击菜单的 `ActionMenuInformation` 大面板，名字、描述、五项抗性、距离档和敌对状态与攻击菜单完全同源；瞄准时原生面板出现则自动让位，避免双面板。
 
 ### 1.20.3：撤掉命中 +6；跟随停距默认 4.5 m
 
