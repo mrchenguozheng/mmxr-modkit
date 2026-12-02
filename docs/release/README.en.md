@@ -57,7 +57,8 @@ holds the defaults. Delete both files to restore defaults.
 
 - **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
 - **Teammate vehicle follow (`MMXR.VehicleFollow`)** — teammate-driven vehicles keep following you in formation
-  instead of hiding in the terrain once combat ends; walking party members trail-follow. F9 diagnostics.
+  instead of hiding in the terrain once combat ends; walking party members trail-follow. Default stop distance is
+  4.5 m (`NativeStopDist` in `mmxr-tuning.json`, vanilla 3). F9 diagnostics.
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
   The package ships `mmxr_overrides.txt` (204 balance rules): 9 intercept SEs

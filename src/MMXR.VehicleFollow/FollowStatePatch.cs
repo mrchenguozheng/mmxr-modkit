@@ -616,7 +616,7 @@ namespace MMXR.VehicleFollow
         private static float NativeFollow = 1f;
         private static float NativeSpeedK = 1f;
         private static float NativeSpeedCap = 20f;
-        private static float NativeStopDist = 3f;
+        private static float NativeStopDist = 4.5f;
         private static float AllowRelocate = 0f;
         private static float NativeTurnDeg = 60f;
         private static float NativePlayerGuard = 8f;

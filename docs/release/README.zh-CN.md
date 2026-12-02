@@ -51,7 +51,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 ## 功能
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
-- **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。F9 跟随诊断。
+- **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。默认停距 4.5 m（`mmxr-tuning.json` 的 `NativeStopDist`，原版 3）。F9 跟随诊断。
 - **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。包内自带 `mmxr_overrides.txt`（204 条平衡规则）：9 件迎击 SE 命中率 18~65 → 45~90、弹药归零、减重 ×0.6、耐久抬到 338~1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删文件即全部回原版。
 - **警戒（MMXR.AggroRange）**：按等级调敌人发现距离，F8 冻结警戒。
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。

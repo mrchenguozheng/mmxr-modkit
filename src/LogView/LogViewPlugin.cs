@@ -12,7 +12,7 @@ namespace MMXR.LogView
     /// 已整体删掉：屏幕上平时不留任何日志，想看就按 F6 把缓存倒出来，再按一次收起。
     /// 数据仍然由 MMXR.Shared 的 MxDiag 收集，这里只画。
     /// </summary>
-    [BepInPlugin(MxId.LogView, "MMXR 日志回看", "1.20.2")]
+    [BepInPlugin(MxId.LogView, "MMXR 日志回看", "1.20.3")]
     public class LogViewPlugin : BaseUnityPlugin
     {
         private const float Left = 14f;
