@@ -63,6 +63,9 @@ namespace MMXR.Shared
         /// <summary>按配置文件改写 MasterData 表（战斗改造的数值前提）。</summary>
         public const string MasterOverrides = "mmxr.715a173d";
 
+        /// <summary>阻止 FULL 区域每次启动把已保存的语言强制切成英文。</summary>
+        public const string LanguageFix = "mmxr.5482681a";
+
         /// <summary>开发工具：进程内命令通道（截图/点击/状态）。</summary>
         public const string AgentBridge = "mmxr.b3764b64";
 

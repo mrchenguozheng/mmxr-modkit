@@ -1,5 +1,11 @@
 # CHANGELOG
 
+### 1.20.4：修复每次启动被强制切成英文
+
+- 新增 `MMXR.LanguageFix`：原版 `TitleController.SetRomTypeLanguage()` 的 `FULL` 分支会按 `_newInDefaultConstructor` 强制 `ChangeLanguageType("ENG")`；该标志是 `[NonSerialized]`，每次反序列化都会被私有构造置回 `true`，所以存档里的 `CHN` 每次启动都会被覆盖。
+- 补丁只在 `save_data10` 已存在时、在原方法执行前清掉该标志，保留玩家已保存的语言；首次启动没有系统设置槽时不碰，原版行为不变。
+- 不改存档、不拦 `ChangeLanguageType`，语言菜单仍可正常切换中/日/英/韩。
+
 ### 1.20.3：撤掉命中 +6；跟随停距默认 4.5 m
 
 - 141 条 `_accuracy +6` 从本机 `mmxr_overrides.txt` 撤除，本机规则回到 204 条，与公开包同一份。这组是早先“主动 SE 齐射”方案里我自行附带的项（当时标的是“可选”），不是用户点名的需求；公开包本来也没带它。

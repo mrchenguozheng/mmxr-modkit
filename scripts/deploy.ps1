@@ -12,7 +12,7 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
     'MMXR.VehicleFollow', 'MMXR.Combat', 'MMXR.AggroRange', 'MMXR.DlcGate', 'MMXR.Hud', 'MMXR.Headlamp', 'MMXR.RarityBoost',
-    'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView'
+    'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView', 'MMXR.LanguageFix'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -53,7 +53,8 @@ $parts = @(
     @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
     @{ Dir = 'BootSkip';      Out = 'BootSkip.dll' },
     @{ Dir = 'KeyHints';        Out = 'KeyHints.dll' },
-    @{ Dir = 'LogView';  Out = 'LogView.dll' }
+    @{ Dir = 'LogView';  Out = 'LogView.dll' },
+    @{ Dir = 'MMXR.LanguageFix'; Out = 'MMXR.LanguageFix.dll' }
 )
 # 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。
 # 强制前缀 DEV_（文件名与显示名都用同一串）：目录里一眼能分出哪些是给自己验证的，
@@ -100,7 +101,7 @@ foreach ($p in $parts) {
 "守卫 OK：补丁目标唯一（$($tapTargets.Count) 个目标）"
 
 # ── 守卫②：共享库不许认识游戏程序集 ──────────────────────────────────────
-# MMXR.Shared 一旦引用 Assembly-CSharp，13 个插件就一起绑死到游戏版本。
+# MMXR.Shared 一旦引用 Assembly-CSharp，14 个插件就一起绑死到游戏版本。
 if ((Get-Content -LiteralPath $sharedProj -Raw) -match '<Reference Include="Assembly-CSharp"') {
     throw '共享库越界：MMXR.Shared.csproj 引用了 Assembly-CSharp，会拖死全部插件'
 }

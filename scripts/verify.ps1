@@ -96,7 +96,7 @@ if (-not (Test-Path -LiteralPath $log)) {
     if (-not $m.Success) {
         Add-Fail '日志里没有「插件声明 完成」行'
     } else {
-        if ([int]$m.Groups[1].Value -ne 13) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 13" }
+        if ([int]$m.Groups[1].Value -ne 14) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 14" }
         if ($m.Groups[2].Value -ne $Version) { Add-Fail "共享库版本 $($m.Groups[2].Value) ≠ 期望 $Version" }
 
         $stampLine = [regex]::Match($text, '共享库 MMXR\.Shared \d+\.\d+\.\d+（构建 ([\w\.\+\-]+)）')
@@ -139,7 +139,7 @@ if (-not (Test-Path -LiteralPath $log)) {
 $expect = @(
     'MMXR.Shared.dll', 'MMXR.VehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.AggroRange.dll', 'MMXR.DlcGate.dll',
     'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll', 'MMXR.Achievements.dll',
-    'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll'
+    'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll'
 )
 if (-not $NoDev) { $expect += @('DEV_AgentBridge.dll', 'DEV_DebugMenuLoader.dll') }
 foreach ($n in $expect) {
