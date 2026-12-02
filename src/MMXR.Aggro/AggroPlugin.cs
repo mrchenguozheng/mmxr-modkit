@@ -15,7 +15,7 @@ namespace MMXR.Aggro
     ///   2. 警戒抑制（NoAggroMode）：F8 冻结敌人警戒值，只站岗不追不打，调试/潜行用。
     /// 前者原属 MMXR.Vehicle，后者原属 MMXR.Battle；两者改的都是敌人 AI，所以并到一处。
     /// </summary>
-    [BepInPlugin(MxId.Aggro, "MMXR 警戒", "1.19.0")]
+    [BepInPlugin(MxId.Aggro, "MMXR 警戒", "1.19.1")]
     public class AggroPlugin : BaseUnityPlugin
     {
         private Harmony _harmony;

@@ -19,7 +19,7 @@ namespace MMXR.Shared
         /// <summary>全场景敌人清单：血条与距离标签共用，没人要就不扫。</summary>
         public const string EnemyTargets = "hud.enemy.targets";
 
-        /// <summary>场上载具清单：队伍跟随与小地图队友箭头共用。由 MMXR 队伍跟随 提供。</summary>
+        /// <summary>场上载具清单：队伍跟随与小地图队友箭头共用。由 MMXR 队友战车跟随 提供。</summary>
         public const string WorldVehicles = "world.vehicles";
 
         internal sealed class Svc

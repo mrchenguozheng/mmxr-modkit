@@ -13,15 +13,15 @@
 [size=4][b]Highlights[/b][/size]
 [list]
 [*][b]BootSkip[/b] — skip the publisher logo and intro, title screen in ~9 s.
-[*][b]Party follow[/b] — follower vehicles and humans actually follow you instead of parking in the terrain.
+*[b]Teammate vehicle follow[/b] — teammate-driven vehicles keep formation behind you instead of hiding in the terrain; walking members trail-follow.
 [*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable.
 [*][b]Aggro[/b] — awareness ranges per enemy rank, plus an F8 kill switch.
 [*][b]HUD[/b] — enemy HP bars, minimap enemy/party icons, target distance tag, F3 unit-info cycle.
 [*][b]Loot[/b] — drop / craft / shop rarity forced to the top tier.
-[*][b]Treasure[/b] — vanilla glow on the nearest chest or resource node.
+*[b]Treasure[/b] — replaces/adds the chest glow: the vanilla FX_MAP_Treasure_Scrap_01 prefab on the nearest chest or resource node.
 [*][b]Lights[/b] — vehicle and humanoid spotlight range/brightness.
 [*][b]Portrait[/b] — original (Oda Non) portrait set instead of the Reborn artwork; textures replaceable via skin.ini.
-[*][b]Trophy[/b] — restores the platinum trophy that is broken in the vanilla build.
+*[b]Achievements[/b] — restores the platinum achievement the vanilla build never unlocks (Steam stays at 42/43); no other achievement is touched.
 [*][b]DLC gate[/b] — a save still loads when DLC ownership flags disagree.
 [*][b]Master Overrides[/b] — edit MasterData tables from a text file, no repacking.
 [*][b]KeyHud / DebugOverlay[/b] — situational key hints (F2) and cached log history (F6).

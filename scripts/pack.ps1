@@ -8,7 +8,9 @@
 #   .\scripts\pack.ps1 -Version 1.19.0 -SkipDeploy  # 用当前 plugins 目录已有的件（已自行 verify 过）
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [switch]$SkipDeploy
+    [switch]$SkipDeploy,
+    # 另外出一个独立包：只含 BootSkip.dll（不背 MMXR.Shared），给"只要跳 Logo"的人用
+    [switch]$Standalone
 )
 
 $ErrorActionPreference = 'Stop'
@@ -125,3 +127,51 @@ Set-Content -LiteralPath (Join-Path $dist "MMXR-$Version.sha256") -Value "$hash 
 Get-ChildItem -LiteralPath $stage -Name | ForEach-Object { "  $_" }
 "          BepInEx\plugins\  ($($files.Count) 个 dll)"
 "下一步：Nexus 上传 zip（描述模板 docs\release\NEXUS.md）；GitHub Release 附件 zip + sha256。"
+
+# ── 6. 独立包：BootSkip（单 dll，不背共享库） ────────────────────────────
+# 唯一一个能真正单飞的插件：csproj 不引 MMXR.Shared、源码不调 Mx API，
+# 装不装主包互不影响（同 guid 同文件，README 里写明二选一）。
+if ($Standalone) {
+    $bstage = Join-Path $dist "MMXR-BootSkip-$Version"
+    if (Test-Path -LiteralPath $bstage) { Remove-Item -LiteralPath $bstage -Recurse -Force }
+    $bsPlugins = Join-Path $bstage 'BepInEx\plugins'
+    New-Item -ItemType Directory -Path $bsPlugins -Force | Out-Null
+
+    Copy-Item -LiteralPath (Join-Path $stagePlugins 'BootSkip.dll') -Destination (Join-Path $bsPlugins 'BootSkip.dll') -Force
+
+    # 校验：恰好一个 dll，且不能把共享库拖进来
+    $bsFiles = Get-ChildItem -LiteralPath $bsPlugins -Filter '*.dll' -File
+    if ($bsFiles.Count -ne 1 -or $bsFiles[0].Name -ne 'BootSkip.dll') {
+        throw "独立包内容不对：应为且仅为 BootSkip.dll，实际 $(($bsFiles | ForEach-Object { $_.Name }) -join '、')"
+    }
+    $vi = (Get-Item -LiteralPath (Join-Path $bsPlugins 'BootSkip.dll')).VersionInfo
+    if (-not $vi.ProductVersion -or $vi.ProductVersion -notmatch ('^' + [regex]::Escape($Version) + '\+' + [regex]::Escape($sha) + '$')) {
+        throw "独立包构建指纹不符：$($vi.ProductVersion)，预期 $Version+$sha"
+    }
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $bsPlugins 'BootSkip.dll'))
+    $ascii = [Text.Encoding]::ASCII.GetString($bytes)
+    $utf16 = [Text.Encoding]::Unicode.GetString($bytes)
+    foreach ($p in $forbidden) {
+        if ($ascii.Contains($p) -or $utf16.Contains($p)) { throw "独立包 BootSkip.dll 含「$p」" }
+    }
+    if ($ascii.Contains('MMXR.Shared') -or $utf16.Contains('MMXR.Shared')) {
+        throw '独立包引用了 MMXR.Shared，说明 BootSkip 已经不是零依赖件了'
+    }
+    "独立包校验 OK：单 dll、指纹 $Version+$sha、不依赖 MMXR.Shared"
+
+    Copy-Item -LiteralPath (Join-Path $docDir 'BOOTSKIP-README.en.md') -Destination (Join-Path $bstage 'README.md') -Force
+    Copy-Item -LiteralPath (Join-Path $docDir 'BOOTSKIP-README.zh-CN.md') -Destination (Join-Path $bstage 'README.zh-CN.md') -Force
+    Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $bstage 'LICENSE') -Force
+
+    $bzip = Join-Path $dist "MMXR-BootSkip-$Version.zip"
+    if (Test-Path -LiteralPath $bzip) { Remove-Item -LiteralPath $bzip -Force }
+    Compress-Archive -Path (Join-Path $bstage '*') -DestinationPath $bzip -CompressionLevel Optimal
+    $bhash = (Get-FileHash -LiteralPath $bzip -Algorithm SHA256).Hash.ToLower()
+    Set-Content -LiteralPath (Join-Path $dist "MMXR-BootSkip-$Version.sha256") -Value "$bhash  MMXR-BootSkip-$Version.zip" -NoNewline
+
+    ""
+    "独立包：dist\MMXR-BootSkip-$Version.zip（$([math]::Round((Get-Item -LiteralPath $bzip).Length / 1KB, 1)) KB）"
+    "SHA256：$bhash"
+    "包内：BepInEx\plugins\BootSkip.dll + README.md / README.zh-CN.md / LICENSE"
+    "下一步：Nexus 单独开一个 mod 页（文案 docs\release\BOOTSKIP-NEXUS.md）。"
+}

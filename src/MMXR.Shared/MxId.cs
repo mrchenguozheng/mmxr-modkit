@@ -57,7 +57,7 @@ namespace MMXR.Shared
         /// <summary>立绘套装切换与贴图替换。</summary>
         public const string Portrait = "mmxr.21de58b0";
 
-        /// <summary>补齐原版缺失的白金奖杯。</summary>
+        /// <summary>补齐原版缺失的白金成就。</summary>
         public const string Trophy = "mmxr.18d942d0";
 
         /// <summary>按配置文件改写 MasterData 表（战斗改造的数值前提）。</summary>

@@ -43,8 +43,8 @@ MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
 | F5 | 小地图实心底色 |
 | F6 | 调试历史（缓存日志，最新在最下方） |
 | F8 | 警戒抑制开关（敌人不再主动发现你） |
-| F9 | 队伍跟随诊断 |
-| F10 | 队伍跟随 CSV 遥测开关（写 `BepInEx\config\mmxr-telemetry.csv`） |
+| F9 | 队友战车跟随诊断 |
+| F10 | 队友战车跟随 CSV 遥测开关（写 `BepInEx\config\mmxr-telemetry.csv`） |
 
 键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
 两个文件都删掉即恢复默认。
@@ -52,16 +52,16 @@ MasterOverrides.dll  BootSkip.dll  KeyHud.dll  DebugOverlay.dll
 ## 功能
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
-- **队伍跟随（MMXR.Party）**：队友车和人形正常跟车，不再卡在地形里；附跟随诊断。
+- **队友战车跟随（MMXR.Party）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员走尾迹跟随。F9 跟随诊断。
 - **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。
 - **警戒（MMXR.Aggro）**：按等级调敌人发现距离，F8 冻结警戒。
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
 - **掉落品质（MMXR.Loot）**：掉落 / 制造 / 商店产出强制最高星级。
-- **宝箱光效（MMXR.Treasure）**：最近的宝箱 / 资源点挂原版光效。
+- **宝箱光效（MMXR.Treasure）**：给最近的箱子 / 资源点替换或追加原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），不改原资源文件。
 - **车灯（MMXR.Lights）**：车辆与人形聚光灯亮度、射程。
 - **立绘（MMXR.Portrait）**：强制使用原版（織田 non）立绘套，并可用
   `BepInEx\portraits\skin.ini` 按名字替换贴图；不动任何 bundle。
-- **奖杯（MMXR.Trophy）**：补上原版缺失的白金奖杯。
+- **成就（MMXR.Trophy）**：补上原版永远收不到的白金成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
 - **DLC 闸门（MMXR.Dlc）**：DLC 拥有标记不一致时仍能读档。
 - **Master Overrides**：用 `BepInEx\config\mmxr_overrides.txt` 改 MasterData 表，一行一条规则，不用重打包。
 - **按键提示（KeyHud）**：F2 屏幕提示。

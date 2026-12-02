@@ -57,22 +57,22 @@ holds the defaults. Delete both files to restore defaults.
 ## What it does
 
 - **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
-- **Party follow (`MMXR.Party`)** — party vehicles and humans follow the player
-  properly instead of parking in the dirt; includes follow-state diagnostics.
+- **Teammate vehicle follow (`MMXR.Party`)** — teammate-driven vehicles keep following you in formation
+  instead of hiding in the terrain once combat ends; walking party members trail-follow. F9 diagnostics.
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
 - **Aggro (`MMXR.Aggro`)** — enemy awareness distances per rank, F8 to freeze.
 - **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
   distance tag, unit info cycle.
 - **Loot (`MMXR.Loot`)** — drop / craft / shop rarity forced to the highest tier.
-- **Treasure (`MMXR.Treasure`)** — original glow effect on the nearest chest /
-  resource node.
+- **Treasure (`MMXR.Treasure`)** — replaces / adds the chest glow: instantiates the vanilla
+  `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest or resource node.
 - **Lights (`MMXR.Lights`)** — vehicle and humanoid spotlight range/brightness.
 - **Portrait (`MMXR.Portrait`)** — forces the original (Oda Non) portrait set
   instead of the Reborn artwork, and can replace textures by name via
   `BepInEx\portraits\skin.ini`. No game bundle is touched.
-- **Trophy (`MMXR.Trophy`)** — restores the platinum trophy that ships broken
-  in the vanilla game.
+- **Achievements (`MMXR.Trophy`)** — restores the platinum achievement the vanilla build never unlocks
+  (Steam stays at 42/43 forever). Only that one is granted; no other achievement is touched.
 - **DLC gate (`MMXR.Dlc`)** — lets a save load when DLC ownership flags differ.
 - **Master Overrides** — tweak MasterData tables from
   `BepInEx\config\mmxr_overrides.txt` (one rule per line), no repacking.

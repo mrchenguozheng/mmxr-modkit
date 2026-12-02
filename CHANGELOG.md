@@ -4,6 +4,16 @@
 > 下面保留的是本轮会话能确认的条目；历史版本的可回退二进制仍在 `out\backup\plugins\`（57 个文件，
 > `PartyVehicle.1.11.38.dll` 加若干 `PartyVehicle.run_*.dll` 时间戳快照），需要按 hash 核对时可直接对这些文件重算。
 
+### 1.19.1：BootSkip 单飞 + 三处正名
+
+- **BootSkip 出独立包**：`BootSkip` 是唯一真正零依赖的件——`BootSkip.csproj` 不引 `MMXR.Shared`、源码零 `Mx*` 调用，单 dll 约 5.6 KB。新增 `pack.ps1 -Standalone`，额外产出 `dist\MMXR-BootSkip-<ver>.zip`（只含 `BepInEx\plugins\BootSkip.dll` + 独立 README/LICENSE）。校验单 dll、构建指纹、禁词，并额外断言二进制里没有 `MMXR.Shared` 字样。主包仍含同一个 `BootSkip.dll`；两包同 guid 同文件，文案明确「装了主包就别再装这个」。
+- **正名三处（公开口径按用户实测纠正）**：
+  - `MMXR.Trophy`（`mmxr.trophy`）：`MMXR 奖杯` → **`MMXR 成就`**。Steam 版就是成就，原版 bug 是只缺白金那一条（Steam 卡 42/43），不是"奖杯挂了"。
+  - `MMXR.Party`（`mmxr.party`）：`MMXR 队伍跟随` → **`MMXR 队友战车跟随`**。实际行为是队友驾驶（非玩家驾驶）的战车按玩家车头方向一字纵队跟随，不是"整个队伍跟车"。
+  - `MMXR.Treasure`（`mmxr.treasure`）：描述从"最近的宝箱挂原版光效"改为**替换或追加箱子的发光效果**（实例化原版 `FX_MAP_Treasure_Scrap_01` 预制体给最近的箱子/资源点，不改原资源）。
+- **文档同步**：`docs\release\` 双语 README、`NEXUS.md`、`docs\plugin-center-registry.md`、根 `README.md` 措辞全部按上口径改；guid 与文件名一律不动。
+- **版本**：全部 csproj 与 `[BepInPlugin]` 由 1.19.0 升到 1.19.1（`MxDeps.cs` 注释里的「1.19.0 实测」是历史记录，保留）。
+
 ### 1.19.0：公开发布准备（Nexus + GitHub Release）
 
 - **`[BepInDependency("BepInEx", "5.4.0")]` 试过，不可用，已撤**：BepInEx 5 的依赖表只查已加载插件，核心自身不在表里，结果 14 个插件全被判「missing dependencies: BepInEx (v5.4.0 or newer)」拒绝加载（日志 23 条 `Could not load`，标题时间回落到 16 s、BootSkip 不生效）。改成运行期自报：`MxDeps.BepInExVersion` 读 `BepInEx.dll` 程序集版本（本机 5.4.23），低于 5.4.0 记 Error、否则正常一行 `运行环境：BepInEx 5.4.23`；`插件声明 完成` 行尾也带上 BepInEx 版本，方便收 bug 报告。

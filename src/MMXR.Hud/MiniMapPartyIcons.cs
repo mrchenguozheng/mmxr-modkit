@@ -282,7 +282,7 @@ namespace MMXR.Vehicle
             {
             }
 
-            // 载具清单由 MMXR 队伍跟随 的服务给（1 Hz 扫描、两边共用），这里不再自己扫
+            // 载具清单由 MMXR 队友战车跟随 的服务给（1 Hz 扫描、两边共用），这里不再自己扫
             object snap = MxService.Fetch(MxService.WorldVehicles, HudPlugin.MinimapConsumer);
             VehicleAiInput[] all = snap as VehicleAiInput[];
             if (all == null)
