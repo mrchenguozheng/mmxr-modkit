@@ -43,7 +43,7 @@ the plugins are gone.
 | Key | Action |
 |---|---|
 | F1 | Plugin list / status panel (the "一览" panel) |
-| F2 (hold) | Keys available right now, tagged by plugin |
+| F2 (hold) | Original-game keys for the current situation |
 | F3 | Unit info cycle: off → distance only → distance + HP |
 | F5 | Solid minimap backing |
 | F6 | Debug history (cached log lines, newest at the bottom) |
@@ -76,7 +76,7 @@ holds the defaults. Delete both files to restore defaults.
 - **DLC gate (`MMXR.DlcGate`)** — lets a save load when DLC ownership flags differ.
 - **Master Overrides** — tweak MasterData tables from
   `BepInEx\config\mmxr_overrides.txt` (one rule per line), no repacking.
-- **KeyHints** — hold F2 to see the keys available right now, tagged with the plugin they belong to.
+- **KeyHints** — hold F2 for the original-game keys for the current situation; MMXR hotkeys are listed on F1.
 - **LogView** — F6 history of MMXR's own log only, with a hard cache cap and text export.
 
 ## Config files (`BepInEx\config`)

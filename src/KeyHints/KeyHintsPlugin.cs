@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.19.5")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.19.6")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
@@ -91,7 +91,6 @@ namespace MMXR.KeyHints
         private bool _inVehicle;
         private bool _inWar;
         private KeyCode _key = KeyCode.F2;
-        private readonly List<string> _mmxrLines = new List<string>();
 
         // ---------- 键位 ----------
 
@@ -487,14 +486,6 @@ namespace MMXR.KeyHints
                 if (_inWar) { AddAction("Runaway", "逃跑开关"); }
             }
 
-            _mmxrLines.Clear();
-            _mmxrLines.Add("F1　插件一览　MMXR 核心");
-            _mmxrLines.Add("F3　单位信息　MMXR.Hud");
-            _mmxrLines.Add("F5　小地图实心　MMXR.Hud");
-            _mmxrLines.Add("F6　日志回看　LogView");
-            if (_inVehicle) { _mmxrLines.Add("F9 / F10　跟随诊断与遥测　MMXR.VehicleFollow"); }
-            _mmxrLines.Add("F8　冻结警戒　MMXR.AggroRange");
-
             _chunks.Sort(delegate(Chunk a, Chunk b)
             {
                 if (a.Region != b.Region) { return a.Region.CompareTo(b.Region); }
@@ -665,11 +656,6 @@ namespace MMXR.KeyHints
             }
 
             var mainW = maxR - minL;
-            for (var i = 0; i < _mmxrLines.Count; i++)
-            {
-                var lw = _stFoot.CalcSize(new GUIContent(_mmxrLines[i])).x;
-                if (lw > mainW) { mainW = lw; }
-            }
 
             var padW = 0f;
             var padH = 0f;
@@ -694,7 +680,7 @@ namespace MMXR.KeyHints
             var w = PanelPad * 2f + _mainColW + (_hasPad ? ColumnGap + padW : 0f);
             if (w < 160f) { w = 160f; }
             _panelW = Mathf.Round(w);
-            _panelH = Mathf.Round(36f + Mathf.Max(mainH, padH) + _mmxrLines.Count * 15f + 8f + 30f);
+            _panelH = Mathf.Round(36f + Mathf.Max(mainH, padH) + 30f);
             _dirty = false;
         }
 
@@ -773,11 +759,6 @@ namespace MMXR.KeyHints
                 DrawPad(p.x + PanelPad + mainColW + ColumnGap, top);
             }
 
-            var plugTop = p.y + panelH - 26f - _mmxrLines.Count * 15f - 12f;
-            for (var i = 0; i < _mmxrLines.Count; i++)
-            {
-                GUI.Label(Snap(new Rect(p.x + PanelPad, plugTop + 10f + i * 15f, panelW - PanelPad * 2f, 15f)), _mmxrLines[i], _stFoot);
-            }
             GUI.DrawTexture(Snap(new Rect(p.x + PanelPad, p.y + panelH - 26f, panelW - PanelPad * 2f, 1f)), _white,
                 ScaleMode.StretchToFill, false, 0f, new Color(1f, 1f, 1f, 0.12f), 0f, 0f);
             GUI.Label(Snap(new Rect(p.x + PanelPad, p.y + panelH - 23f, panelW - PanelPad * 2f, 20f)),

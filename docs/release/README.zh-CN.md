@@ -64,7 +64,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 - **成就（MMXR.Achievements）**：补上原版永远收不到的第 43 条成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
 - **DLC 闸门（MMXR.DlcGate）**：DLC 拥有标记不一致时仍能读档。
 - **Master Overrides**：用 `BepInEx\config\mmxr_overrides.txt` 改 MasterData 表，一行一条规则，不用重打包。
-- **按键提示（KeyHints）**：按住 F2 显示当前情境可用的键，并标出属于哪个插件。
+- **按键提示（KeyHints）**：按住 F2 显示当前情境的原版键位；MMXR 各插件的快捷键见 F1。
 - **日志回看（LogView）**：F6 回看 MMXR 自己的日志，缓存有硬上限，可导出文本。
 
 ## 配置文件（`BepInEx\config`）

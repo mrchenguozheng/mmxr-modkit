@@ -24,7 +24,7 @@
 *[b]Achievements[/b] — restores the platinum achievement the vanilla build never unlocks (Steam stays at 42/43); no other achievement is touched.
 [*][b]DLC gate[/b] — a save still loads when DLC ownership flags disagree.
 [*][b]Master Overrides[/b] — edit MasterData tables from a text file, no repacking.
-[*][b]KeyHints / LogView[/b] — hold F2 for keys usable right now (tagged by plugin); F6 shows MMXR's own log with a hard cache cap and text export.
+[*][b]KeyHints / LogView[/b] — hold F2 for the original-game keys usable right now (MMXR hotkeys are on F1); F6 shows MMXR's own log with a hard cache cap and text export.
 [/list]
 
 [size=4][b]Install[/b][/size]

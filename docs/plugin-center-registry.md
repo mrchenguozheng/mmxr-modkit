@@ -33,7 +33,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 | `mmxr.5a3c01d1` | `mmxr.vehicle` | `squad` | MMXR 队伍与战斗 | （1.18.0 起拆成 party / combat / aggro / dlc） | 已停用 |
 | `mmxr.8840434f` | `mmxr.battle` | `noaggro` | MMXR 警戒抑制 | （1.18.0 起并入 aggro） | 已停用 |
 | `mmxr.d1f98001` | `mmxr.hud`             | `unitinfo`    | MMXR 信息界面         | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标             | 现行        |
-| `mmxr.39fc28ca` | `mmxr.keyhud`          | `keypanel`    | MMXR 按键提示         | 按住 F2 显示当前情境可用键并标注所属插件                                         | 现行        |
+| `mmxr.39fc28ca` | `mmxr.keyhud`          | `keypanel`    | MMXR 按键提示         | 按住 F2 显示当前情境的原版键位；MMXR 插件键见 F1                                         | 现行        |
 | `mmxr.d0093929` | `mmxr.debugoverlay`    | `logview`     | MMXR 日志回看         | 只收 MMXR 自己的日志、缓存硬上限、F6 回看与导出                        | 现行        |
 | `mmxr.9a853c71` | `mmxr.lights`          | `headlamp`    | MMXR 车灯           | 只调战车聚光灯的亮度、射程与颜色                                      | 现行        |
 | `mmxr.25fc5485` | `mmxr.loot`            | `loottier`    | MMXR 产出星级         | 掉落 / 制造 / 商店产出按概率抬星（默认 30/10/5/2 %，封顶 ★5）                                       | 现行        |

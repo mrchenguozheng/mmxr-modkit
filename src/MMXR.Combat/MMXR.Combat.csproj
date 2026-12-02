@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.Combat</AssemblyName>
-    <Version>1.19.5</Version>
+    <Version>1.19.6</Version>
     <RootNamespace>MMXR.Combat</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
