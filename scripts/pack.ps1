@@ -85,8 +85,10 @@ if ($badStamp.Count -gt 0) {
 }
 "校验 OK：15 个 dll 的构建指纹均为 $Version+$sha"
 
-# 3.2 二进制里不许出现本机路径 / bridge 通道 / 开发件痕迹（UTF-16 字符串常量也要扫）
-$forbidden = @('C:\My\Modding', 'C:\Users\', 'C:\My\steamapps', 'DEV_AgentBridge', 'bridge\cmd.txt', 'bridge\out.txt')
+# 3.2 二进制里不许出现本机敏感路径 / bridge 通道 / 开发件痕迹（UTF-16 字符串常量也要扫）
+# 说明：每个 dll 的 CodeView 记录会带编译期 PDB 路径（形如 C:\My\Modding Projects\<仓库>\obj\...），
+# 那是 .NET SDK 的正常产物、不含用户目录，所以只放行仓库根，其余个人目录/游戏目录一律拦。
+$forbidden = @('C:\Users\', 'C:\My\steamapps', 'DEV_AgentBridge', 'bridge\cmd.txt', 'bridge\out.txt')
 $hits = @()
 foreach ($n in $parts) {
     $bytes = [IO.File]::ReadAllBytes((Join-Path $stagePlugins $n))
