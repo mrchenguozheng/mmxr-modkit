@@ -213,12 +213,15 @@ namespace MMXR.VehicleFollow
         private static bool _telemetry;
         private static float _nextTelemetry;
         private static string _telemetryPath;
+        private const long TelemetryMaxBytes = 32L * 1024 * 1024;
+        private static long _telemetryBytes;
 
         internal static bool ToggleTelemetry()
         {
             _telemetry = !_telemetry;
             _nextTelemetry = 0f;
             _telemetryPath = null;
+            _telemetryBytes = 0;
             return _telemetry;
         }
 
@@ -336,8 +339,9 @@ namespace MMXR.VehicleFollow
                 _telemetryPath = Path.Combine(Paths.ConfigPath, "mmxr-telemetry.csv");
                 try
                 {
-                    File.WriteAllText(_telemetryPath,
-                        "t,id,order,gap,speed_rb,yaw,pitch,roll,playerSpeed\n");
+                    string header = "t,id,order,gap,speed_rb,yaw,pitch,roll,playerSpeed\n";
+                    File.WriteAllText(_telemetryPath, header);
+                    _telemetryBytes = header.Length;
                 }
                 catch (Exception)
                 {
@@ -349,9 +353,20 @@ namespace MMXR.VehicleFollow
                 Vector3 v = rb != null ? rb.velocity : Vector3.zero;
                 float sp = new Vector2(v.x, v.z).magnitude;
                 Vector3 e = t.eulerAngles;
-                File.AppendAllText(_telemetryPath, string.Format(CultureInfo.InvariantCulture,
+                string line = string.Format(CultureInfo.InvariantCulture,
                     "{0:F2},{1},{2},{3:F2},{4:F2},{5:F1},{6:F1},{7:F1},{8:F2}\n",
-                    Time.unscaledTime, id, order, gap, sp, e.y, e.x, e.z, playerSpeed));
+                    Time.unscaledTime, id, order, gap, sp, e.y, e.x, e.z, playerSpeed);
+                // 硬上限：单文件 32 MB。到顶就写一行收尾并自己关掉，误触后一直开着也不会把盘写满。
+                if (_telemetryBytes + line.Length > TelemetryMaxBytes)
+                {
+                    File.AppendAllText(_telemetryPath, "# 已到 32 MB 上限，遥测自动停止\n");
+                    _telemetry = false;
+                    _telemetryPath = null;
+                    Core.Event("CSV 遥测 已到 32 MB 上限，自动停止");
+                    return;
+                }
+                File.AppendAllText(_telemetryPath, line);
+                _telemetryBytes += line.Length;
             }
             catch (Exception)
             {
