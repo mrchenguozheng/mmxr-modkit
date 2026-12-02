@@ -1,0 +1,182 @@
+# 角色立绘替换：模型锚点与提示词
+
+这份文档只解决一件事：新画的立绘必须和游戏里的 3D 模型是同一个角色，画风可以换，特征不能换。
+
+## 数据来源
+
+- 模型：`Metal Max Xeno Reborn_Data\StreamingAssets\aa\Windows\StandaloneWindows64\defaultlocalgroup_assets_character_human_pcXXX_*.bundle`，每个角色 3~13 个 `SkinnedMeshRenderer`。用 UnityPy 直接导出 OBJ，不经过游戏内截图。
+- 官方立绘：同目录 `defaultlocalgroup_assets_portrait.bundle`，一个角色两套贴图：
+  - `S_PC0xx_00.png`：Reborn 版，緒賀岳志画风。
+  - `S_PC0xx_00_odanon.png`：Xeno 原版，織田non 画风。后缀就是画师名，这也证实了角色设计是織田non，3D 模型是开发组按设定做的。
+- 离线渲染：Blender 5.3，正交相机，正面/左侧/背面/右侧/脸部特写五张，贴图用包内 albedo。
+- 复现脚本：`tools\charref\export_models.py`（模型+贴图）、`tools\charref\export_portraits.py`（官方立绘）、`tools\charref\render_views.py`（Blender 五视图）。
+- 注意：模型贴图带烘焙脏污层，Toni、Yokky、D'Annunzio 的衣服在离线渲染里会偏灰或缺失。**结构看模型，颜色看立绘。**
+
+参考图都在 `docs\characters\refs\`：
+
+- `contact_front.jpg`：10 人正面全身。
+- `contact_face.jpg`：10 人脸部特写。
+- `portraits_reborn.jpg` / `portraits_odanon.jpg`：两版官方立绘并排。
+- `pc000_front.jpg` … `pc011_front.jpg`：单角色正面；同名 `_face.jpg` 是脸部。
+
+## 三版对照的关键结论
+
+| 角色 | 3D 模型 | 織田non 版 | 緒賀岳志 版 | 新图取谁 |
+|---|---|---|---|---|
+| Talis | 红发刺头、左手机械、红衣黑披风 | 同 | 同，写实化 | 三者一致，按模型 |
+| Yokky | **绿发**、护目镜、蓝工装 | **绿发**、蓝背心、大背包 | **金发+蓝贝雷帽** | 取模型的绿发，不取 Reborn 的金发 |
+| Toni | 棕发齐刘海、白衬衫被脏污压成橄榄色、橙格裙 | 白衬衫+橙胸衣+格裙 | 同，肩背更厚 | 发型/剪裁按模型，颜色按立绘的白+橙 |
+| Dylan | 金发、裸上身+黑胸带、黄黑裤 | 裸上身+铁链 | 裸上身+胸带 | 按模型 |
+| Maria | 紫高马尾、蓝丝带、紫披肩、黑胸衣 | 同，更夸张 | 同，写实化 | 按模型 |
+| Misaki | 深蓝长发、眼镜、青绿和风上衣 | 同 | 同 | 按模型 |
+| Ittica | 洋红双马尾、橙内层、双角、白粉裙 | 同，带尾巴 | 同 | 按模型 |
+| Po-M | 银发橙内层、蓝眼、白绿紧身衣 | 同 | 同 | 按模型 |
+| Jingoro | 白色爆炸头、护目镜、白胡子 | 浅色短发+护目镜 | 白色爆炸头 | 取模型的爆炸头 |
+| D'Annunzio | 光头深肤、金耳环、项链、橄榄背心 | 同 | 同 | 按模型 |
+
+只有 Yokky 的发色和 Jingoro 的发型是两版立绘真正冲突的地方，模型分别站在了不同一边。新立绘必须以模型为准，否则换上去会和 3D 模型对不上。
+
+## 通用提示词骨架
+
+先拼风格段，再拼角色段，最后拼构图段。风格段只改渲染，不改任何特征词。
+
+**风格 A：二游赛璐璐（小尺寸最清楚）**
+
+```text
+clean modern anime game illustration, crisp line art, soft cel shading, two-tone shadows, restrained highlights, slightly desaturated post-apocalyptic palette, subtle fabric wear
+```
+
+**风格 B：废土厚涂（气氛最好）**
+
+```text
+gritty painterly illustration, visible brushwork, realistic proportions, dusty earth palette, strong rim light, worn leather and scratched metal, muted contrast
+```
+
+**构图段（所有角色通用）**
+
+```text
+bust portrait, waist-up, centered, facing the viewer, shoulders square, neutral calm expression, plain dark grey background, head and shoulders fill 60 percent of the frame, eyes on the upper third, no weapon or prop covering the face
+```
+
+**通用负向**
+
+```text
+lowres, bad anatomy, deformed hands, extra fingers, extra limbs, text, watermark, signature, logo, blurry, oversaturated, plastic skin
+```
+
+## 角色卡
+
+每张卡里的特征都是“不可变项”。要换画风只改风格段，不要改这些词。
+
+### 1. Talis（pc000）
+
+特征锁：深红刺状短发、两侧铲青、琥珀色眼、左眼下细疤、绿色小耳钉、黑色高领披风、红色无袖背心+黑色 X 型胸带、左肘以下外露机械义手、深色战术裤+橙色护膝。
+
+```text
+Talis, male, mid-20s, athletic build; crimson spiky hair with shaved undercut sides and a long swept-back top; sharp amber eyes; thin scar under his left eye; small green stud earrings; black high-collar cape over the shoulders; sleeveless red vest with black X-shaped chest harness; left arm replaced by an exposed gunmetal mechanical prosthetic from the elbow down, pistons and cables visible; dark tactical pants with orange armored knee pads.
+```
+
+负向追加：`female, blonde hair, blue eyes, helmet, two mechanical arms, white outfit`
+
+### 2. Yokky（pc001）
+
+特征锁：薄荷绿乱短发、青绿眼、晒黑的皮肤、额头上推起的黄铜护目镜、蓝色无袖工装背心+背带、宽松蓝工装裤、圆形绿镜片工具腰带、背后的机械爪。
+
+```text
+Yokky, male, late teens, lean; messy mint-green short hair; teal eyes; sun-tanned skin with faint freckles; brass goggles pushed up on his forehead; sleeveless blue utility vest with harness and pouches over a bare chest; oversized baggy blue cargo pants; heavy leather tool belt with round green-lensed gauges; large mechanical salvage claw strapped to his back; fingerless gloves.
+```
+
+负向追加：`blonde hair, blue beret, female, clean new clothes`
+
+备注：Reborn 立绘把头发改成了金色并加了贝雷帽，模型和織田non 版都是绿发，新图不要跟 Reborn 那一版。
+
+### 3. Toni（pc002）
+
+特征锁：栗棕齐刘海长波波头、棕色眼、白泡泡袖衬衫+深色领结、橙色束腰胸衣、棕色皮质腰挂、橙格百褶短裙、深色破洞过膝袜、棕色绑带高跟鞋、皮护腕。
+
+```text
+Toni, female, early 20s; chestnut-brown blunt bob with straight bangs; warm brown eyes; fair skin with light dirt smudges; white puff-sleeve blouse with a dark ribbon bow; orange corseted waist cincher; brown leather utility harness; orange tartan pleated mini skirt; dark torn thigh-high leggings; brown ankle-strap heels; leather wrist cuffs.
+```
+
+负向追加：`olive shirt, green jacket, blonde hair, twin tails, full armor, helmet`
+
+备注：模型上衣被脏污层压成橄榄色，两版立绘都是白衬衫，颜色按立绘。
+
+### 4. Dylan（pc003）
+
+特征锁：沙金刺状短发、金色眼、短山羊胡、晒黑肌肉体型、裸上身+黑色战术胸带、骨牙项链、黄黑条纹工装裤、骷髅护膝、腰侧铁链。
+
+```text
+Dylan, male, 30s, muscular; short sandy-blond spiky hair; sharp gold eyes; short goatee; scarred bare torso with black tactical chest harness and a bone-tooth necklace; yellow-and-black striped cargo pants; skull-shaped knee guard; fingerless gloves; heavy chain hanging from his belt.
+```
+
+负向追加：`shirt, full armor, helmet, clean skin, blue eyes`
+
+### 5. Maria（pc004）
+
+特征锁：深紫高马尾+蓝丝带、角状发饰、紫眼、苍白皮肤、紫色短披肩+粉色花瓣纹、黑色束身胸衣+银扣、紫色蕾丝纹紧身裤、装甲过膝靴、单前臂机械护手。
+
+```text
+Maria, female, mid-20s; deep violet hair in a high ponytail with a blue ribbon and horn-like hair ornaments; violet eyes; pale skin; purple cropped jacket with pink petal motifs over a black corset with a silver clasp; purple lace-patterned leggings; armored thigh-high boots; one forearm encased in a dark mechanical gauntlet.
+```
+
+负向追加：`black hair, red eyes, school uniform, nun habit`
+
+### 6. Misaki（pc005）
+
+特征锁：深蓝长发+浅蓝挑染、侧编发、细框眼镜、灰蓝眼、白衬衫外青绿和风马甲、深色腰带、开衩长裙、装甲长靴。
+
+```text
+Misaki, female, late 20s; long navy-blue hair with a pale blue streak and a side braid; thin rectangular glasses; cool grey-blue eyes; white collared shirt under a teal-green kimono-style vest; dark obi sash; long patterned skirt with a high slit; armored knee-high boots; fingerless gloves.
+```
+
+负向追加：`short hair, pink kimono, miko outfit, blue eyes`
+
+### 7. Ittica（pc006）
+
+特征锁：洋红双马尾+橙色内层、两根弯角、红眼、苍白皮肤、白粉哥特裙+大蝴蝶结、粉白条纹过膝袜、厚底鞋、细长恶魔尾。
+
+```text
+Ittica, female, late teens; magenta twin-tails with orange inner streaks reaching her waist; two curved dark horns; red eyes; pale skin; white gothic dress with pink trim and a large ribbon bow at the waist; pink-and-white striped thigh-high stockings; platform shoes; a slender demon tail.
+```
+
+负向追加：`blonde hair, short hair, no horns, school uniform`
+
+### 8. Po-M（pc009）
+
+特征锁：银色齐下巴波波头+橙色内层、蓝眼、白绿拼色紧身衣、银色大耳机、白色长靴、太阳穴接口。
+
+```text
+Po-M, female, early 20s; silver chin-length bob with an orange underlayer; calm blue eyes; white and mint-green skin-tight bodysuit with panel seams; large silver headset over her ears; white knee-high boots; small mechanical ports at her temples.
+```
+
+负向追加：`long hair, pink hair, casual clothes, glasses`
+
+### 9. Jingoro（pc010）
+
+特征锁：白色爆炸头、额头推起的黄铜护目镜、白胡子、深晒痕皮肤、棕色皮风衣+羊毛领、工具腰带、皮手套、旧靴。
+
+```text
+Jingoro, male, 60s; voluminous white afro; round brass goggles pushed up on his forehead; short white beard; deeply weathered tan skin; brown leather duster with a sheepskin collar; heavy utility belt with pouches; fingerless gloves; worn boots.
+```
+
+负向追加：`young man, black hair, helmet, clean suit, shaved head`
+
+备注：織田non 版是浅色短发，Reborn 版和模型都是白色爆炸头，取爆炸头。
+
+### 10. D'Annunzio（pc011）
+
+特征锁：光头、深肤色、浓眉、金圈耳环、皮绳圆坠项链、橄榄绿罗纹背心、深色工装裤+护膝、粗壮手臂。
+
+```text
+D'Annunzio, male, 50s, dark-skinned and heavily muscular; bald head; thick eyebrows; gold hoop earring; leather cord necklace with a round pendant; olive-green ribbed tank top; dark cargo pants with knee pads; thick wrists and scarred arms.
+```
+
+负向追加：`hair, pale skin, slim build, armor, helmet`
+
+## 验收
+
+1. 缩到 200 px 高，仍能认出：剪影、发色+头部标志物（护目镜/角/贝雷帽/丝带）、一件标志配件（机械义手/胸带/大蝴蝶结/耳机）。
+2. 把新图和 `pcXXX_front.jpg` 并排，脸型、发际线、眼距、下颌线不能明显变形。
+3. 把新图和 `portraits_reborn.jpg` 并排，服装色块分布必须一致；允许画风不同，不允许换衣服。
+4. 把新图和 `portraits_odanon.jpg` 并排，只能出现画风差异；若出现发色、发型、配件差异，说明模型锚点被提示词带偏了。
