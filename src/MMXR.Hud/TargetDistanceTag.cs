@@ -138,11 +138,8 @@ namespace MMXR.Vehicle
             {
                 dist = Vector3.Distance(player.position, found.transform.position);
             }
-            if (dist < 0f)
-            {
-                dist = 0f;
-            }
-            _text = dist.ToString("F1") + " m";
+            // 数字格式与原版 AimViewMarker 一致：F2，不做四舍五入到一位
+            _text = dist.ToString("F2") + " m";
             _ink = InkFor(dist);
         }
 
