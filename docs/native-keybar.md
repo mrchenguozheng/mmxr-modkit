@@ -1,0 +1,78 @@
+# 插件键位条（NativeKeyBar）
+
+底部那条键位提示改成游戏原生 `ButtonGuide` 的样式，用来显示 MMXR 自己的热键。引擎里的实现是 `src\MMXR.Hud\NativeKeyBar.cs`（`internal static class NativeKeyBar`，命名空间 `MMXR.Vehicle`），由 `HudPlugin.Update()` 每帧 `Tick()`，`OnDestroy` 里 `Reset()`。
+
+## 为什么不改游戏那条
+
+游戏那条归 `Mm24f.UI.FieldCommandGuide`（`Singleton<FieldCommandGuide>`）所有。它的 `Update()` 每次切换 `ButtonGuideType`（`FIELD_NORMAL / FIELD_IB / CAUTION / BATTLE / EXTINCT / NONE`）都会用 `_buttonGuide.InitializeElement(...)` 把整条重写一遍，BATTLE 档还每帧刷 `SetTextGuide`。抢过来改成插件键等于每帧和游戏对写，一定会被覆盖。
+
+所以是**复制一条**：`Instantiate` 原条，禁用副本上的 `ButtonGuide` 组件，格子里的 TMP 全部自己写。
+
+## 目录与锚点
+
+原条位置（`bridge\dumps\ui.txt`）：
+
+```
+Canvas - Perspective (ScreenSpaceCamera)
+└─ Static/FieldCommand {FieldCommandGuide}
+   └─ ButtonGuideField_Left {CanvasGroup, HorizontalLayoutGroup, ButtonGuide, ContentSizeFitter}
+      ├─ Button_01 {HorizontalLayoutGroup}
+      │  ├─ ButtonIcon {LayoutElement 59x59}
+      │  │  └─ Button {Image 金底键帽}
+      │  │     ├─ ButtonSub {Image 41x41}   ← +/− 图标，我们用不到，隐藏
+      │  │     └─ Text_Button {TMP 30x60}   ← 键名，如 "X" / "F1"
+      │  └─ Text_Content {TMP}              ← 标签，如 "切換角色"
+      │     └─ (ButtonIcon 下另有 Text_Press "長押し"，隐藏)
+```
+
+- 副本挂在 `FieldCommand` 下，和 `ButtonGuideField_Left` 同级，`SetAsLastSibling()`。
+- 锚点、轴心、`localScale`、`localRotation` 照抄原条，位置 = 原条 `anchoredPosition` + 向上抬 `原条高度 + NativeKeyBarGap`，保证两条永远左对齐、样式一致。
+- 不另建画布：原条在 `ScreenSpaceCamera` 画布（物体 z≈3407）里，自建 `ScreenSpaceOverlay` 会换一套坐标系。
+
+## 显隐
+
+挂父节点顺带白拿一条门控：`FieldCommandGuide.Update()` 里 `_rootPanel.SetActive(!flag)`，`flag` 由 `_forceHidden`、`GameManager.IsUserControlLocked`、`EventScriptEngine.IsInExclusiveMode` 等决定；`FieldCommand` 被关掉时副本一起消失，不用自己重拼这套条件。
+
+自己只留两道：`MxUiGate.Hidden`（F1 面板/模态窗口）与 `MxTuning.Get("NativeKeyBar", 1f)`，实现方式是副本上 `CanvasGroup.alpha` 0/1。
+
+## 外观从运行时抄，不照 prefab
+
+`ButtonGuide` 的 prefab 里键帽是方框、TMP 字体是 `FOT-NewRodinPro-DB SDF`（无中文字形）；圆形键帽与 `UDShinGoStdTC-Med SDF` 都是运行时换上去的。所以 `CaptureReference()` 取的是「此刻在屏幕上、且 `Text_Content` 已有文本」的那一格：
+
+- `ButtonIcon/Button` 的 `Image.sprite`
+- `Text_Button` 与 `Text_Content` 的 `font`、`fontSharedMaterial`、`fontSize`、`color`
+
+模板筛选条件是 `activeInHierarchy` + 名称前缀 `ButtonGuideField` + 第一个格子 `Text_Content` 非空。**不能拿 `lossyScale` 当判据**：原条在 `ScreenSpaceCamera` 下 scale 本来就极小；而场上那条隐藏副本 scale 为 0、文本为空、字体没换，是最容易误选的坑。
+
+颜色是直接抄的（键面金底深字、标签白字带描边），与原生一致。
+
+## 内容
+
+`Order[]` 与 `Labels[]` 一一对应，最多 `MaxSlots = 6` 条：
+
+| 键 | Tuning id | 标签 |
+|---|---|---|
+| F1 | `center.panel` | 插件面板 |
+| F4 | `keypanel.panel` | 按鍵圖 |
+| F3 | `unitinfo.mode` | 資訊顯示 |
+| F7 | `photomode.toggle` | 拍照模式 |
+| F6 | `logview.history` | 日誌 |
+| F8 | `aggro.freeze` | 警戒抑制 |
+
+- 键名走 `MxHotkey.Describe(id)`（Rewired 里注册后的实际绑定，所以 F2 被占时 F4 会自动出现在这里）；`"?"` / `"None"` / 空则跳过该条。
+- 标签用繁体，因为当前游戏语言是 CHN/繁体，字体是 `UDShinGoStdTC`。
+- 内容拼成 `key|label;` 当签名，没变就不重建；重建后 `LayoutRebuilder.ForceRebuildLayoutImmediate` 重排。
+- 格子不够时 `Instantiate` 第一个 `Button_NN` 追加，命名 `Button_MMXR_N`；`ButtonSub` 与 `Text_Press` 一律隐藏。
+
+## 踩坑
+
+1. 禁用副本的 `LocalizeFontAssetSwap` → 中文全成镜像碎块。中文字体就是它运行时换的，禁用等于回到无中文字形的图集。
+2. 用它 `FoceUpdate()` 强制重挂 → 仍乱码，因为此时 `font` 还是错的。
+3. 抄模板 `font` + 禁用组件 → 仍乱码，同上。
+4. `enableAutoSizing` 打开 → 键名字号被撑满 59x59 键帽，顶格溢出；已关掉并把 `Text_Button` 归中（anchor/pivot 0.5、`anchoredPosition` 0、`sizeDelta` 54x60）。
+5. 把 `lossyScale > 0.01` 加进模板筛选 → 一条都找不到，键位条完全不显示。原条在 `ScreenSpaceCamera` 画布下 scale 极小。
+6. 第一版把副本放进自建 overlay 画布 → 键帽是 prefab 的方块、字号和位置都与原生对不上。挂回父节点后一次通过。
+
+## 截图对照
+
+`bridge\shots\h1_bar.png`（原生基准）与 `k10_bar.png`（本轮结果）2 倍放大对照：圆形金底键帽、`F1` 深字、标签白字带描边，两条左对齐上下相邻。

@@ -1,5 +1,52 @@
 # CHANGELOG
 
+### 1.20.12：插件键位条改用游戏原生的 `ButtonGuide`
+
+- 新增游戏原生样式的插件键位条（`src\MMXR.Hud\NativeKeyBar.cs`）：把 `Canvas - Perspective/Static/FieldCommand/ButtonGuideField_Left` 整条复制一份，显示 MMXR 自己的热键（`插件面板 / 按鍵圖 / 資訊顯示 / 拍照模式 / 日誌 / 警戒抑制`），与游戏原本那条同一套圆形金底键帽、同一套字体与字号，左右对齐地叠在它上方。`MxTuning` 可关（`NativeKeyBar=0`）、可调间距（`NativeKeyBarGap`）。
+- 副本直接挂到原条的父节点（`FieldCommand`）下，不另建画布：原条在 `ScreenSpaceCamera` 画布里，自建 `ScreenSpaceOverlay` 会换一套坐标系，字号和位置都对不上；挂父节点还白拿一条门控——游戏自己隐藏那条（锁定操作 / 菜单 / 独占事件）时，我们跟着一起隐藏。
+- 外观只在运行时抄，不照 prefab：键帽贴图、字体、`fontSharedMaterial`、字号、颜色全部取「此刻在屏幕上、且 `Text_Content` 已有文本」的那一格。场上有隐藏副本，它 `lossyScale` 为 0、文本为空、字体还是没换过的 `FOT-NewRodinPro`，从它那儿抄只会得到方框键帽 + 无中文字形的碎字。
+- 副本上的 `ButtonGuide` 组件禁用（不用它的 `InitializeElement` / `SetPlatformImage`），格子内容按内容签名自己写，变了才重建；格子不够时复制 `Button_NN` 追加。
+- 排查记录：`LocalizeFontAssetSwap` 不能禁用（中文是它运行时换上去的），也不能靠 `FoceUpdate()` 补；`enableAutoSizing` 会把字号撑满键帽；用 `lossyScale` 筛模板在 `ScreenSpaceCamera` 下必然筛空（scale 本来就极小）。
+
+### 1.20.11：拍照模式抄游戏自己的两道写法
+
+- 入口门控抄 `MenuController.Update` 那套单点判断：`ActionMenu.IsOpened`、`MenuController.IsOpened`、`GameManager.IsUserControlLocked` 任一成立就拒绝进入，并弹一行提示（“游戏指令菜单开着，先选一个指令关掉”之类），2.5 秒自动消失。之前是先进去再硬隐藏 UI，靠 `MxHotkey.SuppressPanel` 事后补 F1 面板，属于治标。
+- 暂停/锁的来源与计数抄 `TimeKeeper.Pause([CallerFilePath])` 的思路：`SystemTime.Pause("PhotoMode.Enter")` / `Resume("PhotoMode.Exit")` 带来源字符串，进入/退出日志追加 `暂停计数=N，控制锁=相机 x / 全局 y`（反射读 `TimeKeeper._pauseCount`、`CamController._lockUserControl`、`GameManager._lockUserControl`）。出 `invalid lock count` 时不用猜是谁多解了一次。
+- 不动的部分：冻结四个读取者、双重锁、退出时先开闸门——1.20.9 的隔离逻辑原样保留。
+
+### 1.20.10：修 `MMXR.Vehicle` 敌信息卡在标题画面刷异常
+
+- `EnemyHpBar.Tick()` 每帧调 `GameManager.GetPlayerBrain(nullable: true)`，但标题画面/读盘阶段没有领队，`nullable` 不挡：内部走 `GetLeaderHumanEntity` 先抛 `ArgumentException`（有时是 `NullReferenceException`）。结果是标题画面日志被刷爆，`verify.ps1` 的“无意外异常”断言直接 FAIL。
+- 改成带缓存的取法：成功后缓存 2 秒，失败后退避 1 秒再试；异常不再每帧抛出。
+
+### 1.20.9：拍照模式战斗输入隔离补完
+
+- `MMXR.PhotoMode` 进入时除 `CamController.LockPlayerControl()` 外，同时调用 `GameManager.LockPlayerControl()`：前者只影响读 `CamController` 锁的代码，角色/载具输入、键位提示、逃跑 HUD 看的是 `GameManager.IsUserControlLocked`，两套计数都锁才算全覆盖。退出对称解锁，`OnDestroy` 兜底。
+- 修复 1.20.7 遗留问题：战斗状态下暂停进拍照模式，按 V 会切“自動攻擊ON”（写存档）、按 H 会翻 `BattleManager.Runaway`（退出后立刻撤逃）、菜单键与瞄准开火也会被读到。根因是这些读取点不看 `SystemTime.IsStopped`。
+- 1.20.8 已加的四个冻结补丁（`BattleManager.Update` / `GameManager.Update` / `MenuCursor.Update` / `AimView.Update`）本次保持不变，只补锁。
+- 实机（Z01_map 真实战斗）：闸门外按 V → “自動攻擊ON”横幅；拍照模式内连按 V/H/方向/空格/J 零变化，退出后仍是“開始自動攻擊”，无“逃跑”HUD，无 `invalid lock count`。
+- 踩坑记录：想一次性拦 `UnityEngine.Input.GetButtonDown(string)` 是死路，该方法是 InternalCall（无 IL 体），Harmony 挂不上；只能按“读取者”打补丁。详见 `docs\photomode-feasibility.md`。
+
+### 1.20.7：新增 `MMXR.PhotoMode`（拍照模式 MVP）
+
+- 新增独立 `MMXR.PhotoMode` 1.20.7，GUID `mmxr.1b6ea1f5`，这一版不挂 Harmony 补丁（1.20.8 起为输入闸门引入 Harmony，见上），不改战斗逻辑、不碰存档。
+- F7 进入/退出，F12 拍照；进入时 `CamController.RequestExclusive()` + `LockPlayerControl()`，并禁用主相机上的 `CinemachineBrain` 与场上所有 `FreeCamera`，避免暂停后 VirtualCamera / `FreeCamera.Update()` 继续覆盖手动相机。
+- 暂停走 `TimeManager.SystemTime.Pause()` / `Resume()`，不直接写 `Time.timeScale`；退出时恢复相机位置/旋转/nearClip/FOV/targetTexture、时间、UI、光标和主相机独占。
+- 轨道机位围绕当前跟随目标的 `__CAMERA`，右键拖动旋转、滚轮缩放，`SphereCast` 防穿墙；MVP 固定原生分辨率，输出到 `BepInEx\photos\MMXR_<时间>.png`。
+- 轴心兜底：`CamController.Following` 为空时，反射读 `CinemachineBrain.ActiveVirtualCamera.Follow`，避免剧情/载具状态下误判“没有跟随目标”。
+- 进入时 `MxHotkey.SuppressPanel(true)` 收起并暂停 F1 快捷键面板，F12 的 PNG 不会带插件面板；退出时 `false`，F1 可重新打开。
+- 隐藏 UI 先走 `PerspectiveCanvas.RequestCanvasHide()`，再枚举全部 `Canvas` 根保存 `enabled` 后统一关闭；退出按快照恢复，不直接 `SetActive(false)`。
+- 截图复用 `AgentBridge.Shot()` 的 `CaptureScreenshotIntoRenderTexture` + Blit 翻转 + `EncodeToPNG` 路径，复制实现，不依赖 `DEV_AgentBridge`。
+- 拍照模式的两个键用直接 `Input.GetKeyDown` 读取，不受 F1 一览收起限制；游戏动作本身仍按 `docs\input-pitfalls.md` 的 Rewired 规则。
+- 人工验收通过（非战斗场景）：暂停期间游戏动作键不触发任何游戏行为；退出后相机回到进入拍照模式那一刻的状态，`FreeCamera` 立即回位。战斗场景的输入穿透由 1.20.8/1.20.9 修复。
+
+### 1.20.6：新增 `MMXR.TurretFollow`（玩家战车自由视角炮塔跟随）
+
+- 新增 `MMXR.TurretFollow` 1.20.6：`VehicleBehavior.RotateTurret` 前缀接管玩家战车在 `CamController.CamMode.FREELOOK` 且无战斗目标时的炮塔旋转，主炮底座按 75°/s 跟随相机水平朝向，带 2° 死区；有战斗目标、瞄准视角、敌方/队友 AI 战车一律交还原版。
+- 只转 `VehicleBehavior.Turret`（`_turretRoot`），不碰 `_turretSelect`、`MMounts`、`SMounts`；机枪作为主炮底座的一部分机械联动，不做独立旋转。
+- 手动 `Turret Rotate L/R` 优先，松手后 2 秒内保持手动朝向；相机正上方俯视导致水平方向退化时保持当前炮塔朝向，不回正。
+- 踩坑：当前 build 的 Unity `InputManager` 没有 `Turret Rotate R/L` 轴（`globalgamemanagers` 里只有 512 个默认/手柄轴），`VehicleBehavior.RotateTurret` 里的 `Input.GetButton` 是死路径；手动键必须走 Rewired action。当前用 `Input.GetKey(KeyCode.L/K)` + 小键盘兜底验证，正式件应改读 Rewired。详见 `docs\input-pitfalls.md`。
+
 ### 1.20.5：炮镜/射击瞄准时隐藏常驻敌人信息卡
 
 - `MMXR.Hud` 1.20.5：`NativeEnemyInfoPanel` 在 `AimView` 打开（`!AimView.IsOpenable`）时不再显示插件的信息卡，只保留原版瞄准界面；修复 1920x1080 下常驻面板被屏幕下沿裁掉、只剩左下角一截的问题。
