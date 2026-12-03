@@ -1025,6 +1025,11 @@ namespace MMXR.AgentBridge
                     }
                     return;
 
+                case "tex":
+                    if (a.Length < 2) { Fail("BAD_ARGS", "tex needs <outName> <pathPrefix>"); return; }
+                    DumpTextures(a[0], a[1]);
+                    return;
+
                 case "find":
                     if (a.Length < 1) { Fail("BAD_ARGS", "find needs a keyword"); return; }
                     FindKw(a[0]);
@@ -2573,6 +2578,87 @@ namespace MMXR.AgentBridge
                 if (count >= max) { sb.Append("### truncated at ").Append(max).Append('\n'); break; }
             }
             WriteDump(name, sb);
+        }
+
+        /// <summary>把某个 UI 子树里所有 Image 的 sprite 贴图落成 PNG（走 RenderTexture，贴图不可读也能拿）。</summary>
+        private void DumpTextures(string name, string prefix)
+        {
+            Transform root = null;
+            var bestLen = int.MaxValue;
+            foreach (var o in Resources.FindObjectsOfTypeAll(typeof(Transform)))
+            {
+                var t = o as Transform;
+                if (t == null) { continue; }
+                var p = PathOf(t);
+                if (!p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) { continue; }
+                if (p.Length < bestLen) { bestLen = p.Length; root = t; }
+            }
+
+            if (root == null) { Fail("NOT_FOUND", "tex: no node starts with " + prefix); return; }
+
+            var dir = Path.Combine(DumpDir, name);
+            Directory.CreateDirectory(dir);
+            Say("tex root " + PathOf(root) + " -> " + dir);
+
+            var imgs = root.GetComponentsInChildren<Image>(true);
+            var n = 0;
+            foreach (var img in imgs)
+            {
+                var sp = img.sprite;
+                if (sp == null) { continue; }
+                var tex = sp.texture;
+                if (tex == null) { continue; }
+
+                var file = Path.Combine(dir, n.ToString("00") + "_" + Sanitize(img.name) + ".png");
+                var ok = SaveTexture(tex, file);
+                var r = sp.rect;
+                Say(string.Format("  [{0}] {1} text={2} {3}x{4} sprite={5} rect=({6},{7},{8},{9}) piv=({10},{11}) ppu={12} -> {13}",
+                    n, (ok ? "ok" : "fail"), tex.name, tex.width, tex.height, sp.name,
+                    (int)r.x, (int)r.y, (int)r.width, (int)r.height, sp.pivot.x, sp.pivot.y, sp.pixelsPerUnit,
+                    ok ? Path.GetFileName(file) : "-"));
+                n++;
+            }
+
+            if (n == 0) { Say("(no sprite image under this node)"); }
+        }
+
+        private static string Sanitize(string s)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var ch in s)
+            {
+                sb.Append(char.IsLetterOrDigit(ch) || ch == '_' || ch == '-' ? ch : '_');
+            }
+            return sb.Length == 0 ? "img" : sb.ToString();
+        }
+
+        private static bool SaveTexture(Texture tex, string file)
+        {
+            RenderTexture rt = null;
+            var prev = RenderTexture.active;
+            Texture2D copy = null;
+            try
+            {
+                rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                Graphics.Blit(tex, rt);
+                RenderTexture.active = rt;
+                copy = new Texture2D(tex.width, tex.height, TextureFormat.RGBA32, false);
+                copy.ReadPixels(new Rect(0, 0, tex.width, tex.height), 0, 0);
+                copy.Apply();
+                File.WriteAllBytes(file, copy.EncodeToPNG());
+                return true;
+            }
+            catch (Exception e)
+            {
+                Say("  save texture failed: " + e.GetType().Name + ": " + e.Message);
+                return false;
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                if (rt != null) { RenderTexture.ReleaseTemporary(rt); }
+                if (copy != null) { UnityEngine.Object.Destroy(copy); }
+            }
         }
 
         private void Walk(Transform t, int depth, System.Text.StringBuilder sb, ref int count, int max)

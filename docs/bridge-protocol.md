@@ -67,8 +67,8 @@ JSON 模式不输出 `=== run ===` / `=== done ===` 这类横幅，`results` 只
 | `ui` | `name`, `max`, `prefix` | `ui <name> [max] [prefix]` | 只 dump 带 UI 组件（Button/Image/TMP）的节点 |
 | `sub` | `name`, `max`, `prefix` | `sub <name> [max] [prefix]` | `tree` 的别名 |
 | `texts` | `name`, `prefix` | `texts <name> [prefix]` | 非空 TMP 文本 + 坐标 + 路径 |
-| `find` | `kw` (string) | `find <kw>` | 名字模糊匹配，最多 800 条 |
-| `invoke` | `type`, `method` | `invoke <Type> <Method>` | 反射调用；参数全为可选时按默认值补参 |
+| `tex` | `name` (string), `prefix` (string) | `tex <name> <pathPrefix>` | 把该子树下所有 `Image` 的 sprite 贴图落成 PNG 到 `bridge\dumps\<name>\`（走 RenderTexture，贴图不可读也能拿），并回贴图名/尺寸/`sprite.rect` |
+| `find` | `kw` (string) | `find <kw>` | 名字模糊匹配，最多 800 条 || `invoke` | `type`, `method` | `invoke <Type> <Method>` | 反射调用；参数全为可选时按默认值补参 |
 | `keys` | — | `keys` | 当前帧 `Input` 层哪些 KeyCode 按下/刚按下（`down=[] held=[]`） |
 | `bindings` | — | `bindings` | 从 Rewired `UserData.keyboardMaps` dump 键盘绑定表（action ↔ 键位） |
 | `rkeys` | — | `rkeys` | dump **运行时** keyboard map（`Player.controllers.maps.GetAllMaps(Keyboard)`），逐条输出 action / key / pole / enabled |
