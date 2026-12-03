@@ -82,6 +82,7 @@ namespace MMXR.Vehicle
             Vector3 camFwd = cam.transform.forward;
 
             float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
+            CharacterBrainBase observer = Singleton<GameManager>.Instance.GetPlayerBrain(nullable: true);
             EnemyBrain[] all = EnemyCache.All();
             for (int i = 0; i < all.Length; i++)
             {
@@ -110,6 +111,11 @@ namespace MMXR.Vehicle
                 }
                 float cosA = Vector3.Dot(camFwd, delta) / Mathf.Sqrt(d2);
                 if (cosA <= cosLimit)
+                {
+                    continue;
+                }
+                // 和原版 ActionMenuEnemy 一致：只有 IsInsight 通过的目标才挂距离
+                if (observer != null && !observer.IsInsight(b.gameObject))
                 {
                     continue;
                 }
