@@ -21,6 +21,8 @@ namespace MMXR.Vehicle
     ///
     /// 口径与炮镜一致：Utils.GetCharaToCharaDistance(玩家, 敌人)，即去掉双方半径的表面距离。
     /// 遮挡与原版 ActionMenuEnemy 一致：CharacterBrainBase.IsInsight() 射线判定。
+    /// 显示对象直接复用原版 AimViewMarker：取 ActionMenuEnemy._markerOriginal 克隆，
+    /// 挂到 PerspectiveCanvas 下，由它自己的 LateUpdate 定位和填 F2 数字。
     /// 只画一个数字，不画血条、不画卡片（那是 EnemyHpBar 的活），不碰任何战斗状态。
     /// 超出角度（默认 22°）或距离（默认 320）就不显示；炮镜打开时整体让位。
     /// 距离优先：信息卡见到距离已在画就自己往下让，这里不替卡片抬升。
@@ -38,7 +40,10 @@ namespace MMXR.Vehicle
         internal static float Top;
 
         private static FieldInfo _fActiveWeapon;
+        private static FieldInfo _fMarkerOriginal;
         private static EnemyBrain _target;
+        private static AimViewMarker _marker;
+        private static GameObject _markerTarget;
         private static string _text;
         private static Color _ink = Color.white;
 
@@ -51,6 +56,14 @@ namespace MMXR.Vehicle
             if (!Enabled || MxTuning.Get("TargetDistance", 1f) < 0.5f)
             {
                 _target = null;
+                DestroyMarker();
+                return;
+            }
+
+            if (MxUiGate.Hidden)
+            {
+                _target = null;
+                DestroyMarker();
                 return;
             }
 
@@ -58,6 +71,7 @@ namespace MMXR.Vehicle
             if (cam == null)
             {
                 _target = null;
+                DestroyMarker();
                 return;
             }
             // 炮镜一开就是它自己的地盘：原生给场上每只敌人都建了一个 marker 各画一个距离，
@@ -65,6 +79,7 @@ namespace MMXR.Vehicle
             if (!AimView.IsOpenable)
             {
                 _target = null;
+                DestroyMarker();
                 return;
             }
 
@@ -72,6 +87,7 @@ namespace MMXR.Vehicle
             if (player == null)
             {
                 _target = null;
+                DestroyMarker();
                 return;
             }
 
@@ -127,8 +143,10 @@ namespace MMXR.Vehicle
             _target = found;
             if (found == null)
             {
+                DestroyMarker();
                 return;
             }
+            EnsureMarker(found, observer);
             float dist;
             try
             {
@@ -146,6 +164,11 @@ namespace MMXR.Vehicle
         internal static void Draw()
         {
             Showing = false;
+            // 原版 AimViewMarker 已接管时不再画 IMGUI 距离，避免两套数字叠在一起
+            if (_marker != null)
+            {
+                return;
+            }
             if (_target == null || _text == null)
             {
                 return;
@@ -241,6 +264,91 @@ namespace MMXR.Vehicle
             return new Color(0.72f, 0.73f, 0.78f, 1f);
         }
 
+        private static void EnsureMarker(EnemyBrain found, CharacterBrainBase observer)
+        {
+            if (found == null || observer == null)
+            {
+                DestroyMarker();
+                return;
+            }
+            if (_marker != null && _markerTarget == found.gameObject)
+            {
+                return;
+            }
+            DestroyMarker();
+            GameObject template = FindMarkerTemplate();
+            if (template == null)
+            {
+                return;
+            }
+            try
+            {
+                _marker = AimViewMarker.CreateFrom(template, ReferenceHelper.Get(found.gameObject), observer, 9999f);
+                if (_marker == null)
+                {
+                    return;
+                }
+                // 模板挂在 ActionMenuRoot 这类 inactive 父节点下；转到 PerspectiveCanvas 才能显示
+                Transform canvas = Singleton<PerspectiveCanvas>.Instance.transform;
+                _marker.transform.SetParent(canvas, false);
+                _marker.gameObject.SetActive(true);
+                _marker.Activate(true);
+                _markerTarget = found.gameObject;
+                MxLog.I("常驻距离 已接管原版 AimViewMarker 目标=" + found.gameObject.name);
+            }
+            catch (Exception e)
+            {
+                MxLog.I("常驻距离 原版 AimViewMarker 接管失败: " + e.GetType().Name + ": " + e.Message);
+                DestroyMarker();
+            }
+        }
+
+        private static GameObject FindMarkerTemplate()
+        {
+            try
+            {
+                if (_fMarkerOriginal == null)
+                {
+                    _fMarkerOriginal = AccessTools.Field(typeof(ActionMenuEnemy), "_markerOriginal");
+                }
+                if (_fMarkerOriginal != null)
+                {
+                    ActionMenuEnemy[] menus = Resources.FindObjectsOfTypeAll<ActionMenuEnemy>();
+                    for (int i = 0; i < menus.Length; i++)
+                    {
+                        GameObject template = _fMarkerOriginal.GetValue(menus[i]) as GameObject;
+                        if (template != null)
+                        {
+                            return template;
+                        }
+                    }
+                }
+                AimViewMarker[] markers = Resources.FindObjectsOfTypeAll<AimViewMarker>();
+                for (int i = 0; i < markers.Length; i++)
+                {
+                    if (markers[i] != null)
+                    {
+                        return markers[i].gameObject;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                MxLog.I("常驻距离 找 AimViewMarker 模板失败: " + e.GetType().Name + ": " + e.Message);
+            }
+            return null;
+        }
+
+        private static void DestroyMarker()
+        {
+            if (_marker != null)
+            {
+                UnityEngine.Object.Destroy(_marker.gameObject);
+            }
+            _marker = null;
+            _markerTarget = null;
+        }
+
         private static Transform PlayerTransform()
         {
             try
@@ -324,6 +432,7 @@ namespace MMXR.Vehicle
         {
             _target = null;
             _text = null;
+            DestroyMarker();
             EnemyCache.Reset();
             _logged = false;
         }
