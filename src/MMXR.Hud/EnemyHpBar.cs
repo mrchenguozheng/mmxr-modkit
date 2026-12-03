@@ -112,6 +112,7 @@ namespace MMXR.Vehicle
             float maxDist = MxTuning.Get("EnemyHpBarRange", 200f);
             // cos 阈值取代 Vector3.Angle：省掉每个敌人一次 acos
             float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
+            CharacterBrainBase observer = Singleton<GameManager>.Instance.GetPlayerBrain(nullable: true);
             EnemyBrain[] all = EnemyCache.All();
             for (int i = 0; i < all.Length; i++)
             {
@@ -134,6 +135,13 @@ namespace MMXR.Vehicle
                 }
                 float cosA = Vector3.Dot(camFwd, delta) / Mathf.Sqrt(d2);
                 if (cosA <= cosLimit)
+                {
+                    continue;
+                }
+                // 原版 ActionMenuEnemy 用 CharacterBrainBase.IsInsight 判遮挡：
+                // 从自己 __CAMERA 到目标 __CAMERA 打一条 Physics.Raycast，
+                // 命中 BlindEnemySightLayerMask 就不进敌人列表；结果缓存 10 帧。
+                if (observer != null && !observer.IsInsight(b.gameObject))
                 {
                     continue;
                 }
