@@ -8,12 +8,16 @@ using MMXR.Shared;
 namespace MMXR.Vehicle
 {
     /// <summary>
-    /// 灯光插件：只对车辆/人形的 Spot 做 Postfix 调参，不参与任何逻辑或状态机。
-    /// 只改战车聚光灯；参数全部走 mmxr-tuning.json 的 VehLight*。
+    /// 灯光插件：只改玩家战车的两盏原版 Spot，不参与任何逻辑或状态机。
+    /// F11 循环三档，range 走 mmxr-tuning.json 的 VehLightRangeFar / VehLightRangeFarthest；
+    /// 亮度、颜色、角度等一律沿用原版。
     /// </summary>
-    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.3")]
+    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.5")]
     public class HeadlampPlugin : BaseUnityPlugin
     {
+        private const string ModeId = "headlamp.mode";
+        private static readonly string[] ModeNames = { "原版", "更远", "最远" };
+
         internal static Harmony Harmony;
         internal static readonly List<Type> Pending = new List<Type>();
         private float _nextRetry;
@@ -21,8 +25,10 @@ namespace MMXR.Vehicle
         private void Awake()
         {
             MxDeps.RequireShared("MMXR 车灯", MxDeps.MinApiVersion);
-            MxDeps.Provide(MxId.Headlamp, "MMXR 车灯", Info.Metadata.Version.ToString(), "车辆与人形聚光灯亮度、射程");
-            MxHotkey.RegisterPassive("MMXR 车灯", "headlamp.passive", "灯光", "MMXR 车灯 被动生效，无按键");
+            MxDeps.Provide(MxId.Headlamp, "MMXR 车灯", Info.Metadata.Version.ToString(), "战车车灯三档照射距离");
+            MxHotkey.RegisterCycle("MMXR 车灯", ModeId, "车灯", ModeNames, KeyCode.F11, false,
+                "F11 三档循环：原版 / 更远 / 最远；亮度始终用原版数值");
+            MxHotkey.SetState(ModeId, PatchVehicleLight.Mode);
             Harmony = new Harmony(MxId.Headlamp);
             MxPatches.PatchAll(Harmony, GetType().Assembly, "LIGHTS", Pending);
         }
@@ -34,6 +40,15 @@ namespace MMXR.Vehicle
                 _nextRetry = Time.unscaledTime + 3f;
                 MxPatches.Retry(Harmony, "LIGHTS", Pending);
             }
+
+            if (MxHotkey.Pressed(ModeId))
+            {
+                int next = MxHotkey.Cycle(ModeId);
+                PatchVehicleLight.SetMode(next);
+                MxLog.I("车灯档位：" + ModeNames[next] + "（" + MxHotkey.Describe(ModeId) + "）");
+            }
+            // 不只是 SetSpotlight 触发时才压参数：灯已经在场上时也要按当前档位生效
+            PatchVehicleLight.Refresh();
         }
 
         private void OnDestroy()

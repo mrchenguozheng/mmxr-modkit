@@ -83,7 +83,7 @@ MxHotkey.SetState(id, mode);     // 上电时上报初始档位
 MxHotkey.RegisterPassive(plugin, id, label, hint);
 ```
 
-一览里显示 `[被动] 名字` + `—`（白色），`Pressed` 对它永远 false；启动日志记 `被动生效 MMXR 车灯 · 灯光（不占键位）`。当前 车灯 / 掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides 六个静默插件都这样声明。
+一览里显示 `[被动] 名字` + `—`（白色），`Pressed` 对它永远 false；启动日志记 `被动生效 MMXR 掉落品质 · 掉落（不占键位）`。当前 掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides 五个静默插件都这样声明。车灯已改为 F11 三档动作，不再走被动声明。
 
 **读取**：
 
@@ -216,7 +216,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 
 用途是第四参，一句话说清这个插件干什么：F1 一览在每个分组标题下用灰字打出来给玩家看，启动日志也拼在 `插件 已声明` 行尾（`… （mmxr.d1f98001） — 信息卡、距离、小地图与属性图标`）。重复 `Provide` 不写用途时沿用上一次的，不会被抹掉。
 
-版本取 `Info.Metadata.Version`（即 `[BepInPlugin]` 第三段），不手写常量；`deploy.ps1` 会把 10 个 MMXR 插件源码的 `[BepInPlugin]` 版本串和各自 csproj 的 `<Version>` 一起钉成本次发布号（Master Overrides 例外，仍按自身 0.2.0 发布），所以声明出来的版本一定等于实际投放的 dll 版本。静默插件（车灯 / 掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides）同样 `Provide`，它们在启动日志里和 UI 插件一样有名字与版本。
+版本取 `Info.Metadata.Version`（即 `[BepInPlugin]` 第三段），不手写常量；`deploy.ps1` 会把 10 个 MMXR 插件源码的 `[BepInPlugin]` 版本串和各自 csproj 的 `<Version>` 一起钉成本次发布号（Master Overrides 例外，仍按自身 0.2.0 发布），所以声明出来的版本一定等于实际投放的 dll 版本。静默插件（掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides）同样 `Provide`，它们在启动日志里和 UI 插件一样有名字与版本。
 
 **核对时机与结果**：`MxHotkeyHost.Start` 里（所有插件的 `Awake` 都跑完之后）调一次 `VerifyAll`；`Provide` 晚到会触发重跑。每条逐行打日志：
 
@@ -273,7 +273,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 | F9  | MMXR 队伍与战斗 | `veh.diag`       | 跟随诊断   | 一次性                                |
 | F10 | MMXR 队伍与战斗 | `veh.telemetry`  | CSV 遥测 | 一次性                                |
 
-被动（`RegisterPassive`，不占键位）：MMXR 车灯・灯光、MMXR 掉落品质・掉落、MMXR 宝箱光效・宝藏、MMXR 立绘・立绘、MMXR 奖杯・奖杯、Master Overrides・改表。`[开]快捷键面板`、`[开]小地图实心`、`[关]调试历史`、`[关]警戒抑制` 等仍按开关上色。
+被动（`RegisterPassive`，不占键位）：MMXR 掉落品质・掉落、MMXR 宝箱光效・宝藏、MMXR 立绘・立绘、MMXR 奖杯・奖杯、Master Overrides・改表。车灯是 F11 三档动作（原版 / 更远 / 最远）。`[开]快捷键面板`、`[开]小地图实心`、`[关]调试历史`、`[关]警戒抑制` 等仍按开关上色。
 
 区域占位：`MMXR|panel` 左上・左上锚 偏移 (8,8)；`MMXR 按键提示|panel` 左上・左上锚 偏移 (8,8)（与快捷键一览重合，打开时压在上面）；`MMXR 日志回看|panel` 左下・左下锚 偏移 (14, 屏高 ×7.5%)，底边抬到原版底部系统按键提示之上。
 
@@ -290,7 +290,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 | MMXR 信息界面        | `mmxr.d1f98001` | 1.17.3 | 信息卡、距离、小地图与属性图标               |
 | MMXR 按键提示        | `mmxr.39fc28ca` | 1.17.3 | 键鼠可用按键提示面板                    |
 | MMXR 日志回看        | `mmxr.d0093929` | 1.17.3 | 日志缓存、F6 回看、接管 MMXR 日志         |
-| MMXR 车灯          | `mmxr.9a853c71` | 1.17.3 | 车辆与人形聚光灯亮度、射程                 |
+| MMXR 车灯          | `mmxr.9a853c71` | 1.20.5 | 战车车灯三档照射距离（原版 / 更远 / 最远）        |
 | MMXR 掉落品质        | `mmxr.25fc5485` | 1.17.3 | 掉落、制造、商店强制最高星级                |
 | MMXR 宝箱光效        | `mmxr.ebeb2fad` | 1.17.3 | 宝箱与资源点的光效提示                   |
 | MMXR 立绘          | `mmxr.21de58b0` | 1.17.3 | 立绘套装切换与贴图替换                   |

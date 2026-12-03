@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using Mm24f.Character;
@@ -8,25 +9,71 @@ using MMXR.Shared;
 namespace MMXR.Vehicle
 {
     /// <summary>
-    /// 主角战车的车灯增强。原版夜战/洞窟自动开的是 VehicleBehavior.SetSpotlight 里
+    /// 主角战车的车灯档位。原版夜战/洞窟自动开的是 VehicleBehavior.SetSpotlight 里
     /// 从 _spotlightPrefab 实例化出来的两个灯（挂在 __LIGHT_00 / __LIGHT_01 定位点上），
     /// 参数全是 prefab 里写死的，所以只能等它生成完之后再调。
     ///
-    /// 只改玩家自己那台，队友和敌方载具的灯不动；数值走 mmxr-tuning.json 热调：
-    /// VehLightRange / VehLightIntensity / VehLightAngle。
+    /// 三档只改照射距离：
+    ///   0 原版：把所有被改过的值还原；
+    ///   1 更远：亮度、颜色、角度、cookie、阴影都沿用原版，只把 range 拉远；
+    ///   2 最远：同上，range 再拉远。
+    /// 不再改色温，也不再把亮度抬到 8；亮度始终取原版 Light 的 intensity。
+    ///
+    /// 只改玩家自己那台，队友和敌方载具的灯不动。
     /// </summary>
     [HarmonyPatch(typeof(VehicleBehavior), "SetSpotlight")]
     internal static class PatchVehicleLight
     {
+        internal const int ModeVanilla = 0;
+        internal const int ModeFar = 1;
+        internal const int ModeFarthest = 2;
+
+        /// <summary>当前灯档；0 原版、1 更远、2 最远。默认原版，不改原车灯。</summary>
+        private static int _mode = ModeVanilla;
+
         private static bool _logged;
         private static float _nextRefresh;
         private static float _nextScan;
         private static readonly List<Light> _tracked = new List<Light>();
+        private static readonly Dictionary<Light, LightOrigin> _origin = new Dictionary<Light, LightOrigin>();
+
+        internal static int Mode
+        {
+            get { return _mode; }
+        }
+
+        internal static void SetMode(int mode)
+        {
+            _mode = Mathf.Clamp(mode, ModeVanilla, ModeFarthest);
+            // 立即在下一帧重刷，不等原来的 0.2 s 节流
+            _nextRefresh = 0f;
+        }
+
+        private sealed class LightOrigin
+        {
+            internal readonly float Range;
+            internal readonly float Intensity;
+            internal readonly float SpotAngle;
+            internal readonly Color Color;
+            internal readonly Texture Cookie;
+            internal readonly LightShadows Shadows;
+            internal readonly int CullingMask;
+
+            internal LightOrigin(Light l)
+            {
+                Range = l.range;
+                Intensity = l.intensity;
+                SpotAngle = l.spotAngle;
+                Color = l.color;
+                Cookie = l.cookie;
+                Shadows = l.shadows;
+                CullingMask = l.cullingMask;
+            }
+        }
 
         /// <summary>
-        /// 持续压参数（0.2 s 一次）。另外每 2 s 做一次兜底扫描：
-        /// 热重载或灯已经在场上时 SetSpotlight 不会再触发，靠扫描才能把老灯重新纳管，
-        /// 否则改完 JSON 要等灯关一次再开才生效。
+        /// 持续压档位（0.2 s 一次），每 2 s 兜底扫描一次玩家车灯。
+        /// 热重载或灯已经在场上时 SetSpotlight 不会再触发，靠扫描才能把老灯重新纳管。
         /// </summary>
         internal static void Refresh()
         {
@@ -52,67 +99,69 @@ namespace MMXR.Vehicle
                 {
                     Apply(l);
                 }
-                // 远光束是子物体上的独立 Light，父灯的 Light 关掉它不会跟着灭，得手动同步
-                EnsureFarBeam(l);
+                // 旧版的外挂远光已停用；场上如果还留着旧子灯，顺手关掉
+                DisableLegacyFarBeam(l);
             }
         }
 
-        /// <summary>
-        /// 主灯是大角度、低亮度（近处不炸眼），远处还是吃不到光，所以每盏车灯再挂一束
-        /// 窄而远的 Spot，只负责照亮远处中轴。挂在原灯的子节点上，位置朝向跟着原灯走。
-        /// </summary>
-        private static void EnsureFarBeam(Light baseLight)
+        private static void DisableLegacyFarBeam(Light baseLight)
         {
-            Transform t = baseLight.transform;
-            Transform existing = t.Find("mmxr_far_beam");
-            // 关掉开关时不能只是不再新建：已经挂上去的子灯要显式关掉，否则会一直亮
-            if (MxTuning.Get("VehLightFarBeam", 0f) < 0.5f)
+            Transform t = baseLight.transform.Find("mmxr_far_beam");
+            if (t == null)
             {
-                if (existing != null)
-                {
-                    Light off = existing.GetComponent<Light>();
-                    if (off != null && off.enabled)
-                    {
-                        off.enabled = false;
-                    }
-                }
                 return;
             }
-            if (existing != null)
+            Light far = t.GetComponent<Light>();
+            if (far != null && far.enabled)
             {
-                Light lost = existing.GetComponent<Light>();
-                ApplyFar(lost);
-                if (lost != null)
-                {
-                    lost.enabled = baseLight.enabled;
-                }
-                return;
+                far.enabled = false;
             }
-            GameObject go = new GameObject("mmxr_far_beam");
-            go.transform.SetParent(t, false);
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localRotation = Quaternion.identity;
-            Light far = go.AddComponent<Light>();
-            far.type = LightType.Spot;
-            far.shadows = LightShadows.None;
-            far.cullingMask = ~0;
-            ApplyFar(far);
-            far.enabled = baseLight.enabled;
         }
 
-        private static void ApplyFar(Light far)
+        private static void Apply(Light l)
         {
-            if (far == null)
+            LightOrigin o = OriginOf(l);
+            if (o == null)
             {
                 return;
             }
-            far.range = MxTuning.Get("VehLightFarRange", 320f);
-            far.intensity = MxTuning.Get("VehLightFarIntensity", 10f);
-            far.spotAngle = MxTuning.Get("VehLightFarAngle", 18f);
-            far.color = new Color(
-                MxTuning.Get("VehLightColorR", 1f),
-                MxTuning.Get("VehLightColorG", 1f),
-                MxTuning.Get("VehLightColorB", 1f));
+
+            // 先把灯恢复成原版值，再按档位只改 range。
+            // intensity 始终用原版数值，不再用旧版的 VehLightIntensity=8。
+            l.range = o.Range;
+            l.intensity = o.Intensity;
+            l.spotAngle = o.SpotAngle;
+            l.color = o.Color;
+            l.cookie = o.Cookie;
+            l.shadows = o.Shadows;
+            l.cullingMask = o.CullingMask;
+
+            if (_mode == ModeVanilla)
+            {
+                return;
+            }
+
+            float range = _mode == ModeFar
+                ? MxTuning.Get("VehLightRangeFar", 240f)
+                : MxTuning.Get("VehLightRangeFarthest", 400f);
+
+            // 原版灯本身已经比设定值更远时，不要让“更远/最远”反而变短
+            if (range > 0f)
+            {
+                l.range = range > o.Range ? range : o.Range + 0.01f;
+            }
+        }
+
+        private static LightOrigin OriginOf(Light l)
+        {
+            LightOrigin o;
+            if (_origin.TryGetValue(l, out o))
+            {
+                return o;
+            }
+            o = new LightOrigin(l);
+            _origin[l] = o;
+            return o;
         }
 
         /// <summary>扫一遍玩家车上的 __LIGHT_00/__LIGHT_01，把里面的 Light 收进 _tracked。</summary>
@@ -138,19 +187,29 @@ namespace MMXR.Vehicle
                         Light[] lights = locator.GetComponentsInChildren<Light>(true);
                         for (int k = 0; k < lights.Length; k++)
                         {
-                            if (lights[k] != null && !_tracked.Contains(lights[k]))
-                            {
-                                _tracked.Add(lights[k]);
-                                LogOrigin(lights[k]);
-                            }
+                            Track(lights[k]);
                         }
                     }
                     break;
                 }
             }
-            catch (System.Exception)
+            catch (Exception)
             {
             }
+        }
+
+        private static void Track(Light l)
+        {
+            if (l == null)
+            {
+                return;
+            }
+            if (!_tracked.Contains(l))
+            {
+                _tracked.Add(l);
+                LogOrigin(l);
+            }
+            OriginOf(l);
         }
 
         private static void LogOrigin(Light l)
@@ -170,42 +229,6 @@ namespace MMXR.Vehicle
                 + " color=" + l.color);
         }
 
-        private static void Apply(Light l)
-        {
-            float range = MxTuning.Get("VehLightRange", 240f);
-            float intensity = MxTuning.Get("VehLightIntensity", 8f);
-            float angle = MxTuning.Get("VehLightAngle", 58f);
-            if (range > 0f)
-            {
-                l.range = range;
-            }
-            if (intensity > 0f)
-            {
-                l.intensity = intensity;
-            }
-            if (angle > 0f)
-            {
-                l.spotAngle = angle;
-            }
-            l.color = new Color(
-                MxTuning.Get("VehLightColorR", 1f),
-                MxTuning.Get("VehLightColorG", 1f),
-                MxTuning.Get("VehLightColorB", 1f));
-            if (MxTuning.Get("VehLightNoCookie", 1f) >= 0.5f && l.cookie != null)
-            {
-                l.cookie = null;
-            }
-            if (MxTuning.Get("VehLightNoShadow", 0f) >= 0.5f && l.shadows != LightShadows.None)
-            {
-                l.shadows = LightShadows.None;
-            }
-            // 原版 index=0 那盏灯的 cullingMask 被硬写成只有 Field 层，怪/车根本收不到这束光
-            if (MxTuning.Get("VehLightAllMask", 1f) >= 0.5f && l.cullingMask != ~0)
-            {
-                l.cullingMask = ~0;
-            }
-        }
-
         private static void Postfix(VehicleBehavior __instance, int index)
         {
             try
@@ -220,27 +243,17 @@ namespace MMXR.Vehicle
                     return;
                 }
                 Light[] lights = locator.GetComponentsInChildren<Light>(true);
-                List<Light> all = new List<Light>(lights);
-                if (all.Count == 0)
+                for (int i = 0; i < lights.Length; i++)
                 {
-                    return;
-                }
-                for (int i = 0; i < all.Count; i++)
-                {
-                    Light l = all[i];
-                    if (l == null)
+                    Light l = lights[i];
+                    Track(l);
+                    if (l != null)
                     {
-                        continue;
+                        Apply(l);
                     }
-                    if (!_tracked.Contains(l))
-                    {
-                        _tracked.Add(l);
-                    }
-                    LogOrigin(l);
-                    Apply(l);
                 }
             }
-            catch (System.Exception)
+            catch (Exception)
             {
             }
         }

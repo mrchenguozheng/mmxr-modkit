@@ -35,7 +35,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 | `mmxr.d1f98001` | `mmxr.hud`             | `unitinfo`    | MMXR 信息界面         | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标             | 现行        |
 | `mmxr.39fc28ca` | `mmxr.keyhud`          | `keypanel`    | MMXR 按键提示         | 按住 F2 显示当前情境的原版键位；MMXR 插件键见 F1                                         | 现行        |
 | `mmxr.d0093929` | `mmxr.debugoverlay`    | `logview`     | MMXR 日志回看         | 只收 MMXR 自己的日志、缓存硬上限、F6 回看与导出                        | 现行        |
-| `mmxr.9a853c71` | `mmxr.lights`          | `headlamp`    | MMXR 车灯           | 只调战车聚光灯的亮度、射程与颜色                                      | 现行        |
+| `mmxr.9a853c71` | `mmxr.lights`          | `headlamp`    | MMXR 车灯           | 战车车灯三档照射距离（原版 / 更远 / 最远，F11），亮度沿用原版                | 现行        |
 | `mmxr.25fc5485` | `mmxr.loot`            | `loottier`    | MMXR 产出星级         | 掉落 / 制造 / 商店产出按概率抬星（默认 30/10/5/2 %，封顶 ★5）                                       | 现行        |
 | `mmxr.ebeb2fad` | `mmxr.treasure`        | `pickupglow`  | MMXR 宝箱光效         | 只给离玩家最近的道具箱挂原版发光（FX\_MAP\_Treasure\_Scrap\_01 预制体），资源点不处理 | 现行        |
 | `mmxr.21de58b0` | `mmxr.portrait`        | `portrait`    | MMXR 立绘           | 新档视觉模式 + `portraits\skin.ini` 贴图替换                     | 现行        |
