@@ -7,7 +7,7 @@
 - 不改存档、不拦 `ChangeLanguageType`，语言菜单仍可正常切换中/日/英/韩。
 - `MMXR.Hud` 1.20.4：准星锁定敌人时不再画自绘小信息卡，改为复制原版攻击菜单的 `ActionMenuInformation` 大面板，名字、描述、五项抗性、距离档和敌对状态与攻击菜单完全同源；瞄准时原生面板出现则自动让位，避免双面板。
 - `MMXR.Hud` 1.20.4：补上原版 `ActionMenuEnemy` 的遮挡判定——用 `CharacterBrainBase.IsInsight()` 从玩家 `__CAMERA` 向目标 `__CAMERA` 打 `Physics.Raycast`，命中 `BlindEnemySightLayerMask` 的目标不再显示面板；判定结果每 10 帧缓存一次。
-- `MMXR.Hud` 1.20.4：常驻距离标签同样走 `IsInsight`，墙后/遮挡目标不再挂距离数字；数字口径取自 `AimViewMarker` 的 `Utils.GetCharaToCharaDistance` + `ToString("F2")`，`TargetDistanceTag` 与敌人信息面板共用同一套原版视野口径。
+- `MMXR.Hud` 1.20.4：常驻距离标签同样走 `IsInsight`，墙后/遮挡目标不再挂距离数字；显示对象改为直接克隆原版 `AimViewMarker`（取 `ActionMenuEnemy._markerOriginal`，挂到 `PerspectiveCanvas`），距离数字、F2 格式、白/灰染色和定位全部由原组件自己跑；HUD 的 IMGUI 数字只作模板缺失时的兜底。
 
 ### 1.20.3：撤掉命中 +6；跟随停距默认 4.5 m
 
