@@ -20,6 +20,7 @@ namespace MMXR.Vehicle
     /// 而进入炮镜前要判断「该不该上前、还差多远」全靠猜；步行更是完全没有距离读数。
     ///
     /// 口径与炮镜一致：Utils.GetCharaToCharaDistance(玩家, 敌人)，即去掉双方半径的表面距离。
+    /// 遮挡与原版 ActionMenuEnemy 一致：CharacterBrainBase.IsInsight() 射线判定。
     /// 只画一个数字，不画血条、不画卡片（那是 EnemyHpBar 的活），不碰任何战斗状态。
     /// 超出角度（默认 22°）或距离（默认 320）就不显示；炮镜打开时整体让位。
     /// 距离优先：信息卡见到距离已在画就自己往下让，这里不替卡片抬升。
