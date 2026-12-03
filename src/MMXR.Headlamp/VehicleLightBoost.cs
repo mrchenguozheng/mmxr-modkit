@@ -15,8 +15,8 @@ namespace MMXR.Vehicle
     ///
     /// 三档只改照射距离：
     ///   0 原版：把所有被改过的值还原；
-    ///   1 更远：亮度、颜色、角度、cookie、阴影都沿用原版，只把 range 拉远；
-    ///   2 最远：同上，range 再拉远。
+    ///   1 更远：亮度、颜色、角度、cookie、阴影都沿用原版，只把 range 放大到原版 2 倍；
+    ///   2 最远：同上，range 放大到原版 3 倍。
     /// 不再改色温，也不再把亮度抬到 8；亮度始终取原版 Light 的 intensity。
     ///
     /// 只改玩家自己那台，队友和敌方载具的灯不动。
@@ -141,14 +141,14 @@ namespace MMXR.Vehicle
                 return;
             }
 
-            float range = _mode == ModeFar
-                ? MxTuning.Get("VehLightRangeFar", 240f)
-                : MxTuning.Get("VehLightRangeFarthest", 400f);
+            float mul = _mode == ModeFar
+                ? MxTuning.Get("VehLightRangeFarMul", 2f)
+                : MxTuning.Get("VehLightRangeFarthestMul", 3f);
 
-            // 原版灯本身已经比设定值更远时，不要让“更远/最远”反而变短
-            if (range > 0f)
+            // 以原版 range 为基准按倍数放大；原版本身更远时也不会反而变短
+            if (mul > 0f)
             {
-                l.range = range > o.Range ? range : o.Range + 0.01f;
+                l.range = o.Range * mul;
             }
         }
 

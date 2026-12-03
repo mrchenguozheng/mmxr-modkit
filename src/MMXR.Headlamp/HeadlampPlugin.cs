@@ -9,8 +9,8 @@ namespace MMXR.Vehicle
 {
     /// <summary>
     /// 灯光插件：只改玩家战车的两盏原版 Spot，不参与任何逻辑或状态机。
-    /// F11 循环三档，range 走 mmxr-tuning.json 的 VehLightRangeFar / VehLightRangeFarthest；
-    /// 亮度、颜色、角度等一律沿用原版。
+    /// F11 循环三档，range 按原版倍数放大（默认 2× / 3×），走 mmxr-tuning.json 的
+    /// VehLightRangeFarMul / VehLightRangeFarthestMul；亮度、颜色、角度等一律沿用原版。
     /// </summary>
     [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.5")]
     public class HeadlampPlugin : BaseUnityPlugin
