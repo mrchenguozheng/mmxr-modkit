@@ -36,8 +36,10 @@
 - 面板铺满整屏（`anchorMin 0 / anchorMax 1`，四边留 `Inset = 8`），底板 alpha 0.96，压住背后的游戏 HUD 与提示文字。
 - 左右两列，列宽 `colW = (画布宽 - 2*Inset - Gap) / 2`，`Gap = 32`；**先填满左列再填右列**。分列位置 `SplitIndex()` 取离中点最近的组名行，不劈开插件组。
 - 行高 `clamp((画布高 - 2*Inset - TitleH - 8) / perCol, 26, 52)`，字号 `scale = clamp(rowH / 44, 0.85, 1)`，不再为塞一屏而压缩。
-- 键帽对齐原版左下角 `ButtonGuide`：`cap = clamp(rowH * 0.85, 30, CapSize)`，`CapSize = 44`；`cap` 锚右缘（`anchoredPosition = (-8, 0)`），≤3 字键名写进金底用白字，长键名排左边右对齐、用正文色。
-- 行内文字 `offsetMax = -KeyCol`（`KeyCol = 124`）让开键位列；组名行左侧一条橙色竖条（4 宽），其余行底部一条 1 像素、8% 白的分隔线。
+- 键名徽标放**行首**，样式照 `選項設定 → 控制器導覽` 页的按键方块：描边 `Image`（红橙 `0.85/0.30/0.18`，alpha 0.95）套一层内缩 1.5px 的近黑填充 `Image`，白字键名居中；锚 `(0, 0.5)`、`anchoredPosition (6, 0)`。
+  高度 `bh = clamp(rowH - 14, 22, 30)`，字号 `clamp(bh * 0.56, 11, 18)`，宽度 `max(bh, TextW(键名) + 14)` 自适应。行文本 `offsetMin.x = 6 + bw + 14`；非条目行从 `EntryX` 起排。
+- **注意**：`控制器導覽` 那页整张键盘（W/Shift/Space/鼠标）是一张烘焙 `Image`（`ControllerImageSteam/Keyboard`），只有 `Text_*` 标签叠在上面，运行时没有可逐键取用的 sprite，`GraphicFont_Switch` 也只有 20 个手柄字形——所以只能照样式自绘，别指望 `Instantiate` 那一页的元素。
+- 键名为 `—` 的纯状态行不画徽标，文字直接从行首起排；组名行左侧一条橙色竖条（4 宽），其余行底部一条 1 像素、8% 白的分隔线。
 - 组名（`Kind 0`）与用途（`Kind 1`）分行：组名粗体 `GroupFont`，用途小字 `PurposeFont`，长描述不会被省略号截断。
 - 画布尺寸每帧比对（`MeasureRoot()`）：`CanvasScaler` 首帧还没算好 `scaleFactor` 时读到的是屏幕像素，会把右列顶出屏幕，尺寸一变就重建。
 - 内容签名（`MxHotkey.Version` / `MxTheme.Signature` / `MxService.Signature`）变了才重建。

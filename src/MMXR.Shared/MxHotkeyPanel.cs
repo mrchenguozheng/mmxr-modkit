@@ -32,8 +32,7 @@ namespace MMXR.Shared
         // 整屏两列：先把左列填满再填右列；键帽尺寸照原版左下角 ButtonGuide 的圆形键位图标。
         private const float Gap = 32f;
         private const float MaxRowH = 52f;
-        private const float KeyCol = 124f;
-        private const float CapSize = 44f;
+        private const float BadgeH = 34f;
 
         private struct Row
         {
@@ -48,6 +47,7 @@ namespace MMXR.Shared
             public GameObject Go;
             public RectTransform Rect;
             public Image Cap;
+            public Image Fill;
             public Image Line;
             public Image Bar;
             public TextMeshProUGUI Key;
@@ -79,6 +79,11 @@ namespace MMXR.Shared
             try
             {
                 Ensure();
+                if (!_spriteLogged)
+                {
+                    _spriteLogged = true;
+                    DumpSpriteAssets();
+                }
                 if (!_fallbackAttached && MxNativeUi.LabelFont != null)
                 {
                     _fallbackAttached = true;
@@ -129,6 +134,41 @@ namespace MMXR.Shared
         private static bool _stateLogged;
         private static bool _missingLogged;
         private static bool _fallbackAttached;
+        private static bool _spriteLogged;
+
+        /// <summary>临时诊断：把原版的 TMP 精灵资产（按键字形就在里面）列到日志里。</summary>
+        private static void DumpSpriteAssets()
+        {
+            TMP_SpriteAsset def = TMP_Settings.defaultSpriteAsset;
+            MxLog.D("精灵资产 默认=" + (def == null ? "null" : def.name));
+            TMP_SpriteAsset[] all = Resources.FindObjectsOfTypeAll<TMP_SpriteAsset>();
+            MxLog.D("精灵资产 共 " + all.Length + " 个");
+            for (int i = 0; i < all.Length; i++)
+            {
+                TMP_SpriteAsset a = all[i];
+                if (a == null)
+                {
+                    continue;
+                }
+                int n = a.spriteCharacterTable == null ? 0 : a.spriteCharacterTable.Count;
+                MxLog.D("精灵资产[" + i + "] " + a.name + " 字形=" + n);
+                if (a.spriteCharacterTable == null)
+                {
+                    continue;
+                }
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                for (int j = 0; j < a.spriteCharacterTable.Count && j < 120; j++)
+                {
+                    TMP_SpriteCharacter sc = a.spriteCharacterTable[j];
+                    if (sc == null)
+                    {
+                        continue;
+                    }
+                    sb.Append(sc.name).Append('=').Append((int)sc.unicode).Append(' ');
+                }
+                MxLog.D("  字形: " + sb.ToString());
+            }
+        }
 
         // ── 建面板 ─────────────────────────────────────────────────────────
         private static void Ensure()
@@ -247,28 +287,40 @@ namespace MMXR.Shared
                 v.Rect.anchorMax = new Vector2(0f, 1f);
                 v.Rect.pivot = new Vector2(0f, 1f);
 
-                // 键帽：原版 ButtonGuide 的圆形金底
-                GameObject capGo = new GameObject("Cap", typeof(RectTransform));
-                capGo.transform.SetParent(go.transform, false);
-                v.Cap = capGo.AddComponent<Image>();
+                // 键位徽标：照原版「控制器導覽」那一页——深底方角、一圈细边，键名白字，永远排在行首
+                GameObject borderGo = new GameObject("Badge", typeof(RectTransform));
+                borderGo.transform.SetParent(go.transform, false);
+                v.Cap = borderGo.AddComponent<Image>();
                 v.Cap.raycastTarget = false;
+                v.Cap.color = new Color(0.85f, 0.30f, 0.18f, 0.95f);
                 RectTransform cr = v.Cap.rectTransform;
-                cr.anchorMin = new Vector2(1f, 0.5f);
-                cr.anchorMax = new Vector2(1f, 0.5f);
-                cr.pivot = new Vector2(1f, 0.5f);
-                cr.anchoredPosition = new Vector2(-KeyCol + CapSize, 0f);
-                cr.sizeDelta = new Vector2(CapSize, CapSize);
+                cr.anchorMin = new Vector2(0f, 0.5f);
+                cr.anchorMax = new Vector2(0f, 0.5f);
+                cr.pivot = new Vector2(0f, 0.5f);
+                cr.anchoredPosition = new Vector2(6f, 0f);
+                cr.sizeDelta = new Vector2(BadgeH, BadgeH);
 
-                v.Key = NewText("Key", go.transform, CapSize, KeyFont, new Color(0.22f, 0.16f, 0.04f));
+                GameObject fillGo = new GameObject("BadgeFill", typeof(RectTransform));
+                fillGo.transform.SetParent(borderGo.transform, false);
+                v.Fill = fillGo.AddComponent<Image>();
+                v.Fill.raycastTarget = false;
+                v.Fill.color = new Color(0.05f, 0.04f, 0.04f, 0.96f);
+                RectTransform fr = v.Fill.rectTransform;
+                fr.anchorMin = Vector2.zero;
+                fr.anchorMax = Vector2.one;
+                fr.offsetMin = new Vector2(1.5f, 1.5f);
+                fr.offsetMax = new Vector2(-1.5f, -1.5f);
+
+                v.Key = NewText("Key", go.transform, BadgeH, KeyFont, new Color(0.97f, 0.97f, 0.94f));
                 v.Key.alignment = TextAlignmentOptions.Center;
                 v.Key.overflowMode = TextOverflowModes.Overflow;
                 v.Key.enableWordWrapping = false;
                 RectTransform kr = v.Key.rectTransform;
-                kr.anchorMin = new Vector2(1f, 0.5f);
-                kr.anchorMax = new Vector2(1f, 0.5f);
-                kr.pivot = new Vector2(0.5f, 0.5f);
-                kr.anchoredPosition = new Vector2(-KeyCol + CapSize * 0.5f, 0f);
-                kr.sizeDelta = new Vector2(CapSize + 16f, CapSize);
+                kr.anchorMin = new Vector2(0f, 0.5f);
+                kr.anchorMax = new Vector2(0f, 0.5f);
+                kr.pivot = new Vector2(0f, 0.5f);
+                kr.anchoredPosition = new Vector2(6f, 0f);
+                kr.sizeDelta = new Vector2(BadgeH, BadgeH);
 
                 // 原版列表的观感：行间一条细分隔线，组名前面一小段橙色竖条
                 GameObject lineGo = new GameObject("Line", typeof(RectTransform));
@@ -300,7 +352,7 @@ namespace MMXR.Shared
                 lr.anchorMin = new Vector2(0f, 0f);
                 lr.anchorMax = new Vector2(1f, 1f);
                 lr.offsetMin = new Vector2(MxTheme.EntryX, 0f);
-                lr.offsetMax = new Vector2(-KeyCol, 0f);
+                lr.offsetMax = new Vector2(-8f, 0f);
 
                 _views.Add(v);
             }
@@ -453,7 +505,6 @@ namespace MMXR.Shared
             float avail = h - Inset * 2f - TitleH - 8f;
             float rowH = Mathf.Clamp(avail / perCol, 26f, MaxRowH);
             float scale = Mathf.Clamp(rowH / 44f, 0.85f, 1f);
-            float cap = Mathf.Clamp(rowH * 0.85f, 30f, CapSize);
 
             EnsureView(Mathf.Max(0, total - 1));
             for (int i = 0; i < _views.Count; i++)
@@ -472,7 +523,8 @@ namespace MMXR.Shared
                 Row r = _rows[i];
                 int col = i < leftCount ? 0 : 1;
                 int line = i < leftCount ? i : i - leftCount;
-                bool isEntry = r.Kind == 2 && !string.IsNullOrEmpty(r.Key);
+                bool isEntry = r.Kind == 2 && !string.IsNullOrEmpty(r.Key)
+                    && r.Key != "—" && r.Key != "－" && r.Key != "-";
                 float fs = FontOf(r.Kind) * scale;
 
                 RectTransform rr = v.Rect;
@@ -486,7 +538,7 @@ namespace MMXR.Shared
                 if (v.Bar.gameObject.activeSelf != showBar) { v.Bar.gameObject.SetActive(showBar); }
 
                 RectTransform lr = v.Label.rectTransform;
-                lr.offsetMax = new Vector2(isEntry ? -KeyCol : -8f, 0f);
+                lr.offsetMax = new Vector2(-8f, 0f);
 
                 v.Label.fontStyle = r.Kind == 0 ? FontStyles.Bold : FontStyles.Normal;
                 v.Label.fontSize = fs;
@@ -503,33 +555,23 @@ namespace MMXR.Shared
                 }
                 if (isEntry)
                 {
-                    v.Cap.sprite = MxNativeUi.CapSprite;
-                    v.Cap.enabled = MxNativeUi.CapSprite != null;
-                    v.Cap.color = Color.white;
-                    v.Cap.rectTransform.sizeDelta = new Vector2(cap, cap);
-                    v.Cap.rectTransform.anchoredPosition = new Vector2(-8f, 0f);   // 锚点在右缘，贴住行的右侧内边距
-
+                    // 行首一枚键位徽标（原版控制器導覽那种），宽度随键名长短伸缩
+                    float bh = Mathf.Clamp(rowH - 12f, 24f, 40f);
+                    float kfs = Mathf.Clamp(bh * 0.54f, 11f, 22f);
+                    float bw = Mathf.Max(bh, TextW(r.Key, kfs) + 14f);
+                    v.Cap.color = new Color(0.85f, 0.30f, 0.18f, 0.95f);
+                    v.Cap.rectTransform.sizeDelta = new Vector2(bw, bh);
                     RectTransform kr = v.Key.rectTransform;
+                    kr.sizeDelta = new Vector2(bw, bh);
                     v.Key.text = r.Key;
-                    if (r.Key.Length <= 3)
-                    {
-                        // 短键名照原版那样写在圆形键帽里
-                        kr.sizeDelta = new Vector2(cap, cap);
-                        kr.anchoredPosition = new Vector2(-8f - cap * 0.5f, 0f);
-                        v.Key.alignment = TextAlignmentOptions.Center;
-                        v.Key.fontSize = Mathf.Clamp(cap * 0.44f, 10f, 18f);
-                        v.Key.color = new Color(1f, 0.98f, 0.92f);
-                    }
-                    else
-                    {
-                        // 长键名（滑鼠中鍵之类）排在键帽左边，右端对齐
-                        float kw = KeyCol - cap - 18f;
-                        kr.sizeDelta = new Vector2(kw, rowH);
-                        kr.anchoredPosition = new Vector2(-8f - cap - 6f - kw * 0.5f, 0f);
-                        v.Key.alignment = TextAlignmentOptions.Right;
-                        v.Key.fontSize = Mathf.Clamp(cap * 0.44f, 10f, 17f);
-                        v.Key.color = MxTheme.Text;
-                    }
+                    v.Key.alignment = TextAlignmentOptions.Center;
+                    v.Key.fontSize = kfs;
+                    v.Key.color = new Color(0.97f, 0.97f, 0.94f);
+                    lr.offsetMin = new Vector2(6f + bw + 14f, 0f);
+                }
+                else
+                {
+                    lr.offsetMin = new Vector2(MxTheme.EntryX, 0f);
                 }
             }
 
@@ -539,6 +581,33 @@ namespace MMXR.Shared
         private static float FontOf(int kind)
         {
             return kind == 0 ? GroupFont : kind == 1 ? PurposeFont : EntryFont;
+        }
+
+        /// <summary>估宽：CJK 1em、ASCII 0.58em，用来给键位徽标定宽（宁可宽一点，不截键名）。</summary>
+        private static float TextW(string s, float fs)
+        {
+            if (string.IsNullOrEmpty(s))
+            {
+                return 0f;
+            }
+            float w = 0f;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (c >= 0x2E80 || (c >= 0x3000 && c <= 0x303F) || c >= 0xFF00)
+                {
+                    w += 1f;
+                }
+                else if (c == ' ')
+                {
+                    w += 0.34f;
+                }
+                else
+                {
+                    w += 0.58f;
+                }
+            }
+            return w * fs;
         }
 
         /// <summary>两列的分界：尽量落在组名那一行上，别把一个插件组的条目劈到两列。</summary>
