@@ -26,7 +26,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.17")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.18")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";

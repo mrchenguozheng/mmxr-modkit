@@ -1,5 +1,16 @@
 # CHANGELOG
 
+### 1.20.18：试验件——把「控制器導覽」整页搬进自建 Canvas
+
+- 新增 `src\MMXR.Shared\MxGuideProbe.cs`（试验件，不占热键，由 bridge 的 `invoke` 调）：
+  - `Build`：在标题菜单把 `Canvas/TitleMain/Option/Option_Controller/ControllerImageSteam` 整块 `Instantiate` 进自建 Canvas（ScreenSpaceOverlay、sortingOrder 950、CanvasScaler 1920×1080、`DontDestroyOnLoad`）。
+  - 结论一：**克隆本身没问题**，标题页上整页（手柄图、三列键位、连线标签）正常渲染，字体与红键帽都是原版像素。
+  - 结论二：**跨场景会掉字**——进游戏后页面还在，但 TMP 只剩残缺字形，原因是标题场景卸载时字体图集/材质被一起释放。所以活对象不能直接搬。
+  - `Bake`：在标题页把这页按「所有 Image + TMP 外框」的并集截成一张 `Texture2D`（`1797×1262`，含 30px 余量，最下面一行 `L 上一頁/砲塔左旋轉` 才会保住），再关掉活对象、换成普通 `Image` 显示。进游戏后整页文字完好。
+  - 两个坑：① `CanvasScaler` 首帧 `scaleFactor` 还是 1，要 `yield return null` + `ForceUpdateCanvases()` 再量，否则页面被放大裁掉；② 这页内容比它自己的 `RectTransform` 大，只量 rect 会切掉上下标签，要按子节点外框量。
+- 实机：`bridge\shots\probe_title.png`（克隆版）、`probe_game.png`（跨场景掉字）、`bake5_title.png` / `bake5_game.png`（烘图版，游戏内完整）。
+- 顺带给 AgentBridge 加了 `tex <名字> <节点路径>`：把 UI 子树的 sprite 贴图落成 PNG（`bridge\dumps\<名字>\`）。用它导出了这一页的贴图，其中 `ControllerSteam_Keybord`（1768×648）就是键盘键帽全图。
+
 ### 1.20.17：F1 面板键位列照「控制器導覽」的按键方块重画
 
 - 键名从行右端挪到行首，形态照原版 `選項設定 → 控制器導覽` 页里那种按键方块：**一圈细红橙边＋近黑填充＋白字**，宽度随键名自动伸缩（`F1` 窄、`F12` 略宽、`啟用` 更宽），不再用 1.20.16 的圆形金底键帽。
