@@ -12,7 +12,7 @@ namespace MMXR.LogView
     /// 已整体删掉：屏幕上平时不留任何日志，想看就按 F6 把缓存倒出来，再按一次收起。
     /// 数据仍然由 MMXR.Shared 的 MxDiag 收集，这里只画。
     /// </summary>
-    [BepInPlugin(MxId.LogView, "MMXR 日志回看", "1.20.19")]
+    [BepInPlugin(MxId.LogView, "MMXR 日志回看", "1.20.27")]
     public class LogViewPlugin : BaseUnityPlugin
     {
         private const float Left = 14f;
@@ -37,6 +37,8 @@ namespace MMXR.LogView
 
         private void Awake()
         {
+            // 键位存进本插件自己的 BepInEx\config：改了 cfg 就是改了键
+            MxHotkey.UseConfig("MMXR 日志回看", Config);
             MxDeps.RequireShared("MMXR 日志回看", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.LogView, "MMXR 日志回看", Info.Metadata.Version.ToString(), "只收 MMXR 自己的日志（缓存 32 条硬上限），F6 回看，F7 导出文本");
             MxHotkey.Register("MMXR 日志回看", "logview.history", "调试历史", KeyCode.F6, false, "回看最近日志（不受显示秒数限制）");

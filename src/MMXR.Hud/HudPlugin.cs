@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.19")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.27")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -29,6 +29,8 @@ namespace MMXR.Vehicle
 
         private void Awake()
         {
+            // 键位存进本插件自己的 BepInEx\config：改了 cfg 就是改了键
+            MxHotkey.UseConfig("MMXR 信息界面", Config);
             MxDeps.RequireShared("MMXR 信息界面", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), "信息卡、距离、小地图与属性图标");
             Harmony = new Harmony(MxId.Hud);

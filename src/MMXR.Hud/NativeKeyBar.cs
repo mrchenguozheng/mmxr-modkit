@@ -36,7 +36,7 @@ namespace MMXR.Vehicle
 
         private static readonly string[] Labels =
         {
-            "插件面板",
+            "快捷鍵",
             "按鍵圖",
             "資訊顯示",
             "拍照模式",

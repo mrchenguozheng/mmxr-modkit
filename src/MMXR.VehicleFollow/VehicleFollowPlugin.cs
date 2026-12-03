@@ -24,7 +24,7 @@ namespace MMXR.VehicleFollow
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.19")]
+    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.27")]
     public class VehicleFollowPlugin : BaseUnityPlugin
     {
         internal static VehicleFollowPlugin Instance;
@@ -39,6 +39,8 @@ namespace MMXR.VehicleFollow
         private void Awake()
         {
             Instance = this;
+            // 键位存进本插件自己的 BepInEx\config：改了 cfg 就是改了键
+            MxHotkey.UseConfig("MMXR 队友战车跟随", Config);
             MxDeps.RequireShared("MMXR 队友战车跟随", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.VehicleFollow, "MMXR 队友战车跟随", Info.Metadata.Version.ToString(),
                 "队友战车一字纵队跟随；步行队员走原版跟随；附跟随诊断与遥测");

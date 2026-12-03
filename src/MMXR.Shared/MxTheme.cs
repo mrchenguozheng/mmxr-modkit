@@ -11,10 +11,10 @@ namespace MMXR.Shared
     /// </summary>
     internal static class MxTheme
     {
-        internal const int FontSize = 12;
+        internal const int FontSize = 16;
 
         // 背景与文字
-        internal static readonly Color Backdrop = new Color(0.05f, 0.06f, 0.08f, 0.62f);
+        internal static readonly Color Backdrop = new Color(0.04f, 0.05f, 0.07f, 0.93f);
         internal static readonly Color Title = Color.white;
         internal static readonly Color Group = new Color(1f, 190f / 255f, 0f, 1f);
         internal static readonly Color Purpose = new Color(0.62f, 0.66f, 0.72f);
@@ -27,11 +27,11 @@ namespace MMXR.Shared
 
 
         // 数值：每帧绘制前只读这几个属性，值本身一秒查一次文件
-        internal static float RowHeight { get { return MxTuning.Get("PanelRowH", 18f); } }
+        internal static float RowHeight { get { return MxTuning.Get("PanelRowH", 24f); } }
         internal static float GroupX { get { return MxTuning.Get("PanelGroupX", 8f); } }
         internal static float PurposeX { get { return MxTuning.Get("PanelPurposeX", 16f); } }
         internal static float EntryX { get { return MxTuning.Get("PanelEntryX", 22f); } }
-        internal static float MinLabel { get { return MxTuning.Get("PanelMinLabel", 300f); } }
+        internal static float MinLabel { get { return MxTuning.Get("PanelMinLabel", 160f); } }
         internal static float RightPad { get { return MxTuning.Get("PanelRightPad", 16f); } }
         internal static float HeaderHeight { get { return MxTuning.Get("PanelHeaderH", 28f); } }
         /// <summary>主题数值的指纹：mmxr-tuning.json 改了行高/缩进，面板重建一次布局。</summary>

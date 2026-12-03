@@ -4,7 +4,13 @@ using UnityEngine;
 
 namespace MMXR.Shared
 {
-    /// <summary>宿主：每帧轮询所有登记键，另外负责画快捷键一览。</summary>
+    /// <summary>
+    /// 宿主：每帧轮询所有登记键，另外自己拿 IMGUI 画一张快捷键速查表。
+    ///
+    /// 为什么是 IMGUI 自绘而不是 uGUI/TMP：面板只需要「几行字 + 一块底色」，
+    /// 用 IMGUI 直接画不依赖游戏任何资产——字体走 Unity 内置字体的系统回退，中文（含简体）正常出字，
+    /// 场景切换也不会掉字，不用管 Canvas 排序、不用等别人递字体。
+    /// </summary>
     internal sealed class MxHotkeyHost : MonoBehaviour
     {
         /// <summary>F1 一览离屏幕边缘的距离，由面板自己给（排版中心不再额外加边距）。</summary>
@@ -12,6 +18,9 @@ namespace MMXR.Shared
 
         /// <summary>面板默认收起：它只是查询用的，不该一进游戏就压在左上角。</summary>
         private bool _visible = false;
+        private GUIStyle _row;
+        private GUIStyle _head;
+        private GUIStyle _title;
 
         // 同一帧内同一键重复上报只认一次：PostMessage/队列里 down 可能被算两遍，一次按键翻两下
         private static int _lastFireFrame = -1;
@@ -27,12 +36,6 @@ namespace MMXR.Shared
             MxDeps.VerifyAll();
             // 所有消费者声明都到位了，这里统一算服务引用计数：谁在提供、谁在消费、启用还是跳过
             MxService.ResolveAll();
-        }
-
-        internal void SetVisible(bool visible)
-        {
-            _visible = visible;
-            MxHotkey.SetState("center.panel", _visible);
         }
 
         private void Update()
@@ -89,7 +92,6 @@ namespace MMXR.Shared
                         {
                             continue;
                         }
-                        // 全屏一页：F1 只做开/关
                         e.HasState = true;
                         _visible = !_visible;
                         e.State = _visible;
@@ -103,10 +105,313 @@ namespace MMXR.Shared
             catch (Exception)
             {
             }
+        }
 
-            // 面板交给 uGUI 版画：字体与键帽贴图都用游戏自己的资产（MxHotkeyPanel）
-            MxHotkeyPanel.Tick(_visible);
+        private void OnGUI()
+        {
+            // 别的 OnGUI（游戏的加载画面等）会改全局 GUI.matrix 且不一定还原；
+            // 面板继承到那个缩放，就会出现启动几秒后字忽然变小（实测组名 66px → 62px）。
+            // 这里强制按 1:1 像素画，画完再把矩阵还回去。
+            Matrix4x4 saved = GUI.matrix;
+            try
+            {
+                GUI.matrix = Matrix4x4.identity;
+                DrawPanel();
+            }
+            finally
+            {
+                GUI.matrix = saved;
+            }
+        }
+
+        private struct PanelRow
+        {
+            public string Text;   // 已按列宽裁好的文本
+            public string Key;    // 键位列（只有条目行有）
+            public Color Ink;     // 颜色在重建时算好，逐帧只赋值
+            public int Kind;      // 0 组名、2 条目
+            public int Col;       // 0 左列、1 右列
+        }
+
+        // 布局缓存：条目内容、状态、分辨率都没变时，逐帧只画不量
+        private static readonly List<PanelRow> _rows = new List<PanelRow>();
+        private static int _builtVersion = int.MinValue;
+        private static float _builtScreenW = -1f;
+        private static float _builtScreenH = -1f;
+        private static int _builtTheme;
+        private static float _builtW;
+        private static float _builtLabelW;
+        private static float _builtKeyW;
+        private static int _builtColRows;
+        private static string _builtTitle;
+        private static bool _loggedGeometry;
+
+        /// <summary>两列之间的空隙。</summary>
+        private const float ColGap = 24f;
+        /// <summary>面板最大宽度：速查表两列够写就行，不占满整屏。</summary>
+        private const float MaxPanelW = 780f;
+
+        // 底色：自己造一张 1×1 的实色纹理。直接拿 Texture2D.whiteTexture 乘 GUI.color 在这版 Unity 上不显色，
+        // 把颜色直接烘进纹理最稳，也不受 GUI.color 的乘算影响。
+        private static Texture2D _plate;
+
+        private static Texture2D Plate
+        {
+            get
+            {
+                if (_plate == null)
+                {
+                    _plate = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                    _plate.SetPixel(0, 0, MxTheme.Backdrop);
+                    _plate.Apply();
+                    _plate.hideFlags = HideFlags.HideAndDontSave;
+                }
+                return _plate;
+            }
+        }
+
+        private void DrawPanel()
+        {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+            if (!_visible || MxUiGate.Hidden || MxHotkey.PanelSuppressed)
+            {
+                // 收起后左上角一点东西都不留；Loading 期间同样整块收掉
+                return;
+            }
+            EnsureStyles();
+
+            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width
+                || _builtScreenH != Screen.height || _builtTheme != MxTheme.Signature)
+            {
+                BuildLayout();
+            }
+            if (_rows.Count == 0)
+            {
+                return;
+            }
+
+            GUI.depth = 0;
+            float w = Mathf.Min(Screen.width - PanelInset * 2f, MaxPanelW);
+            float colW = (w - ColGap) * 0.5f;
+            float headerH = MxTheme.HeaderHeight;
+            const float footPad = 8f;
+            int colRows = _builtColRows;
+            float avail = Screen.height - PanelInset * 2f - headerH - footPad;
+            float rowH = colRows > 0
+                ? Mathf.Min(MxTheme.RowHeight, Mathf.Max(12f, avail / colRows))
+                : MxTheme.RowHeight;
+            float bodyH = colRows * rowH;
+            float h = headerH + bodyH + footPad;
+
+            if (!_loggedGeometry)
+            {
+                _loggedGeometry = true;
+                MxLog.I("面板几何：屏幕 " + Screen.width + "x" + Screen.height + "，块 " + (int)w + "x" + (int)h
+                    + "，每列 " + colRows + " 行，行高 " + rowH.ToString("0.#"));
+            }
+
+            GUI.color = Color.white;
+            // 面板贴右上角：左上角是敌人信息卡（uGUI Canvas 画在 IMGUI 之上，压不住，叠着就没法读），右上基本是空的
+            float panelX = Screen.width - w - PanelInset;
+            GUI.DrawTexture(new Rect(panelX, PanelInset, w, h), Plate, ScaleMode.StretchToFill, true);
+
+            GUI.Label(new Rect(panelX + 8f, PanelInset + 4f, w - 16f, 20f), _builtTitle, _title);
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                PanelRow r = _rows[i];
+                float x0 = panelX + r.Col * (colW + ColGap);
+                float y = PanelInset + headerH + _rowIndexInCol(i) * rowH;
+                GUI.color = r.Ink;
+                if (r.Kind == 0)
+                {
+                    GUI.Label(new Rect(x0 + MxTheme.GroupX, y, colW - MxTheme.GroupX * 2f, rowH), r.Text, _head);
+                }
+                else
+                {
+                    GUI.Label(new Rect(x0 + MxTheme.EntryX, y, _builtLabelW + 2f, rowH), r.Text, _row);
+                    GUI.Label(new Rect(x0 + MxTheme.EntryX + _builtLabelW + 14f, y, _builtKeyW + 4f, rowH), r.Key, _row);
+                }
+            }
+            GUI.color = Color.white;
+        }
+
+        /// <summary>这一行在它所在列里的序号（同列按出现顺序排）。</summary>
+        private static int _rowIndexInCol(int index)
+        {
+            int n = 0;
+            int col = _rows[index].Col;
+            for (int i = 0; i < index; i++)
+            {
+                if (_rows[i].Col == col)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 重建整份列表：只有「用户能按的键」进表，被动插件、服务表都不占地方——
+        /// 这张表是查按键用的，不是插件目录。分成左右两列，按整组切，不把一组拆到两列。
+        /// </summary>
+        private void BuildLayout()
+        {
+            _rows.Clear();
+            List<MxHotkeyEntry> list = MxHotkey.Entries();
+            List<string> names = new List<string>();
+            Dictionary<string, List<MxHotkeyEntry>> groups = new Dictionary<string, List<MxHotkeyEntry>>();
+            for (int i = 0; i < list.Count; i++)
+            {
+                MxHotkeyEntry e = list[i];
+                if (e.Passive || e.Key == KeyCode.None)
+                {
+                    continue;
+                }
+                List<MxHotkeyEntry> g;
+                if (!groups.TryGetValue(e.Plugin, out g))
+                {
+                    g = new List<MxHotkeyEntry>();
+                    groups[e.Plugin] = g;
+                    names.Add(e.Plugin);
+                }
+                g.Add(e);
+            }
+
+            float labelW = 0f;
+            float keyW = 0f;
+            for (int i = 0; i < names.Count; i++)
+            {
+                List<MxHotkeyEntry> g = groups[names[i]];
+                for (int j = 0; j < g.Count; j++)
+                {
+                    float lw = MxText.Width(_row, RowText(g[j]));
+                    if (lw > labelW)
+                    {
+                        labelW = lw;
+                    }
+                    float kw = MxText.Width(_row, MxHotkey.KeyText(g[j]));
+                    if (kw > keyW)
+                    {
+                        keyW = kw;
+                    }
+                }
+            }
+
+            float w = Mathf.Min(Screen.width - PanelInset * 2f, MaxPanelW);
+            float colW = (w - ColGap) * 0.5f;
+            if (labelW < MxTheme.MinLabel)
+            {
+                labelW = MxTheme.MinLabel;
+            }
+            float maxLabel = colW - MxTheme.EntryX - 14f - keyW - MxTheme.RightPad;
+            if (labelW > maxLabel)
+            {
+                labelW = Mathf.Max(40f, maxLabel);
+            }
+
+            _builtW = w;
+            _builtLabelW = labelW;
+            _builtKeyW = keyW;
+
+            // 先算总行数，好找一个离中点最近的「组边界」把两列分开
+            int totalRows = 0;
+            for (int i = 0; i < names.Count; i++)
+            {
+                totalRows += 1 + groups[names[i]].Count;
+            }
+            int half = totalRows / 2;
+            int acc = 0;
+            int split = 0;
+            for (int i = 0; i < names.Count; i++)
+            {
+                acc += 1 + groups[names[i]].Count;
+                if (acc >= half)
+                {
+                    split = i + 1;
+                    break;
+                }
+            }
+
+            int col = 0;
+            int rowsInCol0 = 0;
+            int rowsInCol1 = 0;
+            for (int gi = 0; gi < names.Count; gi++)
+            {
+                if (gi == split)
+                {
+                    col = 1;
+                }
+                string nm = names[gi];
+                List<MxHotkeyEntry> g = groups[nm];
+                _rows.Add(new PanelRow
+                {
+                    Text = MxText.Fit(_head, nm, colW - 16f),
+                    Ink = MxTheme.Group,
+                    Kind = 0,
+                    Col = col
+                });
+                if (col == 0) { rowsInCol0++; } else { rowsInCol1++; }
+                for (int j = 0; j < g.Count; j++)
+                {
+                    MxHotkeyEntry e = g[j];
+                    Color ink = e.States != null
+                        ? (e.StateIndex == 0 ? MxTheme.InkOff : MxTheme.InkOn)
+                        : (e.HasState ? (e.State ? MxTheme.InkOn : MxTheme.InkOff) : MxTheme.InkNeutral);
+                    _rows.Add(new PanelRow
+                    {
+                        Text = MxText.Fit(_row, RowText(e), labelW + 2f),
+                        Key = MxHotkey.KeyText(e),
+                        Ink = ink,
+                        Kind = 2,
+                        Col = col
+                    });
+                    if (col == 0) { rowsInCol0++; } else { rowsInCol1++; }
+                }
+            }
+            _builtColRows = Mathf.Max(1, Mathf.Max(rowsInCol0, rowsInCol1));
+
+            _builtVersion = MxHotkey.Version;
+            _builtScreenW = Screen.width;
+            _builtScreenH = Screen.height;
+            _builtTheme = MxTheme.Signature;
+            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + " 收起", w - 16f);
+        }
+
+        private static string RowText(MxHotkeyEntry e)
+        {
+            if (e.States != null && e.States.Length > 0)
+            {
+                int i = Mathf.Clamp(e.StateIndex, 0, e.States.Length - 1);
+                return "[" + e.States[i] + "] " + e.Label;
+            }
+            return (e.HasState ? (e.State ? "[开] " : "[关] ") : "") + e.Label;
+        }
+
+        private void EnsureStyles()
+        {
+            if (_row != null)
+            {
+                return;
+            }
+
+            // 统一字号，四个样式只靠颜色和缩进区分。字体不指定，走 Unity 内置字体的系统回退：
+            // 中文能出字，且不会像 CreateDynamicFontFromOSFont 那样随字号重建图集、启动时字体忽大忽小。
+            _row = new GUIStyle(GUI.skin.label);
+            _row.fontSize = MxTheme.FontSize;
+            _row.fontStyle = FontStyle.Normal;
+            _row.wordWrap = false;
+            _row.richText = false;
+            _row.normal.textColor = MxTheme.Text;
+
+            _head = new GUIStyle(_row);
+            _head.normal.textColor = MxTheme.Group;
+
+            _title = new GUIStyle(_row);
+            _title.normal.textColor = MxTheme.Title;
         }
     }
 }
-

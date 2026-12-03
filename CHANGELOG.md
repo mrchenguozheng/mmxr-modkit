@@ -1,5 +1,22 @@
 # CHANGELOG
 
+### 1.20.27：键位交回 BepInEx 自己的配置，F1 一栏改回 IMGUI 自绘
+
+- **键位不再由共享库自己记在内存里**，改为 BepInEx 原生配置：
+  - 每个有键位的插件在 `Awake` 最前面调 `MxHotkey.UseConfig(插件名, Config)`，登记时就在**该插件自己的** `BepInEx\config\mmxr.xxxxxxxx.cfg` 里开 `[快捷键]` 段，每项是 BepInEx 的 `KeyboardShortcut`（可写 `F11`、`LeftControl + F2`），带中文注释和 `# Default value`。
+  - 面板自己（宿主没有插件实例）用共享的 `mmxr.hotkeys.cfg`，`center.panel` 一项默认 `F1`，同样可改。
+  - 配置文件优先：cfg 里写什么就用什么；键被清空（`None`）就是该动作不绑键，插件本身照常工作。
+  - 真撞键时才改派，并把改派结果写回 cfg——**只在该项仍是代码默认值时才写**，用户手改过的值一律不覆盖。实机确认：`keypanel.panel = F4`（默认 F2 被占）、`logview.export = F2`（默认 F7 被占），配置文件与面板显示一致。
+- **F1 一栏回到 IMGUI 自绘**，删掉 780 行的 uGUI/TMP 实现 `MxHotkeyPanel.cs`：
+  - 字体不指定，走 Unity 内置字体的系统回退——简体（"快捷键""拍照模式""车灯"）全部正常出字，不再依赖游戏 TMP 字库（那边 192 字、简体覆盖 2/9），也没有 `CreateDynamicFontFromOSFont` 的字号跳变问题（动态字体按 `fontSize` 栅格化，字号一变就重建图集）。
+  - 不再需要等 `MxNativeUi` 递字体，跨场景不掉字，也不用管 Canvas 排序与 HUD 画布盖住面板。
+  - 底色改为自己烘一张 1×1 实色纹理（`Texture2D.whiteTexture` 乘 `GUI.color` 在这版 Unity 上不出色，实测红块能画、深色块看不见），不透明度 0.86。
+  - 版式：宽 780、左右两列，按整组切分不劈组；字号 16、行高 24；组名橙色顶格，条目按 绿=开 / 灰=关 上色。面板贴屏幕右上角——左上角是敌人信息卡，IMGUI 画在 uGUI Canvas 之下、压不住那张卡，叠在一起两边都读不了。
+  - 内容收敛成纯速查表：只列**有键**的动作，去掉了插件用途长句、`MMXR 服務` 区块和 `[被动]` 行——这张表是查按键用的，不再承担插件目录的职责。
+  - 保留 1.20.19 的让位语义：拍照 `FreezeKeys`、日志 `SuppressPanel("logview")`、按键提示 `SuppressPanel("keyhint")`、`Always`（F1 收起也能按 F6）、`MxUiGate.Hidden`（加载时不画）。
+- 原生键位条上那一格从「插件面板」改成「快捷鍵」（繁体，`鍵` 在游戏 TMP 字库里，简体 `键` 会显示成方框）。
+- 实机：`bridge\shots\f1final_crop.png`（两列速查表）、`f1off.jpg`（F1 收起后无残留）、`f6over.jpg`（F6 日志打开时面板自动让位）、`probe_crop.png`（贴图通道探针）。
+
 ### 1.20.19：逐项实机核对 16 个插件，修掉三个「列得出来、用不出来」的问题
 
 - **F1 一览在游戏内根本弹不出来**（实机确认，最严重）。两个独立原因：

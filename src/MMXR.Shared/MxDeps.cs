@@ -389,7 +389,7 @@ namespace MMXR.Shared
                 Guid = SharedGuid,
                 Name = "MMXR.Shared",
                 Version = SharedVersion,
-                Purpose = "插件中心共享库：快捷键、屏幕区域、日志、依赖与状态声明"
+                Purpose = "MMXR 共享库：快捷键、屏幕区域、日志、依赖与状态声明"
             };
         }
 

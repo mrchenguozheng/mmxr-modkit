@@ -1,13 +1,13 @@
 # 插件效果清单（逐个实机核对）
 
-核对基准：1.20.19，Steam 1637230，游戏内（`Z01_map`，存档「自動保存」），分辨率 2560×1406。
+核对基准：1.20.27，Steam 1637230，游戏内（`Z01_map`，存档「自動保存」），分辨率 2560×1406。
 每一项都标了「证据」——`log` 指 `Player.log` 原文，`shot` 指 `bridge\shots\` 下的截图。
 
 ## 一、有键位的插件（7 个）
 
 | 显示名 | 代号 | 键（实机） | 按下去发生什么 |
 | --- | --- | --- | --- |
-| MMXR 插件中心 | `center` | **F1** | 两列一屏列出全部插件、用途、键位与当前状态；再按 F1 收起。它是其它键的总闸：收起时只有 F1 与 F6 响应 |
+| MMXR 快捷键 | `center` | **F1** | 两列速查表，只列有键的动作与当前状态；再按 F1 收起。它是其它键的总闸：收起时只有 F1 与 F6 响应 |
 | MMXR 拍照模式 | `photomode` | **F7** 进/退<br>**F12** 拍 | 暂停游戏、接管主相机、隐藏全部 UI；右键拖动转机位、滚轮拉距离；F12 落 PNG 到 `BepInEx\photos\MMXR_<日期>_<时间>.png`（2560×1406，非 PNG 缩放） |
 | MMXR 车灯 | `headlamp` | **F11** | 三档循环：原版 → 更遠 → 最遠。亮度、色温、锥角、Cookie 全沿用原版，只改 `Spot.range` |
 | MMXR 警戒 | `aggro` | **F8** | 开：敌人只站岗，不追不打；再按关。另有一条被动：警戒视距按玩家等级与目标威胁缩放 |
@@ -15,7 +15,9 @@
 | MMXR 日志回看 | `logview` | **F6** 开关<br>**F2** 导出 | F6 打开整屏日志列表（缓存 32 条硬上限，序号 + 原文）；F2 把缓存写成 `BepInEx\config\MMXR-logs.txt`。F6 是唯一在 F1 收起时也能按的键 |
 | MMXR 按键提示 | `keypanel` | **按住 F4** | 显示当前情境（步行 / 战车）的原版键位图，松开即收 |
 
-键位是运行时分派的结果，不是源码默认值：`F2`（按键提示）与 `F7`（导出日志）都被拍照模式占了，所以实际是 F4 与 F2。F1 一览显示的就是分派后的键。
+键位归 BepInEx 配置管：每个插件自己的 `BepInEx\config\mmxr.xxxxxxxx.cfg` 里有一个 `[快捷键]` 段，项名就是上表的代号（`center.panel`、`headlamp.mode`、`unitinfo.mode`、`logview.history`、`logview.export`、`keypanel.panel`、`aggro.freeze`、`photomode.toggle`、`photomode.shot`、`vehiclefollow.debug`、`vehiclefollow.csv`），值写 `KeyboardShortcut`（`F11`、`LeftControl + F2`，`None` 表示不绑）。改完重启生效。
+
+表里的 F4 / F2 是**默认值撞车后的改派结果**：`keypanel.panel` 默认 F2 已被拍照模式占，`logview.export` 默认 F7 同级 —— 首次启动会把改派值直接写回 cfg，所以配置文件和面板显示的是同一个键，不会再出现"cfg 写 F7、实际按 F2"的对不上。
 
 ## 二、被动插件（9 个，无键位，常驻生效）
 

@@ -9,11 +9,13 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.19")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.27")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
         {
+            // 键位存进本插件自己的 BepInEx\config：改了 cfg 就是改了键
+            MxHotkey.UseConfig("MMXR 按键提示", Config);
             MxDeps.RequireShared("MMXR 按键提示", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.KeyHints, "MMXR 按键提示", Info.Metadata.Version.ToString(), "键鼠可用按键提示面板");
             var go = new GameObject("MMXR.KeyHints");

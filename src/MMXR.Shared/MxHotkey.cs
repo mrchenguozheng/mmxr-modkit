@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using BepInEx;
+using BepInEx.Configuration;
 using UnityEngine;
 
 namespace MMXR.Shared
@@ -8,22 +11,104 @@ namespace MMXR.Shared
     /// 全插件共用的快捷键登记处。
     ///
     /// 各插件在 Awake 里 Register(插件名, 动作id, 显示名, 默认键)，拿到实际分配的键；
-    /// 运行时只问 Pressed(动作id)，不再各自去读 Input。冲突由这里统一裁决：
-    /// 先登记者优先，后来的按 默认键 → F1..F11 裸键 → Ctrl+F1..F11 → Shift+F1..F11 的顺序找一个没被占的。
-    /// 分配结果只活在内存里，不落盘：每次启动都按代码里的默认值和登记顺序重新算一遍。
+    /// 运行时只问 Pressed(动作id)，不再各自去读 Input。
     ///
-    /// 另外挂一个常驻宿主（MxHotkeyHost），负责每帧轮询按键，并在左上角画「快捷键」一览：
-    /// 内容就是当前真实登记过的插件和动作，挂哪个插件就显示哪个，不需要另外维护清单；
-    /// 有开关状态的条目按 绿=开 / 灰=关 上色，一次性动作保持白色。
-    /// 面板自己占 F1（它是最底层依赖，先登记先占），按 F1 收起/展开。
+    /// 键位真正的归属是 BepInEx 的配置文件：插件 Awake 最前面把自己的 Config 递进来（UseConfig），
+    /// 登记时就在该插件自己的 BepInEx\config\mmxr.xxxx.cfg 里开一个 [快捷键] 段，
+    /// 每项是 BepInEx 原生的 KeyboardShortcut（可写 "F11"、"LeftControl + F2"）。
+    /// 用户改 cfg 就等于改键，下次启动生效；代码里的默认键只在配置项还不存在时用来填初值。
+    ///
+    /// 另外挂一个常驻宿主（MxHotkeyHost），负责每帧轮询按键，并在左上角用 IMGUI 画「快捷键」速查表。
     /// </summary>
     public static class MxHotkey
     {
-        private const string LogViewPlugin = "MMXR 插件中心";
+        private const string LogViewPlugin = "MMXR 快捷键";
         private const string OverlayId = "center.panel";
 
         private static readonly List<MxHotkeyEntry> _entries = new List<MxHotkeyEntry>();
         private static MxHotkeyHost _host;
+
+        // 每个插件自己的 BepInEx Config：键位存在它自己的 cfg 里，卸载该插件时配置跟着走
+        private static readonly Dictionary<string, ConfigFile> _cfgs = new Dictionary<string, ConfigFile>();
+        private const string KeySection = "快捷键";
+
+        /// <summary>
+        /// 插件在 Awake 最前面调一次，把自己的 Config 交给快捷键表。之后 Register 的默认键
+        /// 只会写进「配置里还没有这一项」的场合，已有值一律以 cfg 为准。
+        /// </summary>
+        public static void UseConfig(string plugin, ConfigFile config)
+        {
+            if (string.IsNullOrEmpty(plugin) || config == null)
+            {
+                return;
+            }
+            _cfgs[Clip(plugin, MaxPlugin, "插件名", plugin)] = config;
+        }
+
+        private static ConfigFile ConfigOf(string plugin)
+        {
+            ConfigFile cfg;
+            if (_cfgs.TryGetValue(plugin, out cfg) && cfg != null)
+            {
+                return cfg;
+            }
+            // 面板自己（宿主）没有插件实例，用共享的 mmxr.hotkeys.cfg：F1 也能改，不必改代码
+            if (plugin == LogViewPlugin)
+            {
+                try
+                {
+                    cfg = new ConfigFile(Path.Combine(Paths.ConfigPath, "mmxr.hotkeys.cfg"), true);
+                }
+                catch (Exception ex)
+                {
+                    MxLog.W("快捷键配置无法创建：" + ex.Message);
+                    return null;
+                }
+                _cfgs[plugin] = cfg;
+                return cfg;
+            }
+            return null;
+        }
+
+        /// <summary>读（或用默认键建）这一项的 KeyboardShortcut 配置项。</summary>
+        private static ConfigEntry<KeyboardShortcut> BindKeyEntry(MxHotkeyEntry e, KeyCode wanted, bool ctrl)
+        {
+            ConfigFile cfg = ConfigOf(e.Plugin);
+            if (cfg == null)
+            {
+                return null;
+            }
+            try
+            {
+                ConfigEntry<KeyboardShortcut> entry;
+                if (cfg.TryGetEntry(KeySection, e.Id, out entry))
+                {
+                    return entry;
+                }
+                KeyboardShortcut def = ctrl
+                    ? new KeyboardShortcut(wanted, KeyCode.LeftControl)
+                    : new KeyboardShortcut(wanted);
+                string desc = e.Label + (string.IsNullOrEmpty(e.Hint) ? "" : "　" + e.Hint);
+                return cfg.Bind(KeySection, e.Id, def, desc);
+            }
+            catch (Exception ex)
+            {
+                MxLog.W("快捷键配置读写失败 " + e.Plugin + " · " + e.Label + "：" + ex.Message);
+                return null;
+            }
+        }
+
+        private static bool HasMod(KeyboardShortcut ks, KeyCode want)
+        {
+            foreach (KeyCode m in ks.Modifiers)
+            {
+                if (m == want)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         // 登记内容或显示状态的版本号：面板据此判断要不要重建布局，内容没变就不重算
         private static int _version;
@@ -240,11 +325,8 @@ namespace MMXR.Shared
                 _suppressors.Remove(owner);
             }
             PanelSuppressed = _suppressors.Count > 0;
-            // 只收面板显示，不改 F1 的开合状态：让位结束后面板自己回来，用户不用再按一次 F1
-            if (PanelSuppressed)
-            {
-                MxHotkeyPanel.Hide();
-            }
+            // 只收面板显示，不改 F1 的开合状态：让位结束后面板自己回来，用户不用再按一次 F1。
+            // 面板是每帧重画的 IMGUI，这里只立旗，OnGUI 里按旗跳过即可，没有需要额外隐藏的对象。
         }
 
         internal static bool PanelSuppressed { get; private set; }
@@ -377,6 +459,37 @@ namespace MMXR.Shared
 
         private static void AssignFree(MxHotkeyEntry e, KeyCode wanted, bool ctrl)
         {
+            // 配置优先：cfg 里写的是用户的意思，只要它不撞上别的动作就照用
+            ConfigEntry<KeyboardShortcut> ce = BindKeyEntry(e, wanted, ctrl);
+            if (ce != null)
+            {
+                KeyboardShortcut ks = ce.Value;
+                KeyCode mk = ks.MainKey;
+                bool mc = HasMod(ks, KeyCode.LeftControl) || HasMod(ks, KeyCode.RightControl);
+                bool ms = HasMod(ks, KeyCode.LeftShift) || HasMod(ks, KeyCode.RightShift);
+                bool ma = HasMod(ks, KeyCode.LeftAlt) || HasMod(ks, KeyCode.RightAlt);
+                if (mk == KeyCode.None)
+                {
+                    // 用户把这一项清空了：让这个动作没有键，但插件本身照常工作
+                    e.Key = KeyCode.None;
+                    e.Ctrl = false;
+                    e.Shift = false;
+                    e.Alt = false;
+                    MxLog.I("快捷键未绑定（cfg 里为空）" + e.Plugin + " · " + e.Label);
+                    return;
+                }
+                if (!IsTaken(mk, mc, ms, ma, e))
+                {
+                    e.Key = mk;
+                    e.Ctrl = mc;
+                    e.Shift = ms;
+                    e.Alt = ma;
+                    return;
+                }
+                MxLog.W("配置的键与别的动作撞了：" + e.Plugin + " · " + e.Label + " 用 "
+                    + DescribeToken(mk, mc) + "，本次先改派；要保留请在 BepInEx\\config 里改那一项");
+            }
+
             if (!IsTaken(wanted, ctrl, false, false, e))
             {
                 e.Key = wanted;
@@ -400,6 +513,7 @@ namespace MMXR.Shared
                     e.Shift = false;
                     e.Alt = false;
                     MxLog.W("快捷键冲突：" + e.Plugin + " · " + e.Label + " 的 " + DescribeToken(wanted, ctrl) + " 已被占用，改派 " + Describe(e));
+                    SyncConfig(e, wanted, ctrl);
                     return;
                 }
             }
@@ -412,6 +526,7 @@ namespace MMXR.Shared
                     e.Shift = false;
                     e.Alt = false;
                     MxLog.W("快捷键冲突：" + e.Plugin + " · " + e.Label + " 的 " + DescribeToken(wanted, ctrl) + " 已被占用，改派 " + Describe(e));
+                    SyncConfig(e, wanted, ctrl);
                     return;
                 }
             }
@@ -424,6 +539,7 @@ namespace MMXR.Shared
                     e.Shift = true;
                     e.Alt = false;
                     MxLog.W("快捷键冲突：" + e.Plugin + " · " + e.Label + " 的 " + DescribeToken(wanted, ctrl) + " 已被占用，改派 " + Describe(e));
+                    SyncConfig(e, wanted, ctrl);
                     return;
                 }
             }
@@ -433,6 +549,55 @@ namespace MMXR.Shared
             e.Shift = false;
             e.Alt = false;
             MxLog.E("快捷键无可用键位：" + e.Plugin + " · " + e.Label + " 暂时与别人共用 " + Describe(e));
+        }
+
+        /// <summary>
+        /// 冲突改派之后把实际生效的键写回 cfg，让配置文件和面板说的是一回事；
+        /// 只在该项仍是代码里的默认值时才写，用户自己改过的值一律不覆盖。
+        /// </summary>
+        private static void SyncConfig(MxHotkeyEntry e, KeyCode defaultKey, bool defaultCtrl)
+        {
+            ConfigFile cfg = ConfigOf(e.Plugin);
+            if (cfg == null)
+            {
+                return;
+            }
+            ConfigEntry<KeyboardShortcut> ce;
+            if (!cfg.TryGetEntry(KeySection, e.Id, out ce))
+            {
+                return;
+            }
+            bool isDefaultMod = !HasMod(ce.Value, KeyCode.LeftControl) && !HasMod(ce.Value, KeyCode.RightControl)
+                && !HasMod(ce.Value, KeyCode.LeftShift) && !HasMod(ce.Value, KeyCode.RightShift)
+                && !HasMod(ce.Value, KeyCode.LeftAlt) && !HasMod(ce.Value, KeyCode.RightAlt);
+            if (ce.Value.MainKey != defaultKey || isDefaultMod != !defaultCtrl)
+            {
+                return;
+            }
+            System.Collections.Generic.List<KeyCode> mods = new System.Collections.Generic.List<KeyCode>();
+            if (e.Ctrl)
+            {
+                mods.Add(KeyCode.LeftControl);
+            }
+            if (e.Shift)
+            {
+                mods.Add(KeyCode.LeftShift);
+            }
+            if (e.Alt)
+            {
+                mods.Add(KeyCode.LeftAlt);
+            }
+            try
+            {
+                ce.Value = mods.Count == 0
+                    ? new KeyboardShortcut(e.Key)
+                    : new KeyboardShortcut(e.Key, mods.ToArray());
+                cfg.Save();
+            }
+            catch (Exception ex)
+            {
+                MxLog.W("快捷键改派后写回配置失败：" + ex.Message);
+            }
         }
 
         private static string DescribeToken(KeyCode k, bool ctrl)
@@ -473,11 +638,11 @@ namespace MMXR.Shared
                 GameObject go = new GameObject("MMXR Hotkey Host");
                 UnityEngine.Object.DontDestroyOnLoad(go);
                 _host = go.AddComponent<MxHotkeyHost>();
-                MxLog.I("快捷键中心 已挂载（仅内存，不落盘）");
+                MxLog.I("快捷键表 已挂载：键位写在各自的 BepInEx\\config\\mmxr.*.cfg 里");
             }
             catch (Exception ex)
             {
-                MxLog.E("快捷键中心 挂载失败：" + ex.Message);
+                MxLog.E("快捷键表 挂载失败：" + ex.Message);
             }
         }
     }
