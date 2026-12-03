@@ -33,10 +33,13 @@
 
 ## 版式
 
-- 面板固定 `RowW = 900` 宽贴左上（不再铺满整屏），底板 alpha 0.96，压住背后的游戏 HUD 与提示文字。
-- 行高 `min(30, 可用高度 / 行数)`，字号随行高缩（`scale = rowH / 30`，夹在 0.62–1）。
-- 键帽 `cap = clamp(rowH - 2, 12, 26)`，键名字号 `cap * 0.42`、文本框宽 `cap * 2.4`，行被压扁时不会互相叠字。
-- 键位列固定在每行右端向内 `KeyCol = 84`，正文 `offsetMax` 让开这一列，不会顶到屏幕最右边。
+- 面板铺满整屏（`anchorMin 0 / anchorMax 1`，四边留 `Inset = 8`），底板 alpha 0.96，压住背后的游戏 HUD 与提示文字。
+- 左右两列，列宽 `colW = (画布宽 - 2*Inset - Gap) / 2`，`Gap = 32`；**先填满左列再填右列**。分列位置 `SplitIndex()` 取离中点最近的组名行，不劈开插件组。
+- 行高 `clamp((画布高 - 2*Inset - TitleH - 8) / perCol, 26, 52)`，字号 `scale = clamp(rowH / 44, 0.85, 1)`，不再为塞一屏而压缩。
+- 键帽对齐原版左下角 `ButtonGuide`：`cap = clamp(rowH * 0.85, 30, CapSize)`，`CapSize = 44`；`cap` 锚右缘（`anchoredPosition = (-8, 0)`），≤3 字键名写进金底用白字，长键名排左边右对齐、用正文色。
+- 行内文字 `offsetMax = -KeyCol`（`KeyCol = 124`）让开键位列；组名行左侧一条橙色竖条（4 宽），其余行底部一条 1 像素、8% 白的分隔线。
+- 组名（`Kind 0`）与用途（`Kind 1`）分行：组名粗体 `GroupFont`，用途小字 `PurposeFont`，长描述不会被省略号截断。
+- 画布尺寸每帧比对（`MeasureRoot()`）：`CanvasScaler` 首帧还没算好 `scaleFactor` 时读到的是屏幕像素，会把右列顶出屏幕，尺寸一变就重建。
 - 内容签名（`MxHotkey.Version` / `MxTheme.Signature` / `MxService.Signature`）变了才重建。
 
 ## 验收
