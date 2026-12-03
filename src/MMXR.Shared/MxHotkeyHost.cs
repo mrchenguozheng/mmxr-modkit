@@ -37,7 +37,8 @@ namespace MMXR.Shared
 
         private void Update()
         {
-            if (MxHotkey.PanelSuppressed)
+            // 拍照模式会把键全部冻住（它自己直接读 Input）；日志回看只压面板，键照常轮询，否则 F6 关不掉自己
+            if (MxHotkey.KeysFrozen)
             {
                 return;
             }
@@ -71,8 +72,8 @@ namespace MMXR.Shared
                     {
                         continue;
                     }
-                    // 只有 F1 一览开着时，其它快捷键才响应（F1 本身始终可用）
-                    if (!_visible && e.Id != "center.panel")
+                    // 只有 F1 一览开着时，其它快捷键才响应（F1 本身、以及标了 Always 的排错键除外）
+                    if (!_visible && e.Id != "center.panel" && !e.Always)
                     {
                         continue;
                     }
@@ -83,6 +84,11 @@ namespace MMXR.Shared
                     _lastFireFrame = Time.frameCount;
                     if (e.Id == "center.panel")
                     {
+                        // 面板让位期间（日志回看/拍照）F1 不抢回画面，免得两层叠在一起
+                        if (MxHotkey.PanelSuppressed)
+                        {
+                            continue;
+                        }
                         // 全屏一页：F1 只做开/关
                         e.HasState = true;
                         _visible = !_visible;

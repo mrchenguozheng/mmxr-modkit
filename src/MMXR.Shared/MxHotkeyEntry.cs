@@ -35,5 +35,10 @@ namespace MMXR.Shared
 
         /// <summary>被动生效：插件不需要按键，只是声明「我在运行、常驻生效」。不占键位，面板也只列名字。</summary>
         public bool Passive;
+
+        /// <summary>
+        /// 不受「F1 一览开着才响应」这条限制：排错用的键（日志回看）必须能在 F1 收起时直接按。
+        /// </summary>
+        public bool Always;
     }
 }

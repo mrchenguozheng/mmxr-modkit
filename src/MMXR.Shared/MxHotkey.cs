@@ -215,19 +215,60 @@ namespace MMXR.Shared
         }
 
         /// <summary>
-        /// 临时压掉左上角快捷键面板（拍照模式等需要干净画面时用）。
-        /// 只影响面板显示与 F1 轮询，不改变任何插件的键位分配；退出时传 false 即可恢复。
+        /// 临时压掉左上角快捷键面板（拍照模式、日志回看等需要独占画面时用）。
+        /// 只影响面板显示，不改变任何插件的键位分配、也不停轮询；退出时传 false 即可恢复。
         /// </summary>
         public static void SuppressPanel(bool suppress)
         {
-            PanelSuppressed = suppress;
-            if (suppress && _host != null)
+            SuppressPanel("?", suppress);
+        }
+
+        private static readonly HashSet<string> _suppressors = new HashSet<string>();
+
+        /// <summary>
+        /// 同上，带占用者标记：几个插件可能同时要求让位（拍照、日志、按键提示），
+        /// 用集合记谁在占，最后一个放开才真正恢复，免得互相顶掉。
+        /// </summary>
+        public static void SuppressPanel(string owner, bool suppress)
+        {
+            if (suppress)
             {
-                _host.SetVisible(false);
+                _suppressors.Add(owner);
+            }
+            else
+            {
+                _suppressors.Remove(owner);
+            }
+            PanelSuppressed = _suppressors.Count > 0;
+            // 只收面板显示，不改 F1 的开合状态：让位结束后面板自己回来，用户不用再按一次 F1
+            if (PanelSuppressed)
+            {
+                MxHotkeyPanel.Hide();
             }
         }
 
         internal static bool PanelSuppressed { get; private set; }
+
+        /// <summary>
+        /// 彻底停掉所有插件键的轮询（拍照模式用：画面与输入都归它，别的插件键一律不响应）。
+        /// 与 SuppressPanel 分开，因为日志回看要压掉面板但必须还能用 F6 关掉自己。
+        /// </summary>
+        public static void FreezeKeys(bool frozen)
+        {
+            KeysFrozen = frozen;
+        }
+
+        internal static bool KeysFrozen { get; private set; }
+
+        /// <summary>把某个动作标成「不受 F1 开关限制」，排错键用（F1 收起时也能直接按）。</summary>
+        public static void SetAlways(string id, bool always)
+        {
+            MxHotkeyEntry e = _entries.Find(x => x.Id == id);
+            if (e != null)
+            {
+                e.Always = always;
+            }
+        }
 
         /// <summary>登记/更新一个多态动作的当前档位，供面板显示 [档位名]。</summary>
         public static void SetState(string id, int index)

@@ -22,7 +22,7 @@ namespace MMXR.Turret
     ///   - 只转 _turretRoot（主炮底座）；机枪没有独立逻辑，作为底座的一部分机械联动
     ///   - 手动 Turret Rotate L/R 优先，松手后 2 秒内保持手动朝向，不跟相机
     /// </summary>
-    [BepInPlugin(MxId.TurretFollow, "MMXR 炮塔跟随", "1.20.18")]
+    [BepInPlugin(MxId.TurretFollow, "MMXR 炮塔跟随", "1.20.19")]
     public class TurretFollowPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -34,7 +34,7 @@ namespace MMXR.Turret
             MxDeps.RequireShared("MMXR 炮塔跟随", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.TurretFollow, "MMXR 炮塔跟随", Info.Metadata.Version.ToString(),
                 "玩家战车自由视角下主炮底座跟随相机水平朝向");
-            MxHotkey.RegisterPassive(MxId.TurretFollow, "turretfollow.passive", "炮塔跟随",
+            MxHotkey.RegisterPassive("MMXR 炮塔跟随", "turretfollow.passive", "炮塔跟随",
                 "自由视角下主炮底座跟随相机；机枪随底座机械联动，不做独立旋转");
 
             Harmony = new Harmony(MxId.TurretFollow);

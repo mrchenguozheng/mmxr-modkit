@@ -91,11 +91,17 @@ namespace MMXR.Shared
                 }
                 if (MxNativeUi.LabelFont == null)
                 {
-                    // 原版键位条还没抓到外观（标题画面/载入中），等它传递过来
+                    // 原版键位条还没抓到外观（标题画面/载入中），先自己从场上捞一套字体顶上，
+                    // 别干等着——进游戏后键位条可能一直不递外观（1.20.19 实测：F1 全程不弹）
+                    MxNativeUi.LabelFont = PickFallbackFont();
+                    MxNativeUi.KeyFont = MxNativeUi.KeyFont ?? MxNativeUi.LabelFont;
+                }
+                if (MxNativeUi.LabelFont == null)
+                {
                     if (!_waitLogged)
                     {
                         _waitLogged = true;
-                        MxLog.W("快捷键面板：等原版字体，键位条还没把外观递过来");
+                        MxLog.W("快捷键面板：场上没有任何 TMP 字库可用，面板暂不显示");
                     }
                     Hide();
                     return;
@@ -135,6 +141,49 @@ namespace MMXR.Shared
         private static bool _missingLogged;
         private static bool _fallbackAttached;
         private static bool _spriteLogged;
+        private static bool _fontPicked;
+
+        /// <summary>
+        /// 兜底字库：优先挑游戏里那套繁体正文字库（UDShinGoStdTC），实在没有就取场上有字形最多的一套。
+        /// 只在原版键位条没递外观时用，不改变正常路径。
+        /// </summary>
+        private static TMP_FontAsset PickFallbackFont()
+        {
+            if (_fontPicked)
+            {
+                return _cachedFont;
+            }
+            _fontPicked = true;
+            TMP_FontAsset best = null;
+            int bestCount = -1;
+            TMP_FontAsset[] all = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                TMP_FontAsset fa = all[i];
+                if (fa == null || fa.name == null)
+                {
+                    continue;
+                }
+                if (fa.name.IndexOf("Fallback", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+                int n = 0;
+                try { fa.ReadFontAssetDefinition(); n = fa.characterTable.Count; } catch { }
+                if (fa.name.StartsWith("UDShinGo", StringComparison.Ordinal))
+                {
+                    best = fa;
+                    bestCount = n;
+                    break;
+                }
+                if (n > bestCount) { best = fa; bestCount = n; }
+            }
+            _cachedFont = best;
+            MxLog.I("快捷键面板：改用场上字库兜底 " + (best == null ? "null" : best.name + "（" + bestCount + " 字）"));
+            return best;
+        }
+
+        private static TMP_FontAsset _cachedFont;
 
         /// <summary>临时诊断：把原版的 TMP 精灵资产（按键字形就在里面）列到日志里。</summary>
         private static void DumpSpriteAssets()
@@ -182,7 +231,7 @@ namespace MMXR.Shared
 
             Canvas canvas = _root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 500;   // 压在游戏 HUD 之上，否则被原生提示文字糊住
+            canvas.sortingOrder = 30000;  // 必须压过游戏内 HUD 的 Overlay 画布（实测 500 在游戏里被全盖住）
 
             CanvasScaler scaler = _root.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -721,7 +770,7 @@ namespace MMXR.Shared
             }
         }
 
-        private static void Hide()
+        internal static void Hide()
         {
             if (_group != null && !Mathf.Approximately(_group.alpha, 0f))
             {

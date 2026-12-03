@@ -1,5 +1,17 @@
 # CHANGELOG
 
+### 1.20.19：逐项实机核对 16 个插件，修掉三个「列得出来、用不出来」的问题
+
+- **F1 一览在游戏内根本弹不出来**（实机确认，最严重）。两个独立原因：
+  - `MxHotkeyPanel` 的画布 `sortingOrder` 是 500，标题菜单能看见，进游戏后被 HUD 的 Overlay 画布整块盖住 → 提到 `30000`。
+  - 面板等 `MxNativeUi.LabelFont` 等到就 `Hide()`，而游戏内键位条没有把外观递过来（日志：`快捷键面板：等原版字体，键位条还没把外观递过来`）→ 加兜底 `PickFallbackFont()`：优先 `UDShinGo*`，否则取场上 `characterTable` 最多的一套；只在没递外观时生效。
+- **「MMXR 炮塔跟随」的组名显示成 `mmxr.cbf55d9d`**：`RegisterPassive` 的第一个参数（插件显示名）传了 `MxId.TurretFollow` 这个 guid 常量，改成中文名。
+- **两张全屏面板叠在一起谁也读不了**：F1 一览、F6 日志回看、按住 F4 的按键提示都会画左上角整屏。
+  - `SuppressPanel` 改成带占用者的集合（`SuppressPanel("logview", true)`），三个插件同时要求让位时最后一个放开才恢复。
+  - `SuppressPanel` 只收显示、不再改 F1 的开合状态，让位结束面板自己回来，不用再按一次。
+  - 拍照模式原本靠 `SuppressPanel` 顺带停掉全部轮询，现在拆出 `FreezeKeys(bool)`，拍照时冻结所有插件键，日志回看只压面板、键照常轮询（否则 F6 关不掉自己）。
+  - 「F1 收起时其它键不响应」这条保留，但给排错键开例外：`MxHotkey.SetAlways("logview.history", true)`，F1 收起也能按 F6 打开日志。
+
 ### 1.20.18：试验件——把「控制器導覽」整页搬进自建 Canvas
 
 - 新增 `src\MMXR.Shared\MxGuideProbe.cs`（试验件，不占热键，由 bridge 的 `invoke` 调）：

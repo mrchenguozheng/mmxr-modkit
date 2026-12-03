@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.18")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.19")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
@@ -198,8 +198,9 @@ namespace MMXR.KeyHints
 
         private void Update()
         {
-            // 按住显示：按下才画，松开即收
+            // 按住显示：按下才画，松开即收。按住期间让 F1 一览让位，两张全屏面板叠着两边都看不清
             _visible = _key != KeyCode.None && Input.GetKey(_key);
+            MxHotkey.SuppressPanel("keyhint", _visible);
             if (!_visible) { return; }
 
             var veh = false;
