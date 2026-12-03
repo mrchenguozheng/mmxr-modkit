@@ -3,7 +3,10 @@
 # 生效方式：重启游戏，由 BepInEx 在启动时加载。
 # 用法：.\scripts\deploy.ps1 -Version 1.16.41
 #       .\scripts\deploy.ps1 -Version 1.16.41 -Dev   # 连开发件一起投（AgentBridge / BootSkip / DebugMenuLoader）
-param([Parameter(Mandatory = $true)][string]$Version, [switch]$Dev)
+#       .\scripts\deploy.ps1 -Version 1.16.41 -DebugBuild   # 本机调试：Debug 配置，MxLog.D 诊断日志才输出
+param([Parameter(Mandatory = $true)][string]$Version, [switch]$Dev, [switch]$DebugBuild)
+
+$configuration = if ($DebugBuild) { 'Debug' } else { 'Release' }
 
 $ErrorActionPreference = 'Stop'
 $root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
@@ -12,7 +15,7 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
     'MMXR.VehicleFollow', 'MMXR.Combat', 'MMXR.AggroRange', 'MMXR.DlcGate', 'MMXR.Hud', 'MMXR.Headlamp', 'MMXR.RarityBoost',
-    'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView', 'MMXR.LanguageFix'
+    'MMXR.TurretFollow', 'MMXR.PhotoMode', 'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView', 'MMXR.LanguageFix'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -47,6 +50,8 @@ $parts = @(
     @{ Dir = 'MMXR.Hud';      Out = 'MMXR.Hud.dll' },
     @{ Dir = 'MMXR.Headlamp';   Out = 'MMXR.Headlamp.dll' },
     @{ Dir = 'MMXR.RarityBoost';     Out = 'MMXR.RarityBoost.dll' },
+    @{ Dir = 'MMXR.TurretFollow';    Out = 'MMXR.TurretFollow.dll' },
+    @{ Dir = 'MMXR.PhotoMode';      Out = 'MMXR.PhotoMode.dll' },
     @{ Dir = 'MMXR.ChestGlow'; Out = 'MMXR.ChestGlow.dll' },
     @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
     @{ Dir = 'MMXR.Achievements';   Out = 'MMXR.Achievements.dll' },
@@ -134,7 +139,7 @@ foreach ($p in $parts) {
 
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-    $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
+    $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
     if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
         $log | Select-Object -Last 8 | Out-Host
         throw "编译失败：$($p.Dir)"
@@ -152,7 +157,7 @@ foreach ($n in @('PartyVehicle.bin', 'PvShell.dll.off', 'PvShell.dll')) {
 
 # MMXR.Shared 必须和插件放同一目录，运行时才能解析到共享库
 foreach ($p in $parts) {
-    $built = "$root\src\$($p.Dir)\bin\Release\$($p.Out)"
+    $built = "$root\src\$($p.Dir)\bin\$configuration\$($p.Out)"
     Copy-Item -LiteralPath $built -Destination (Join-Path $dst $p.Out) -Force
     "投放：$($p.Out)"
 }
@@ -171,12 +176,12 @@ foreach ($n in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll')) 
 if ($Dev) {
     foreach ($p in $devParts) {
         $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-        $log = & dotnet build "$pj" --configuration Release -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
+        $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
         if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
             $log | Select-Object -Last 8 | Out-Host
             throw "编译失败（开发件）：$($p.Dir)"
         }
-        $built = "$root\src\$($p.Dir)\bin\Release\$($p.Build)"
+        $built = "$root\src\$($p.Dir)\bin\$configuration\$($p.Build)"
         Copy-Item -LiteralPath $built -Destination (Join-Path $dst $p.Out) -Force
         "投放（开发件）：$($p.Out)"
     }
@@ -210,3 +215,4 @@ if (Test-Path -LiteralPath $cleaner) {
     "投放：clean-doorstop-logs.ps1（保留最近 1 天与最新 20 份）"
     & $cleaner -GameDir (Split-Path -Parent (Split-Path -Parent $dst)) -Quiet
 }
+

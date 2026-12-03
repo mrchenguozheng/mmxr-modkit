@@ -73,6 +73,16 @@ Canvas - Perspective (ScreenSpaceCamera)
 5. 把 `lossyScale > 0.01` 加进模板筛选 → 一条都找不到，键位条完全不显示。原条在 `ScreenSpaceCamera` 画布下 scale 极小。
 6. 第一版把副本放进自建 overlay 画布 → 键帽是 prefab 的方块、字号和位置都与原生对不上。挂回父节点后一次通过。
 
+## 诊断
+
+`Diag()` / `Dump()` 标了 `[Conditional("DEBUG")]`，只在 Debug 构建里存在，Release（`deploy.ps1` 默认）调用点整条消失。要看这些字段就投 Debug：
+
+```
+.\scripts\deploy.ps1 -Version X -DebugBuild
+```
+
+日志里是 `[dbg] 原版标签 font=… mat=… size=… scale=… rect=… text=…` 四行，够定位「模板选错」和「字体没换」两类问题。
+
 ## 截图对照
 
 `bridge\shots\h1_bar.png`（原生基准）与 `k10_bar.png`（本轮结果）2 倍放大对照：圆形金底键帽、`F1` 深字、标签白字带描边，两条左对齐上下相邻。

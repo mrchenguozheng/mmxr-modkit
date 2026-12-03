@@ -186,7 +186,48 @@ namespace MMXR.Vehicle
             {
                 throw new Exception("原版键位条里没有 Button_NN 格子");
             }
+            Diag(source);
             _signature = null;
+        }
+
+        /// <summary>
+        /// 本机调试才跑的挂载诊断：打原版那一格与我们副本的字体/材质/字号/矩形/文本。
+        /// 标了 [Conditional("DEBUG")]，Release 构建里调用点整条消失（deploy 默认就是 Release）。
+        /// 这段是选模板选错、字形不对时唯一能一眼看出问题的地方，留着比事后重写划算。
+        /// </summary>
+        [System.Diagnostics.Conditional("DEBUG")]
+        private static void Diag(ButtonGuide source)
+        {
+            try
+            {
+                Transform rf = source.transform.childCount > 0 ? source.transform.GetChild(0) : null;
+                TextMeshProUGUI refLabel = rf == null ? null : rf.Find("Text_Content")?.GetComponent<TextMeshProUGUI>();
+                TextMeshProUGUI refKey = rf == null ? null : rf.Find("ButtonIcon/Button/Text_Button")?.GetComponent<TextMeshProUGUI>();
+                Dump("原版标签", refLabel);
+                Dump("原版键", refKey);
+                Dump("副本标签", _slots[0].Label);
+                Dump("副本键", _slots[0].Key);
+            }
+            catch (Exception e)
+            {
+                MxLog.W("键位条诊断失败：" + e.Message);
+            }
+        }
+
+        [System.Diagnostics.Conditional("DEBUG")]
+        private static void Dump(string tag, TextMeshProUGUI t)
+        {
+            if (t == null)
+            {
+                MxLog.D(tag + " = null");
+                return;
+            }
+            MxLog.D(tag + " font=" + (t.font == null ? "null" : t.font.name)
+                + " mat=" + (t.fontSharedMaterial == null ? "null" : t.fontSharedMaterial.name)
+                + " size=" + t.fontSize
+                + " scale=" + t.rectTransform.lossyScale
+                + " rect=" + t.rectTransform.rect
+                + " text=" + t.text);
         }
 
         /// <summary>抄原版第一个格子的运行时外观：键帽贴图、字体、字号、颜色。</summary>

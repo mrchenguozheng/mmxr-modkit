@@ -41,6 +41,18 @@ namespace MMXR.Shared
         {
             try { Log.LogError(msg); } catch (Exception) { }
         }
+
+        /// <summary>
+        /// 临时诊断用。标了 [Conditional("DEBUG")]，Release 编译时调用点整条消失，
+        /// 所以排查完不用回头删代码：本机调试走 Debug 构建（<c>deploy.ps1 -DebugBuild</c>）才输出。
+        /// 走 Info 而不是 LogDebug：BepInEx 默认 LogLevel 是 Info，LogDebug 会被整段吞掉。
+        /// 注意参数仍会被求值检查，别在这里塞有副作用的表达式。
+        /// </summary>
+        [System.Diagnostics.Conditional("DEBUG")]
+        public static void D(string msg)
+        {
+            try { Log.LogInfo("[dbg] " + msg); } catch (Exception) { }
+        }
     }
 
     /// <summary>

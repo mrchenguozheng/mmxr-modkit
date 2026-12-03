@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 1.20.13：诊断日志改条件编译，调试走 Debug 构建
+
+- 新增 `MxLog.D`，标 `[Conditional("DEBUG")]`：Release 编译时调用点整条消失，排查完不用回头删代码。走 `LogInfo` 而不是 `LogDebug`——BepInEx 默认 `LogLevel=Info`，`LogDebug` 会被整段吞掉。
+- `scripts\deploy.ps1` 加 `-DebugBuild`，把 `--configuration` 与 `bin\<配置>\` 一起切成 Debug；不带该开关仍是原来的 Release 行为。用法：`.\scripts\deploy.ps1 -Version 1.20.13 -DebugBuild`，日志里诊断行带 `[dbg]` 前缀。
+- `NativeKeyBar` 的 `Diag` / `Dump` 恢复并改标 `[Conditional("DEBUG")]`（方法本身也是），选模板/字形不对时仍能一眼看到字体、材质、字号、矩形、文本，但不会再进 Release。
+- 核对：Release 的 `MMXR.Hud.dll` 里搜不到「原版标签」这个字符串字面量，Debug 里在；Debug 构建实机日志出现 `[dbg] 原版标签 font=UDShinGoStdTC-Med SDF … text=切換角色`。
+
 ### 1.20.12：插件键位条改用游戏原生的 `ButtonGuide`
 
 - 新增游戏原生样式的插件键位条（`src\MMXR.Hud\NativeKeyBar.cs`）：把 `Canvas - Perspective/Static/FieldCommand/ButtonGuideField_Left` 整条复制一份，显示 MMXR 自己的热键（`插件面板 / 按鍵圖 / 資訊顯示 / 拍照模式 / 日誌 / 警戒抑制`），与游戏原本那条同一套圆形金底键帽、同一套字体与字号，左右对齐地叠在它上方。`MxTuning` 可关（`NativeKeyBar=0`）、可调间距（`NativeKeyBarGap`）。
