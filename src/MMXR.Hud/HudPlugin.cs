@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.12")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.14")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -36,7 +36,9 @@ namespace MMXR.Vehicle
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "信息显示",
                 new string[] { "不显示", "仅距离", "全部" }, KeyCode.F3, false,
                 "三档循环：不显示 / 仅距离 / 全部（信息卡+距离）");
-            MxHotkey.Register("MMXR 信息界面", "unitinfo.minimap", "小地图实心", KeyCode.F5, false, "小地图底色改为实心");
+            MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.minimap", "小地图",
+                new string[] { "原版", "实心", "隐藏" }, KeyCode.F5, false,
+                "三档循环：原版 / 实心（去半透明） / 隐藏");
             // 敌人清单登记成共享库服务：信息显示切到「不显示」时两个消费者都释放，扫描随之停掉
             MxService.Provide(MxService.EnemyTargets, "MMXR 信息界面", "敌人目标",
                 "全场景敌人清单（1 Hz 扫描），血条与距离标签共用");
@@ -45,7 +47,7 @@ namespace MMXR.Vehicle
             MxService.Demand(MxService.WorldVehicles, MinimapConsumer);
             Mode = 2;
             ApplyMode(false);
-            MxHotkey.SetState("unitinfo.minimap", PatchMiniMapSolid.Enabled);
+            MxHotkey.SetState("unitinfo.minimap", PatchMiniMapSolid.Mode);
             // Loading/读图期间所有常驻面板一起收起来：判据放在 HUD 插件里，其它插件只需要问 MxUiGate
             MxUiGate.SetProbe(IsLoading);
             MxPatches.PatchAll(Harmony, GetType().Assembly, "HUD", Pending);
@@ -81,10 +83,9 @@ namespace MMXR.Vehicle
             }
             if (MxHotkey.Pressed("unitinfo.minimap"))
             {
-                bool on = !PatchMiniMapSolid.Enabled;
-                PatchMiniMapSolid.Enabled = on;
-                MxHotkey.SetState("unitinfo.minimap", on);
-                MxLog.I("小地图实心 " + (on ? "已开启" : "已关闭"));
+                int mode = PatchMiniMapSolid.Cycle();
+                MxHotkey.SetState("unitinfo.minimap", mode);
+                MxLog.I("小地图 档位：" + PatchMiniMapSolid.ModeName(mode));
             }
 
             EnemyHpBar.Tick();

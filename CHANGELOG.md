@@ -1,5 +1,14 @@
 # CHANGELOG
 
+### 1.20.14：小地图改三档（原版 / 实心 / 隐藏）
+
+- F5 从「开/关实心」改成三档循环：**原版 → 实心（去半透明）→ 隐藏**。F1 面板里显示为 `小地图`，档名字符串随 `MxHotkey.RegisterCycle` 声明，面板直接显示当前档。
+- 隐藏档按的是 `MiniMapController.m_canvasGroup`（游戏自己的显隐开关）到 0，读图、战斗、菜单里都不出现；实心档仍然只顶父链上那个写死 0.5 的组，两套互不干扰。
+- 修一个切档卡死的坑：隐藏档把 alpha 写成 0 之后游戏不会自己淡回来，进隐藏档时先记 `_origOwnAlpha`（连同 `blocksRaycasts` / `interactable`），离开时还原；否则从隐藏切到原版/实心是空屏。
+- 控制器实例换图会换，`m_canvasGroup` 缓存按 `__instance` 变化重建。
+- 调参键 `MiniMapMode`（0/1/2），旧的 `MiniMapSolid` 仍认。
+- 实机：F1 面板里连按 F5，日志依次 `小地图 档位：实心 / 隐藏 / 原版`，四张截图（`q0`–`q3`）覆盖三档与隐藏后再恢复。
+
 ### 1.20.13：诊断日志改条件编译，调试走 Debug 构建
 
 - 新增 `MxLog.D`，标 `[Conditional("DEBUG")]`：Release 编译时调用点整条消失，排查完不用回头删代码。走 `LogInfo` 而不是 `LogDebug`——BepInEx 默认 `LogLevel=Info`，`LogDebug` 会被整段吞掉。

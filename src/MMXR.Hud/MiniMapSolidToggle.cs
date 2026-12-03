@@ -9,9 +9,11 @@ using UnityEngine.UI;
 namespace MMXR.Vehicle
 {
     /// <summary>
-    /// 小地图不透明开关。原版小地图是靠 CanvasGroup.alpha 做 0↔1 淡入淡出，
-    /// 而且进战斗/开菜单时会主动淡出；这里开开关就直接把 alpha 顶住 1，图面始终实心。
-    /// 快键 F6 切换；默认值走 mmxr-tuning.json 的 MiniMapSolid（1=不透明，0=原版）。
+    /// 小地图三档：0 原版、1 实心（我们的去半透明）、2 隐藏。
+    /// 原版小地图是靠 CanvasGroup.alpha 做 0↔1 淡入淡出，而且进战斗/开菜单时会主动淡出；
+    /// 「实心」档就把父链上那个写死 0.5 的组顶到 1，图面始终不透明；
+    /// 「隐藏」档把控制器自己的显隐组按到 0，比原版的淡出更彻底（读图、战斗、菜单都不出现）。
+    /// 快键 F5 循环；默认值走 mmxr-tuning.json 的 MiniMapMode（旧键 MiniMapSolid 仍认）。
     /// </summary>
     [HarmonyPatch(typeof(MiniMapController), "Update")]
     internal static class PatchMiniMapSolid
@@ -23,16 +25,59 @@ namespace MMXR.Vehicle
         internal static bool DebugNoise;
         private static readonly System.Collections.Generic.Dictionary<CanvasGroup, float> _origAlpha = new System.Collections.Generic.Dictionary<CanvasGroup, float>();
 
+        private const int ModeVanilla = 0;
+        private const int ModeSolid = 1;
+        private const int ModeHidden = 2;
+
+        internal static int Mode
+        {
+            get
+            {
+                int m = MxTuning.GetInt("MiniMapMode", -1);
+                if (m < 0)
+                {
+                    // 兼容旧键：MiniMapSolid=0 曾经表示「原版」，缺省是「实心」
+                    m = MxTuning.Get("MiniMapSolid", 1f) > 0f ? ModeSolid : ModeVanilla;
+                }
+                return m < 0 ? ModeVanilla : (m > ModeHidden ? ModeHidden : m);
+            }
+            set
+            {
+                int m = value < 0 ? ModeVanilla : (value > ModeHidden ? ModeHidden : value);
+                MxTuning.SetOverride("MiniMapMode", m);
+            }
+        }
+
+        internal static int Cycle()
+        {
+            Mode = (Mode + 1) % 3;
+            return Mode;
+        }
+
+        internal static string ModeName(int mode)
+        {
+            if (mode == ModeVanilla)
+            {
+                return "原版";
+            }
+            return mode == ModeSolid ? "实心" : "隐藏";
+        }
+
+        /// <summary>「实心」档才需要顶住父链 alpha。</summary>
         internal static bool Enabled
         {
-            get { return MxTuning.Get("MiniMapSolid", 1f) > 0f; }
-            set { MxTuning.SetOverride("MiniMapSolid", value ? 1f : 0f); }
+            get { return Mode == ModeSolid; }
         }
 
         private static CanvasGroup _grp;
         private static GameObject _root;
         private static CanvasGroup[] _chain;
         private static bool _pinned;
+        private static MiniMapController _instRef;
+        private static bool _hiddenApplied;
+        private static float _origOwnAlpha;
+        private static bool _origBlocks;
+        private static bool _origInteract;
 
         private static void Postfix(MiniMapController __instance)
         {
@@ -42,8 +87,28 @@ namespace MMXR.Vehicle
                 _fGroup = AccessTools.Field(typeof(MiniMapController), "m_canvasGroup");
                 _fMapImage = AccessTools.Field(typeof(MiniMapController), "m_MiniMapImage");
             }
-            if (!Enabled)
+            // 换图时控制器实例会换，缓存的组要跟着换，否则隐藏会按在旧对象上
+            if (!ReferenceEquals(__instance, _instRef))
             {
+                _instRef = __instance;
+                _grp = _fGroup != null ? _fGroup.GetValue(__instance) as CanvasGroup : null;
+            }
+
+            int mode = Mode;
+            if (mode == ModeHidden)
+            {
+                // 从「实心」切过来时先把顶住的祖先还原，免得回到原版档还留着实心
+                if (_pinned)
+                {
+                    _pinned = false;
+                    RestoreAncestors();
+                }
+                HideOwnGroup();
+                return;
+            }
+            if (mode == ModeVanilla)
+            {
+                RestoreOwnGroup();
                 if (_pinned)
                 {
                     _pinned = false;
@@ -51,16 +116,7 @@ namespace MMXR.Vehicle
                 }
                 return;
             }
-            // 原版靠 CanvasGroup 做淡入淡出：SetActive 会改 alpha，弹系统提示/进战斗都走这条。
-            // 所以必须每帧顶住；降到 4 Hz 就会看到 alpha 在 1 和游戏目标值之间来回跳（闪烁）。
-            // 每帧成本 = 一次字段反射 + 缓存链上几个 alpha 比较。
-            // 控制器自己那个 CanvasGroup 是游戏的显隐开关（战斗/菜单/读图时它会主动淡到 0），
-            // 一律不碰，否则小地图会永远赖在屏幕上、连读图时都实心铺着。
-            // 真正要治的是父链上那个写死 0.5 的组——只顶住"正在显示中"（alpha>0.05）的祖先。
-            if (_grp == null)
-            {
-                _grp = _fGroup != null ? _fGroup.GetValue(__instance) as CanvasGroup : null;
-            }
+            RestoreOwnGroup();
 
             GameObject root = _fMapImage != null ? _fMapImage.GetValue(__instance) as GameObject : null;
             if (root == null)
@@ -96,6 +152,42 @@ namespace MMXR.Vehicle
                 _dumped = true;
                 CanvasGroup g2 = _fGroup != null ? _fGroup.GetValue(__instance) as CanvasGroup : null;
                 DumpAlphas(__instance, _grp != null ? _grp : g2);
+            }
+        }
+
+        /// <summary>隐藏档：把控制器自己的显隐组按到 0。原版每帧都会把它写回目标值，所以只能每帧压。</summary>
+        private static void HideOwnGroup()
+        {
+            if (_grp == null)
+            {
+                return;
+            }
+            if (!_hiddenApplied)
+            {
+                _hiddenApplied = true;
+                _origOwnAlpha = _grp.alpha;
+                _origBlocks = _grp.blocksRaycasts;
+                _origInteract = _grp.interactable;
+            }
+            _grp.alpha = 0f;
+            _grp.blocksRaycasts = false;
+            _grp.interactable = false;
+        }
+
+        private static void RestoreOwnGroup()
+        {
+            if (!_hiddenApplied)
+            {
+                return;
+            }
+            _hiddenApplied = false;
+            if (_grp != null)
+            {
+                // alpha 必须还回去：游戏只在自己的显隐时机写它，不会因为我们松手就淡回来，
+                // 不还原就会停在 0，切到「原版 / 实心」都还是空的。
+                _grp.alpha = _origOwnAlpha;
+                _grp.blocksRaycasts = _origBlocks;
+                _grp.interactable = _origInteract;
             }
         }
 
