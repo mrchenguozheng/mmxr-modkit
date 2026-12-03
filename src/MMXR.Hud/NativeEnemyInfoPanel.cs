@@ -87,7 +87,7 @@ namespace MMXR.Vehicle
             }
 
             RefreshAimingPanel();
-            if (MxUiGate.Hidden || SourceVisible())
+            if (MxUiGate.Hidden || InAimView() || SourceVisible())
             {
                 FadeOut();
                 return;
@@ -137,6 +137,22 @@ namespace MMXR.Vehicle
             }
             _aimingPanel = null;
             _aimingGroup = null;
+        }
+
+        /// <summary>
+        /// 炮镜/射击瞄准模式打开时，原版 AimView 已经接管整个瞄准界面；
+        /// 插件这份常驻信息卡必须整体让位，否则在 1920x1080 下会被屏幕下沿裁掉一截。
+        /// </summary>
+        private static bool InAimView()
+        {
+            try
+            {
+                return !AimView.IsOpenable;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private static bool SourceVisible()

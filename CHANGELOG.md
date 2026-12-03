@@ -1,5 +1,10 @@
 # CHANGELOG
 
+### 1.20.5：炮镜/射击瞄准时隐藏常驻敌人信息卡
+
+- `MMXR.Hud` 1.20.5：`NativeEnemyInfoPanel` 在 `AimView` 打开（`!AimView.IsOpenable`）时不再显示插件的信息卡，只保留原版瞄准界面；修复 1920x1080 下常驻面板被屏幕下沿裁掉、只剩左下角一截的问题。
+- 常驻距离标签原本就在炮镜打开时销毁自己的 marker，本次不改。
+
 ### 1.20.4：修复每次启动被强制切成英文
 
 - 新增 `MMXR.LanguageFix`：原版 `TitleController.SetRomTypeLanguage()` 的 `FULL` 分支会按 `_newInDefaultConstructor` 强制 `ChangeLanguageType("ENG")`；该标志是 `[NonSerialized]`，每次反序列化都会被私有构造置回 `true`，所以存档里的 `CHN` 每次启动都会被覆盖。
