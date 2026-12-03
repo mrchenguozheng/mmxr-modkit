@@ -17,43 +17,10 @@ namespace MMXR.Vehicle
     internal static class ChestGlow
     {
         private const float ScanEvery = 1.5f;
-        private const float HaloSize = 1.35f;
-        private const float HaloLift = 0.45f;
-        // 原版那根柱子的真实尺寸是从粒子参数反推的：startSpeed=5、startLifetime=5，
-        // 也就是粒子在 5 秒里匀速上升 5 m/s，整条光带高约 25 m；单粒子 startSize=1，靠一串
-        // 半透明叠加 + HDR 加色材质（_Emissive_Power=4）才显出亮芯。这里按这个尺寸与亮度重搭。
-        private const float CoreW = 0.05f;      // 亮芯：极细，接近原版的一根线
-        private const float GlowW = 0.42f;      // 外圈辉光：撑出原版那种"发光柱"的体量
-        private const float BeamH = 26f;
-        private const float BeamBase = 1.3f;    // sprite 回退方案的柱底离地
         private const float FxLift = 0.02f;     // 原版预制体几乎贴地，只抬一点防 z-fighting
-        // 原版废料堆光柱材质 FX_MT_Treasure_Line_blue 的 _MainColor = (0.108, 0.357, 1.0)，
-        // 靠 _Emissive_Power = 4 的 HDR 叠出亮蓝；这里按贴图观感调成白心偏蓝，柱体再压一档蓝。
-        private const float HaloR = 0.55f;      // 脚下光团：只比柱体亮一点点，别抢成白灯
-        private const float HaloG = 0.78f;
-        private const float HaloB = 1f;
-        private const float BeamR = 0.55f;      // 柱体：更蓝，与光团形成冷暖层次
-        private const float BeamG = 0.78f;
-        private const float BeamB = 1f;
-        private const int BeamPxW = 16;
-        private const int BeamPxH = 256;
-        private const float BeamPPU = 100f;    // 1 px = 1 cm，尺寸靠 transform 缩放精确控制
-private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂点光（80→160，翻倍）
-        private const int LightBudget = 8;
+        private const float LightRange = 160f;  // 最近宝箱在这个半径内才挂点光
 
         private static float _nextScan;
-        private static Texture2D _haloTex;
-        private static Sprite _haloSprite;
-        private static Texture2D _coreTex;
-        private static Sprite _coreSprite;
-        private static Texture2D _glowTex;
-        private static Sprite _glowSprite;
-        private static Material _beamMat;
-        private static readonly Dictionary<string, GameObject> _halo = new Dictionary<string, GameObject>();
-        // sprite 兜底模式下逐帧调色：组件数组和不透明度基数只算一次，之后只改 color.a
-        private static readonly Dictionary<string, SpriteRenderer[]> _haloSrs = new Dictionary<string, SpriteRenderer[]>();
-        private static readonly Dictionary<string, float[]> _haloBase = new Dictionary<string, float[]>();
-        private static readonly Dictionary<string, Light> _light = new Dictionary<string, Light>();
         private static FieldInfo _fMapDic;
         private static readonly Dictionary<System.Type, Dictionary<string, FieldInfo>> _fieldCache =
             new Dictionary<System.Type, Dictionary<string, FieldInfo>>();
@@ -77,9 +44,13 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
         }
 
         private static readonly List<string> _seen = new List<string>();
-        private static readonly List<string> _drop = new List<string>();
         private static int _lastCount = -1;
         private static string _lastKey;
+        // 只保留一套原版光效和点光，跟着“最近箱子”移动；换目标不再销毁/重建粒子系统。
+        private static string _shownKey;
+        private static GameObject _haloGo;
+        private static ParticleSystem[] _haloPss;
+        private static Light _light;
         private static Transform _root;
         private static bool _fieldLogged;
         private static GameObject _fxPrefab;
@@ -91,8 +62,8 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
         {
             if (MxTuning.Get("PickupGlow", 1f) < 0.5f)
             {
-                // 关掉时要把已经生成的光晕/光柱/点光收干净，否则会一直留在场景里
-                if (_halo.Count > 0 || _light.Count > 0)
+                // 关掉时把唯一的一套光效/点光收起，保留实例，下次打开直接复用
+                if (_haloGo != null || _light != null)
                 {
                     _seen.Clear();
                     Cull();
@@ -101,7 +72,6 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
                 return;
             }
             LoadFx();
-            Pulse();
             if (Time.unscaledTime < _nextScan)
             {
                 return;
@@ -146,7 +116,6 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
             // 只给离玩家最近的那个箱子挂原版蓝光，其余箱子不画：一屏一根柱子，不糊成一片。
             Vector3 player = PlayerPos();
             string bestKey = null;
-            string bestType = null;
             Vector3 bestPos = Vector3.zero;
             float bestSqr = float.MaxValue;
             int boxes = 0;
@@ -171,7 +140,6 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
                 {
                     bestSqr = sqr;
                     bestKey = key;
-                    bestType = type;
                     bestPos = pos;
                 }
             }
@@ -180,14 +148,23 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
             float bestDist = -1f;
             if (bestKey != null)
             {
-                EnsureRoot();
                 bestDist = Mathf.Sqrt(bestSqr);
+                EnsureRoot();
                 _seen.Add(bestKey);
-                EnsureHalo(bestKey, bestPos, bestType);
-                if (bestDist <= LightRange)
+                EnsureHalo(bestKey, bestPos);
+                if (_haloGo != null && bestDist <= LightRange)
                 {
-                    EnsureLight(bestKey, bestPos, bestType);
+                    EnsureLight(bestPos);
                 }
+                else
+                {
+                    DisableLight();
+                }
+            }
+            else
+            {
+                _shownKey = null;
+                DisableLight();
             }
             Cull();
 
@@ -198,59 +175,10 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
                 try
                 {
                     MxLog.I("宝箱光效 在册宝箱=" + boxes + " 只标最近=" + (bestKey ?? "无")
-                        + " 距离=" + bestDist.ToString("F1") + " 光效=" + _halo.Count + " 点光=" + _light.Count + " 小地图物件=" + dic.Count);
+                        + " 距离=" + bestDist.ToString("F1") + " 光效=" + (_haloGo != null ? 1 : 0) + " 点光=" + (_light != null && _light.enabled ? 1 : 0) + " 小地图物件=" + dic.Count);
                 }
                 catch (System.Exception)
                 {
-                }
-            }
-        }
-
-        private static void Pulse()
-        {
-            // 原版粒子自己会动，不需要我们再调透明度；也顺便省掉每帧的组件数组分配。
-            if (_fxPrefab != null)
-            {
-                return;
-            }
-            if (_halo.Count == 0)
-            {
-                return;
-            }
-            // 呼吸感：0.55~1.0，缓慢起伏；光柱比脚下的光团弱一档
-            float k = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * 2.2f);
-            foreach (KeyValuePair<string, GameObject> kv in _halo)
-            {
-                if (kv.Value == null)
-                {
-                    continue;
-                }
-                SpriteRenderer[] srs;
-                float[] baseA;
-                if (!_haloSrs.TryGetValue(kv.Key, out srs) || srs == null || srs.Length == 0 || srs[0] == null)
-                {
-                    srs = kv.Value.GetComponentsInChildren<SpriteRenderer>();
-                    baseA = new float[srs.Length];
-                    for (int i = 0; i < srs.Length; i++)
-                    {
-                        baseA[i] = srs[i].name.StartsWith("beam") ? 0.9f : 0.8f;
-                    }
-                    _haloSrs[kv.Key] = srs;
-                    _haloBase[kv.Key] = baseA;
-                }
-                else
-                {
-                    baseA = _haloBase[kv.Key];
-                }
-                for (int i = 0; i < srs.Length && i < baseA.Length; i++)
-                {
-                    if (srs[i] == null)
-                    {
-                        continue;
-                    }
-                    Color c = srs[i].color;
-                    c.a = baseA[i] * k;
-                    srs[i].color = c;
                 }
             }
         }
@@ -261,74 +189,50 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
 
         internal static bool FxReady { get { return _fxPrefab != null; } }
 
-        private static void EnsureHalo(string key, Vector3 pos, string type)
+        private static void EnsureHalo(string key, Vector3 pos)
         {
-            GameObject go;
-            if (_halo.TryGetValue(key, out go) && go != null)
+            if (_haloGo != null)
             {
-                go.transform.position = pos;
+                // 只移动同一个特效，不 Clear/Play；粒子系统是 Local 模拟，会跟着发射器走。
+                // 每 1.5 秒换最近箱子时再清粒子，本身也会造成一次小卡顿。
+                _haloGo.transform.position = pos + new Vector3(0f, FxLift, 0f);
+                if (!_haloGo.activeSelf)
+                {
+                    _haloGo.SetActive(true);
+                }
+                _shownKey = key;
                 return;
             }
 
-            if (_fxPrefab != null)
+            if (_fxPrefab == null)
             {
-                // 直接实例化原版 FX_MAP_Treasure_Scrap_01：粒子系统 + HDR 自发光材质 + 滚动贴图，
-                // 外观与原版废料堆的蓝光完全一致。
-                go = Object.Instantiate(_fxPrefab, pos + new Vector3(0f, FxLift, 0f), Quaternion.identity);
-                go.name = "mmxr_box_fx_" + key;
-                go.transform.SetParent(_root, true);
-                go.SetActive(true);
-                ParticleSystem[] pss = go.GetComponentsInChildren<ParticleSystem>(true);
-                for (int i = 0; i < pss.Length; i++)
-                {
-                    pss[i].gameObject.SetActive(true);
-                    pss[i].Clear(true);
-                    pss[i].Play(true);
-                }
-                ParticleSystemRenderer[] prs = go.GetComponentsInChildren<ParticleSystemRenderer>(true);
-                for (int i = 0; i < prs.Length; i++)
-                {
-                    prs[i].enabled = true;
-                }
-                _halo[key] = go;
-                if (!_fxSpawnLogged)
-                {
-                    _fxSpawnLogged = true;
-                    MxLog.I("宝箱光效 首个原版特效实例已生成：" + go.name + " 粒子系统=" + pss.Length + " 渲染器=" + prs.Length);
-                }
-                return;
+                return; // 还没加载到原版特效，或加载失败；不做任何自绘兜底
             }
 
-            if (!_fxFailed)
+            // 只实例化这一次：直接使用原版 FX_MAP_Treasure_Scrap_01，
+            // 之后换最近箱子只移动 transform，不再销毁/重建粒子系统。
+            _haloGo = Object.Instantiate(_fxPrefab, pos + new Vector3(0f, FxLift, 0f), Quaternion.identity);
+            _haloGo.name = "mmxr_box_fx";
+            _haloGo.transform.SetParent(_root, true);
+            _haloGo.SetActive(true);
+            _haloPss = _haloGo.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < _haloPss.Length; i++)
             {
-                return; // 预制体还在异步加载中，先别放半成品上去
+                _haloPss[i].gameObject.SetActive(true);
+                _haloPss[i].Clear(true);
+                _haloPss[i].Play(true);
             }
-
-            Sprite halo = HaloSprite();
-            Sprite core = BeamSprite(false);
-            Sprite glow = BeamSprite(true);
-            if (halo == null || core == null || glow == null)
+            ParticleSystemRenderer[] prs = _haloGo.GetComponentsInChildren<ParticleSystemRenderer>(true);
+            for (int i = 0; i < prs.Length; i++)
             {
-                return;
+                prs[i].enabled = true;
             }
-            go = new GameObject("mmxr_box_glow_" + key);
-            go.transform.position = pos;
-            go.transform.SetParent(_root, true);
-            go.transform.localScale = Vector3.one;
-
-            GameObject h = new GameObject("halo");
-            h.transform.SetParent(go.transform, false);
-            h.transform.localPosition = new Vector3(0f, HaloLift, 0f);
-            SpriteRenderer hr = h.AddComponent<SpriteRenderer>();
-            hr.sprite = halo;
-            hr.color = new Color(HaloR, HaloG, HaloB, 0.7f);
-            hr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            hr.receiveShadows = false;
-
-            MakeBeam(go.transform, "beam_core", core, CoreW, new Color(0.28f, 0.54f, 1f, 0.92f));
-            MakeBeam(go.transform, "beam_glow", glow, GlowW, new Color(0.14f, 0.32f, 0.95f, 0.55f));
-
-            _halo[key] = go;
+            if (!_fxSpawnLogged)
+            {
+                _fxSpawnLogged = true;
+                MxLog.I("宝箱光效 首个原版特效实例已生成：" + _haloGo.name + " 粒子系统=" + _haloPss.Length + " 渲染器=" + prs.Length);
+            }
+            _shownKey = key;
         }
 
         /// <summary>异步取一次原版预制体；失败才退回 sprite 方案。</summary>
@@ -370,7 +274,7 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
                     }
                     _fxLoading = false;
                     _fxFailed = true;
-                    MxLog.W("宝箱光效 原版预制体不可用，退回 sprite 光柱");
+                    MxLog.W("宝箱光效 原版预制体不可用，不显示宝箱光效");
                 };
             }
             catch (System.Exception e)
@@ -379,43 +283,6 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
                 _fxFailed = true;
                 MxLog.W("宝箱光效 Addressables 调用失败 " + e.Message);
             }
-        }
-        private static GameObject MakeBeam(Transform parent, string name, Sprite spr, float width, Color col)
-        {
-            GameObject b = new GameObject(name);
-            b.transform.SetParent(parent, false);
-            b.transform.localPosition = new Vector3(0f, BeamBase, 0f);
-            b.transform.localScale = new Vector3(width / (BeamPxW / BeamPPU), BeamH / (BeamPxH / BeamPPU), 1f);
-            SpriteRenderer br = b.AddComponent<SpriteRenderer>();
-            br.sprite = spr;
-            br.color = col;
-            br.sharedMaterial = BeamMat();
-            br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            br.receiveShadows = false;
-            return b;
-        }
-
-        /// <summary>
-        /// 材质就走 Sprites/Default（alpha 混合、不受环境光影响）。
-        /// 试过 Particles/Standard Unlit 加色：SpriteRenderer 这套顶点流配粒子 shader 会丢掉贴图的纵向
-        /// alpha 渐隐，光柱变成一整块实心蓝方块，把原来的观感全毁了，所以退回纯 sprite 方案，
-        /// 亮度靠 亮芯 + 外辉 两层叠加来做。
-        /// </summary>
-        private static Material BeamMat()
-        {
-            if (_beamMat != null)
-            {
-                return _beamMat;
-            }
-            Shader sh = Shader.Find("Sprites/Default");
-            if (sh == null)
-            {
-                return null;
-            }
-            _beamMat = new Material(sh);
-            _beamMat.hideFlags = HideFlags.HideAndDontSave;
-            _beamMat.renderQueue = 3100;
-            return _beamMat;
         }
         /// <summary>
         /// 所有光效实例统一挂到一个固定名的根节点下。热重载时静态字典会清空，旧实例就成孤儿，
@@ -456,68 +323,44 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
             }
         }
 
-        private static void EnsureLight(string key, Vector3 pos, string type)
+        private static void EnsureLight(Vector3 pos)
         {
-            Light l;
-            if (_light.TryGetValue(key, out l) && l != null)
+            if (_light != null)
             {
-                l.enabled = true;
+                _light.transform.position = pos + new Vector3(0f, 1.1f, 0f);
+                _light.enabled = true;
                 return;
             }
-            GameObject go = new GameObject("mmxr_box_light_" + key);
+            GameObject go = new GameObject("mmxr_box_light");
             go.transform.position = pos + new Vector3(0f, 1.1f, 0f);
-            l = go.AddComponent<Light>();
-            l.type = LightType.Point;
-            l.range = 13f;      // 原 6.5 m 的整两倍，远处也能看出蓝光
-            l.intensity = 1.8f;
-            l.color = new Color(0.45f, 0.72f, 1f);
-            l.shadows = LightShadows.None;
-            _light[key] = l;
+            _light = go.AddComponent<Light>();
+            _light.type = LightType.Point;
+            _light.range = 13f;      // 原 6.5 m 的整两倍，远处也能看出蓝光
+            _light.intensity = 1.8f;
+            _light.color = new Color(0.45f, 0.72f, 1f);
+            _light.shadows = LightShadows.None;
         }
 
-        private static void DisableLight(string key)
+        private static void DisableLight()
         {
-            Light l;
-            if (_light.TryGetValue(key, out l) && l != null)
+            if (_light != null)
             {
-                l.enabled = false;
+                _light.enabled = false;
             }
         }
 
-        /// <summary>不在小地图字典里了（已开箱 / 已离开区块），把光效撤干净。</summary>
+        /// <summary>不在小地图字典里了（已开箱 / 已离开区块），把光效收起；实例保留复用。</summary>
         private static void Cull()
         {
-            _drop.Clear();
-            foreach (KeyValuePair<string, GameObject> kv in _halo)
+            bool show = _seen.Count > 0;
+            if (_haloGo != null && _haloGo.activeSelf != show)
             {
-                if (!_seen.Contains(kv.Key))
-                {
-                    _drop.Add(kv.Key);
-                }
+                _haloGo.SetActive(show);
             }
-            for (int i = 0; i < _drop.Count; i++)
+            if (!show)
             {
-                string key = _drop[i];
-                GameObject g;
-                if (_halo.TryGetValue(key, out g))
-                {
-                    if (g != null)
-                    {
-                        Object.Destroy(g);
-                    }
-                    _halo.Remove(key);
-                }
-                Light l;
-                if (_light.TryGetValue(key, out l))
-                {
-                    if (l != null)
-                    {
-                        Object.Destroy(l.gameObject);
-                    }
-                    _light.Remove(key);
-                }
+                DisableLight();
             }
-            _drop.Clear();
         }
 
         private static string FieldName(object info, string field)
@@ -553,83 +396,6 @@ private const float LightRange = 160f;   // 最近宝箱在这个半径内才挂
             {
             }
             return Vector3.zero;
-        }
-
-        private static Sprite HaloSprite()
-        {
-            if (_haloSprite != null)
-            {
-                return _haloSprite;
-            }
-            const int N = 64;
-            Texture2D t = new Texture2D(N, N, TextureFormat.RGBA32, false);
-            t.hideFlags = HideFlags.HideAndDontSave;
-            float cx = (N - 1) * 0.5f;
-            for (int y = 0; y < N; y++)
-            {
-                for (int x = 0; x < N; x++)
-                {
-                    float dx = (x - cx) / cx;
-                    float dy = (y - cx) / cx;
-                    float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a = Mathf.Clamp01(1f - r);
-                    a = a * a * (1.7f - 0.7f * a);
-                    t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-                }
-            }
-            t.Apply();
-            _haloTex = t;
-            _haloSprite = Sprite.Create(t, new Rect(0f, 0f, N, N), new Vector2(0.5f, 0.5f), N / HaloSize, 0, SpriteMeshType.FullRect);
-            return _haloSprite;
-        }
-
-        /// <summary>细长光柱贴图：底段最亮、向上均匀衰减；soft=true 时左右做成宽软辉光。</summary>
-        private static Sprite BeamSprite(bool soft)
-        {
-            if (soft ? _glowSprite != null : _coreSprite != null)
-            {
-                return soft ? _glowSprite : _coreSprite;
-            }
-            int W = BeamPxW;
-            int H = BeamPxH;
-            Texture2D t = new Texture2D(W, H, TextureFormat.RGBA32, false);
-            t.hideFlags = HideFlags.HideAndDontSave;
-            for (int y = 0; y < H; y++)
-            {
-                float v = (float)y / (H - 1);
-                // 底段满亮，越往上越淡，顶端归零，整体是"从地里升起来"的调子
-                float vert = Mathf.Pow(1f - v, 0.85f);
-                for (int x = 0; x < W; x++)
-                {
-                    float dx = ((float)x - (W - 1) * 0.5f) / ((W - 1) * 0.5f);
-                    float horiz;
-                    if (soft)
-                    {
-                        // 辉光层：中间稍实，两侧按余弦衰减，边缘完全透明
-                        float a = Mathf.Cos(Mathf.Clamp(dx, -1f, 1f) * Mathf.PI * 0.5f);
-                        horiz = a * a * a;
-                    }
-                    else
-                    {
-                        // 亮芯层：几乎一根实线，只留 1 px 抗锯齿软边
-                        horiz = Mathf.Abs(dx) < 0.55f ? 1f : Mathf.Clamp01((1f - Mathf.Abs(dx)) / 0.45f);
-                    }
-                    t.SetPixel(x, y, new Color(1f, 1f, 1f, vert * horiz));
-                }
-            }
-            t.Apply();
-            Sprite spr = Sprite.Create(t, new Rect(0f, 0f, W, H), new Vector2(0.5f, 0f), BeamPPU, 0, SpriteMeshType.FullRect);
-            if (soft)
-            {
-                _glowTex = t;
-                _glowSprite = spr;
-            }
-            else
-            {
-                _coreTex = t;
-                _coreSprite = spr;
-            }
-            return spr;
         }
     }
 }

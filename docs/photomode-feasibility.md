@@ -1,9 +1,108 @@
 # 拍照模式插件可行性记录
 
 日期：2026-12-03
-状态：只做可行性调研，未开工；下次单独排期。
+状态：MVP 已实现并全部验收（进入/退出、轨道机位、缩放、截图、非战斗与战斗两种场景下的输入隔离、相机回位）；V1/V2 未做。
+版本：1.20.9（1.20.8 起挂 Harmony 输入闸门，1.20.9 补 `GameManager` 玩家控制锁）。
 目标：自由机位、隐藏 UI、暂停/慢动作、景深与滤镜、直接输出 PNG。
 约束：独立插件，不改战斗逻辑，不碰存档。
+
+## 已实现（MVP）
+
+代码：`src\MMXR.PhotoMode\PhotoModePlugin.cs`，GUID `mmxr.1b6ea1f5`，显示名 `MMXR 拍照模式`。
+
+- F7 进入/退出；F12 拍照；两个键直接读 `Input.GetKeyDown`，不受 F1 一览收起限制。
+- 进入：`CamController.RequestExclusive()`、`LockPlayerControl()`、禁用主相机 `CinemachineBrain`、禁用场上 `FreeCamera`、`TimeManager.SystemTime.Pause()`。
+- 机位：围绕 `Following` 的 `__CAMERA` 轨道机位；右键拖动旋转，滚轮缩放；`SphereCastNonAlloc` 防穿墙，radius 0.5–40 m。
+- 轴心兜底：某些剧情/载具状态下 `CamController.Following` 为空，但主相机仍由 Cinemachine 驱动；此时反射读 `CinemachineBrain.ActiveVirtualCamera.Follow` 作为轴心，避免“没有跟随目标”直接拒绝进入。
+- UI：`PerspectiveCanvas.RequestCanvasHide()` + 枚举全部 `Canvas` 保存 `enabled` 后统一关闭；退出还原。
+- 左上 F1 面板：进入时 `MxHotkey.SuppressPanel(true)`，同时收起面板并暂停 F1 轮询；退出 `false`，用户按 F1 可再打开。F1 面板也在截图前关闭，PNG 不会带插件面板。
+- 截图：`ScreenCapture.CaptureScreenshotIntoRenderTexture` + Blit 翻转 + `EncodeToPNG`，输出到 `BepInEx\photos\MMXR_<时间>.png`。
+- 退出：恢复 UI、时间、相机位置/旋转/nearClip/FOV/targetTexture、FreeCamera、CinemachineBrain、主相机独占、光标。
+
+### 实机结果（2026-12-03，Z01_map / CHASSIS_TYPE10_005）
+
+- 进入日志：`Canvas=9，FreeCamera=1，CinemachineBrain=1`。
+- 进入后截图：游戏 HUD 全部隐藏，只剩插件左下角 IMGUI 提示。
+- F12 路径：生成 1920×1080 PNG，文件约 2.46 MB，画面干净、无 HUD、无插件提示。
+- 鼠标轨道：模拟右键拖动后相机绕到战车侧后方；滚轮两次半径从 20.2 m 变为 18.6 m。
+- 退出截图：HUD（左上信息卡、距离标签、小地图、底部键位提示）恢复；相机回到进入前第三人称视角。
+- 连续两次进入/退出无 `UnlockPlayerControl invalid lock count`，无相机独占异常。
+- F1 面板与游戏“指令”菜单同时打开时进入：F1 面板、“指令”菜单和 HUD 全部消失；F12 产出 1920×1080 干净 PNG；退出后游戏“指令”菜单与原 HUD 恢复，F1 面板保持收起，再按 F1 可重新打开。
+- 人工验收（2026-12-03）：退出时相机回到进入拍照模式那一刻的状态，`FreeCamera` 立即回位，无延迟或残余偏移。
+- 注意：上一条“暂停期间动作键不触发任何游戏行为”的结论只对**非战斗**成立。战斗状态下 `BattleManager` / `GameManager` / `MenuCursor` / `AimView` 的 Update 仍在跑、仍在读键，见下节。
+
+## 战斗状态的输入隔离（1.20.8 / 1.20.9）
+
+### 问题
+
+非战斗场景里暂停后按键没反应，是因为那些读取者自己判了 `SystemTime.IsStopped`。战斗里不是这样：
+
+| 读取点 | 行为 | 是否看暂停/锁 |
+| --- | --- | --- |
+| `Mm24f.Battle.BattleManager.Update`（`BattleManager.cs:239`） | `Input.GetButtonDown("Runaway")` → 翻 `Runaway` | 不看 |
+| `Mm24f.Core.GameManager.Update`（`GameManager.cs:731/735`） | `KeyCode.L` → `AutoUpdateLeader()`；`OpenMainMenuKeyName` → 翻 `_autoAttack` 并写存档 | 不看 |
+| `Mm24f.UI.MenuCursor.Update`（281 行起） | 整套菜单光标：上/下/决定/取消 + `Move Vertical/Horizontal` | 不看 |
+| `Mm24f.UI.AimView.Update`（240 行起） | Decide/Cancel 会真的开火 | 不看 |
+
+所以战斗中暂停进拍照模式，按 V 会切“自動攻擊ON”（持久化）、按 H 会翻 `Runaway`（退出拍照后 `EscapeHudController` 立刻显示“逃跑”）。实测复现过 V 这一条。
+
+### 走不通的方案
+
+“Harmony 前缀打 `UnityEngine.Input.GetButtonDown(string)`”是一次性全局拦法，但那个方法是 **InternalCall**（extern，无 IL 方法体），Harmony 挂不上。已用 `GetMethodImplementationFlags()` 实测确认：`implflags=InternalCall`、`GetMethodBody()` 为空。同理 `GetAxis`、`GetKey` 也不行。
+
+### 采用方案：冻结“读取者”
+
+`src\MMXR.PhotoMode\PhotoInputFreeze.cs`，对四个组件的 `Update` 打 Harmony 前缀，激活时直接跳过原方法：
+
+```csharp
+[HarmonyPatch(typeof(BattleManager), "Update")]   // 撤逃、自动攻击相关
+[HarmonyPatch(typeof(GameManager), "Update")]     // L 键切领队、V 切自动攻击
+[HarmonyPatch(typeof(MenuCursor), "Update")]      // 菜单光标
+[HarmonyPatch(typeof(AimView), "Update")]         // 瞄准界面的开火/取消
+```
+
+- 只跳 Update 逻辑，不禁用组件、不改 `enabled`。`GameManager.Update` 里还跑着环境音、`InGameTime` 累加、死亡计、奖杯、spawner 重生检查，整组件禁用风险大得多。
+- 闸门开关是同步代码：`Enter` 里 `LockPlayerControl()` 之后、`Pause()` 之前打开；`Exit` 第一步就关掉，后面任何一步抛异常都不会把游戏输入永久冻住。
+- 1.20.9 追加：除了 `CamController.LockPlayerControl()`，同时调用 `GameManager.LockPlayerControl()`。前者只影响读 `CamController` 锁的代码，`GameManager.IsUserControlLocked` 是另一套计数，角色/载具输入、键位提示、逃跑 HUD 都看它。
+
+### 实机结果（1.20.8 / 1.20.9，Z01_map 真实战斗）
+
+- 对照组（闸门外）：战斗内按 V → 立刻出现黄色“自動攻擊ON”横幅，底部提示从“開始自動攻擊”变“停止自動攻擊”；再按 V 复原。
+- 拍照模式内：F7 进入，日志 `输入闸门：已冻结 BattleManager.Update 等遗留输入读取`；连按 V / H / 方向下 / 空格 / J，画面与状态零变化；F7 退出后 HUD、指令菜单、底部提示全部复原，仍是“開始自動攻擊”，没有“逃跑”HUD。
+- 无 `UnlockPlayerControl invalid lock count`，进入/退出可反复。
+- 撤逃（`Runaway`）的现场确认：真打起来之后按菜单走“攻擊→武器→目标”确认，游戏进入 **“撤退中”** 横幅状态，底部 guide 从“開始自動攻擊”变“中止撤退”，战车自行后撤；必须跑出敌人警戒范围才算逃掉。这就是用户最初报的“战斗里按出逃跑”。
+- 撤逃的触发条件也核对过：`BattleManager.Update` 里 `Runaway` 翻转被 `!ActionMenu.IsOpened` 门控。指令菜单（含武器/目标子列表）打开时按 H 完全没反应（H 在 `mmxr_keys_defaults.txt` 里同时绑了 `Cancel`(21) 和 `Runaway`(54)，此时只当取消用）；菜单一关就在同一处生效。
+- 因此“拍照模式里不能按出逃跑”的成立条件是：暂停期间 `BattleManager.Update` 整体不跑。这正是四个冻结补丁做的事。尚缺一条“菜单已关 + 相机在拍照模式内按 H”的逐帧对照，但 `Runaway` 全工程只有 `BattleManager.cs` 读写，没有第二个写入点。
+
+### 已知残留
+
+- 敌人红色目标线、自车青色瞄准激光是世界空间 `LineRenderer`，不属于 Canvas，拍照时仍会进画面。要干净战斗照需要再单独处理这层。
+
+## 抄游戏自己的两处写法（1.20.11）
+
+### 入口门控：单点判断，别事后补救
+
+游戏把“能不能开菜单”压在一处：`MenuController.Update` 的 `(!IsUserControlLocked || IsOpened) && !ActionMenu.IsOpened`，判定通过就只调一个幂等的 `OpenClose()`。
+
+拍照模式照这个结构，进入前先过 `CanEnter()`：
+
+| 条件 | 提示 |
+| --- | --- |
+| `ActionMenu.IsOpened` | 游戏指令菜单开着，先选一个指令关掉 |
+| `MenuController.IsOpened` | 系统菜单开着，先关掉 |
+| `GameManager.IsUserControlLocked` | 玩家控制被锁（对话/演出中），此时拍照会拍进过场状态 |
+
+拒绝时只在左下角弹一行 2.5 秒自动消失的提示 + 一条 `Warning` 日志，不进入、不动相机。这比 1.20.7 那套“先进去再把 F1 面板和游戏菜单硬藏起来”干净，也不会出现“拍完照退出后菜单状态错乱”。
+
+### 暂停/锁的来源与计数
+
+游戏的 `TimeKeeper.Pause([CallerFilePath])` 会把调用方源码路径一并带上，出 `invalid lock count` 时能直接看出是谁多解了一次。拍照模式借这个思路：
+
+- `SystemTime.Pause("PhotoMode.Enter")` / `Resume("PhotoMode.Exit")` 带来源名字。
+- 进入日志：`…，暂停计数=1，控制锁=相机 1 / 全局 1`；退出日志：`…（暂停计数=0，控制锁=相机 0 / 全局 0）`。
+- 三个数都是反射读的私有字段：`TimeKeeper._pauseCount`、`CamController._lockUserControl`、`GameManager._lockUserControl`；读不到时打 `-1`，不抛异常。
+
+实测（1.20.11，Z01_map）：主菜单/指令菜单开着按 F7 被拒并出提示；正常进入 `暂停计数=1，控制锁=相机 1 / 全局 1`，退出 `0/0`，无 `invalid lock count`。
 
 ## 结论
 

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+### 1.20.15：F1 快捷键面板改用游戏自己的字体与键帽
+
+- F1 面板从 IMGUI 整段重写成 uGUI＋TMP（`src\MMXR.Shared\MxHotkeyPanel.cs`），`MxHotkeyHost` 只留一行 `MxHotkeyPanel.Tick(_visible)`。IMGUI 那套 `GUI.matrix` 还原、`MxLayout.Place` 手算排版一起删掉。
+- 字体与键帽不再自己找：`MMXR.Hud` 把原版键位条上抄到的 `TMP_FontAsset` / `fontSharedMaterial` / 圆形金底贴图放进 `MxNativeUi`（`src\MMXR.Shared\MxNativeUi.cs`），面板直接取用，字形与 HUD 完全一致。共享库仍不引用 `Assembly-CSharp`，走的是单向传递。
+- 文案统一转繁体：游戏这几套字体资产都是**静态子集**，只有本地化表里出现过的字，简体文案上屏就是方框。面板里所有文字过一遍 `Tc()`（先词组替换、再逐字表），并把原版任何一套字体里都没有的 `暫/匯/給/診/試` 换成同义说法。
+- 版式：面板固定 900 宽贴左上（不再铺满整屏），行高按行数压、字号随行高缩，键帽与键名按行高自适应；底色改不透明（0.96），压在游戏 HUD 之上（`sortingOrder=500`），不再跟原生提示文字叠字。
+- 走过的弯路记一笔：`TMP_FontAsset.HasCharacter()` 在没调 `ReadFontAssetDefinition()` 前恒为 false，别拿它当「这套字体缺不缺字」的判据；这 7 套资产的 `HasCharacter` 对能正常显示的字也报 false，只能靠实机截图核对。
+- 实机：`bridge\shots\final_f1c.png`，36 行一屏显示完，繁体字形与底部键位条同族，无方框。
+
 ### 1.20.14：小地图改三档（原版 / 实心 / 隐藏）
 
 - F5 从「开/关实心」改成三档循环：**原版 → 实心（去半透明）→ 隐藏**。F1 面板里显示为 `小地图`，档名字符串随 `MxHotkey.RegisterCycle` 声明，面板直接显示当前档。

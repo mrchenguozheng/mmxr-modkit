@@ -9,6 +9,29 @@
 - 配置驱动的运行时表改写（`src\MasterOverrides`，规则文件 `BepInEx\config\mmxr_overrides.txt`）
 - 验证：文本槽改字、`SECONDS_IN_DAY` 900→90，界面与实际行为都跟着变
 
+## 优先项：修复 DLC 物品
+
+Steam DLC 已于 2022-06-21 下架，但基础包 MasterData 仍保留 7 个 DLC 箱子与奖励：
+
+- `OBJ_BOX_IB_DLC_0010` → `HOID_DOG_FOOD_SUPER`（スーパーわんわんグルメ）
+- `OBJ_BOX_IB_DLC_0020` → `ENGINE_OLD_FRIEND_R`（オールドフレンドR）
+- `OBJ_BOX_IB_DLC_0030` → `VWID_C_PS_BURST`（PSバースト砲R）
+- `OBJ_BOX_IB_DLC_0040` → `VWID_C_NS_SPARK`（NSスパルク砲）
+- `OBJ_BOX_IB_DLC_0050` → `VWID_S_AMAZON_TYPHOON`（アマゾンタイフーン）
+- `OBJ_BOX_IB_DLC_0060` → `HWID_DOG_WEAPON_DLC`（ポチガンエビ風味）
+- `OBJ_BOX_IB_DLC_0070` → `VWID_M_GEO_VULCAN`（ガトリング牙王）
+
+现状：箱子、供应商、道具数值和模型引用都在，缺的是“授权 → 场景实体生成”这一段；地图点还在，所以宝箱光效能亮，但场景里没有箱子。
+
+做法：
+
+1. 先只读确认：7 个箱子的 prefab/场景摆放是随 DLC 授权动态生成，还是根本没打包；查 `mapObj` 记录之外的 Addressables/场景对象。
+2. 资源仍在：做本地调试生成器，按 `_dropDif` 走原版 Treasure 开箱流程，默认关闭，不进普通存档自动刷。
+3. 资源缺失：用现有 Treasure 预制体 + 指定掉落表生成，奖励 itemId 按上表硬绑定。
+4. 验收：7 个箱子都能开、掉落对应正确、数值与 MasterData 一致，关闭开关后场景不残留。
+
+边界：只做本地单机恢复，不碰购买授权、不改存档；分发时明确标注“恢复已下架 DLC 内容”，不混进普通发布包。
+
 ## 第一档：极低投入
 
 ### 1. DebugMenu 反射激活

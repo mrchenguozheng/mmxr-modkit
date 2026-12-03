@@ -271,6 +271,8 @@ namespace MMXR.Vehicle
                     _refLabelColor = t.color;
                 }
             }
+            // 共享库的 F1 面板要用同一套字体与键帽，抄到的外观从这里递过去
+            MxNativeUi.Provide(_refLabelFont, _refLabelMaterial, _refKeyFont, _refKeyMaterial, _refCapSprite);
         }
 
         private static void BindFont(TextMeshProUGUI text, TMP_FontAsset font, Material material)

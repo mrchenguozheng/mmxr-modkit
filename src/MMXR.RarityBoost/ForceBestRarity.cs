@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 using Mm24f.Item;
+using Mm24f.UI.MainMenu;
 using MMXR.Shared;
 
 namespace MMXR.Vehicle
@@ -132,37 +133,36 @@ namespace MMXR.Vehicle
     }
 
     /// <summary>
-    /// 商店购买：BuyExecute 内部循环调 Create(itemId, rarity, rarity) 直接塞进背包，
-    /// 没有返回值可抓，所以用一个短时窗标记：BuyExecute 期间（最多 1 s）创建的武器/引擎
-    /// 都算商店货。改造/掉落/制造在同一帧内不会被误判，它们走的是别的入口。
+    /// 商店购买：ShopMenu.BuyExecution 同步调用 ShopItem.BuyExecute，后者在循环里
+    /// Create(itemId, rarity, rarity) 然后立刻 AddItemIntoInventory。用 BuyExecution 的
+    /// Prefix/Postfix 框住整个购买过程，只对车辆武器/引擎打开窗口，人类装备不参与。
+    /// 不再直接挂 ShopItem.BuyExecute：那个补丁会在启动期提前初始化 ShopItem，导致
+    /// MasterManager 未就绪时静态构造失败，整个进程的商店永久卡 Now Loading。
     /// </summary>
-    [HarmonyPatch(typeof(ShopItem), "BuyExecute")]
+    [HarmonyPatch(typeof(ShopMenu), "BuyExecution")]
     internal static class PatchShopBuyWindow
     {
-        internal static float Until;
-
-        private static void Prefix()
+        private static void Prefix(ItemEntityBase itemEntity)
         {
-            Until = UnityEngine.Time.unscaledTime + 1f;
+            ShopWindow.Active =
+                itemEntity is ItemVehicleWeaponEntity ||
+                itemEntity is ItemVehicleEngineEntity;
         }
 
         private static void Postfix()
         {
-            Until = 0f;
+            ShopWindow.Active = false;
         }
 
         private static void Finalizer(System.Exception __exception)
         {
-            Until = 0f;
+            ShopWindow.Active = false;
         }
     }
 
     internal static class ShopWindow
     {
-        internal static bool Active
-        {
-            get { return UnityEngine.Time.unscaledTime < PatchShopBuyWindow.Until; }
-        }
+        internal static bool Active;
     }
 
     [HarmonyPatch]

@@ -1,0 +1,985 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using BepInEx;
+using HarmonyLib;
+using Mm24f.Character;
+using Mm24f.Core;
+using Mm24f.UI;
+using MMXR.Shared;
+using UnityEngine;
+
+namespace MMXR.PhotoMode
+{
+    /// <summary>
+    /// 拍照模式：独立插件，不改战斗逻辑，不碰存档。
+    ///
+    /// MVP：
+    ///   - F7 进入/退出，F12 保存原生分辨率 PNG
+    ///   - 进入时接管 CamController 主相机、暂停 SystemTime、隐藏游戏 Canvas
+    ///   - 轨道机位：右键拖动旋转，滚轮缩放，围绕当前跟随角色的 __CAMERA
+    ///   - 退出时按进入前的快照反向恢复相机、CinemachineBrain、FreeCamera、时间、UI、光标
+    ///
+    /// 输入说明：
+    ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
+    ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
+    /// </summary>
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.15")]
+    public class PhotoModePlugin : BaseUnityPlugin
+    {
+        private const string ToggleId = "photomode.toggle";
+        private const string ShotId = "photomode.shot";
+        private const string CameraLocator = "__CAMERA";
+
+        private KeyCode _toggleKey = KeyCode.F7;
+        private KeyCode _shotKey = KeyCode.F12;
+
+        private CamController _cc;
+        private Camera _cam;
+        private Transform _following;
+        private Transform _pivot;
+        private Vector3 _pivotPos;
+        private float _pivotLift;
+        private float _yaw;
+        private float _pitch;
+        private float _radius;
+
+        private bool _active;
+        private bool _paused;
+        private bool _locked;
+        private bool _gameLocked;
+        private bool _uiHidden;
+        private bool _perspectiveHidden;
+        private bool _shotRunning;
+        private string _notice;
+        private float _noticeUntil;
+
+        private Vector3 _oldCameraPos;
+        private Quaternion _oldCameraRot;
+        private float _oldNearClip;
+        private float _oldFov;
+        private RenderTexture _oldTargetTexture;
+
+        private CursorLockMode _oldCursorLock;
+        private bool _oldCursorVisible;
+
+        private readonly List<BehaviourState> _brains = new List<BehaviourState>();
+        private readonly List<FreeCameraState> _freeCameras = new List<FreeCameraState>();
+        private readonly List<CanvasState> _canvases = new List<CanvasState>();
+        private readonly RaycastHit[] _hits = new RaycastHit[16];
+
+        private Font _font;
+        private Texture2D _bg;
+        private GUIStyle _box;
+        private GUIStyle _title;
+        private GUIStyle _line;
+        private string _lastShot;
+
+        private Harmony _harmony;
+        private bool _inputFreezeReady;
+
+        private void Awake()
+        {
+            MxDeps.RequireShared("MMXR 拍照模式", MxDeps.MinApiVersion);
+            MxDeps.Provide(MxId.PhotoMode, "MMXR 拍照模式", Info.Metadata.Version.ToString(),
+                "暂停并接管主相机，轨道机位、隐藏 UI、输出 PNG");
+
+            // 战斗里 legacy Input 的读取点（逃跑、自动攻击、菜单光标、瞄准开火）不看玩家控制锁，
+            // 只能按读取者打补丁；这里只装闸门，不装补丁时不进入拍照模式也不会受影响。
+            _harmony = new Harmony(MxId.PhotoMode);
+            _inputFreezeReady = PhotoInputFreeze.Install(_harmony);
+
+            // 这里只做登记与 F1 一览显示。运行时不走 MxHotkey.Pressed：拍照模式必须能在 F1 收起时直接开。
+            _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F7, false,
+                "F7 进入/退出；右键拖动旋转，滚轮缩放");
+            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F12, false,
+                "F12 保存原生分辨率 PNG 到 BepInEx\\photos");
+            MxHotkey.SetState(ToggleId, false);
+
+            Logger.LogInfo("拍照模式已加载：F7 进入/退出，F12 拍照"
+                + (_inputFreezeReady ? "（输入闸门已就绪）" : "（输入闸门未安装）"));
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(_toggleKey))
+            {
+                Toggle();
+            }
+
+            if (!_active)
+            {
+                return;
+            }
+
+            if (Input.GetKeyDown(_shotKey))
+            {
+                RequestShot();
+            }
+
+            if (_cam == null)
+            {
+                Exit();
+                return;
+            }
+
+            // 游戏暂停后仍可能有逻辑改光标；拍照期间强制锁住，避免右键拖动时鼠标跑出窗口
+            Cursor.visible = false;
+            if (Cursor.lockState != CursorLockMode.Locked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+            }
+
+            OrbitUpdate();
+        }
+
+        private void OnGUI()
+        {
+            if (_shotRunning)
+            {
+                return;
+            }
+
+            if (!_active)
+            {
+                DrawNotice();
+                return;
+            }
+
+            Matrix4x4 saved = GUI.matrix;
+            try
+            {
+                GUI.matrix = Matrix4x4.identity;
+                GUI.depth = -1000;
+                EnsureGui();
+
+                Rect rect = new Rect(16f, Screen.height - 142f, 360f, 124f);
+                GUI.Box(rect, GUIContent.none, _box);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 8f, rect.width - 24f, 22f), "MMXR 拍照模式", _title);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 34f, rect.width - 24f, 20f),
+                    "右键拖动旋转   ·   滚轮缩放", _line);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 56f, rect.width - 24f, 20f),
+                    MxHotkey.Describe(ToggleId) + " 退出   ·   " + MxHotkey.Describe(ShotId) + " 拍照", _line);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 78f, rect.width - 24f, 20f),
+                    "半径 " + _radius.ToString("0.0") + " m", _line);
+                if (!string.IsNullOrEmpty(_lastShot))
+                {
+                    GUI.Label(new Rect(rect.x + 12f, rect.y + 100f, rect.width - 24f, 20f),
+                        "已保存：" + Path.GetFileName(_lastShot), _line);
+                }
+            }
+            finally
+            {
+                GUI.matrix = saved;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            try
+            {
+                if (_active)
+                {
+                    Exit();
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            PhotoInputFreeze.SetActive(false);
+
+            try
+            {
+                if (_harmony != null)
+                {
+                    _harmony.UnpatchSelf();
+                    _harmony = null;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            if (_bg != null)
+            {
+                UnityEngine.Object.Destroy(_bg);
+                _bg = null;
+            }
+            if (_font != null)
+            {
+                UnityEngine.Object.Destroy(_font);
+                _font = null;
+            }
+        }
+
+        private void Toggle()
+        {
+            if (_active)
+            {
+                Exit();
+            }
+            else
+            {
+                string reason;
+                if (!CanEnter(out reason))
+                {
+                    MxLog.W("拍照模式：拒绝进入 —— " + reason);
+                    ShowNotice(reason);
+                    return;
+                }
+
+                Enter();
+            }
+        }
+
+        /// <summary>
+        /// 照游戏自己那套单点门控（MenuController.Update：(!IsUserControlLocked || IsOpened) && !ActionMenu.IsOpened）：
+        /// 别的菜单开着、玩家控制被锁时不进拍照模式，比先进去再硬隐藏 UI 干净。
+        /// </summary>
+        private bool CanEnter(out string reason)
+        {
+            reason = null;
+
+            try
+            {
+                ActionMenu actionMenu = Singleton<ActionMenu>.Instance;
+                if (actionMenu != null && actionMenu.IsOpened)
+                {
+                    reason = "游戏指令菜单开着，先选一个指令关掉";
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                MenuController menuController = Singleton<MenuController>.Instance;
+                if (menuController != null && menuController.IsOpened)
+                {
+                    reason = "系统菜单开着，先关掉";
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                GameManager gameManager = Singleton<GameManager>.Instance;
+                if (gameManager != null && gameManager.IsUserControlLocked)
+                {
+                    reason = "玩家控制被锁（对话/演出中），此时拍照会拍进过场状态";
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return true;
+        }
+
+        private void ShowNotice(string text)
+        {
+            _notice = text;
+            _noticeUntil = Time.unscaledTime + 2.5f;
+        }
+
+        private void DrawNotice()
+        {
+            if (string.IsNullOrEmpty(_notice) || Time.unscaledTime > _noticeUntil)
+            {
+                return;
+            }
+
+            Matrix4x4 saved = GUI.matrix;
+            try
+            {
+                GUI.matrix = Matrix4x4.identity;
+                GUI.depth = -1000;
+                EnsureGui();
+                Rect rect = new Rect(16f, Screen.height - 62f, 520f, 40f);
+                GUI.Box(rect, GUIContent.none, _box);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 22f),
+                    "拍照模式：" + _notice, _line);
+            }
+            finally
+            {
+                GUI.matrix = saved;
+            }
+        }
+
+        /// <summary>TimeKeeper._pauseCount，借游戏 CallerFilePath 那套思路把来源和计数一起记进日志。</summary>
+        private static int PauseCount()
+        {
+            return PrivateInt(TimeManager.SystemTime, "_pauseCount");
+        }
+
+        private static string ControlLockCounts()
+        {
+            int cam = -1;
+            int game = -1;
+            try
+            {
+                CamController cc = CamController.Instance;
+                if (cc != null)
+                {
+                    cam = PrivateInt(cc, "_lockUserControl");
+                }
+            }
+            catch (Exception)
+            {
+            }
+            try
+            {
+                GameManager gm = Singleton<GameManager>.Instance;
+                if (gm != null)
+                {
+                    game = PrivateInt(gm, "_lockUserControl");
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return "相机 " + cam + " / 全局 " + game;
+        }
+
+        private static int PrivateInt(object target, string field)
+        {
+            if (target == null)
+            {
+                return -1;
+            }
+            try
+            {
+                FieldInfo fi = target.GetType().GetField(field,
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (fi == null)
+                {
+                    return -1;
+                }
+                object value = fi.GetValue(target);
+                return value == null ? -1 : Convert.ToInt32(value);
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 正常情况下直接拿 CamController.Following。某些剧情/载具状态下这个字段是空的，
+        /// 但主相机仍由 Cinemachine 的 VirtualCamera 跟随目标驱动；这时从 ActiveVirtualCamera.Follow 取轴心。
+        /// </summary>
+        private static Transform ResolveFollowing(CamController cc)
+        {
+            if (cc.Following != null)
+            {
+                return cc.Following;
+            }
+            Camera cam = cc.Camera;
+            if (cam == null)
+            {
+                return null;
+            }
+            MonoBehaviour[] components = cam.GetComponents<MonoBehaviour>();
+            for (int i = 0; i < components.Length; i++)
+            {
+                MonoBehaviour mb = components[i];
+                if (mb == null || mb.GetType().Name != "CinemachineBrain")
+                {
+                    continue;
+                }
+                try
+                {
+                    System.Reflection.PropertyInfo activeProp = mb.GetType().GetProperty(
+                        "ActiveVirtualCamera",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                    object active = activeProp == null ? null : activeProp.GetValue(mb);
+                    if (active == null)
+                    {
+                        continue;
+                    }
+                    System.Reflection.PropertyInfo followProp = active.GetType().GetProperty(
+                        "Follow",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                    Transform follow = followProp == null ? null : followProp.GetValue(active) as Transform;
+                    if (follow != null)
+                    {
+                        return follow;
+                    }
+                }
+                catch
+                {
+                    // Cinemachine 版本差异时退回原来的空目标提示，不影响主流程
+                }
+            }
+            return null;
+        }
+
+        private void Enter()
+        {
+            if (_active)
+            {
+                return;
+            }
+
+            CamController cc = CamController.Instance;
+            if (cc == null || cc.Camera == null)
+            {
+                MxLog.W("拍照模式：找不到 CamController 或主相机（先进入游戏）");
+                return;
+            }
+
+            Transform following = ResolveFollowing(cc);
+            if (following == null)
+            {
+                MxLog.W("拍照模式：当前没有跟随目标（先控制角色或战车，再按拍照键）");
+                return;
+            }
+
+            try
+            {
+                cc.RequestExclusive();
+            }
+            catch (Exception ex)
+            {
+                MxLog.W("拍照模式：主相机已被其它逻辑独占，进入失败：" + ex.Message);
+                return;
+            }
+
+            _cc = cc;
+            _cam = cc.Camera;
+            _following = following;
+            _active = true;
+            _paused = false;
+            _locked = false;
+            _uiHidden = false;
+            _perspectiveHidden = false;
+            _brains.Clear();
+            _freeCameras.Clear();
+            _canvases.Clear();
+            _lastShot = null;
+
+            try
+            {
+                _oldCameraPos = _cam.transform.position;
+                _oldCameraRot = _cam.transform.rotation;
+                _oldNearClip = _cam.nearClipPlane;
+                _oldFov = _cam.fieldOfView;
+                _oldTargetTexture = _cam.targetTexture;
+
+                _pivot = LocatorFinder.Find(_following.gameObject, CameraLocator);
+                if (_pivot == null)
+                {
+                    _pivot = _following;
+                    _pivotLift = 1.1f;
+                }
+                else
+                {
+                    _pivotLift = 0f;
+                }
+                _pivotPos = _pivot.position + Vector3.up * _pivotLift;
+                InitOrbit();
+
+                HideUi();
+
+                // 关掉 CinemachineBrain：否则它仍会按 VirtualCamera 覆盖手动 transform
+                MonoBehaviour[] components = _cam.GetComponents<MonoBehaviour>();
+                for (int i = 0; i < components.Length; i++)
+                {
+                    MonoBehaviour mb = components[i];
+                    if (mb == null || mb.GetType().Name != "CinemachineBrain")
+                    {
+                        continue;
+                    }
+                    Behaviour b = mb as Behaviour;
+                    if (b == null)
+                    {
+                        continue;
+                    }
+                    _brains.Add(new BehaviourState { Component = b, Enabled = b.enabled });
+                    b.enabled = false;
+                }
+
+                // 只关 CinemachineBrain 不够：当前 VirtualCamera 上的 FreeCamera.Update 仍会写主相机
+                FreeCamera[] freeCameras = UnityEngine.Object.FindObjectsOfType<FreeCamera>();
+                for (int i = 0; i < freeCameras.Length; i++)
+                {
+                    FreeCamera fc = freeCameras[i];
+                    if (fc == null || !fc.enabled)
+                    {
+                        continue;
+                    }
+                    _freeCameras.Add(new FreeCameraState { Component = fc, Enabled = true });
+                    fc.enabled = false;
+                }
+
+                _cc.LockPlayerControl();
+                _locked = true;
+
+                // CamController 的锁只影响读 CamController 的代码；GameManager 的锁才是 IsUserControlLocked，
+                // 角色/载具输入、键位提示、逃跑 HUD 都看它。两个都锁上，覆盖才全。
+                GameManager gameManager = Singleton<GameManager>.Instance;
+                if (gameManager != null)
+                {
+                    gameManager.LockPlayerControl();
+                    _gameLocked = true;
+                }
+
+                // 先关闸门再暂停：避免同一帧里游戏侧把这一下的按键读走
+                PhotoInputFreeze.SetActive(true);
+
+                TimeManager.SystemTime.Pause("PhotoMode.Enter");
+                _paused = true;
+
+                _oldCursorLock = Cursor.lockState;
+                _oldCursorVisible = Cursor.visible;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+
+                _cam.nearClipPlane = 0.03f;
+                PlaceCamera();
+
+                MxHotkey.SetState(ToggleId, true);
+                MxHotkey.SuppressPanel(true);
+                MxLog.I("拍照模式 进入：目标=" + _following.name + "，相机=" + _cam.name
+                    + "，Canvas=" + _canvases.Count + "，FreeCamera=" + _freeCameras.Count
+                    + "，CinemachineBrain=" + _brains.Count
+                    + "，暂停计数=" + PauseCount() + "，控制锁=" + ControlLockCounts());
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式 进入失败：" + ex.GetType().Name + ": " + ex.Message);
+                Exit();
+            }
+        }
+
+        private void Exit()
+        {
+            if (!_active)
+            {
+                return;
+            }
+
+            _active = false;
+
+            // 第一时间开闸门：恢复过程是同一帧内的同步代码，中间不会插入游戏的 Update；
+            // 放在最前面是为了下面任何一步抛异常都不会把游戏输入永久冻住。
+            PhotoInputFreeze.SetActive(false);
+
+            try
+            {
+                RestoreUi();
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：恢复 UI 失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                if (_paused)
+                {
+                    TimeManager.SystemTime.Resume("PhotoMode.Exit");
+                    _paused = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：恢复时间失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                if (_locked && _cc != null)
+                {
+                    _cc.UnlockPlayerControl();
+                    _locked = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：解除相机输入锁失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                if (_gameLocked)
+                {
+                    GameManager gameManager = Singleton<GameManager>.Instance;
+                    if (gameManager != null)
+                    {
+                        gameManager.UnlockPlayerControl();
+                    }
+                    _gameLocked = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：解除玩家控制锁失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                for (int i = 0; i < _freeCameras.Count; i++)
+                {
+                    FreeCameraState st = _freeCameras[i];
+                    if (st.Component != null)
+                    {
+                        st.Component.enabled = st.Enabled;
+                    }
+                }
+                _freeCameras.Clear();
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：恢复 FreeCamera 失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                for (int i = 0; i < _brains.Count; i++)
+                {
+                    BehaviourState st = _brains[i];
+                    if (st.Component != null)
+                    {
+                        st.Component.enabled = st.Enabled;
+                    }
+                }
+                _brains.Clear();
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：恢复 CinemachineBrain 失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                if (_cam != null)
+                {
+                    _cam.nearClipPlane = _oldNearClip;
+                    _cam.fieldOfView = _oldFov;
+                    _cam.targetTexture = _oldTargetTexture;
+                    _cam.transform.position = _oldCameraPos;
+                    _cam.transform.rotation = _oldCameraRot;
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：恢复相机失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                if (_cc != null)
+                {
+                    _cc.ReleaseExclusive();
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：释放主相机独占失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                Cursor.lockState = _oldCursorLock;
+                Cursor.visible = _oldCursorVisible;
+            }
+            catch (Exception)
+            {
+            }
+
+            MxHotkey.SetState(ToggleId, false);
+            MxHotkey.SuppressPanel(false);
+            MxLog.I("拍照模式 退出：相机、时间、UI 已恢复（暂停计数=" + PauseCount()
+                + "，控制锁=" + ControlLockCounts() + "）");
+
+            _cc = null;
+            _cam = null;
+            _following = null;
+            _pivot = null;
+            _shotRunning = false;
+            _radius = 0f;
+        }
+
+        private void InitOrbit()
+        {
+            Vector3 fromPivot = _cam.transform.position - _pivotPos;
+            _radius = fromPivot.magnitude;
+            if (_radius < 0.1f)
+            {
+                _radius = 8f;
+                _yaw = _following.eulerAngles.y;
+                _pitch = 15f;
+                return;
+            }
+
+            _radius = Mathf.Clamp(_radius, 0.5f, 40f);
+            _yaw = Mathf.Atan2(fromPivot.x, -fromPivot.z) * Mathf.Rad2Deg;
+            _pitch = Mathf.Asin(Mathf.Clamp(fromPivot.y / _radius, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        private void OrbitUpdate()
+        {
+            if (Input.GetMouseButton(1))
+            {
+                float dx = Input.GetAxisRaw("Mouse X");
+                float dy = Input.GetAxisRaw("Mouse Y");
+                _yaw += dx * 2.5f;
+                _pitch -= dy * 2.5f;
+                _pitch = Mathf.Clamp(_pitch, -85f, 85f);
+            }
+
+            float scroll = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(scroll) > 0.01f)
+            {
+                _radius -= scroll * 0.8f;
+                _radius = Mathf.Clamp(_radius, 0.5f, 40f);
+            }
+
+            PlaceCamera();
+        }
+
+        private void PlaceCamera()
+        {
+            if (_cam == null || _pivot == null)
+            {
+                return;
+            }
+
+            _pivotPos = _pivot.position + Vector3.up * _pivotLift;
+            Quaternion orbit = Quaternion.Euler(_pitch, _yaw, 0f);
+            Vector3 direction = orbit * Vector3.back;
+            float distance = ResolveDistance(direction);
+            Vector3 pos = _pivotPos + direction * distance;
+
+            _cam.transform.position = pos;
+            _cam.transform.rotation = Quaternion.LookRotation(_pivotPos - pos, Vector3.up);
+        }
+
+        private float ResolveDistance(Vector3 direction)
+        {
+            float nearest = _radius;
+            int count = Physics.SphereCastNonAlloc(_pivotPos, 0.12f, direction, _hits, _radius,
+                ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = _hits[i];
+                if (hit.collider == null || hit.distance < 0.05f)
+                {
+                    continue;
+                }
+                if (_following != null && hit.collider.transform.IsChildOf(_following))
+                {
+                    continue;
+                }
+                if (hit.distance < nearest)
+                {
+                    nearest = hit.distance - 0.05f;
+                }
+            }
+            return Mathf.Max(0.5f, nearest);
+        }
+
+        private void HideUi()
+        {
+            try
+            {
+                if (PerspectiveCanvas.Instance != null)
+                {
+                    PerspectiveCanvas.Instance.RequestCanvasHide();
+                    _perspectiveHidden = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.W("拍照模式：PerspectiveCanvas 隐藏失败：" + ex.Message);
+            }
+
+            Canvas[] canvases = UnityEngine.Object.FindObjectsOfType<Canvas>();
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                Canvas canvas = canvases[i];
+                if (canvas == null)
+                {
+                    continue;
+                }
+                _canvases.Add(new CanvasState { Canvas = canvas, Enabled = canvas.enabled });
+                canvas.enabled = false;
+            }
+            _uiHidden = true;
+        }
+
+        private void RestoreUi()
+        {
+            if (_uiHidden)
+            {
+                for (int i = 0; i < _canvases.Count; i++)
+                {
+                    CanvasState st = _canvases[i];
+                    if (st.Canvas != null)
+                    {
+                        st.Canvas.enabled = st.Enabled;
+                    }
+                }
+                _canvases.Clear();
+                _uiHidden = false;
+            }
+
+            if (_perspectiveHidden)
+            {
+                if (PerspectiveCanvas.Instance != null)
+                {
+                    PerspectiveCanvas.Instance.ReleaseCanvasHide();
+                }
+                _perspectiveHidden = false;
+            }
+        }
+
+        private void RequestShot()
+        {
+            if (_shotRunning)
+            {
+                return;
+            }
+            StartCoroutine(ShotRoutine());
+        }
+
+        private IEnumerator ShotRoutine()
+        {
+            _shotRunning = true;
+
+            // 自己的 IMGUI 不能进截图；先让这一帧的 OnGUI 跳过，再等渲染结束
+            yield return null;
+            yield return new WaitForEndOfFrame();
+
+            // 等渲染期间用户可能已经 F7 退出；这时不要再用已恢复的相机拍一张
+            if (!_active)
+            {
+                _shotRunning = false;
+                yield break;
+            }
+
+            string path = Path.Combine(Paths.BepInExRootPath, "photos",
+                "MMXR_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                Shot(path);
+                _lastShot = path;
+                MxLog.I("拍照模式 已保存：" + path + "（" + Screen.width + "x" + Screen.height + "）");
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式 保存失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+            finally
+            {
+                _shotRunning = false;
+            }
+        }
+
+        /// <summary>
+        /// 与 AgentBridge.Shot() 同一路径：抓当前屏幕到临时 RT，Blit 翻转，读回 Texture2D，写 PNG。
+        /// 这里复制实现，不依赖开发件 DEV_AgentBridge。
+        /// </summary>
+        private void Shot(string path)
+        {
+            int w = Screen.width;
+            int h = Screen.height;
+
+            RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+            ScreenCapture.CaptureScreenshotIntoRenderTexture(rt);
+
+            // CaptureScreenshotIntoRenderTexture 的像素相对 RT 坐标是上下颠倒的，用 Blit 翻一次
+            RenderTexture rt2 = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(rt, rt2, new Vector2(1f, -1f), new Vector2(0f, 1f));
+            RenderTexture.ReleaseTemporary(rt);
+
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt2;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply(false);
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt2);
+
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            UnityEngine.Object.Destroy(tex);
+        }
+
+        private void EnsureGui()
+        {
+            if (_box != null)
+            {
+                return;
+            }
+
+            if (_font == null)
+            {
+                try
+                {
+                    _font = Font.CreateDynamicFontFromOSFont(
+                        new[] { "Microsoft YaHei", "SimHei", "SimSun", "Arial" }, 14);
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            _box = new GUIStyle(GUI.skin.box);
+            _bg = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            _bg.SetPixel(0, 0, new Color(0.04f, 0.07f, 0.11f, 0.86f));
+            _bg.Apply();
+            _box.normal.background = _bg;
+            _box.normal.textColor = new Color(1f, 1f, 1f, 0.9f);
+            if (_font != null)
+            {
+                _box.font = _font;
+            }
+
+            _title = new GUIStyle(GUI.skin.label);
+            _title.fontSize = 16;
+            _title.fontStyle = FontStyle.Bold;
+            _title.normal.textColor = Color.white;
+            if (_font != null)
+            {
+                _title.font = _font;
+            }
+
+            _line = new GUIStyle(GUI.skin.label);
+            _line.fontSize = 13;
+            _line.normal.textColor = new Color(0.88f, 0.94f, 1f, 1f);
+            if (_font != null)
+            {
+                _line.font = _font;
+            }
+        }
+
+        private struct BehaviourState
+        {
+            public Behaviour Component;
+            public bool Enabled;
+        }
+
+        private struct FreeCameraState
+        {
+            public FreeCamera Component;
+            public bool Enabled;
+        }
+
+        private struct CanvasState
+        {
+            public Canvas Canvas;
+            public bool Enabled;
+        }
+    }
+}

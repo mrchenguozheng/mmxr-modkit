@@ -24,7 +24,7 @@ namespace MMXR.Vehicle
     /// 显示对象直接复用原版 AimViewMarker：取 ActionMenuEnemy._markerOriginal 克隆，
     /// 挂到 PerspectiveCanvas 下，由它自己的 LateUpdate 定位和填 F2 数字。
     /// 只画一个数字，不画血条、不画卡片（那是 EnemyHpBar 的活），不碰任何战斗状态。
-    /// 超出角度（默认 22°）或距离（默认 320）就不显示；炮镜打开时整体让位。
+    /// 超出角度（默认 8°）或距离（默认 320）就不显示；炮镜打开时整体让位。
     /// 距离优先：信息卡见到距离已在画就自己往下让，这里不替卡片抬升。
     /// 热键 F3 的三档之一（不显示 / 仅距离 / 全部）。
     /// </summary>
@@ -41,8 +41,10 @@ namespace MMXR.Vehicle
 
         private static FieldInfo _fActiveWeapon;
         private static FieldInfo _fMarkerOriginal;
+        private static FieldInfo _fMarkerTarget;
         private static EnemyBrain _target;
         private static AimViewMarker _marker;
+        private static MarkerAnchorFix _markerFix;
         private static GameObject _markerTarget;
         private static string _text;
         private static Color _ink = Color.white;
@@ -91,7 +93,8 @@ namespace MMXR.Vehicle
                 return;
             }
 
-            float maxDeg = MxTuning.Get("TargetDistDeg", 22f);
+            // 半角；和 EnemyHpBarAimDeg 一致取 8°，总锥角 16°，不再覆盖近半屏
+            float maxDeg = MxTuning.Get("TargetDistDeg", 8f);
             float maxDist = MxTuning.Get("TargetDistRange", 320f);
             float best = maxDeg;
             EnemyBrain found = null;
@@ -275,6 +278,28 @@ namespace MMXR.Vehicle
             {
                 return;
             }
+            // 目标在几只敌人之间来回切时，不销毁重建 UI：直接改克隆 marker 的 _target，
+            // 让它下一帧自己刷新距离文字，MarkerAnchorFix 同步换锚点。
+            if (_marker != null && _markerFix != null)
+            {
+                try
+                {
+                    if (_fMarkerTarget == null)
+                    {
+                        _fMarkerTarget = AccessTools.Field(typeof(AimViewMarker), "_target");
+                    }
+                    if (_fMarkerTarget != null)
+                    {
+                        _fMarkerTarget.SetValue(_marker, ReferenceHelper.Get(found.gameObject));
+                        _markerFix.Bind(_marker, found);
+                        _markerTarget = found.gameObject;
+                        return;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
             DestroyMarker();
             GameObject template = FindMarkerTemplate();
             if (template == null)
@@ -293,6 +318,11 @@ namespace MMXR.Vehicle
                 _marker.transform.SetParent(canvas, false);
                 _marker.gameObject.SetActive(true);
                 _marker.Activate(true);
+                // 原版 AimViewMarker 固定把 hip 点（__HIT）当锚点，倒地/半埋目标会浮在机体上方；
+                // 这里只给常驻克隆补一个晚于它 LateUpdate 的包围盒中心修正，炮镜原版不受影响
+                MarkerAnchorFix fix = _marker.gameObject.AddComponent<MarkerAnchorFix>();
+                fix.Bind(_marker, found);
+                _markerFix = fix;
                 _markerTarget = found.gameObject;
                 MxLog.I("常驻距离 已接管原版 AimViewMarker 目标=" + found.gameObject.name);
             }
@@ -346,6 +376,7 @@ namespace MMXR.Vehicle
                 UnityEngine.Object.Destroy(_marker.gameObject);
             }
             _marker = null;
+            _markerFix = null;
             _markerTarget = null;
         }
 

@@ -1,5 +1,5 @@
 # 发布包打包：只从"已验证的部署目录"取件，不重新拼一份自己的 bin 产物。
-# 这样「发布包 = verify.ps1 验过的那 16 个 dll」，不会出现包里的二进制和自检过的不是同一份。
+# 这样「发布包 = verify.ps1 验过的那 17 个 dll」，不会出现包里的二进制和自检过的不是同一份。
 #
 # 前置：HEAD 必须已经打了 tag v<Version>，且工作区干净。
 # 用法：
@@ -20,11 +20,11 @@ $plugins = Join-Path $game 'BepInEx\plugins'
 $dist = Join-Path $root 'dist'
 $docDir = Join-Path $root 'docs\release'
 
-# 正式包只认这 16 个文件（顺序无关，仅为清单）：共享库 + 15 个插件。
+# 正式包只认这 18 个文件（顺序无关，仅为清单）：共享库 + 17 个插件。
 # 开发件（DEV_AgentBridge / DEV_DebugMenuLoader）不在其中——它们靠 127.0.0.1 通道控制游戏，不该出现在别人的机器上。
 $parts = @(
     'MMXR.Shared.dll', 'MMXR.VehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.AggroRange.dll', 'MMXR.DlcGate.dll',
-    'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll',
+    'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.TurretFollow.dll', 'MMXR.PhotoMode.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll',
     'MMXR.Achievements.dll', 'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll'
 )
 
@@ -85,7 +85,7 @@ foreach ($n in $parts) {
 if ($badStamp.Count -gt 0) {
     throw ("构建指纹不符（手编 dll 或旧构建混入）：`n" + ($badStamp -join "`n"))
 }
-"校验 OK：16 个 dll 的构建指纹均为 $Version+$sha"
+"校验 OK：$($parts.Count) 个 dll 的构建指纹均为 $Version+$sha"
 
 # 3.2 二进制里不许出现本机敏感路径 / bridge 通道 / 开发件痕迹（UTF-16 字符串常量也要扫）
 # 说明：每个 dll 的 CodeView 记录会带编译期 PDB 路径（形如 C:\My\Modding Projects\<仓库>\obj\...），

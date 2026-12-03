@@ -10,7 +10,7 @@
 #       .\scripts\verify.ps1 -Version 1.18.16
 #       .\scripts\verify.ps1 -NoDeploy -NoLaunch  # 只查已部署目录与最后一份日志
 param(
-    [string]$Version = '1.18.16',
+    [string]$Version = '1.20.9',
     [switch]$NoDeploy,
     [switch]$NoLaunch,
     [switch]$NoDev
@@ -96,7 +96,7 @@ if (-not (Test-Path -LiteralPath $log)) {
     if (-not $m.Success) {
         Add-Fail '日志里没有「插件声明 完成」行'
     } else {
-        if ([int]$m.Groups[1].Value -ne 14) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 14" }
+        if ([int]$m.Groups[1].Value -ne 16) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 16" }
         if ($m.Groups[2].Value -ne $Version) { Add-Fail "共享库版本 $($m.Groups[2].Value) ≠ 期望 $Version" }
 
         $stampLine = [regex]::Match($text, '共享库 MMXR\.Shared \d+\.\d+\.\d+（构建 ([\w\.\+\-]+)）')
@@ -138,7 +138,7 @@ if (-not (Test-Path -LiteralPath $log)) {
 # ── 4. 目录清单 ────────────────────────────────────────────────────────────
 $expect = @(
     'MMXR.Shared.dll', 'MMXR.VehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.AggroRange.dll', 'MMXR.DlcGate.dll',
-    'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll', 'MMXR.Achievements.dll',
+    'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.TurretFollow.dll', 'MMXR.PhotoMode.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll', 'MMXR.Achievements.dll',
     'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll'
 )
 if (-not $NoDev) { $expect += @('DEV_AgentBridge.dll', 'DEV_DebugMenuLoader.dll') }

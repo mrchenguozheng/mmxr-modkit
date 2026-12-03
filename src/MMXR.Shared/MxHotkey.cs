@@ -214,6 +214,21 @@ namespace MMXR.Shared
             _version++;
         }
 
+        /// <summary>
+        /// 临时压掉左上角快捷键面板（拍照模式等需要干净画面时用）。
+        /// 只影响面板显示与 F1 轮询，不改变任何插件的键位分配；退出时传 false 即可恢复。
+        /// </summary>
+        public static void SuppressPanel(bool suppress)
+        {
+            PanelSuppressed = suppress;
+            if (suppress && _host != null)
+            {
+                _host.SetVisible(false);
+            }
+        }
+
+        internal static bool PanelSuppressed { get; private set; }
+
         /// <summary>登记/更新一个多态动作的当前档位，供面板显示 [档位名]。</summary>
         public static void SetState(string id, int index)
         {

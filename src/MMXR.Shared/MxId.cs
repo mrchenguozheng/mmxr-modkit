@@ -48,6 +48,12 @@ namespace MMXR.Shared
         /// <summary>车辆/人形聚光灯调参。</summary>
         public const string Headlamp = "mmxr.9a853c71";
 
+        /// <summary>玩家战车自由视角下，主炮底座跟随相机水平朝向。</summary>
+        public const string TurretFollow = "mmxr.cbf55d9d";
+
+        /// <summary>拍照模式：暂停、接管主相机、轨道机位、隐藏 UI、PNG 输出。</summary>
+        public const string PhotoMode = "mmxr.1b6ea1f5";
+
         /// <summary>掉落、制造、商店星级强制。</summary>
         public const string RarityBoost = "mmxr.25fc5485";
 

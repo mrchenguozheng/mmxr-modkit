@@ -12,10 +12,6 @@ namespace MMXR.Shared
 
         /// <summary>面板默认收起：它只是查询用的，不该一进游戏就压在左上角。</summary>
         private bool _visible = false;
-        private GUIStyle _row;
-        private GUIStyle _head;
-        private GUIStyle _title;
-        private GUIStyle _desc;
 
         // 同一帧内同一键重复上报只认一次：PostMessage/队列里 down 可能被算两遍，一次按键翻两下
         private static int _lastFireFrame = -1;
@@ -33,8 +29,19 @@ namespace MMXR.Shared
             MxService.ResolveAll();
         }
 
+        internal void SetVisible(bool visible)
+        {
+            _visible = visible;
+            MxHotkey.SetState("center.panel", _visible);
+        }
+
         private void Update()
         {
+            if (MxHotkey.PanelSuppressed)
+            {
+                return;
+            }
+
             try
             {
                 List<MxHotkeyEntry> list = MxHotkey.Entries();
@@ -91,305 +98,9 @@ namespace MMXR.Shared
             {
             }
 
-        }
-
-        private void OnGUI()
-        {
-            // 别的 OnGUI（游戏的加载画面等）会改全局 GUI.matrix 且不一定还原；
-            // 面板继承到那个缩放，就会出现启动几秒后字忽然变小（实测组名 66px → 62px）。
-            // 这里强制按 1:1 像素画，画完再把矩阵还回去。
-            Matrix4x4 saved = GUI.matrix;
-            try
-            {
-                GUI.matrix = Matrix4x4.identity;
-                DrawPanel();
-            }
-            finally
-            {
-                GUI.matrix = saved;
-            }
-        }
-
-        private struct PanelRow
-        {
-            public string Text;   // 已按列宽裁好的文本
-            public string Key;    // 键位列（只有条目行有）
-            public Color Ink;     // 颜色在重建时算好，逐帧只赋值
-            public int Kind;      // 0 组名、1 用途、2 条目
-        }
-
-        // 布局缓存：条目内容、状态、分辨率都没变时，逐帧只画不量（原先每帧 100+ 次 CalcSize 与几十个临时对象）
-        private static readonly List<PanelRow> _rows = new List<PanelRow>();
-        private static int _builtVersion = int.MinValue;
-        private static float _builtScreenW = -1f;
-        private static float _builtScreenH = -1f;
-        private static int _builtTheme;
-        private static int _builtService = int.MinValue;
-        private static float _builtW;
-        private static float _builtLabelW;
-        private static float _builtKeyW;
-        private static string _builtTitle;
-
-        private void DrawPanel()
-        {
-            if (Event.current.type != EventType.Repaint)
-            {
-                return;
-            }
-            if (!_visible || MxUiGate.Hidden)
-            {
-                // 收起后左上角一点东西都不留；Loading 期间同样整块收掉
-                MxLayout.SetVisible("MMXR 插件中心", "panel", false);
-                return;
-            }
-            EnsureStyles();
-
-            if (_builtVersion != MxHotkey.Version || _builtScreenW != Screen.width || _builtScreenH != Screen.height || _builtTheme != MxTheme.Signature || _builtService != MxService.Signature)
-            {
-                BuildLayout();
-            }
-
-            float padX = MxTheme.GroupX;
-            GUI.depth = 0;
-            // 全屏单页：宽度吃满，行高按总行数压到刚好的高度，不再翻页
-            float w = Screen.width - PanelInset * 2f;
-            float headerH = MxTheme.HeaderHeight;
-            const float footPad = 8f;
-            int total = _rows.Count;
-            float avail = Screen.height - PanelInset * 2f - headerH - footPad;
-            float rowH = total > 0
-                ? Mathf.Min(MxTheme.RowHeight, Mathf.Max(12f, avail / total))
-                : MxTheme.RowHeight;
-            float bodyH = total * rowH;
-            float h = headerH + bodyH + footPad;
-            Rect box = MxLayout.Place("MMXR 插件中心", "panel", MxRegion.TopLeft, new Vector2(w, h),
-                MxAnchor.TopLeft, new Vector2(PanelInset, PanelInset));
-            GUI.color = MxTheme.Backdrop;
-            GUI.DrawTexture(box, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-
-            GUI.Label(new Rect(box.x + 8f, box.y + 4f, w - 16f, 20f), _builtTitle, _title);
-
-            GUI.BeginGroup(new Rect(box.x, box.y + headerH, w, bodyH));
-            float y = 0f;
-            for (int i = 0; i < total; i++)
-            {
-                PanelRow r = _rows[i];
-                GUI.color = r.Ink;
-                if (r.Kind == 0)
-                {
-                    GUI.Label(new Rect(padX, y, w - padX * 2f, rowH), r.Text, _head);
-                }
-                else if (r.Kind == 1)
-                {
-                    GUI.Label(new Rect(MxTheme.PurposeX, y, w - MxTheme.PurposeX - padX, rowH), r.Text, _desc);
-                }
-                else
-                {
-                    GUI.Label(new Rect(MxTheme.EntryX, y, _builtLabelW + 2f, rowH), r.Text, _row);
-                    GUI.Label(new Rect(MxTheme.EntryX + _builtLabelW + 14f, y, _builtKeyW + 4f, rowH), r.Key, _row);
-                }
-                y += rowH;
-            }
-            GUI.EndGroup();
-            GUI.color = Color.white;
-        }
-
-        /// <summary>
-        /// 重建整份布局：分组、列宽、每行最终文本与颜色都在这里定下，之后逐帧只画。
-        /// 只在登记内容/状态变化或分辨率变化时调用，因此这里多点分配不要紧。
-        /// </summary>
-        private void BuildLayout()
-        {
-            _rows.Clear();
-            List<MxHotkeyEntry> list = MxHotkey.Entries();
-            List<string> names = new List<string>();
-            Dictionary<string, List<MxHotkeyEntry>> groups = new Dictionary<string, List<MxHotkeyEntry>>();
-            for (int i = 0; i < list.Count; i++)
-            {
-                MxHotkeyEntry e = list[i];
-                if (e.Key == KeyCode.None && !e.Passive)
-                {
-                    continue;
-                }
-                List<MxHotkeyEntry> g;
-                if (!groups.TryGetValue(e.Plugin, out g))
-                {
-                    g = new List<MxHotkeyEntry>();
-                    groups[e.Plugin] = g;
-                    names.Add(e.Plugin);
-                }
-                g.Add(e);
-            }
-
-            float labelW = 0f;
-            float keyW = 0f;
-            for (int i = 0; i < names.Count; i++)
-            {
-                List<MxHotkeyEntry> g = groups[names[i]];
-                for (int j = 0; j < g.Count; j++)
-                {
-                    float lw = MxText.Width(_row, RowText(g[j]));
-                    if (lw > labelW)
-                    {
-                        labelW = lw;
-                    }
-                    float kw = MxText.Width(_row, MxHotkey.KeyText(g[j]));
-                    if (kw > keyW)
-                    {
-                        keyW = kw;
-                    }
-                }
-            }
-
-            if (MxService.Count > 0)
-            {
-                List<MxService.Svc> svcs0 = MxService.List();
-                for (int i = 0; i < svcs0.Count; i++)
-                {
-                    float lw = MxText.Width(_row, ServiceText(svcs0[i]));
-                    if (lw > labelW)
-                    {
-                        labelW = lw;
-                    }
-                }
-                float kw = MxText.Width(_row, "启用");
-                if (kw > keyW)
-                {
-                    keyW = kw;
-                }
-            }
-
-            // 单列：宽度按内容算（最长条目 + 键位列），装不下就靠滚轮上下看
-            float rightPad = MxTheme.RightPad;   // 给右侧滚动条留出位置
-            float minLabel = MxTheme.MinLabel;   // 单列不缺宽度，给足一行的余地，减少省略号
-            if (labelW < minLabel)
-            {
-                labelW = minLabel;
-            }
-            float w = Screen.width - PanelInset * 2f;
-            float maxLabel = w - MxTheme.EntryX - 14f - keyW - rightPad;
-            if (labelW > maxLabel)
-            {
-                labelW = Mathf.Max(40f, maxLabel);
-            }
-
-            _builtW = w;
-            _builtLabelW = labelW;
-            _builtKeyW = keyW;
-
-            for (int gi = 0; gi < names.Count; gi++)
-            {
-                string nm = names[gi];
-                string purpose = MxDeps.PurposeOf(nm);
-                _rows.Add(new PanelRow
-                {
-                    Text = MxText.Fit(_head, string.IsNullOrEmpty(purpose) ? nm : nm + "　—　" + purpose, w - 16f),
-                    Ink = MxTheme.Group,
-                    Kind = 0
-                });
-                List<MxHotkeyEntry> g = groups[nm];
-                for (int j = 0; j < g.Count; j++)
-                {
-                    MxHotkeyEntry e = g[j];
-                    Color ink = e.Passive
-                        ? MxTheme.InkNeutral
-                        : (e.States != null
-                            ? (e.StateIndex == 0 ? MxTheme.InkOff : MxTheme.InkOn)
-                            : (e.HasState ? (e.State ? MxTheme.InkOn : MxTheme.InkOff) : MxTheme.InkNeutral));
-                    _rows.Add(new PanelRow
-                    {
-                        Text = MxText.Fit(_row, RowText(e), labelW + 2f),
-                        Key = MxHotkey.KeyText(e),
-                        Ink = ink,
-                        Kind = 2
-                    });
-                }
-            }
-
-            // 服务区块：共享库登记的服务单列一屏，谁提供、谁在要、现在启用还是跳过
-            if (MxService.Count > 0)
-            {
-                _rows.Add(new PanelRow
-                {
-                    Text = MxText.Fit(_head, "MMXR 服务", w - 16f),
-                    Ink = MxTheme.Group,
-                    Kind = 0
-                });
-                _rows.Add(new PanelRow
-                {
-                    Text = MxText.Fit(_desc, "能被多个插件共用的数据；没有消费者时整块不启动", w - 24f),
-                    Ink = MxTheme.Purpose,
-                    Kind = 1
-                });
-                List<MxService.Svc> svcs = MxService.List();
-                for (int i = 0; i < svcs.Count; i++)
-                {
-                    MxService.Svc s = svcs[i];
-                    bool on = MxService.Active(s.Id);
-                    _rows.Add(new PanelRow
-                    {
-                        Text = MxText.Fit(_row, ServiceText(s), labelW + 2f),
-                        Key = on ? "启用" : "跳过",
-                        Ink = on ? MxTheme.InkOn : MxTheme.InkOff,
-                        Kind = 2
-                    });
-                }
-            }
-
-            _builtVersion = MxHotkey.Version;
-            _builtScreenW = Screen.width;
-            _builtTitle = MxText.Fit(_title, "快捷键　" + MxHotkey.Describe("center.panel") + " 收起", w - 16f);
-            _builtScreenH = Screen.height;
-            _builtTheme = MxTheme.Signature;
-            _builtService = MxService.Signature;
-        }
-        private static string ServiceText(MxService.Svc s)
-        {
-            return s.Name + " ← " + MxService.ConsumersText(s);
-        }
-
-        private static string RowText(MxHotkeyEntry e)
-        {
-            if (e.Passive)
-            {
-                return "[被动] " + e.Label;
-            }
-            if (e.States != null && e.States.Length > 0)
-            {
-                int i = Mathf.Clamp(e.StateIndex, 0, e.States.Length - 1);
-                return "[" + e.States[i] + "] " + e.Label;
-            }
-            return (e.HasState ? (e.State ? "[开] " : "[关] ") : "") + e.Label;
-        }
-        private void EnsureStyles()
-        {
-            if (_row != null)
-            {
-                return;
-            }
-
-            // 统一用 Unity 内置字体、统一 12px，四个样式只靠颜色和缩进区分。
-            // 不用 Font.CreateDynamicFontFromOSFont：动态字体按 font.fontSize 栅格化，字号一变就要重建图集，
-            // 启动那几秒会在两个尺寸之间跳（实测组名 66px → 62px）；内置字体不存在这个问题。
-            _row = new GUIStyle(GUI.skin.label);
-            _row.fontSize = MxTheme.FontSize;
-            _row.fontStyle = FontStyle.Normal;
-            _row.wordWrap = false;
-            _row.richText = false;
-            _row.normal.textColor = MxTheme.Text;
-
-            // 组名：橙色，顶格
-            _head = new GUIStyle(_row);
-            _head.normal.textColor = MxTheme.Group;
-
-            // 标题行：白色，行高稍高
-            _title = new GUIStyle(_row);
-            _title.normal.textColor = MxTheme.Title;
-
-            // 用途说明：灰蓝，缩进一级
-            _desc = new GUIStyle(_row);
-            _desc.normal.textColor = MxTheme.Purpose;
+            // 面板交给 uGUI 版画：字体与键帽贴图都用游戏自己的资产（MxHotkeyPanel）
+            MxHotkeyPanel.Tick(_visible);
         }
     }
 }
+

@@ -90,6 +90,37 @@ namespace MMXR.Vehicle
 
         internal static bool Enabled = true;
 
+        // 标题画面/读盘阶段 GameManager 里没有领队，GetPlayerBrain(nullable: true) 照样抛
+        // ArgumentException/NRE（内部先走 GetLeaderHumanEntity）。每帧抛一次会把日志刷爆，
+        // 所以失败后按时间退避，别每帧重试。
+        private static float _brainRetryAt;
+        private static float _brainCacheAt;
+        private static CharacterBrainBase _brainCache;
+
+        private static CharacterBrainBase PlayerBrainOrNull()
+        {
+            if (_brainCache != null && Time.unscaledTime - _brainCacheAt < 2f)
+            {
+                return _brainCache;
+            }
+            if (Time.unscaledTime < _brainRetryAt)
+            {
+                return null;
+            }
+            try
+            {
+                GameManager gm = Singleton<GameManager>.Instance;
+                _brainCache = gm == null ? null : gm.GetPlayerBrain(nullable: true);
+                _brainCacheAt = Time.unscaledTime;
+            }
+            catch (System.Exception)
+            {
+                _brainCache = null;
+                _brainRetryAt = Time.unscaledTime + 1f;
+            }
+            return _brainCache;
+        }
+
         internal static void Tick()
         {
             if (!Enabled || MxTuning.Get("EnemyHpBar", 1f) < 0.5f)
@@ -112,7 +143,7 @@ namespace MMXR.Vehicle
             float maxDist = MxTuning.Get("EnemyHpBarRange", 200f);
             // cos 阈值取代 Vector3.Angle：省掉每个敌人一次 acos
             float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
-            CharacterBrainBase observer = Singleton<GameManager>.Instance.GetPlayerBrain(nullable: true);
+            CharacterBrainBase observer = PlayerBrainOrNull();
             EnemyBrain[] all = EnemyCache.All();
             for (int i = 0; i < all.Length; i++)
             {
