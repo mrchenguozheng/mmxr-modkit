@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.55")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.56")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
@@ -42,17 +42,17 @@ namespace MMXR.KeyHints
         private const float Unit = 46f;        // 一格键的边长
         private const float LabelBand = 0f;    // 行间距靠键帽内缩统一控制，这里不额外留白
         private const float ColumnGap = Unit;   // 主区与小键盘之间只空一格
-        private const float PanelPad = 12f;
+        private const float PanelPad = 8f;
         private const float CapGap = 5f;       // 键帽四周内缩，行列间距都靠它，横竖一样宽
         private const float MainCols = 8f;     // 主区右边界列数：P 落在第 7 列
-        private const float HeaderH = 36f;     // 标题 + 分隔线，与面板其它块一致
-        private const float FootH = 24f;       // 块底那行 Shift 说明，按统一字号留出行距
+        private const float HeaderH = 26f;     // 组名行：与表格里的组名同号同高，不另画分隔线
+        
         private const int DirRowTop = 4;       // 方向键那块的上沿行（Up 在 row 4，←↓→ 在 row 5）
 
         // ---------- 字体 ----------
 
         private Font _font;
-        private GUIStyle _stTitle, _stState, _stKey, _stKeyShift, _stPadLabel, _stFoot;
+        private GUIStyle _stTitle, _stState, _stKey, _stKeyShift, _stPadLabel;
         private float _styleS = -1f;
 
         // ---------- 内容 ----------
@@ -105,7 +105,6 @@ namespace MMXR.KeyHints
         private int _minY = 99;
         private int _maxY = -1;
         private bool _hasPad;
-        private bool _anyShift;
         private bool _dirty = true;
 
         private bool _inVehicle;
@@ -557,9 +556,8 @@ namespace MMXR.KeyHints
         }
 
         /// <summary>
-        /// 全页统一字号：标题、状态、键面功能名、Shift 提示都取 MxHotkey.PanelFont，
-        /// 跟下半截键表同一个字。只有键帽上的键名例外，它随键帽缩放。
-        /// 字号变了就重建样式。
+        /// 全页只有一档正文字号（MxHotkey.PanelFont = 16）：组名、「琥珀色键需按住 Shift」、
+        /// 键面功能名，与插件键表同号。唯一例外是键帽上的键名，它随键帽缩放。
         /// </summary>
         private void EnsureStyles(float s)
         {
@@ -567,7 +565,8 @@ namespace MMXR.KeyHints
 
             if (_stTitle == null)
             {
-                _stTitle = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, new Color(0.96f, 0.96f, 0.96f, 1f));
+                // 组名用表格里的金色，跟「MMXR 快捷键」那些组名同一视觉，整页看起来是一份东西
+                _stTitle = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, MxHotkey.GroupInk);
                 _stState = Make(MxHotkey.PanelFont, TextAnchor.MiddleRight, Color.white);
             }
 
@@ -579,7 +578,6 @@ namespace MMXR.KeyHints
             _stKeyShift = new GUIStyle(_stKey);
             _stKeyShift.normal.textColor = new Color(1f, 0.78f, 0.45f, 1f);
             _stPadLabel = Make(MxHotkey.PanelFont, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
-            _stFoot = Make(MxHotkey.PanelFont, TextAnchor.MiddleRight, new Color(0.70f, 0.70f, 0.70f, 1f));
         }
 
         // ---------- 版面测量 ----------
@@ -589,7 +587,6 @@ namespace MMXR.KeyHints
         {
             _minY = 99;
             _maxY = -1;
-            _anyShift = false;
 
             for (var i = 0; i < _chunks.Count; i++)
             {
@@ -599,7 +596,6 @@ namespace MMXR.KeyHints
                     var cap = c.Caps[j];
                     if (cap.Y < _minY) { _minY = cap.Y; }
                     if (cap.Y > _maxY) { _maxY = cap.Y; }
-                    if (cap.Shifted) { _anyShift = true; }
                 }
             }
 
@@ -612,7 +608,6 @@ namespace MMXR.KeyHints
                 {
                     var k = _pad[i];
                     if (k.Row + 1 > padRows) { padRows = k.Row + 1; }
-                    if (k.Shifted) { _anyShift = true; }
                 }
                 padW = 3f * Unit + 8f;
             }
@@ -632,7 +627,7 @@ namespace MMXR.KeyHints
             var bodyH = Mathf.Max(gridH, padH);
 
             _naturalW = PanelPad * 2f + MainCols * Unit + (_hasPad ? ColumnGap + padW : 0f);
-            _naturalH = HeaderH + bodyH + (_anyShift ? FootH : 0f) + 6f;
+            _naturalH = HeaderH + bodyH + 6f;
             _dirty = false;
         }
 
@@ -651,13 +646,14 @@ namespace MMXR.KeyHints
             var fitW = inner / Mathf.Max(160f, _naturalW - PanelPad * 2f);
             // 面板里这块排在插件键表上方，最多占屏高一半，剩下留给键表
             var fitH = Screen.height * 0.5f / Mathf.Max(1f, _naturalH);
+            // 按宽度铺满：键帽图与下面的键表同宽，整页看起来是一块，不是上下两截
             var s = Mathf.Min(fitW, fitH);
-            if (s > 2f) { s = 2f; }
+            if (s > 2.2f) { s = 2.2f; }
             if (s < 0.55f) { s = 0.55f; }
             _scale = s;
             EnsureStyles(s);
 
-            return _naturalH * s + 8f;
+            return _naturalH * s + 4f;
         }
 
         private void EnsureBinds()
@@ -674,28 +670,23 @@ namespace MMXR.KeyHints
             if (_scale <= 0f || _maxY < _minY) { return; }
             var s = _scale;
 
-            // 左侧情境色条：战车橙 / 步行绿，与 F1 面板里其他区块同一套语义
-            GUI.DrawTexture(new Rect(area.x, area.y, 3f, area.height), Texture2D.whiteTexture,
-                ScaleMode.StretchToFill, false, 0f,
-                _inVehicle ? new Color(0.86f, 0.62f, 0.28f, 0.95f) : new Color(0.42f, 0.78f, 0.55f, 0.95f), 0f, 0f);
-
-            GUI.Label(new Rect(area.x + PanelPad, area.y + 5f, 220f, 24f), "原版按键", _stTitle);
+            // 组名行：跟下面键表的组名同色同号，「琥珀色键需按住 Shift」跟在组名后面说明，
+            // 不再另起一行脚注（那一行以前被块底切掉下半）。右侧只放当前情境。
+            GUI.Label(new Rect(area.x + PanelPad, area.y, area.width - PanelPad * 2f - 220f, 22f),
+                "<color=#FFBE00>原版按键</color>　<color=#9EA8B8>琥珀色键需按住 Shift</color>", _stTitle);
 
             _stState.normal.textColor = _inVehicle
                 ? new Color(0.96f, 0.72f, 0.36f, 1f)
                 : new Color(0.50f, 0.88f, 0.64f, 1f);
-            GUI.Label(new Rect(area.x + area.width - 230f, area.y + 5f, 218f, 24f),
+            GUI.Label(new Rect(area.x + area.width - PanelPad - 218f, area.y, 218f, 22f),
                 _inVehicle ? (_inWar ? "战车 · 战斗中" : "战车") : (_inWar ? "步行 · 战斗中" : "步行"), _stState);
-
-            GUI.DrawTexture(new Rect(area.x + PanelPad, area.y + 31f, area.width - PanelPad * 2f, 1f),
-                Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, new Color(1f, 1f, 1f, 0.18f), 0f, 0f);
 
             var unit = Unit * s;
             var band = LabelBand * s;
             var rowH = unit + band;
-            var blockW = _naturalW * s;
+            var blockW = (_naturalW - PanelPad * 2f) * s;
             var x0 = area.x + PanelPad + Mathf.Max(0f, (area.width - PanelPad * 2f - blockW) * 0.5f);
-            var y0 = area.y + HeaderH + 4f;   // 第一排键帽的顶边
+            var y0 = area.y + HeaderH;   // 第一排键帽的顶边
 
             // 只画真正用到的那几颗键，没绑定的键不占版面
             for (var i = 0; i < _chunks.Count; i++)
@@ -716,12 +707,6 @@ namespace MMXR.KeyHints
             if (_hasPad)
             {
                 DrawPad(x0 + MainCols * unit + ColumnGap * s, y0, s, unit, band);
-            }
-
-            if (_anyShift)
-            {
-                GUI.Label(new Rect(area.x + PanelPad, area.y + area.height - FootH, area.width - PanelPad * 2f, FootH - 2f),
-                    "琥珀色键需要按住 Shift", _stFoot);
             }
         }
 

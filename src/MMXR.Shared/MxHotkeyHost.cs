@@ -154,8 +154,8 @@ namespace MMXR.Shared
         private static readonly List<float> _blockHs = new List<float>();
 
         /// <summary>区块左右内边距、区块之间以及与表格之间的空隙。</summary>
-        private const float BlockPad = 10f;
-        private const float BlockGap = 10f;
+        private const float BlockPad = 8f;
+        private const float BlockGap = 2f;
 
         /// <summary>两列之间的空隙。</summary>
         private const float ColGap = 24f;
@@ -163,7 +163,7 @@ namespace MMXR.Shared
         /// 所以按原图 1768 宽取 1180（约 0.64 倍）；速查表两列另有列宽封顶，不会跟着摊开。</summary>
         private const float MaxPanelW = 1180f;
         /// <summary>速查表单列最大宽度，面板再宽也只到这里，整体居中。</summary>
-        private const float MaxColW = 400f;
+        private const float MaxColW = 700f;
 
         // 底色：自己造一张 1×1 的实色纹理。直接拿 Texture2D.whiteTexture 乘 GUI.color 在这版 Unity 上不显色，
         // 把颜色直接烘进纹理最稳，也不受 GUI.color 的乘算影响。
@@ -213,7 +213,7 @@ namespace MMXR.Shared
             float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
             // 脚注与标题的框跟着字号走，否则 19px 的字塞进 20px 的框会削掉下缘
-            float footNoteH = MxTheme.FontSize + 4f;
+            float footNoteH = MxTheme.FontSize + 6f;
             int colRows = _builtColRows;
             // 区块高度每帧现量：区块的内容（原版按键图的情境、键位）会随玩家状态变，
             // 而面板宽高不变时 BuildLayout 不会重跑，缓存的旧高度会把新内容压扁。
@@ -237,7 +237,7 @@ namespace MMXR.Shared
             // 面板贴右上角：左上角是敌人信息卡（uGUI Canvas 画在 IMGUI 之上，压不住，叠着就没法读），右上基本是空的
             float panelX = Screen.width - w - PanelInset;
             // 表格两列整体在面板内居中（列宽已封顶，宽面板下不会贴到两侧）
-            float tableX = panelX + (w - (colW * 2f + ColGap)) * 0.5f;
+            float tableX = panelX + BlockPad;
             GUI.DrawTexture(new Rect(panelX, PanelInset, w, h), Plate, ScaleMode.StretchToFill, true);
 
             GUI.Label(new Rect(panelX + 8f, PanelInset + 4f, w - 16f, MxTheme.FontSize + 4f), _builtTitle, _title);
@@ -350,7 +350,7 @@ namespace MMXR.Shared
             for (int i = 0; i < list.Count; i++)
             {
                 MxHotkeyEntry e = list[i];
-                if (e.Passive || e.Key == KeyCode.None)
+                if (e.Passive || e.Key == KeyCode.None || e.Always)
                 {
                     continue;
                 }

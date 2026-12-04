@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using Mm24f.Core;
 using MMXR.Shared;

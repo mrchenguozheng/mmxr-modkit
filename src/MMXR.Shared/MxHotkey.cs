@@ -418,6 +418,12 @@ namespace MMXR.Shared
             get { return MxTheme.FontSize; }
         }
 
+        /// <summary>面板里组名的金色，外挂区块的组名也用它，整页组名才是一套。</summary>
+        public static Color GroupInk
+        {
+            get { return MxTheme.Group; }
+        }
+
         /// <summary>取某个动作当前键位的文本，供别的 UI 引用，避免把键名写死。</summary>
         public static string Describe(string id)
         {
