@@ -1,5 +1,17 @@
 # CHANGELOG
 
+### 1.20.49：车灯改成完全独立的一套灯，档位重定为「关 / 更远 / 更亮」
+
+- **不再碰原版那两盏 Spot**。1.20.47/1.20.48 是劫持 `VehicleBehavior.UpdateSpotlight` 强行开原版灯，等于接管了原版状态机（下车、剧情旗标、手动开关都得逐条照顾）。现在改为从 `_spotlightPrefab` 另外 Instantiate 两盏灯，挂到 `__LIGHT_00/01` 定位点下，名字 `mmxr_lamp`，**不**加进 `_spotlights` —— `TurnOnSpotlight` / `TurnOffSpotlight` / `requestOff` / `F_FORCE_FLASHLIGHT_OFF` 全都碰不到它，昼夜自然也不影响。晚上两套灯叠着亮，原版那点亮度影响很小。
+- **档位重定**：`关 / 更远 / 更亮`（原为 `原版 / 更远 / 最远`）。
+  - 关：`enabled = false`，画面退回原版；
+  - 更远：range × 2.5，亮度沿用 prefab；
+  - 更亮：range × 2，亮度 × 3.5（原版 intensity 3 → 10.5）。
+  - 倍数走 `mmxr-tuning.json` 的 `VehLampFarRangeMul` / `VehLampFarIntensityMul` / `VehLampBrightRangeMul` / `VehLampBrightIntensityMul`。
+- 基准值取 `_spotlightPrefab` 原件而不是场上实例：热重载后复用已存在的 `mmxr_lamp` 时不会把上一轮放大过的 range 再乘一次。
+- 开销控制沿用 1.20.48 的思路：玩家车 2 s 扫一次、建灯失败 0.5 s 重试、档位不变不重写灯属性、灯对象常驻不反复创建销毁。
+- 实测（第 3 天 22:49 夜、第 4 天 07:37 白天，存档 `Z01_map`）：`__LIGHT_00/01` 下各 1 个 `mmxr_lamp`；白天原版 `TANK_Light00(Clone)` 不存在、光斑只来自独立灯——`bridge\shots\lampday_s.jpg`；夜间三档对照 `lampoff_s.jpg`（只剩原版小光斑）/ `lampfar_s.jpg` / `lampbright_s.jpg`。
+
 ### 1.20.48：收掉车灯相关的每帧重建与重复写入
 
 - `PatchVehicleLightAlwaysOn` 不再每帧反射调 `TurnOnSpotlight`：`MethodInfo` 换成 `AccessTools.MethodDelegate` 缓存委托，`_spotlights` 与 `_flashlightControl` 用 `FieldRefAccess` 一次绑定。

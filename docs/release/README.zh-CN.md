@@ -57,7 +57,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
 - **产出星级（MMXR.RarityBoost）**：掉落 / 制造 / 商店的产出按概率抬星：+1/+2/+3/+4 依次 30%/10%/5%/2%，单件最多到 ★5，概率可在 mmxr-tuning.json 改。
 - **宝箱光效（MMXR.ChestGlow）**：只给离玩家最近的道具箱挂原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），资源点不处理，不改原资源文件。
-- **车灯（MMXR.Headlamp）**：战车车灯三档照射距离（原版 / 更远 / 最远），F11 循环；亮度始终沿用原版数值。
+- **车灯（MMXR.Headlamp）**：战车车灯三档（关 / 更远 / 更亮），F11 循环；另挂一套独立的灯，跟原版昼夜开关无关，白天也亮。
 - **立绘（MMXR.Portrait）**：强制使用原版（織田 non）立绘套，并可用
   `BepInEx\portraits\skin.ini` 按名字替换贴图；不动任何 bundle。
 - **成就（MMXR.Achievements）**：补上原版永远收不到的第 43 条成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
