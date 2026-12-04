@@ -1,4 +1,5 @@
 using System.Reflection;
+using Cinemachine;
 using HarmonyLib;
 using Mm24f.Core;
 using MMXR.Shared;
@@ -12,6 +13,10 @@ namespace MMXR.FreeLook
     /// 原版同一段逻辑（见 Update 的 IL）：只有方向键读 "Camera Horizontal/Vertical"，
     /// 换算成角度后调 FreeCamera.SetDeltaAngle(dX, dY)。这里不改原版，只在它算完之后
     /// 额外把鼠标的这一帧位移叠加上去，方向键仍然可用。
+    ///
+    /// 炮镜（AIM_VIEW）走的是另一套：CinemachineVirtualCamera + CinemachinePOV，
+    /// 相机角度就存在 _aimViewPov 的两个 AxisState.Value 里，直接往这两个值上加即可。
+    /// 开镜时游戏会拿炮塔朝向重置一次 Value，之后没人再动它，所以叠加是稳的。
     /// </summary>
     [HarmonyPatch(typeof(CamController), "Update")]
     internal static class MouseLookPatch
@@ -19,13 +24,18 @@ namespace MMXR.FreeLook
         /// <summary>度/像素位移单位。0.16 实测太肉，调到 0.5；可被 mmxr-tuning.json 的 MouseLookSens 覆盖。</summary>
         private const float DefaultSens = 0.5f;
 
+        /// <summary>炮镜视角窄，同样的鼠标位移看着更猛，起步给 0.35；AimLookSens 可覆盖。</summary>
+        private const float DefaultAimSens = 0.35f;
+
         private static readonly FieldInfo VcamField = AccessTools.Field(typeof(CamController), "_currentVirtualCamera");
         private static readonly FieldInfo LockField = AccessTools.Field(typeof(CamController), "_lockUserControl");
+        private static readonly FieldInfo AimPovField = AccessTools.Field(typeof(CamController), "_aimViewPov");
 
         private static bool _lockedByUs;
         private static CursorLockMode _savedLock;
         private static bool _savedVisible;
         private static bool _logged;
+        private static bool _loggedAim;
 
         private static void Postfix(CamController __instance)
         {
@@ -35,9 +45,19 @@ namespace MMXR.FreeLook
                 return;
             }
 
-            if (MxTuning.Get("MouseLook", 1f) < 0.5f
-                || __instance.GetCamMode() != CamController.CamMode.FREELOOK
-                || Locked(__instance))
+            if (MxTuning.Get("MouseLook", 1f) < 0.5f || Locked(__instance))
+            {
+                Release();
+                return;
+            }
+
+            CamController.CamMode mode = __instance.GetCamMode();
+            if (mode == CamController.CamMode.AIM_VIEW)
+            {
+                AimLook(__instance);
+                return;
+            }
+            if (mode != CamController.CamMode.FREELOOK)
             {
                 Release();
                 return;
@@ -78,6 +98,78 @@ namespace MMXR.FreeLook
             {
                 _logged = true;
                 MxLog.I("FREELOOK 鼠标视角：已接管（" + free.name + "）");
+            }
+        }
+
+        /// <summary>炮镜：往 CinemachinePOV 的两个轴值上叠鼠标位移。</summary>
+        private static void AimLook(CamController cam)
+        {
+            CinemachinePOV pov = AimPovField == null ? null : AimPovField.GetValue(cam) as CinemachinePOV;
+            if (pov == null)
+            {
+                Release();
+                return;
+            }
+
+            Hold();
+            float dx = Input.GetAxisRaw("Mouse X");
+            float dy = Input.GetAxisRaw("Mouse Y");
+            if (Mathf.Abs(dx) < 0.01f && Mathf.Abs(dy) < 0.01f)
+            {
+                return;
+            }
+
+            float sens = MxTuning.Get("AimLookSens", DefaultAimSens);
+            if (sens <= 0f)
+            {
+                sens = DefaultAimSens;
+            }
+
+            AddAxis(pov, true, dx * sens);
+            AddAxis(pov, false, dy * sens);
+
+            if (!_loggedAim)
+            {
+                _loggedAim = true;
+                MxLog.I("FREELOOK 鼠标视角：炮镜已接管（" + cam.name + "）");
+            }
+        }
+
+        /// <summary>AxisState 是结构体，改完要写回；不环绕的一侧按游戏给的 min/max 夹住。</summary>
+        private static void AddAxis(CinemachinePOV pov, bool horizontal, float delta)
+        {
+            AxisState axis = horizontal ? pov.m_HorizontalAxis : pov.m_VerticalAxis;
+            axis.Value += delta;
+            if (axis.m_Wrap)
+            {
+                if (axis.Value > 180f)
+                {
+                    axis.Value -= 360f;
+                }
+                else if (axis.Value < -180f)
+                {
+                    axis.Value += 360f;
+                }
+            }
+            else
+            {
+                if (axis.Value < axis.m_MinValue)
+                {
+                    axis.Value = axis.m_MinValue;
+                }
+                else if (axis.Value > axis.m_MaxValue)
+                {
+                    axis.Value = axis.m_MaxValue;
+                }
+            }
+
+            if (horizontal)
+            {
+                pov.m_HorizontalAxis = axis;
+            }
+            else
+            {
+                pov.m_VerticalAxis = axis;
             }
         }
 

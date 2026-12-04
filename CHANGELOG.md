@@ -1,3 +1,13 @@
+## 1.20.66
+
+鼠标视角扩到炮镜（`CamMode.AIM_VIEW`），灵敏度抬到能用。
+
+- 自由视角灵敏度 `MouseLookSens` 默认 0.16 → 0.5（0.16 实测太肉，200 px 横移只转不到 10°）。
+- 炮镜走的是另一套相机：`CinemachineVirtualCamera` + `CinemachinePOV`，角度就在 `_aimViewPov` 的两个 `AxisState.Value` 里。开镜后没人再动这两个值，所以直接往上面叠鼠标位移即可，不用改 Cinemachine 的输入源。
+- 炮镜灵敏度单独一个 `AimLookSens`，默认 0.35（视野更窄，同样的位移看着更猛）；改 `mmxr-tuning.json` 保存后 1 秒内生效。
+- 炮镜的水平轴不环绕、垂直轴按游戏给的 `m_MinValue/m_MaxValue` 夹住，不会翻过头。
+
+
 ## 1.20.64
 
 新插件 **MMXR 鼠标视角**（`mmxr.eec309c9`）：普通游玩时鼠标一动就转相机。

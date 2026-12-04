@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.FreeLook</AssemblyName>
-    <Version>1.20.65</Version>
+    <Version>1.20.66</Version>
     <RootNamespace>MMXR.FreeLook</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
@@ -31,6 +31,10 @@
     </Reference>
     <Reference Include="UnityEngine.InputLegacyModule">
       <HintPath>$(GameManaged)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Cinemachine">
+      <HintPath>$(GameManaged)\Cinemachine.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
