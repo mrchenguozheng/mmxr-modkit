@@ -33,7 +33,6 @@ namespace MMXR.Vehicle
             "unitinfo.mode",
             "unitinfo.minimap",
             "photomode.toggle",
-            "photomode.shot",
             "headlamp.mode"
         };
 
@@ -43,11 +42,10 @@ namespace MMXR.Vehicle
             "敌人信息",
             "小地图",
             "拍照模式",
-            "拍照",
             "车灯"
         };
 
-        private const int MaxSlots = 6;
+        private const int MaxSlots = 5;
 
         private class Slot
         {
