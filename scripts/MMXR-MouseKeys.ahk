@@ -9,6 +9,7 @@ Persistent
 ; 它不参与 BepInEx 加载，是插件之外的最后一层输入桥：
 ;   - 插件接管相机（自由视角 / 炮镜），这个脚本接管鼠标那几个游戏没绑定的键
 ;   - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
+;   - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
 ; ──────────────────────────────────────────────────────────────────────────
 
 ; 游戏进程名（任务管理器里看到的那个）
@@ -56,11 +57,11 @@ if (!ProcessExist(GAME_EXE)) {
 ;    两层焦点检查：#HotIf 让热键只在游戏窗口活动时存在；回调里再确认一次，
 ;    防止热键触发那一瞬间焦点已经切到别的窗口（浏览器、聊天框）还往里塞 i/j/h
 #HotIf WinActive("ahk_exe " GAME_EXE)
-~*MButton::Forward("i")     ; 中键   → I  指令菜单
-~*LButton::Forward("j")     ; 左键   → J  互动
-~*RButton::Forward("h")     ; 右键   → H  取消
-~*WheelUp::Forward("w")     ; 滚轮上 → W
-~*WheelDown::Forward("s")   ; 滚轮下 → S
+~*MButton::Forward("i")     ; 中键   → I     指令菜单
+~*LButton::Forward("Space") ; 左键   → 空格  互动
+~*RButton::Forward("h")     ; 右键   → H     取消
+~*WheelUp::Forward("Up")    ; 滚轮上 → ↑
+~*WheelDown::Forward("Down"); 滚轮下 → ↓
 #HotIf
 
 Forward(key) {
