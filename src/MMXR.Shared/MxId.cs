@@ -83,5 +83,8 @@ namespace MMXR.Shared
 
         /// <summary>开发工具：加载原版调试菜单。</summary>
         public const string DebugMenu = "mmxr.158d4649";
+
+        /// <summary>标题画面轮播点唱机的曲子。</summary>
+        public const string TitleBgm = "mmxr.6f2a41c7";
     }
 }

@@ -1,3 +1,15 @@
+## 1.20.69
+
+新插件 **MMXR 标题曲**（`mmxr.6f2a41c7`）：标题画面不再只放那一首，改成点唱机的曲子轮播。
+
+- 原版标题确实只有一首：Wwise 交互音乐容器 `SND_BGM_MAP\BGM_Title` 下只挂了一个音乐段 `MMXR_Thema_(Reborn Version)`（`237897913.wem`，2 分 28 秒），事件是 `Play_BGM01_THEME`；游戏进标题时自己会发一次 `Stop_BGM01_THEME`（实测日志抓到），这就是它的全部曲库。
+- 点唱机那 24 张唱片（`masterdata/record.json`）全部是同一个 `BGM.bnk` 里的事件（`Play_BGMxx` / `Stop_BGMxx`，46 首都在里面），所以标题场景直接发这些事件就能响，不需要额外加载 bank。
+- 玩法：进标题 2 秒后先掐掉原版主题曲，把 24 首洗成一张歌单顺序放；歌单放完再重洗，且新一轮开头避开上一轮结尾那首。
+- 切歌判据：优先读 Wwise 播放位置，位置跳回开头就算放完；位置读不到（音乐容器常见，实测一直是 `AK_Fail`）就按 `TitleBgmTrackSec` 上限切，默认 180 秒。
+- 停曲先按 playingId 精确停（`ExecuteActionOnPlayingID`），再补一个 `Stop_BGMxx`，避免离开标题时误伤新场景已经起播的曲子。
+- 开关 `TitleBgm`（0 关）、单曲上限 `TitleBgmTrackSec`，改 `mmxr-tuning.json` 即时生效。
+- 已知限制：还没做「只放已收集的唱片」。`GameManager.GetIntegerFlag` 读的是战役存档，标题画面里 `_saveData` 为空，取不到那些 `SF_JUKEBOX_RECORDE_0xx` 标记；要做得先解析存档文件。
+
 ## 1.20.68
 
 拍照模式下不再画常驻距离。
