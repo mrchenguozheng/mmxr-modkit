@@ -48,6 +48,9 @@ namespace MMXR.Shared
         /// <summary>车辆/人形聚光灯调参。</summary>
         public const string Headlamp = "mmxr.9a853c71";
 
+        /// <summary>普通游玩状态用鼠标转自由视角相机。</summary>
+        public const string FreeLook = "mmxr.eec309c9";
+
         /// <summary>玩家战车自由视角下，主炮底座跟随相机水平朝向。</summary>
         public const string TurretFollow = "mmxr.cbf55d9d";
 

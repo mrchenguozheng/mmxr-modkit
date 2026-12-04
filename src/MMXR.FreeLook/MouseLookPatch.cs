@@ -1,0 +1,125 @@
+using System.Reflection;
+using HarmonyLib;
+using Mm24f.Core;
+using MMXR.Shared;
+using UnityEngine;
+
+namespace MMXR.FreeLook
+{
+    /// <summary>
+    /// 在 CamController.Update 之后补一次鼠标位移。
+    ///
+    /// 原版同一段逻辑（见 Update 的 IL）：只有方向键读 "Camera Horizontal/Vertical"，
+    /// 换算成角度后调 FreeCamera.SetDeltaAngle(dX, dY)。这里不改原版，只在它算完之后
+    /// 额外把鼠标的这一帧位移叠加上去，方向键仍然可用。
+    /// </summary>
+    [HarmonyPatch(typeof(CamController), "Update")]
+    internal static class MouseLookPatch
+    {
+        /// <summary>度/像素。滑 1000 px ≈ 160°，一屏宽差不多转小半圈。</summary>
+        private const float DefaultSens = 0.16f;
+
+        private static readonly FieldInfo VcamField = AccessTools.Field(typeof(CamController), "_currentVirtualCamera");
+        private static readonly FieldInfo LockField = AccessTools.Field(typeof(CamController), "_lockUserControl");
+
+        private static bool _lockedByUs;
+        private static CursorLockMode _savedLock;
+        private static bool _savedVisible;
+        private static bool _logged;
+
+        private static void Postfix(CamController __instance)
+        {
+            if (__instance == null)
+            {
+                Release();
+                return;
+            }
+
+            if (MxTuning.Get("MouseLook", 1f) < 0.5f
+                || __instance.GetCamMode() != CamController.CamMode.FREELOOK
+                || Locked(__instance))
+            {
+                Release();
+                return;
+            }
+
+            FreeCamera free = null;
+            if (VcamField != null)
+            {
+                Component vcam = VcamField.GetValue(__instance) as Component;
+                if (vcam != null)
+                {
+                    free = vcam.GetComponent<FreeCamera>();
+                }
+            }
+            if (free == null)
+            {
+                Release();
+                return;
+            }
+
+            Hold();
+            float dx = Input.GetAxisRaw("Mouse X");
+            float dy = Input.GetAxisRaw("Mouse Y");
+            if (Mathf.Abs(dx) < 0.01f && Mathf.Abs(dy) < 0.01f)
+            {
+                return;
+            }
+
+            float sens = MxTuning.Get("MouseLookSens", DefaultSens);
+            if (sens <= 0f)
+            {
+                sens = DefaultSens;
+            }
+            // 实测：向右推鼠标要让 angleY 增大，画面才是「视角右转」；鼠标上推给正（相机下沉 = 抬头）
+            free.SetDeltaAngle(dy * sens, dx * sens);
+
+            if (!_logged)
+            {
+                _logged = true;
+                MxLog.I("FREELOOK 鼠标视角：已接管（" + free.name + "）");
+            }
+        }
+
+        private static bool Locked(CamController cam)
+        {
+            if (LockField == null)
+            {
+                return false;
+            }
+            object raw = LockField.GetValue(cam);
+            return raw is int && (int)raw != 0;
+        }
+
+        /// <summary>自由视角期间把光标钉在窗口里，否则鼠标滑到屏幕边缘就没有位移了。</summary>
+        private static void Hold()
+        {
+            if (_lockedByUs)
+            {
+                return;
+            }
+            _savedLock = Cursor.lockState;
+            _savedVisible = Cursor.visible;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            _lockedByUs = true;
+        }
+
+        private static void Release()
+        {
+            if (!_lockedByUs)
+            {
+                return;
+            }
+            Cursor.lockState = _savedLock;
+            Cursor.visible = _savedVisible;
+            _lockedByUs = false;
+        }
+
+        /// <summary>插件卸载或场景切换时用，保证光标状态放回去。</summary>
+        internal static void Shutdown()
+        {
+            Release();
+        }
+    }
+}

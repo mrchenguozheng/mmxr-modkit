@@ -1,3 +1,14 @@
+## 1.20.64
+
+新插件 **MMXR 鼠标视角**（`mmxr.eec309c9`）：普通游玩时鼠标一动就转相机。
+
+- 原版这条线上只有方向键：`CamController.Update` 读 `Camera Horizontal/Vertical`，换算成角度后交给 `FreeCamera.SetDeltaAngle`；鼠标根本不在通路上（实测普通状态推 1000 px，画面一格不动）。
+- 做法：在 `CamController.Update` 之后补一次 `SetDeltaAngle(dy × sens, dx × sens)`，原版方向键逻辑一行不改，两套输入可以叠用。
+- 只在 `CamMode.FREELOOK` 且没被 `LockPlayerControl` 时生效；瞄准、锁定、菜单、事件相机、拍照模式全部不碰。
+- 自由视角期间光标锁定并隐藏，否则鼠标滑到屏幕边缘就没有位移了；一离开自由视角立刻还原原来的光标状态。
+- 灵敏度 `MouseLookSens` 默认 0.16 度/像素；`MouseLook: 0` 整体关掉。
+
+
 ## 1.20.62
 
 拍照模式改成鼠标一动就转机位，不用按右键。

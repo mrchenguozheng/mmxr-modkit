@@ -15,7 +15,7 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
 $pluginDirs = @(
     'MMXR.VehicleFollow', 'MMXR.Combat', 'MMXR.AggroRange', 'MMXR.DlcGate', 'MMXR.Hud', 'MMXR.Headlamp', 'MMXR.RarityBoost',
-    'MMXR.TurretFollow', 'MMXR.PhotoMode', 'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView', 'MMXR.LanguageFix'
+    'MMXR.TurretFollow', 'MMXR.PhotoMode', 'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView', 'MMXR.LanguageFix', 'MMXR.FreeLook'
 )
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
@@ -59,7 +59,8 @@ $parts = @(
     @{ Dir = 'BootSkip';      Out = 'BootSkip.dll' },
     @{ Dir = 'KeyHints';        Out = 'KeyHints.dll' },
     @{ Dir = 'LogView';  Out = 'LogView.dll' },
-    @{ Dir = 'MMXR.LanguageFix'; Out = 'MMXR.LanguageFix.dll' }
+    @{ Dir = 'MMXR.LanguageFix'; Out = 'MMXR.LanguageFix.dll' },
+    @{ Dir = 'MMXR.FreeLook'; Out = 'MMXR.FreeLook.dll' }
 )
 # 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。
 # 强制前缀 DEV_（文件名与显示名都用同一串）：目录里一眼能分出哪些是给自己验证的，
