@@ -8,7 +8,10 @@
 - 切歌判据：优先读 Wwise 播放位置，位置跳回开头就算放完；位置读不到（音乐容器常见，实测一直是 `AK_Fail`）就按 `TitleBgmTrackSec` 上限切，默认 180 秒。
 - 停曲先按 playingId 精确停（`ExecuteActionOnPlayingID`），再补一个 `Stop_BGMxx`，避免离开标题时误伤新场景已经起播的曲子。
 - 开关 `TitleBgm`（0 关）、单曲上限 `TitleBgmTrackSec`，改 `mmxr-tuning.json` 即时生效。
-- 已知限制：还没做「只放已收集的唱片」。`GameManager.GetIntegerFlag` 读的是战役存档，标题画面里 `_saveData` 为空，取不到那些 `SF_JUKEBOX_RECORDE_0xx` 标记；要做得先解析存档文件。
+- 曲目一共 25 首：点唱机 24 张唱片 + 标题那首 `MMXR_Thema_(Reborn Version)`。
+- 第 25 首不是点唱机那种 Sound 事件——它在 `SND_BGM_MAP` 这个交互音乐容器里，唱片表上没有。播它得先 `SetSwitch("Maps", "Title")` 再发 `BGM_Maps`，停用 `BGM_Maps_Stop`；实测 `SetSwitch=AK_Success`、`playingId` 正常起。
+- 第 25 首加入时默认排在最后：第一张歌单把它压在末尾，之后跟其它曲子一起洗。
+- 不做「只放已收集的唱片」：全部 25 首一视同仁。`GameManager.GetIntegerFlag` 在标题画面本来也读不到（`_saveData` 为空）。
 
 ## 1.20.68
 

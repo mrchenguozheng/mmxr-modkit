@@ -27,9 +27,14 @@ namespace MMXR.TitleBgm
             internal string Play;
             internal string Stop;
             internal string Name;
+            /// <summary>
+            /// 这首不是点唱机的 Sound 事件，而是标题那套交互音乐：要先 SetSwitch("Maps","Title")
+            /// 再发 BGM_Maps。它只在标题的音乐容器里，唱片表里没有。
+            /// </summary>
+            internal bool MapMusic;
         }
 
-        // 顺序与 masterdata 的 record 表一致：24 张唱片
+        // 前 24 项与 masterdata 的 record 表一致（点唱机唱片），最后一项是标题音乐容器里的那颗 Reborn 版主题曲
         internal static readonly Track[] Tracks =
         {
             new Track { Play = "Play_BGM01_THEME",     Stop = "Stop_BGM01_THEME",     Name = "滅亡序曲" },
@@ -55,8 +60,12 @@ namespace MMXR.TitleBgm
             new Track { Play = "Play_BGM23_IB2",       Stop = "Stop_BGM23_IB2",       Name = "一個屋簷下" },
             new Track { Play = "Play_BGM24_BAR",       Stop = "Stop_BGM24_BAR",       Name = "坦克伏特加" },
             new Track { Play = "Play_BGM25_KIKI",      Stop = "Stop_BGM25_KIKI",      Name = "危機" },
-            new Track { Play = "Play_BGM26_LOVE",      Stop = "Stop_BGM26_LOVE",      Name = "愛的主題曲" }
+            new Track { Play = "Play_BGM26_LOVE",      Stop = "Stop_BGM26_LOVE",      Name = "愛的主題曲" },
+            new Track { Play = "BGM_Maps",             Stop = "BGM_Maps_Stop",        Name = "MMXR_Thema（Reborn 版主题曲）", MapMusic = true }
         };
+
+        /// <summary>标题曲固定排在最后一位，第一张歌单把它压到尾部，之后就跟着一起洗。</summary>
+        private const int TitleTrack = 24;
 
         private const string TitleScene = "Title";
         // AK_EnableGetSourcePlayPosition：允许对这个 playingId 读播放位置
@@ -73,6 +82,7 @@ namespace MMXR.TitleBgm
         private static int _pos;
         private static float _started;
         private static float _logAt;
+        private static bool _freshDeck = true;
         private static System.Random _rng = new System.Random();
 
         internal static bool On
@@ -91,7 +101,9 @@ namespace MMXR.TitleBgm
                     _enterAt = Time.unscaledTime + 2f;
                     _current = -1;
                     Queue.Clear();
-                    // 原版标题曲就是主题曲；先掐掉，免得和新曲叠在一起
+                    // 原版标题曲是音乐容器那条（BGM_Maps + Maps=Title），另外 46 首 Sound 事件也一起清一遍，
+                    // 免得从档里退回标题时上一首还在响
+                    Post("BGM_Maps_Stop");
                     Post("Stop_BGM01_THEME");
                     MxLog.I("标题曲：进入标题，接管原版主题曲");
                 }
@@ -165,7 +177,17 @@ namespace MMXR.TitleBgm
             _current = Queue[0];
             Queue.RemoveAt(0);
             Track t = Tracks[_current];
-            _playing = AkSoundEngine.PostEvent(t.Play, Cam(), PlayPosFlag, null, null);
+            if (t.MapMusic)
+            {
+                // 标题那套交互音乐要先选到 Maps=Title 这个 switch，再发 BGM_Maps
+                AKRESULT sw = AkSoundEngine.SetSwitch("Maps", "Title", Cam());
+                _playing = AkSoundEngine.PostEvent(t.Play, Cam(), PlayPosFlag, null, null);
+                MxLog.I("标题曲：SetSwitch(Maps,Title)=" + sw);
+            }
+            else
+            {
+                _playing = AkSoundEngine.PostEvent(t.Play, Cam(), PlayPosFlag, null, null);
+            }
             _pos = 0;
             _started = Time.unscaledTime;
             _lastPlayed = _current;
@@ -210,6 +232,13 @@ namespace MMXR.TitleBgm
                 int tmp = idx[i];
                 idx[i] = idx[j];
                 idx[j] = tmp;
+            }
+            // 刚加入歌单的主题曲：第一张歌单先排在最后，之后就跟其它曲子一起洗
+            if (_freshDeck)
+            {
+                idx.Remove(TitleTrack);
+                idx.Add(TitleTrack);
+                _freshDeck = false;
             }
             if (idx.Count > 1 && idx[0] == _lastPlayed)
             {
