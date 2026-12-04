@@ -62,13 +62,35 @@ if (!ProcessExist(GAME_EXE)) {
 ~*RButton::Forward("h")     ; 右键   → H     取消
 ~*WheelUp::Forward("Up")    ; 滚轮上 → ↑
 ~*WheelDown::Forward("Down") ; 滚轮下 → ↓
+~*w::ForwardDown("o")       ; W      → O     战车加速（W 本身照传，步行前进不变）
+~*s::ForwardDown("p")       ; S      → P     战车刹车（S 本身照传，步行后退不变）
 #HotIf
+
+; 6) 按住 W/S 时多按住一份 O/P
+;    Rewired 里 Move Vertical = W/S，Vehicle Accel/Brake = O/P，两套 action 分属
+;    步行与驾驶，同时按下不会互相顶掉。O 上另有一条 ActionMenuInformation，
+;    只在战斗指令菜单里 GetButtonDown 才响应；P 上的 Walk 在游戏代码里没有监听点。
+;    Vehicle Accel 是 GetButton 按住判定，所以必须成对 down/up，连点会一顿一顿。
+;    抬起端不挂焦点条件：焦点切走时也要把 O/P 松开，免得卡在按下状态。
+~*w Up::ForwardUp("o")
+~*s Up::ForwardUp("p")
 
 Forward(key) {
     global GAME_EXE
     if (!WinActive("ahk_exe " GAME_EXE))
         return
     Send("{" key "}")
+}
+
+ForwardDown(key) {
+    global GAME_EXE
+    if (!WinActive("ahk_exe " GAME_EXE))
+        return
+    Send("{" key " down}")
+}
+
+ForwardUp(key) {
+    Send("{" key " up}")
 }
 
 ; 5) 游戏没了，脚本跟着走

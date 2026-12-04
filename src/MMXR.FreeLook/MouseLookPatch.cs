@@ -27,6 +27,9 @@ namespace MMXR.FreeLook
         /// <summary>炮镜视角窄，同样的鼠标位移看着更猛，起步给 0.35；AimLookSens 可覆盖。</summary>
         private const float DefaultAimSens = 0.35f;
 
+        /// <summary>每帧多少像素以内当手抖丢掉。MouseLookDeadzone 可覆盖，设 0 关掉。</summary>
+        private const float DefaultDeadzone = 1.5f;
+
         private static readonly FieldInfo VcamField = AccessTools.Field(typeof(CamController), "_currentVirtualCamera");
         private static readonly FieldInfo LockField = AccessTools.Field(typeof(CamController), "_lockUserControl");
         private static readonly FieldInfo AimPovField = AccessTools.Field(typeof(CamController), "_aimViewPov");
@@ -79,9 +82,10 @@ namespace MMXR.FreeLook
             }
 
             Hold();
-            float dx = Input.GetAxisRaw("Mouse X");
-            float dy = Input.GetAxisRaw("Mouse Y");
-            if (Mathf.Abs(dx) < 0.01f && Mathf.Abs(dy) < 0.01f)
+            float dz = MxTuning.Get("MouseLookDeadzone", DefaultDeadzone);
+            float dx = WithoutJitter(Input.GetAxisRaw("Mouse X"), dz);
+            float dy = WithoutJitter(Input.GetAxisRaw("Mouse Y"), dz);
+            if (dx == 0f && dy == 0f)
             {
                 return;
             }
@@ -93,7 +97,6 @@ namespace MMXR.FreeLook
             }
             // 实测：向右推鼠标要让 angleY 增大，画面才是「视角右转」；鼠标上推给正（相机下沉 = 抬头）
             free.SetDeltaAngle(dy * sens, dx * sens);
-
             if (!_logged)
             {
                 _logged = true;
@@ -112,9 +115,10 @@ namespace MMXR.FreeLook
             }
 
             Hold();
-            float dx = Input.GetAxisRaw("Mouse X");
-            float dy = Input.GetAxisRaw("Mouse Y");
-            if (Mathf.Abs(dx) < 0.01f && Mathf.Abs(dy) < 0.01f)
+            float dz = MxTuning.Get("MouseLookDeadzone", DefaultDeadzone);
+            float dx = WithoutJitter(Input.GetAxisRaw("Mouse X"), dz);
+            float dy = WithoutJitter(Input.GetAxisRaw("Mouse Y"), dz);
+            if (dx == 0f && dy == 0f)
             {
                 return;
             }
@@ -171,6 +175,24 @@ namespace MMXR.FreeLook
             {
                 pov.m_VerticalAxis = axis;
             }
+        }
+
+        /// <summary>
+        /// 消手抖：小于 dz 像素的位移当噪声丢掉；超过的减掉 dz，于是刚过阈值时是从 0 平滑起步，
+        /// 不会在阈值那一格突然跳一下。
+        /// </summary>
+        private static float WithoutJitter(float v, float dz)
+        {
+            if (dz <= 0f)
+            {
+                return v;
+            }
+            float a = Mathf.Abs(v);
+            if (a <= dz)
+            {
+                return 0f;
+            }
+            return v - Mathf.Sign(v) * dz;
         }
 
         private static bool Locked(CamController cam)
