@@ -1,3 +1,10 @@
+## 1.20.76
+
+SE 齐射只跟主炮走。
+
+- 之前只要这次攻击不是 SE 就追加（机枪、其他枪类都算），现在要求 `weapon.MasterData.Type == CANNON`，`MACHINE_GUN` 等不再触发。
+- 类型枚举只有 `NONE / CANNON / MACHINE_GUN / SE` 四种，判断直接落在 `CANNON` 上，没有额外分支。
+
 ## 1.20.75
 
 底部原生键位条去掉「拍照 F6」。

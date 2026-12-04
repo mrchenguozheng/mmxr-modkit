@@ -287,7 +287,7 @@ namespace MMXR.Combat
     /// <summary>
     /// 包住 VehicleBrain.AttackCoroutine：先把原协程完整跑完（主武器照原样打、弹体等完），
     /// 再从原版 RashAttack 补一轮 SE。这个方法是载具攻击的唯一入口（ActionType.VEHICLE_ATTACK 分支），
-    /// 技能、道具、防御走别的分支，不会被波及。
+    /// 技能、道具、防御走别的分支，不会被波及。只对主炮（CANNON）追加，机枪等不触发。
     /// </summary>
     [HarmonyPatch(typeof(VehicleBrain), "AttackCoroutine")]
     internal static class PatchSeVolley
@@ -317,6 +317,11 @@ namespace MMXR.Combat
                 }
                 // 玩家自己点的就是 SE：不重复追加，避免一件 SE 打两轮
                 if (weapon.MasterData.Type == MmItemVehicleWeapon.VehicleWeaponType.SE)
+                {
+                    return true;
+                }
+                // 只让主炮搭车：机枪和其它非炮类不追加齐射
+                if (weapon.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.CANNON)
                 {
                     return true;
                 }

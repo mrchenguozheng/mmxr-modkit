@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.TitleCamera</AssemblyName>
-    <Version>1.20.75</Version>
+    <Version>1.20.76</Version>
     <RootNamespace>MMXR.TitleCamera</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
