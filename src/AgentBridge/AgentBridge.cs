@@ -1099,6 +1099,10 @@ namespace MMXR.AgentBridge
                     CallLoader("TabInfo", null, "debugtabs");
                     return;
 
+                case "debugbind":
+                    CallLoader("Bind", rest, "debugbind");
+                    return;
+
                 case "debugtab":
                     CallLoader("Tab", rest, "debugtab");
                     return;
@@ -1114,6 +1118,26 @@ namespace MMXR.AgentBridge
 
                 case "rkeys":
                     RKeys();
+                    return;
+
+                case "jkeys":
+                    JKeys();
+                    return;
+
+                case "jdev":
+                    JDev();
+                    return;
+
+                case "jmaps":
+                    JMaps();
+                    return;
+
+                case "cams":
+                    Cams();
+                    return;
+
+                case "axes":
+                    Axes(rest);
                     return;
 
                 case "rebind":
@@ -1472,6 +1496,227 @@ namespace MMXR.AgentBridge
             }
 
             sb.AppendLine("runtime keyboard maps: " + mi + " entries: " + total);
+            Say(sb.ToString().TrimEnd());
+        }
+
+        // ---------- Rewired 摇杆 map / 设备现状 ----------
+        // jkeys：dump 玩家 0 的 Joystick（ControllerType=Joystick）全部 map + 元素
+        // jdev ：当前连着的摇杆设备与实时轴/键值
+        // axes ：读 legacy UnityEngine.Input 的轴值（SimpleFPSController 走这条）
+
+        private static IEnumerable AllMapsOf(object maps, string ctrlName)
+        {
+            var ctrlTypeEnum = FindType("Rewired.ControllerType");
+            if (ctrlTypeEnum == null || maps == null) { return null; }
+            var getAllMaps = maps.GetType().GetMethod("GetAllMaps", new[] { ctrlTypeEnum });
+            if (getAllMaps == null) { return null; }
+            try { return (IEnumerable)getAllMaps.Invoke(maps, new[] { Enum.Parse(ctrlTypeEnum, ctrlName) }); }
+            catch { return null; }
+        }
+
+        private void JKeys()
+        {
+            var maps = PlayerMaps(0);
+            if (maps == null) { Fail("NOT_FOUND", "jkeys -> player maps not available"); return; }
+
+            var names = ActionNameMap();
+            var list = AllMapsOf(maps, "Joystick");
+            if (list == null) { Fail("NOT_FOUND", "jkeys -> GetAllMaps(Joystick) missing"); return; }
+
+            var sb = new StringBuilder();
+            var mi = 0;
+            var total = 0;
+
+            foreach (var map in list)
+            {
+                if (map == null) { continue; }
+                mi++;
+                sb.AppendLine("jmap#" + mi + " cat=" + Prop(map, "categoryId")
+                            + " layout=" + Prop(map, "layoutId")
+                            + " name=" + Prop(map, "name"));
+
+                var get = map.GetType().GetMethod("GetElementMaps", Type.EmptyTypes);
+                if (get == null) { continue; }
+                var arr = (Array)get.Invoke(map, null);
+                for (var i = 0; i < arr.Length; i++)
+                {
+                    var aem = arr.GetValue(i);
+                    total++;
+                    int aid;
+                    int.TryParse(Prop(aem, "actionId"), out aid);
+                    sb.AppendLine("   action=" + aid + " (" + (names.ContainsKey(aid) ? names[aid] : "?") + ")"
+                                + " elem=" + Prop(aem, "elementIdentifierId")
+                                + " type=" + Prop(aem, "elementType")
+                                + " axisType=" + Prop(aem, "axisType")
+                                + " range=" + Prop(aem, "axisRange")
+                                + " pole=" + Prop(aem, "axisContribution")
+                                + " invert=" + Prop(aem, "invert")
+                                + " enabled=" + Prop(aem, "enabled"));
+                }
+            }
+
+            sb.AppendLine("runtime joystick maps: " + mi + " entries: " + total);
+            Say(sb.ToString().TrimEnd());
+        }
+
+        private void JDev()
+        {
+            var reInput = FindType("Rewired.ReInput");
+            if (reInput == null) { Fail("NOT_FOUND", "jdev -> Rewired.ReInput missing"); return; }
+
+            var ctrlsProp = reInput.GetProperty("controllers", BindingFlags.Static | BindingFlags.Public);
+            if (ctrlsProp == null) { Fail("NOT_FOUND", "jdev -> ReInput.controllers missing"); return; }
+            var ctrls = ctrlsProp.GetValue(null, null);
+            if (ctrls == null) { Fail("NOT_FOUND", "jdev -> controllers null（Rewired 未就绪）"); return; }
+
+            var getJoy = ctrls.GetType().GetMethod("GetJoysticks", Type.EmptyTypes);
+            var joyList = getJoy == null ? null : getJoy.Invoke(ctrls, null) as IList;
+            var count = joyList == null ? 0 : joyList.Count;
+
+            var sb = new StringBuilder("joysticks=" + count);
+            for (var j = 0; j < count; j++)
+            {
+                var js = joyList[j];
+                if (js == null) { continue; }
+                int axes = 0, buttons = 0;
+                int.TryParse(Prop(js, "axisCount"), out axes);
+                int.TryParse(Prop(js, "buttonCount"), out buttons);
+                sb.AppendLine();
+                sb.Append("  #" + j + " id=" + Prop(js, "id") + " name=" + Prop(js, "name")
+                        + " hw=" + Prop(js, "hardwareName") + " axes=" + axes + " buttons=" + buttons
+                        + " connected=" + Prop(js, "isConnected"));
+
+                for (var a = 0; a < axes; a++)
+                {
+                    string v = null;
+                    try { var m = js.GetType().GetMethod("GetAxis", new[] { typeof(int) }); if (m != null) { v = m.Invoke(js, new object[] { a })?.ToString(); } }
+                    catch { v = "err"; }
+                    if (v == null) { continue; }
+                    float f;
+                    if (!float.TryParse(v, out f) || Math.Abs(f) < 0.001f) { continue; }
+                    sb.Append("  axis[" + a + "]=" + v);
+                }
+                for (var b = 0; b < buttons; b++)
+                {
+                    try
+                    {
+                        var m = js.GetType().GetMethod("GetButton", new[] { typeof(int) });
+                        if (m == null) { continue; }
+                        if ((bool)m.Invoke(js, new object[] { b })) { sb.Append("  btn[" + b + "]=1"); }
+                    }
+                    catch { }
+                }
+            }
+            Say(sb.ToString().TrimEnd());
+        }
+
+        private void Axes(string arg)
+        {
+            var list = string.IsNullOrEmpty(arg) || arg.Trim().Length == 0
+                ? new[] { "Horizontal", "Vertical", "Mouse X", "Mouse Y", "Fire1", "Jump" }
+                : arg.Trim().Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+            var sb = new StringBuilder();
+            foreach (var n in list)
+            {
+                string v;
+                try { v = UnityEngine.Input.GetAxisRaw(n).ToString("0.###"); }
+                catch (Exception e) { v = "err:" + e.GetType().Name; }
+                sb.AppendLine("axis " + n + " = " + v);
+            }
+            Say(sb.ToString().TrimEnd());
+        }
+
+        /// <summary>jmaps：dump UserData 里玩家的摇杆 map 模板（配置文件层，不依赖设备连接）。</summary>
+        private void JMaps()
+        {
+            var data = UserData();
+            if (data == null) { Fail("NOT_FOUND", "jmaps -> userData not available"); return; }
+
+            var names = ActionNameMap();
+            var sb = new StringBuilder();
+            var maps = 0;
+            var entries = 0;
+
+            foreach (var f in AllFields(data.GetType()))
+            {
+                if (f.Name.ToLowerInvariant() != "players") { continue; }
+                var players = f.GetValue(data) as IEnumerable;
+                if (players == null) { continue; }
+
+                foreach (var pl in players)
+                {
+                    if (pl == null) { continue; }
+                    foreach (var pf in AllFields(pl.GetType()))
+                    {
+                        if (pf.Name.ToLowerInvariant().IndexOf("joystickmap") < 0) { continue; }
+                        var col = pf.GetValue(pl) as IEnumerable;
+                        if (col == null) { continue; }
+
+                        foreach (var m in col)
+                        {
+                            if (m == null) { continue; }
+                            maps++;
+                            sb.AppendLine("jmaps." + pf.Name + "#" + maps
+                                        + " cat=" + Prop(m, "categoryId")
+                                        + " layout=" + Prop(m, "layoutId")
+                                        + " name=" + Prop(m, "name"));
+
+                            var get = m.GetType().GetMethod("GetElementMaps", Type.EmptyTypes);
+                            var arr = get == null ? null : get.Invoke(m, null) as Array;
+                            if (arr == null || arr.Length == 0)
+                            {
+                                // 编辑态模板 map 的 GetElementMaps() 常为空，退回读 elementMaps 字段
+                                var raw = MemberValue(m, "elementMaps") as IEnumerable;
+                                if (raw != null)
+                                {
+                                    var buf = new List<object>();
+                                    foreach (var it in raw) { if (it != null) { buf.Add(it); } }
+                                    arr = buf.ToArray();
+                                }
+                            }
+                            if (arr == null) { continue; }
+                            for (var i = 0; i < arr.Length; i++)
+                            {
+                                var aem = arr.GetValue(i);
+                                entries++;
+                                int aid;
+                                int.TryParse(Prop(aem, "actionId"), out aid);
+                                sb.AppendLine("   action=" + aid + " (" + (names.ContainsKey(aid) ? names[aid] : "?") + ")"
+                                            + " elem=" + Prop(aem, "elementIdentifierId")
+                                            + " type=" + Prop(aem, "elementType")
+                                            + " axisType=" + Prop(aem, "axisType")
+                                            + " range=" + Prop(aem, "axisRange")
+                                            + " pole=" + Prop(aem, "axisContribution")
+                                            + " invert=" + Prop(aem, "invert"));
+                            }
+                        }
+                    }
+                }
+            }
+
+            sb.AppendLine("joystick map templates: " + maps + " entries: " + entries);
+            Say(sb.ToString().TrimEnd());
+        }
+
+        /// <summary>cams：列出场上所有 Camera（名字/启用/depth/FOV/位置），用来找不激活的调试相机。</summary>
+        private void Cams()
+        {
+            var all = UnityEngine.Object.FindObjectsOfType(typeof(UnityEngine.Camera));
+            var sb = new StringBuilder("cameras=" + all.Length);
+            foreach (var o in all)
+            {
+                var c = o as UnityEngine.Camera;
+                if (c == null) { continue; }
+                sb.AppendLine();
+                sb.Append("  " + c.name
+                        + " active=" + c.gameObject.activeInHierarchy
+                        + " enabled=" + c.enabled
+                        + " depth=" + c.depth
+                        + " fov=" + c.fieldOfView.ToString("0.#")
+                        + " pos=" + c.transform.position.ToString("0.#")
+                        + (c == UnityEngine.Camera.main ? " [main]" : ""));
+            }
             Say(sb.ToString().TrimEnd());
         }
 

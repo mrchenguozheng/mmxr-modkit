@@ -249,6 +249,20 @@ debugrows           → 再点具体武器
 
 * 把 17 个 MMXR 插件全部移出 `BepInEx\plugins`、只留 `DEV_AgentBridge` + `DEV_DebugMenuLoader` + `MMXR.Shared` 重测：结果完全一致，这一轮进程活了 4 分半也没退出。
 
+**为什么点了没反应（`debugbind` 取证，2026-12-04）**：把每一行的事件绑定 dump 出来，方法名都在，但宿主对象是空引用。
+
+```
+bind Camera #1 [デバッグカメラ]
+  OnDecide = ?.OnDecideConfigTarget_DebugCamera;
+  OnFocus  = DebugCamera.OnFocusProc;?.OnFocusCommon;
+bind Camera #2 [デバッグカメラモード]
+  OnDecide = ?.OnDecideMode;
+bind Camera #7 [ON]
+  OnDecide = ?.OnDecideOnOff;
+```
+
+`?` 表示 `GetPersistentTarget(i)` 拿不到对象。`OnFocus` 那半截 `DebugCamera.OnFocusProc` 是有效的（节点自己），所以高亮会变；`OnDecide` 全指向一个不存在的宿主，点击时 Unity 直接跳过。这就是“只改高亮”的机制性解释，不是插件干扰。
+
 所以这一列是**“配相机”而不是“切相机”**：开关走预制体 UnityEvent，被操作的对象只在 Debug 场景里有；在正式存档地图里点它，除了高亮不会有任何事。要真正观察调试相机，得先进 `MmSystem/Debug/...` 那套调试场景。
 
 `キャラ入力を無効化` 在载具状态下**不拦载具**：点开它之后按 `O`（`Vehicle Accel`）1.4 s，战车照样往前开（`bridge\shots\blk0_s.jpg` / `blk1_s.jpg`）。步行状态下点它是否拦人形角色，没有单独测。所以它不能替代 `CamController` / `GameManager` 那套控制锁。

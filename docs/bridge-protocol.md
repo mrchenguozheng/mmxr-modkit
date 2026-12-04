@@ -72,6 +72,12 @@ JSON 模式不输出 `=== run ===` / `=== done ===` 这类横幅，`results` 只
 | `keys` | — | `keys` | 当前帧 `Input` 层哪些 KeyCode 按下/刚按下（`down=[] held=[]`） |
 | `bindings` | — | `bindings` | 从 Rewired `UserData.keyboardMaps` dump 键盘绑定表（action ↔ 键位） |
 | `rkeys` | — | `rkeys` | dump **运行时** keyboard map（`Player.controllers.maps.GetAllMaps(Keyboard)`），逐条输出 action / key / pole / enabled |
+| `jkeys` | — | `jkeys` | dump 运行时 **joystick** map（`GetAllMaps(Joystick)`）；没插手柄时通常 `0 entries` |
+| `jdev` | — | `jdev` | 列出当前连着的摇杆：`joysticks=N`，每个带 id / name / hw / axes / buttons，非零轴与按下的键一并输出 |
+| `jmaps` | — | `jmaps` | dump `UserData.players[*].*joystickMaps` 模板（配置层，与设备无关）；元素为空说明 build 里没配手柄 action |
+| `axes` | `name` 可空 | `axes` / `axes Horizontal Vertical` | 读 legacy `UnityEngine.Input.GetAxisRaw(name)`，不给参数时读 Horizontal / Vertical / Mouse X / Mouse Y / Fire1 / Jump |
+| `cams` | — | `cams` | 列出场上所有 `Camera`：name / activeInHierarchy / enabled / depth / fov / pos / 是否 main |
+| `debugbind` | `n` (int) | `debugbind <行号>` | dump 当前调试面板第 N 行的事件绑定：`OnDecide` / `OnCancel` / `OnFocus` 各自的目标对象与方法名；目标显示 `?` 即空引用 |
 | `rebind` | `name`=Action 名、`text`=KeyCode，可选 `Positive`/`Negative` | `rebind <Action> <Key> [Positive\|Negative]` | 给 action **追加**一个键；若该键已被别的 action 占用会追加一行 `rebind conflict:`；同 action+key+pole 已存在时跳过并输出 `already exists` |
 | `unbind` | `name`=Action 名、`text`=KeyCode，可选 `Positive`/`Negative` | `unbind <Action> <Key> [Positive\|Negative]` | 删掉 action 上的某个键（该版本 `ActionElementMap` 无公开 `elementMapId`，实现为整组删+重建其余键；重建保留原 `pole` 与 `modifierKeyFlags`）。带方向时只删该方向那一条 |
 | `setkey` | `name`=Action 名、`text`=KeyCode | `setkey <Action> <Key>` | **覆盖**语义：清空该 action 全部键，只挂这一个 |

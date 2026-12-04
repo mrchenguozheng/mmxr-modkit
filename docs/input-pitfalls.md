@@ -49,6 +49,21 @@ $asm.GetType('UnityEngine.Input').GetMethod('GetButtonDown',[type[]]@([string]))
 
 所以“一个 Harmony 前缀把全局 Input 静音”的想法做不通。可行的做法是给**读取者**打补丁（游戏侧每个 `Update` 里自己去调 `Input` 的方法是有 IL 体的），或者改 Rewired 的 Player 层。
 
+## 两层输入：Rewired 与 legacy InputManager 同时存在
+
+MMXR 的输入不是单一的。`globalgamemanagers` 里 `InputManager` 有 512 条 `m_Axes`，类型分布 `0:40 / 1:6 / 2:466`（0=key/mouse button，1=mouse move，2=joystick axis）。关键的是**同名轴的键盘版和摇杆版是分开的两条**，Unity 按名合并读取：
+
+| 轴 | 键盘那条 | 摇杆那条 |
+|---|---|---|
+| `Horizontal` | left/right/a/d | joystick axis 0，dead 0.19，不反转 |
+| `Vertical` | down/up/s/w | joystick axis 1，dead 0.19，**invert=true** |
+
+所以任何 `Input.GetAxis("Horizontal"/"Vertical")` 的代码（包括 Asset Store 那套 `SimpleFPSController`）**天然接收左摇杆**，不需要额外适配；`Vertical` 反转是历史遗留，左摇杆往上推得正值。
+
+Rewired 那边是另一套：`jdev` 返回 `joysticks=0`（本机无手柄），`jkeys` 与 `jmaps` 都只看到一张空的 `_defaultJoystickMaps#1 cat=0 layout=0`、元素 0 条。也就是这个 build 里玩家 0 上没有配置任何手柄 action 映射，键盘 map 才是真正在用的那层。手柄如果要用游戏动作，得先在游戏内设置里生成设备映射，Rewired 才会分配运行时 map。
+
+判断一个功能吃哪层，别猜：`bridge.ps1 "axes <名字>"` 能读到 legacy 值，`bridge.ps1 "jdev"` 看设备，`bridge.ps1 "rkeys"` 看 Rewired 键盘绑定。
+
 ## 诊断顺序
 
 1. 先看手动日志有没有打印；没有 → 输入没进来，或分支没进。

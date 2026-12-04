@@ -1036,6 +1036,39 @@ namespace MMXR.DebugMenu
             return "debugact: " + n + " " + TextOf(row) + " -> 已确认";
         }
 
+        /// <summary>给 AgentBridge 用：dump 当前面板第 N 行的事件绑定（OnDecide / OnCancel 的目标对象与方法）。
+        /// 用来判断“点了没反应”是事件没绑、还是绑到了不存在的对象。</summary>
+        public static string Bind(string arg)
+        {
+            var parts = (arg ?? "").Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 1) { return "debugbind: 用法 debugbind <行号>"; }
+            int n;
+            if (!int.TryParse(parts[0], out n)) { return "debugbind: 行号不是数字 " + parts[0]; }
+
+            var panel = VisiblePanel();
+            if (panel == null) { return "debugbind: 没有可见面板（先 debugmenu <面板>）"; }
+            var tt = FindType("Mm24f.UI.MenuCursorTarget");
+            if (tt == null) { return "debugbind: 没有 MenuCursorTarget 类型"; }
+
+            var list = RowsOf(panel, tt);
+            if (n < 1 || n > list.Count) { return "debugbind: 行号 " + n + " 越界（1–" + list.Count + "）"; }
+            var row = list[n - 1];
+
+            var sb = new StringBuilder("bind " + panel.name + " #" + n + " [" + TextOf(row) + "]");
+            foreach (var evName in new[] { "OnDecide", "OnCancel", "OnMove", "OnFocus" })
+            {
+                var ev = ReadMember(row, evName);
+                if (ev == null) { continue; }
+                sb.AppendLine();
+                sb.Append("  ").Append(evName).Append(" = ").Append(DescribeEvent(ev));
+            }
+
+            var into = ReadMember(row, "Into");
+            sb.AppendLine();
+            sb.Append("  Into = ").Append(into == null ? "null" : "set");
+            return sb.ToString();
+        }
+
         /// <summary>给 AgentBridge 用：直接调面板上的功能方法，面板不用亮、不用点、不用导航。
         /// 语法 <c>call &lt;面板&gt;.&lt;方法&gt; [参数…]</c>，参数按方法签名转成 string / int / float / bool / 枚举名。
         /// 调的是游戏自己的方法，所以刷新、音效、存档写入都和手动点一次完全一致。</summary>
