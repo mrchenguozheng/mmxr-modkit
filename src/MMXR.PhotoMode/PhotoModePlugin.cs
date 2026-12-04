@@ -26,7 +26,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.59")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.60")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -81,7 +81,19 @@ namespace MMXR.PhotoMode
         private GUIStyle _box;
         private GUIStyle _title;
         private GUIStyle _line;
+        private GUIStyle _quit;
         private string _lastShot;
+
+        /// <summary>提示面板统一字号：标题和正文同一档，靠粗体区分标题。</summary>
+        private const int UiFont = 18;
+
+        /// <summary>左下角提示面板的高度，随「已保存」那一行有无变化，别的界面据此避让。</summary>
+        private float PanelHeight()
+        {
+            float lineH = Mathf.Round(UiFont * 1.45f);
+            int bodyLines = string.IsNullOrEmpty(_lastShot) ? 6 : 7;
+            return 10f + lineH + 8f + bodyLines * (lineH + 6f) + 10f;
+        }
 
         private Harmony _harmony;
         private bool _inputFreezeReady;
@@ -166,30 +178,51 @@ namespace MMXR.PhotoMode
                 GUI.depth = -1000;
                 EnsureGui();
 
-                Rect rect = new Rect(16f, Screen.height - 208f, 400f, 192f);
+                // 整块按字号算高度和行距：字号统一 18，行高留到 1.45 倍，行与行之间再隔 6px，
+                // 这样 18 号字不会挤到上一行的下缘，框高也跟着行数走，不再写死 192。
+                float fs = _line.fontSize;
+                float lineH = Mathf.Round(fs * 1.45f);
+                float step = lineH + 6f;
+                bool hasShot = !string.IsNullOrEmpty(_lastShot);
+                int bodyLines = hasShot ? 7 : 6;
+                const float padX = 14f;
+                const float padY = 10f;
+                float boxW = 520f;
+                float boxH = padY + lineH + 8f + bodyLines * step + padY;
+                Rect rect = new Rect(16f, Screen.height - boxH - 16f, boxW, boxH);
                 GUI.Box(rect, GUIContent.none, _box);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 8f, rect.width - 24f, 22f), "MMXR 拍照模式", _title);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 34f, rect.width - 24f, 20f),
+
+                float y = rect.y + padY;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH), "MMXR 拍照模式", _title);
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
+                    MxHotkey.Describe(ToggleId) + " 退出拍照模式", _quit);
+                y += lineH + 8f;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "右键拖动旋转   ·   滚轮缩放   ·   Q/E 焦段", _line);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 56f, rect.width - 24f, 20f),
+                y += step;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "WASD 平移   ·   Space/Ctrl 升降   ·   Shift 加速 ×8", _line);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 78f, rect.width - 24f, 20f),
+                y += step;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "R 复位机位   ·   H 隐藏自身", _line);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 100f, rect.width - 24f, 20f),
-                    MxHotkey.Describe(ToggleId) + " 退出   ·   " + MxHotkey.Describe(ShotId) + " 拍照", _line);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 122f, rect.width - 24f, 20f),
+                y += step;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
+                    MxHotkey.Describe(ShotId) + " 拍照   ·   存原生分辨率 PNG", _line);
+                y += step;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "半径 " + _radius.ToString("0.0") + " m   ·   焦段 " + _fov.ToString("0") + "°"
                     + (_orbitOffset.sqrMagnitude > 0.01f ? "   ·   已离开目标" : ""), _line);
+                y += step;
                 Vector3 camPos = _cam != null ? _cam.transform.position : Vector3.zero;
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 144f, rect.width - 24f, 20f),
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "高度 " + camPos.y.ToString("0.0") + " m   ·   位置 "
                     + camPos.x.ToString("0.0") + ", " + camPos.z.ToString("0.0"), _line);
-                if (!string.IsNullOrEmpty(_lastShot))
+                if (hasShot)
                 {
-                    GUI.Label(new Rect(rect.x + 12f, rect.y + 166f, rect.width - 24f, 20f),
+                    y += step;
+                    GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                         "已保存：" + Path.GetFileName(_lastShot), _line);
                 }
-
                 DrawNotice();
             }
             finally
@@ -326,7 +359,7 @@ namespace MMXR.PhotoMode
                 GUI.matrix = Matrix4x4.identity;
                 GUI.depth = -1000;
                 EnsureGui();
-                Rect rect = new Rect(16f, _active ? Screen.height - 254f : Screen.height - 62f, 520f, 40f);
+                Rect rect = new Rect(16f, _active ? Screen.height - PanelHeight() - 64f : Screen.height - 62f, 520f, 40f);
                 GUI.Box(rect, GUIContent.none, _box);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 22f),
                     "拍照模式：" + _notice, _line);
@@ -1102,7 +1135,7 @@ namespace MMXR.PhotoMode
             }
 
             _title = new GUIStyle(GUI.skin.label);
-            _title.fontSize = 16;
+            _title.fontSize = UiFont;
             _title.fontStyle = FontStyle.Bold;
             _title.normal.textColor = Color.white;
             if (_font != null)
@@ -1111,12 +1144,17 @@ namespace MMXR.PhotoMode
             }
 
             _line = new GUIStyle(GUI.skin.label);
-            _line.fontSize = 13;
+            _line.fontSize = UiFont;
             _line.normal.textColor = new Color(0.88f, 0.94f, 1f, 1f);
             if (_font != null)
             {
                 _line.font = _font;
             }
+
+            // 退出提示挂标题行右端，用琥珀色：跟键帽上「要按住 Shift」那种强调同一层意思
+            _quit = new GUIStyle(_title);
+            _quit.alignment = TextAnchor.MiddleRight;
+            _quit.normal.textColor = new Color(1f, 0.78f, 0.45f, 1f);
         }
 
         private struct BehaviourState
