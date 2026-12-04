@@ -1,3 +1,14 @@
+## 1.20.77
+
+新插件 **MMXR 战车电台**（`mmxr.7e9731e0`）：坐在战车里时，用点唱机那 24 张唱片顶掉地图 BGM，F2 切歌、F11 开关；下车、进战斗、读图自动交还原版。
+
+- 原版地图音乐只有一个事件 `BGM_Maps`，放哪首由 Wwise switch group `Maps` 决定，值来自场景里的 `WwiseSetSwitchArea`（进出区域触发），每张图固定，玩家无从干预。
+- 接管方式：车在放时先 `BGM_Maps_Stop` 掐掉原版，再 `PostEvent(Play_BGMxx)`；交还时先 `BGM_Maps_Stop` 再 `BGM_Maps`，让容器按当前 switch 重新起，避免停在旧区域那首上。
+- 放不放在这场，判定顺序：`VehicleRadio` 开关 → `BattleManager.IsInWar` → 当前场景不是 `Title` → `GetPlayerBrain` 拿到的必须是 `VehicleBrain`，且这台车在 `GetAllPartyMembers` 里能对上 `GetVehicle()`。
+- 最后那条是必须的：标题转台那台 `title_work_tank` 也能被 `GetPlayerBrain` 拿到，只看「是不是 VehicleBrain」会让标题画面同时响两首（标题轮播 + 电台）。
+- 曲目表沿用标题轮播的 24 首和实测时长，播完自动下一首；`VehicleRadioSecScale` 可加速整轮。
+- 标题场景实测 100 秒内电台零输出，只剩标题曲在轮播。
+
 ## 1.20.76
 
 SE 齐射只跟主炮走。

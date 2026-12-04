@@ -89,5 +89,8 @@ namespace MMXR.Shared
 
         /// <summary>标题画面相机缓慢环绕主角和战车。</summary>
         public const string TitleCamera = "mmxr.48b413ef";
+
+        /// <summary>战车内电台：开车时用点唱机的曲子顶掉地图 BGM。</summary>
+        public const string VehicleRadio = "mmxr.7e9731e0";
     }
 }
