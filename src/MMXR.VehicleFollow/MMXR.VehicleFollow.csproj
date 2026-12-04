@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <DefineConstants Condition="'$(MMXRTelemetry)' == '1' AND '$(Configuration)' == 'Debug'">$(DefineConstants);MMXR_TELEMETRY</DefineConstants>
+    <DefineConstants Condition="'$(MMXRTelemetry)' == '1' AND '$(Configuration)' == 'Debug'">$(DefineConstants);MMXR_TELEMETRY;MMXR_DEVTOOLS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

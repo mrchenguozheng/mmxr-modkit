@@ -568,7 +568,7 @@ namespace MMXR.KeyHints
             {
                 // 组名用表格里的金色，跟「MMXR 快捷键」那些组名同一视觉，整页看起来是一份东西
                 _stTitle = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, MxHotkey.GroupInk);
-                _stState = Make(MxHotkey.PanelFont, TextAnchor.MiddleRight, Color.white);
+                _stState = Make(MxHotkey.PanelFont, TextAnchor.MiddleCenter, Color.white);
                 _stHint = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, new Color(0.62f, 0.66f, 0.72f, 1f));
             }
 
@@ -683,18 +683,12 @@ namespace MMXR.KeyHints
             var s = _scale;
 
             // 组名行：跟下面键表的组名同色同号，「琥珀色键需按住 Shift」跟在组名后面说明，
-            // 不再另起一行脚注（那一行以前被块底切掉下半）。右侧只放当前情境。
+            // 不再另起一行脚注（那一行以前被块底切掉下半）。
             // 两块分开画：富文本会让首字往右偏几像素，跟面板标题的左边界对不齐。
             var nameW = _stTitle.CalcSize(new GUIContent("原版按键")).x;
             GUI.Label(new Rect(area.x + PanelPad, area.y, nameW + 2f, MxHotkey.PanelFont + 10f), "原版按键", _stTitle);
-            GUI.Label(new Rect(area.x + PanelPad + nameW + 14f, area.y, area.width - PanelPad * 2f - nameW - 240f,
+            GUI.Label(new Rect(area.x + PanelPad + nameW + 14f, area.y, area.width - PanelPad * 2f - nameW - 24f,
                 MxHotkey.PanelFont + 10f), "琥珀色键需按住 Shift", _stHint);
-
-            _stState.normal.textColor = _inVehicle
-                ? new Color(0.96f, 0.72f, 0.36f, 1f)
-                : new Color(0.50f, 0.88f, 0.64f, 1f);
-            GUI.Label(new Rect(area.x + area.width - PanelPad - 218f, area.y, 218f, MxHotkey.PanelFont + 10f),
-                _inVehicle ? (_inWar ? "战车 · 战斗中" : "战车") : (_inWar ? "步行 · 战斗中" : "步行"), _stState);
 
             var unit = Unit * s;
             var band = LabelBand * s;
@@ -702,6 +696,31 @@ namespace MMXR.KeyHints
             var blockW = (_naturalW - PanelPad * 2f) * s;
             var x0 = area.x + PanelPad + Mathf.Max(0f, (area.width - PanelPad * 2f - blockW) * 0.5f);
             var y0 = area.y + HeaderH;   // 第一排键帽的顶边
+
+            // 战车 / 步行 的状态写在方向键与小键盘之间那条空挡里（跟方向键同一段高度），
+            // 不再压到组名行右侧去跟标题抢位置。
+            _stState.normal.textColor = _inVehicle
+                ? new Color(0.96f, 0.72f, 0.36f, 1f)
+                : new Color(0.50f, 0.88f, 0.64f, 1f);
+            var dirMin = -1;
+            var dirMax = -1;
+            for (var i = 0; i < _chunks.Count; i++)
+            {
+                if (_chunks[i].Region != 1) { continue; }
+                if (dirMin < 0 || _chunks[i].MinY < dirMin) { dirMin = _chunks[i].MinY; }
+                if (_chunks[i].MaxY > dirMax) { dirMax = _chunks[i].MaxY; }
+            }
+            var gapX = x0 + MainCols * unit;
+            var gapW = ColumnGap * s;
+            var gapH = dirMin >= 0 ? (dirMax - dirMin + 1) * rowH : rowH * 2f;
+            var gapY = dirMin >= 0 ? y0 + (dirMin - _minY) * rowH : y0 + rowH;
+            var lineH = MxHotkey.PanelFont + 6f;
+            var top = gapY + (gapH - lineH * (_inWar ? 2f : 1f)) * 0.5f;
+            GUI.Label(new Rect(gapX, top, gapW, lineH), _inVehicle ? "战车" : "步行", _stState);
+            if (_inWar)
+            {
+                GUI.Label(new Rect(gapX, top + lineH, gapW, lineH), "战斗中", _stHint);
+            }
 
             // 只画真正用到的那几颗键，没绑定的键不占版面
             for (var i = 0; i < _chunks.Count; i++)

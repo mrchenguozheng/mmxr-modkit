@@ -43,7 +43,7 @@ namespace MMXR.VehicleFollow
             MxHotkey.UseConfig("MMXR 队友战车跟随", Config);
             MxDeps.RequireShared("MMXR 队友战车跟随", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.VehicleFollow, "MMXR 队友战车跟随", Info.Metadata.Version.ToString(),
-                "队友战车一字纵队跟随；步行队员走原版跟随；附跟随诊断与遥测");
+                "队友战车一字纵队跟随；步行队员走原版跟随");
             // 正常由 BepInEx 加载时 Logger 已经注入；经 PvShell 运行时注入时自己兜一个日志源。
             Core.Log = Logger;
             if (Core.Log == null)
@@ -51,9 +51,10 @@ namespace MMXR.VehicleFollow
                 Core.Log = BepInEx.Logging.Logger.CreateLogSource("MMXR 队友战车跟随");
             }
             _harmony = new Harmony(MxId.VehicleFollow);
+#if MMXR_DEVTOOLS
+            // 诊断与遥测只在开发构建里注册：正式包里既没有这两个键，也没有对应代码
             MxHotkey.Register("MMXR 队友战车跟随", "party.diag", "跟随诊断", KeyCode.F9, false,
                 "立刻打印一次队友跟随诊断");
-#if MMXR_TELEMETRY
             MxHotkey.Register("MMXR 队友战车跟随", "party.telemetry", "CSV 遥测", KeyCode.F10, false,
                 "开始/结束跟随遥测记录");
 #endif
@@ -147,12 +148,12 @@ namespace MMXR.VehicleFollow
             // 参数热读：只改 BepInEx\config\mmxr-tuning.json 里的数值就生效，不用重编译
             PatchUpdateFollowState.TickTuning();
 
+#if MMXR_DEVTOOLS
             if (MxHotkey.Pressed("party.diag"))
             {
                 PatchUpdateFollowState.ForceLog();
                 Core.Event("诊断键 已打印跟随诊断");
             }
-#if MMXR_TELEMETRY
             if (MxHotkey.Pressed("party.telemetry"))
             {
                 Core.Event("CSV 遥测 " + (PatchUpdateFollowState.ToggleTelemetry() ? "开始" : "停止"));
