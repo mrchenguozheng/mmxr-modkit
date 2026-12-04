@@ -12,7 +12,7 @@ namespace MMXR.Vehicle
     /// F11 循环三档（关 / 更远 / 更亮），跟昼夜无关，白天也亮。倍数走 mmxr-tuning.json 的
     /// VehLampFarRangeMul / VehLampFarIntensityMul / VehLampBrightRangeMul / VehLampBrightIntensityMul。
     /// </summary>
-    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.56")]
+    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.57")]
     public class HeadlampPlugin : BaseUnityPlugin
     {
         private const string ModeId = "headlamp.mode";
@@ -28,8 +28,8 @@ namespace MMXR.Vehicle
             MxHotkey.UseConfig("MMXR 车灯", Config);
             MxDeps.RequireShared("MMXR 车灯", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.Headlamp, "MMXR 车灯", Info.Metadata.Version.ToString(), "战车车灯三档照射距离");
-            MxHotkey.RegisterCycle("MMXR 车灯", ModeId, "车灯", ModeNames, KeyCode.F11, false,
-                "F11 三档循环：关 / 更远 / 更亮；独立灯，不受昼夜影响");
+            MxHotkey.RegisterCycle("MMXR 车灯", ModeId, "车灯", ModeNames, KeyCode.F7, false,
+                "F7 三档循环：关 / 更远 / 更亮；独立灯，不受昼夜影响", 30);
             // 介入层：行车中直接按，不必先开 F1 面板
             MxHotkey.SetAlways(ModeId, true);
             MxHotkey.SetState(ModeId, PatchVehicleLight.Mode);

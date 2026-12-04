@@ -364,6 +364,21 @@ namespace MMXR.Shared
                 g.Add(e);
             }
 
+            // 组按功能位次排（信息显示 → 画面 → 日志 → 战斗 → 开发）；位次相同的保持登记顺序，
+            // 所以这里是插入排序，不是 List.Sort —— 后者会把同组并列的插件次序打乱。
+            for (int i = 1; i < names.Count; i++)
+            {
+                string cur = names[i];
+                int curOrder = groups[cur][0].Order;
+                int j = i - 1;
+                while (j >= 0 && groups[names[j]][0].Order > curOrder)
+                {
+                    names[j + 1] = names[j];
+                    j--;
+                }
+                names[j + 1] = cur;
+            }
+
             float labelW = 0f;
             float keyW = 0f;
             for (int i = 0; i < names.Count; i++)

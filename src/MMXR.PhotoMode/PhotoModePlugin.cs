@@ -26,15 +26,15 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.56")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.57")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
         private const string ShotId = "photomode.shot";
         private const string CameraLocator = "__CAMERA";
 
-        private KeyCode _toggleKey = KeyCode.F7;
-        private KeyCode _shotKey = KeyCode.F12;
+        private KeyCode _toggleKey = KeyCode.F5;
+        private KeyCode _shotKey = KeyCode.F6;
 
         private CamController _cc;
         private Camera _cam;
@@ -100,10 +100,10 @@ namespace MMXR.PhotoMode
             _inputFreezeReady = PhotoInputFreeze.Install(_harmony);
 
             // 这里只做登记与 F1 一览显示。运行时不走 MxHotkey.Pressed：拍照模式必须能在 F1 收起时直接开。
-            _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F7, false,
-                "F7 进入/退出；右键拖动旋转，滚轮缩放");
-            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F12, false,
-                "F12 保存原生分辨率 PNG 到 BepInEx\\photos");
+            _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F5, false,
+                "F5 进入/退出；右键拖动旋转，滚轮缩放", 20);
+            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F6, false,
+                "F6 保存原生分辨率 PNG 到 BepInEx\\photos", 20);
             // 介入层：本插件自己读 Input，本来就不受面板开关约束；标上 Always 只为让面板把它算作常驻键
             MxHotkey.SetAlways(ToggleId, true);
             MxHotkey.SetAlways(ShotId, true);

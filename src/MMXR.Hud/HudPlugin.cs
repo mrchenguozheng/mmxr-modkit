@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 敌人信息三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.56")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.57")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -37,10 +37,10 @@ namespace MMXR.Vehicle
             // 多态声明：插件自己说清有几档、每档叫什么，面板直接显示 [档位名]
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "敌人信息",
                 new string[] { "不显示", "仅距离", "全部" }, KeyCode.F3, false,
-                "准星附近敌人的信息：不显示 / 仅距离 / 全部（信息卡+距离）");
+                "准星附近敌人的信息：不显示 / 仅距离 / 全部（信息卡+距离）", 10);
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.minimap", "小地图",
-                new string[] { "原版", "实心", "隐藏" }, KeyCode.F5, false,
-                "三档循环：原版 / 实心（去半透明） / 隐藏");
+                new string[] { "原版", "实心", "隐藏" }, KeyCode.F4, false,
+                "三档循环：原版 / 实心（去半透明） / 隐藏", 10);
             // 介入层：这两个是游戏里随手切的显示档，不必先开 F1 面板
             MxHotkey.SetAlways("unitinfo.mode", true);
             MxHotkey.SetAlways("unitinfo.minimap", true);

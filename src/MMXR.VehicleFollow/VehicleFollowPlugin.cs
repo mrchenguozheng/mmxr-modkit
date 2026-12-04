@@ -24,7 +24,7 @@ namespace MMXR.VehicleFollow
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.56")]
+    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.57")]
     public class VehicleFollowPlugin : BaseUnityPlugin
     {
         internal static VehicleFollowPlugin Instance;
@@ -53,10 +53,10 @@ namespace MMXR.VehicleFollow
             _harmony = new Harmony(MxId.VehicleFollow);
 #if MMXR_DEVTOOLS
             // 诊断与遥测只在开发构建里注册：正式包里既没有这两个键，也没有对应代码
-            MxHotkey.Register("MMXR 队友战车跟随", "party.diag", "跟随诊断", KeyCode.F9, false,
-                "立刻打印一次队友跟随诊断");
-            MxHotkey.Register("MMXR 队友战车跟随", "party.telemetry", "CSV 遥测", KeyCode.F10, false,
-                "开始/结束跟随遥测记录");
+            MxHotkey.Register("MMXR 队友战车跟随", "party.diag", "跟随诊断", KeyCode.F11, false,
+                "立刻打印一次队友跟随诊断", 60);
+            MxHotkey.Register("MMXR 队友战车跟随", "party.telemetry", "CSV 遥测", KeyCode.F12, false,
+                "开始/结束跟随遥测记录", 60);
 #endif
 
             // 场上载具清单登记成服务：HUD 小地图队友箭头也读这一份，不再各自扫

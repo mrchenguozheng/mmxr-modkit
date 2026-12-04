@@ -40,5 +40,11 @@ namespace MMXR.Shared
         /// 不受「F1 一览开着才响应」这条限制：排错用的键（日志回看）必须能在 F1 收起时直接按。
         /// </summary>
         public bool Always;
+
+        /// <summary>
+        /// 组在面板键表里的位次：小的在上。按功能排（信息显示 → 画面 → 日志 → 战斗 → 开发），
+        /// 同组的插件给同一个值，组内保持动作登记顺序。
+        /// </summary>
+        public int Order;
     }
 }

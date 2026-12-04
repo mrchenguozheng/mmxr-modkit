@@ -159,12 +159,12 @@ namespace MMXR.Shared
         }
 
         /// <summary>登记一个快捷键，返回最终分配到的键（可能因为冲突和默认值不同）。</summary>
-        public static KeyCode Register(string plugin, string id, string label, KeyCode defaultKey, bool ctrl = false, string hint = null)
+        public static KeyCode Register(string plugin, string id, string label, KeyCode defaultKey, bool ctrl = false, string hint = null, int order = 0)
         {
             // 快捷键登记失败绝不能拖垮调用它的插件 Awake（补丁挂不上比没键位严重得多）
             try
             {
-                return RegisterCore(plugin, id, label, defaultKey, ctrl, hint, null);
+                return RegisterCore(plugin, id, label, defaultKey, ctrl, hint, null, order);
             }
             catch (Exception ex)
             {
@@ -177,16 +177,16 @@ namespace MMXR.Shared
         /// 登记一个多态动作：按一次往下走一档，循环回第一档。
         /// states 是各档显示名（例如 不显示 / 仅距离 / 全部），面板据此显示 [档位名] 并按是否第 0 档上色。
         /// </summary>
-        public static KeyCode RegisterCycle(string plugin, string id, string label, string[] states, KeyCode defaultKey, bool ctrl = false, string hint = null)
+        public static KeyCode RegisterCycle(string plugin, string id, string label, string[] states, KeyCode defaultKey, bool ctrl = false, string hint = null, int order = 0)
         {
             try
             {
                 if (states == null || states.Length < 2)
                 {
                     // 少于两档没有意义，退回普通一键动作
-                    return RegisterCore(plugin, id, label, defaultKey, ctrl, hint, null);
+                    return RegisterCore(plugin, id, label, defaultKey, ctrl, hint, null, order);
                 }
-                return RegisterCore(plugin, id, label, defaultKey, ctrl, hint, states);
+                return RegisterCore(plugin, id, label, defaultKey, ctrl, hint, states, order);
             }
             catch (Exception ex)
             {
@@ -235,7 +235,7 @@ namespace MMXR.Shared
             }
         }
 
-        private static KeyCode RegisterCore(string plugin, string id, string label, KeyCode defaultKey, bool ctrl, string hint, string[] states)
+        private static KeyCode RegisterCore(string plugin, string id, string label, KeyCode defaultKey, bool ctrl, string hint, string[] states, int order)
         {
             plugin = Clip(plugin, MaxPlugin, "插件名", plugin);
             id = Clip(id, MaxId, "动作 id", plugin);
@@ -275,7 +275,8 @@ namespace MMXR.Shared
                     Label = label,
                     Hint = hint,
                     States = states,
-                    HasState = states != null
+                    HasState = states != null,
+                    Order = order
                 };
                 _entries.Add(e);
             }
@@ -554,7 +555,7 @@ namespace MMXR.Shared
             KeyCode[] bare =
             {
                 KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4, KeyCode.F5, KeyCode.F6,
-                KeyCode.F7, KeyCode.F8, KeyCode.F9, KeyCode.F10, KeyCode.F11
+                KeyCode.F7, KeyCode.F8, KeyCode.F9, KeyCode.F10, KeyCode.F11, KeyCode.F12
             };
             for (int i = 0; i < bare.Length; i++)
             {
