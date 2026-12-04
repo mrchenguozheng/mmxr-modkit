@@ -45,6 +45,12 @@ namespace MMXR.PhotoMode
         private float _yaw;
         private float _pitch;
         private float _radius;
+        private float _radiusInit;
+        private float _fov;
+        private Vector3 _orbitOffset;
+        private bool _selfHidden;
+        private readonly List<Renderer> _selfRenderers = new List<Renderer>();
+        private readonly List<Light> _selfLights = new List<Light>();
 
         private bool _active;
         private bool _paused;
@@ -160,20 +166,27 @@ namespace MMXR.PhotoMode
                 GUI.depth = -1000;
                 EnsureGui();
 
-                Rect rect = new Rect(16f, Screen.height - 142f, 360f, 124f);
+                Rect rect = new Rect(16f, Screen.height - 186f, 372f, 170f);
                 GUI.Box(rect, GUIContent.none, _box);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 8f, rect.width - 24f, 22f), "MMXR 拍照模式", _title);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 34f, rect.width - 24f, 20f),
-                    "右键拖动旋转   ·   滚轮缩放", _line);
+                    "右键拖动旋转   ·   滚轮缩放   ·   Q/E 焦段", _line);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 56f, rect.width - 24f, 20f),
-                    MxHotkey.Describe(ToggleId) + " 退出   ·   " + MxHotkey.Describe(ShotId) + " 拍照", _line);
+                    "WASD 平移   ·   Space/Ctrl 升降   ·   Shift 加速", _line);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 78f, rect.width - 24f, 20f),
-                    "半径 " + _radius.ToString("0.0") + " m", _line);
+                    "R 复位机位   ·   H 隐藏自身", _line);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 100f, rect.width - 24f, 20f),
+                    MxHotkey.Describe(ToggleId) + " 退出   ·   " + MxHotkey.Describe(ShotId) + " 拍照", _line);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 122f, rect.width - 24f, 20f),
+                    "半径 " + _radius.ToString("0.0") + " m   ·   焦段 " + _fov.ToString("0") + "°"
+                    + (_orbitOffset.sqrMagnitude > 0.01f ? "   ·   已离开目标" : ""), _line);
                 if (!string.IsNullOrEmpty(_lastShot))
                 {
-                    GUI.Label(new Rect(rect.x + 12f, rect.y + 100f, rect.width - 24f, 20f),
+                    GUI.Label(new Rect(rect.x + 12f, rect.y + 144f, rect.width - 24f, 20f),
                         "已保存：" + Path.GetFileName(_lastShot), _line);
                 }
+
+                DrawNotice();
             }
             finally
             {
@@ -309,7 +322,7 @@ namespace MMXR.PhotoMode
                 GUI.matrix = Matrix4x4.identity;
                 GUI.depth = -1000;
                 EnsureGui();
-                Rect rect = new Rect(16f, Screen.height - 62f, 520f, 40f);
+                Rect rect = new Rect(16f, _active ? Screen.height - 232f : Screen.height - 62f, 520f, 40f);
                 GUI.Box(rect, GUIContent.none, _box);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 22f),
                     "拍照模式：" + _notice, _line);
@@ -492,6 +505,12 @@ namespace MMXR.PhotoMode
                 }
                 _pivotPos = _pivot.position + Vector3.up * _pivotLift;
                 InitOrbit();
+                _radiusInit = _radius;
+                _fov = _oldFov;
+                _orbitOffset = Vector3.zero;
+                _selfHidden = false;
+                _selfRenderers.Clear();
+                _selfLights.Clear();
 
                 HideUi();
 
@@ -587,6 +606,31 @@ namespace MMXR.PhotoMode
             catch (Exception ex)
             {
                 MxLog.E("拍照模式：恢复 UI 失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            try
+            {
+                for (int i = 0; i < _selfRenderers.Count; i++)
+                {
+                    if (_selfRenderers[i] != null)
+                    {
+                        _selfRenderers[i].enabled = true;
+                    }
+                }
+                for (int i = 0; i < _selfLights.Count; i++)
+                {
+                    if (_selfLights[i] != null)
+                    {
+                        _selfLights[i].enabled = true;
+                    }
+                }
+                _selfRenderers.Clear();
+                _selfLights.Clear();
+                _selfHidden = false;
+            }
+            catch (Exception ex)
+            {
+                MxLog.E("拍照模式：恢复自身可见性失败：" + ex.GetType().Name + ": " + ex.Message);
             }
 
             try
@@ -715,6 +759,8 @@ namespace MMXR.PhotoMode
             _pivot = null;
             _shotRunning = false;
             _radius = 0f;
+            _radiusInit = 0f;
+            _orbitOffset = Vector3.zero;
         }
 
         private void InitOrbit()
@@ -752,7 +798,103 @@ namespace MMXR.PhotoMode
                 _radius = Mathf.Clamp(_radius, 0.5f, 40f);
             }
 
+            // 焦段：Q 拉近（FOV 变小）、E 拉远；15° 是长焦压缩，90° 是广角
+            float fovStep = 30f * Time.unscaledDeltaTime;
+            if (Input.GetKey(KeyCode.Q))
+            {
+                _fov -= fovStep;
+            }
+            if (Input.GetKey(KeyCode.E))
+            {
+                _fov += fovStep;
+            }
+            _fov = Mathf.Clamp(_fov, 15f, 90f);
+
+            // 自由平移：脱离轨道中心，WASD 沿视线平面推，Space/Ctrl 升降，Shift 三倍速
+            float speed = Mathf.Clamp(_radius * 0.35f, 1.5f, 12f);
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+            {
+                speed *= 3f;
+            }
+
+            Vector3 move = Vector3.zero;
+            Transform camTransform = _cam.transform;
+            if (Input.GetKey(KeyCode.W)) { move += camTransform.forward; }
+            if (Input.GetKey(KeyCode.S)) { move -= camTransform.forward; }
+            if (Input.GetKey(KeyCode.A)) { move -= camTransform.right; }
+            if (Input.GetKey(KeyCode.D)) { move += camTransform.right; }
+            if (Input.GetKey(KeyCode.Space)) { move += Vector3.up; }
+            if (Input.GetKey(KeyCode.LeftControl)) { move -= Vector3.up; }
+            if (move.sqrMagnitude > 0.0001f)
+            {
+                _orbitOffset += move.normalized * speed * Time.unscaledDeltaTime;
+            }
+
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                Recenter();
+            }
+            if (Input.GetKeyDown(KeyCode.H))
+            {
+                ToggleSelf();
+            }
+
             PlaceCamera();
+        }
+
+        /// <summary>复位到进入时的机位：偏移清零、焦段还原、半径还原、角度回到目标背后。</summary>
+        private void Recenter()
+        {
+            _orbitOffset = Vector3.zero;
+            _fov = _oldFov;
+            _radius = _radiusInit;
+            if (_following != null)
+            {
+                _yaw = _following.eulerAngles.y;
+                _pitch = 15f;
+            }
+            ShowNotice("机位已复位");
+        }
+
+        /// <summary>藏/显跟随目标本体。切 Renderer 会连车灯投影一起藏掉，所以 Light 也要跟着关；退出时全部还原。</summary>
+        private void ToggleSelf()
+        {
+            _selfHidden = !_selfHidden;
+            if (_selfRenderers.Count == 0 && _following != null)
+            {
+                Renderer[] renderers = _following.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    if (renderers[i] != null)
+                    {
+                        _selfRenderers.Add(renderers[i]);
+                    }
+                }
+
+                Light[] lights = _following.GetComponentsInChildren<Light>(true);
+                for (int i = 0; i < lights.Length; i++)
+                {
+                    if (lights[i] != null)
+                    {
+                        _selfLights.Add(lights[i]);
+                    }
+                }
+            }
+            for (int i = 0; i < _selfRenderers.Count; i++)
+            {
+                if (_selfRenderers[i] != null)
+                {
+                    _selfRenderers[i].enabled = !_selfHidden;
+                }
+            }
+            for (int i = 0; i < _selfLights.Count; i++)
+            {
+                if (_selfLights[i] != null)
+                {
+                    _selfLights[i].enabled = !_selfHidden;
+                }
+            }
+            ShowNotice(_selfHidden ? "已隐藏自身" : "已显示自身");
         }
 
         private void PlaceCamera()
@@ -762,7 +904,7 @@ namespace MMXR.PhotoMode
                 return;
             }
 
-            _pivotPos = _pivot.position + Vector3.up * _pivotLift;
+            _pivotPos = _pivot.position + Vector3.up * _pivotLift + _orbitOffset;
             Quaternion orbit = Quaternion.Euler(_pitch, _yaw, 0f);
             Vector3 direction = orbit * Vector3.back;
             float distance = ResolveDistance(direction);
@@ -770,6 +912,7 @@ namespace MMXR.PhotoMode
 
             _cam.transform.position = pos;
             _cam.transform.rotation = Quaternion.LookRotation(_pivotPos - pos, Vector3.up);
+            _cam.fieldOfView = _fov;
         }
 
         private float ResolveDistance(Vector3 direction)

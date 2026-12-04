@@ -245,7 +245,36 @@ V2 里的时间/天气和姿势控制工作量明显高于相机本身，先不�
 7. 实测原生 PNG 与 2× RT 的输出，确认后处理没有丢失或重复。
 8. 实测退出后时间恢复、UI 恢复、相机恢复，且没有多暂停一层。
 
+## 原版调试相机能不能借（2026-12-04，1.20.50）
+
+结论：**代码层借不到，功能清单可以借。**
+
+- `Camera` 面板（`debugmenu 14`）的五项是 `デバッグカメラモード / 位置コントロール / 回転コントロール / キャラを追従 / キャラ入力を無効化`，加 `ON/OFF`。
+- 宿主脚本不在正式包里：`Assembly-CSharp.dll` 与 `Assembly-CSharp-firstpass.dll` 都搜不到 `OnDecideMode` / `OnDecideOnOff` / `OnDecidePositionControl` / `OnDecideConfigTarget_DebugCamera` 这些方法。`debugbind` 看到的也是 `?.OnDecideMode`——`GetPersistentTarget` 为空引用。点击只有 `OnFocus` 那一半生效，所以只变高亮。
+- 名字最接近的 `Mm24f.Core.FreeCamera` 是第三人称跟随器（`CinemachineVirtualCamera` + `_offsetY/_offsetZ/_gapX/_colliderRadius/_minX/_maxX/_angleX/_angleY` + `Recenter/SetAngle/SetDeltaAngle`），不是自由飞行调试相机；拍照模式反而要 disable 它，否则它继续写主相机。
+- 所以“位置控制 / 旋转控制 / 隐藏角色输入”这几项只能自己实现；原版唯一可用的是它列出的能力边界，用来对齐需求。
+
+## 1.20.50：焦段 / 自由平移 / 隐藏自身
+
+| 操作 | 键 | 实现 |
+| --- | --- | --- |
+| 旋转 | 右键拖动 | `Input.GetAxisRaw("Mouse X/Y") × 2.5`，俯仰夹 ±85° |
+| 距离 | 滚轮 | 半径夹 0.5–40 m，`SphereCastNonAlloc` 防穿墙 |
+| 焦段 | `Q` / `E` | FOV 15°–90°，30°/s，直接写 `_cam.fieldOfView` |
+| 平移 | `WASD` + `Space`/`LeftControl` | 沿相机 forward/right 与世界上下推 `_orbitOffset`，速度 `clamp(半径×0.35, 1.5, 12)` m/s，Shift ×3 |
+| 复位 | `R` | 偏移清零、FOV 还原进入值、半径还原、角度回目标背后 |
+| 隐藏自身 | `H` | `_following` 下 `Renderer` 与 `Light` 一起 `enabled = false`；只切组件不动 GameObject，退出全还原 |
+
+实测（2026-12-04，`Z01_map`，`CHASSIS_TYPE10_005`）：
+
+- `Q` 按住 1.6 s：焦段 35°→15°，战车占比明显放大，长焦压缩感成立。
+- `W` 1 s：机位前推约 7 m，构图从整车远景变车头近景。首版速度按 `半径×1.2` 算到 25 m/s，一按就飞过车顶，已降到 `×0.35`。
+- `H`：车体与车灯地面光斑同时消失；只关 Renderer 时灯斑还在，所以必须连 `Light` 一起关。再按一次恢复。
+- `R`：回到进入时的轨道位置与焦段，`已离开目标` 标记消失。
+- 退出：Renderer/Light 全部还原，HUD、时间、控制锁回到进入前（`暂停计数 1→0`、`控制锁 相机 1/1 → 0/0`）。
+
 ## 不做什么
+
 
 - 不改战斗逻辑
 - 不碰存档
