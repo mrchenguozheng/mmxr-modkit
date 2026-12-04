@@ -815,10 +815,10 @@ namespace MMXR.PhotoMode
             _fov = Mathf.Clamp(_fov, 15f, 90f);
 
             // 自由平移：脱离轨道中心，WASD 沿视线平面推，Space/Ctrl 升降，Shift 三倍速
-            float speed = Mathf.Clamp(_radius * 0.8f, 3f, 20f);
+            float speed = Mathf.Clamp(_radius * 0.35f, 1.5f, 12f);
             if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
             {
-                // 倍率仍 8，但封顶 80 m/s：基础速度翻倍后不封顶会到 128 m/s，一按就冲出场景
+                // 倍率仍 8，但封顶 80 m/s：超过这个数一按就冲出场景
                 speed = Mathf.Min(speed * 8f, 80f);
             }
 
