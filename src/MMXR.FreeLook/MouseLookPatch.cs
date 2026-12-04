@@ -83,7 +83,7 @@ namespace MMXR.FreeLook
 
             Hold();
             float dz = MxTuning.Get("MouseLookDeadzone", DefaultDeadzone);
-            float dx = WithoutJitter(Input.GetAxisRaw("Mouse X"), dz);
+            float dx = Input.GetAxisRaw("Mouse X");
             float dy = WithoutJitter(Input.GetAxisRaw("Mouse Y"), dz);
             if (dx == 0f && dy == 0f)
             {
@@ -116,7 +116,7 @@ namespace MMXR.FreeLook
 
             Hold();
             float dz = MxTuning.Get("MouseLookDeadzone", DefaultDeadzone);
-            float dx = WithoutJitter(Input.GetAxisRaw("Mouse X"), dz);
+            float dx = Input.GetAxisRaw("Mouse X");
             float dy = WithoutJitter(Input.GetAxisRaw("Mouse Y"), dz);
             if (dx == 0f && dy == 0f)
             {
