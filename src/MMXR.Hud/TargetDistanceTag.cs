@@ -139,15 +139,8 @@ namespace MMXR.Vehicle
             {
                 return;
             }
-            float dist;
-            try
-            {
-                dist = Utils.GetCharaToCharaDistance(player.gameObject, found.gameObject);
-            }
-            catch (Exception)
-            {
-                dist = Vector3.Distance(player.position, found.transform.position);
-            }
+            // 只有一套口径：拿不到就不显示，不换成本地坐标距离凑数
+            float dist = Utils.GetCharaToCharaDistance(player.gameObject, found.gameObject);
             // 数字格式与原版 AimViewMarker 一致：F2，不做四舍五入到一位
             _text = dist.ToString("F2") + " m";
             _ink = InkFor(dist);
@@ -178,7 +171,12 @@ namespace MMXR.Vehicle
                 return;
             }
 
-            Vector3 anchor = new Vector3(b.transform.position.x, TopY(b), b.transform.position.z);
+            float top;
+            if (!TryTopY(b, out top))
+            {
+                return;
+            }
+            Vector3 anchor = new Vector3(b.transform.position.x, top, b.transform.position.z);
             Vector3 sp = cam.WorldToScreenPoint(anchor);
             if (sp.z <= 0f || sp.x < -40f || sp.x > Screen.width + 40f || sp.y < -40f || sp.y > Screen.height + 40f)
             {
@@ -232,23 +230,15 @@ namespace MMXR.Vehicle
             }
         }
 
-        /// <summary>射程已知时按炮镜口径染色（射程内白、超射程灰），不知道射程才退回近中远三档。</summary>
+        /// <summary>只有一条染色规则：与炮镜同一射程基准，射程内白、超射程灰。射程未知就按白画，不另立近中远三档去猜。</summary>
         private static Color InkFor(float d)
         {
             float range = CurrentWeaponRange();
-            if (range > 0f)
+            if (range > 0f && d > range)
             {
-                return d <= range ? new Color(0.95f, 0.96f, 0.98f, 1f) : new Color(0.5f, 0.5f, 0.5f, 1f);
+                return new Color(0.5f, 0.5f, 0.5f, 1f);
             }
-            if (d < 11f)
-            {
-                return new Color(0.95f, 0.96f, 0.98f, 1f);
-            }
-            if (d < 51f)
-            {
-                return new Color(255f / 255f, 190f / 255f, 0f, 1f);
-            }
-            return new Color(0.72f, 0.73f, 0.78f, 1f);
+            return new Color(0.95f, 0.96f, 0.98f, 1f);
         }
 
         private static Transform PlayerTransform()
@@ -273,10 +263,10 @@ namespace MMXR.Vehicle
             return cc != null ? cc.Camera : null;
         }
 
-        /// <summary>模型包围盒顶端；大小目标同一套算法，取不到任何 Renderer 才退回根节点。</summary>
-        private static float TopY(EnemyBrain b)
+        /// <summary>模型包围盒顶端；一个有效 Renderer 都取不到就返回 false，本帧不画，不退回根节点。</summary>
+        private static bool TryTopY(EnemyBrain b, out float top)
         {
-            float top = float.MinValue;
+            top = float.MinValue;
             Renderer[] rs = b.GetComponentsInChildren<Renderer>();
             for (int i = 0; i < rs.Length; i++)
             {
@@ -289,7 +279,7 @@ namespace MMXR.Vehicle
                     }
                 }
             }
-            return top > float.MinValue ? top : b.transform.position.y;
+            return top > float.MinValue;
         }
 
         private static Font UiFont()
