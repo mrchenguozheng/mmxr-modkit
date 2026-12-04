@@ -212,7 +212,8 @@ namespace MMXR.Shared
             float colW = Mathf.Min((w - ColGap) * 0.5f, MaxColW);
             float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
-            const float footNoteH = 20f;
+            // 脚注与标题的框跟着字号走，否则 19px 的字塞进 20px 的框会削掉下缘
+            float footNoteH = MxTheme.FontSize + 4f;
             int colRows = _builtColRows;
             // 区块高度每帧现量：区块的内容（原版按键图的情境、键位）会随玩家状态变，
             // 而面板宽高不变时 BuildLayout 不会重跑，缓存的旧高度会把新内容压扁。
@@ -239,7 +240,7 @@ namespace MMXR.Shared
             float tableX = panelX + (w - (colW * 2f + ColGap)) * 0.5f;
             GUI.DrawTexture(new Rect(panelX, PanelInset, w, h), Plate, ScaleMode.StretchToFill, true);
 
-            GUI.Label(new Rect(panelX + 8f, PanelInset + 4f, w - 16f, 20f), _builtTitle, _title);
+            GUI.Label(new Rect(panelX + 8f, PanelInset + 4f, w - 16f, MxTheme.FontSize + 4f), _builtTitle, _title);
 
             // 先画挂在面板上的自定义区块（原版按键图排 0，插件自己的往后）
             float by = PanelInset + headerH;

@@ -409,6 +409,15 @@ namespace MMXR.Shared
             return e.StateIndex;
         }
 
+        /// <summary>
+        /// F1 面板的统一字号：页面上所有文字（标题、分组名、状态、键面功能名、提示行、键表、脚注）
+        /// 都取这一个值，不再各写一套。键帽上的键名不在此列，它随键帽缩放。
+        /// </summary>
+        public static int PanelFont
+        {
+            get { return MxTheme.FontSize; }
+        }
+
         /// <summary>取某个动作当前键位的文本，供别的 UI 引用，避免把键名写死。</summary>
         public static string Describe(string id)
         {

@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.49")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.55")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
@@ -46,13 +46,13 @@ namespace MMXR.KeyHints
         private const float CapGap = 5f;       // 键帽四周内缩，行列间距都靠它，横竖一样宽
         private const float MainCols = 8f;     // 主区右边界列数：P 落在第 7 列
         private const float HeaderH = 36f;     // 标题 + 分隔线，与面板其它块一致
-        private const float FootH = 22f;       // 块底那行 Shift 说明
+        private const float FootH = 24f;       // 块底那行 Shift 说明，按统一字号留出行距
         private const int DirRowTop = 4;       // 方向键那块的上沿行（Up 在 row 4，←↓→ 在 row 5）
 
         // ---------- 字体 ----------
 
         private Font _font;
-        private GUIStyle _stTitle, _stState, _stKey, _stKeyTiny, _stKeyShift, _stPadLabel, _stFoot;
+        private GUIStyle _stTitle, _stState, _stKey, _stKeyShift, _stPadLabel, _stFoot;
         private float _styleS = -1f;
 
         // ---------- 内容 ----------
@@ -534,8 +534,10 @@ namespace MMXR.KeyHints
             if (_font != null) { return; }
             try
             {
+                // 按最大用到的字号建字体：建成 16 再往 22/36 渲染，动态字体的字形宽度会跟图集对不上，
+                // 「需要按住 Shift」那行就是这么糊成一团的
                 _font = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Arial" }, 16);
+                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Arial" }, 36);
             }
             catch
             {
@@ -554,27 +556,30 @@ namespace MMXR.KeyHints
             return st;
         }
 
-        /// <summary>标题行字号固定（与面板其它块一致）；键盘区字号随 s 走，s 变了才重建样式。</summary>
+        /// <summary>
+        /// 全页统一字号：标题、状态、键面功能名、Shift 提示都取 MxHotkey.PanelFont，
+        /// 跟下半截键表同一个字。只有键帽上的键名例外，它随键帽缩放。
+        /// 字号变了就重建样式。
+        /// </summary>
         private void EnsureStyles(float s)
         {
             EnsureFont();
 
             if (_stTitle == null)
             {
-                _stTitle = Make(15f, TextAnchor.MiddleLeft, new Color(0.96f, 0.96f, 0.96f, 1f));
-                _stState = Make(15f, TextAnchor.MiddleRight, Color.white);
+                _stTitle = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, new Color(0.96f, 0.96f, 0.96f, 1f));
+                _stState = Make(MxHotkey.PanelFont, TextAnchor.MiddleRight, Color.white);
             }
 
             if (Mathf.Abs(_styleS - s) < 0.01f && _stKey != null) { return; }
             _styleS = s;
 
+            // 键名一种字号，多字符的（「空格」）也用它，不再单独降一号
             _stKey = Make(18f * s, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.74f, 1f));
-            _stKeyTiny = new GUIStyle(_stKey);
-            _stKeyTiny.fontSize = Mathf.Max(8, Mathf.RoundToInt(11f * s));
             _stKeyShift = new GUIStyle(_stKey);
             _stKeyShift.normal.textColor = new Color(1f, 0.78f, 0.45f, 1f);
-            _stPadLabel = Make(9.5f * s, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
-            _stFoot = Make(11f * s, TextAnchor.MiddleRight, new Color(0.70f, 0.70f, 0.70f, 1f));
+            _stPadLabel = Make(MxHotkey.PanelFont, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
+            _stFoot = Make(MxHotkey.PanelFont, TextAnchor.MiddleRight, new Color(0.70f, 0.70f, 0.70f, 1f));
         }
 
         // ---------- 版面测量 ----------
@@ -674,12 +679,12 @@ namespace MMXR.KeyHints
                 ScaleMode.StretchToFill, false, 0f,
                 _inVehicle ? new Color(0.86f, 0.62f, 0.28f, 0.95f) : new Color(0.42f, 0.78f, 0.55f, 0.95f), 0f, 0f);
 
-            GUI.Label(new Rect(area.x + PanelPad, area.y + 6f, 220f, 22f), "原版按键", _stTitle);
+            GUI.Label(new Rect(area.x + PanelPad, area.y + 5f, 220f, 24f), "原版按键", _stTitle);
 
             _stState.normal.textColor = _inVehicle
                 ? new Color(0.96f, 0.72f, 0.36f, 1f)
                 : new Color(0.50f, 0.88f, 0.64f, 1f);
-            GUI.Label(new Rect(area.x + area.width - 190f, area.y + 6f, 178f, 22f),
+            GUI.Label(new Rect(area.x + area.width - 230f, area.y + 5f, 218f, 24f),
                 _inVehicle ? (_inWar ? "战车 · 战斗中" : "战车") : (_inWar ? "步行 · 战斗中" : "步行"), _stState);
 
             GUI.DrawTexture(new Rect(area.x + PanelPad, area.y + 31f, area.width - PanelPad * 2f, 1f),
@@ -728,7 +733,6 @@ namespace MMXR.KeyHints
         {
             var text = rawText != null ? rawText : ShortKey(key);
             var st = shifted ? _stKeyShift : _stKey;
-            if (text.Length > 1) { st = _stKeyTiny; }
 
             if (string.IsNullOrEmpty(label))
             {
