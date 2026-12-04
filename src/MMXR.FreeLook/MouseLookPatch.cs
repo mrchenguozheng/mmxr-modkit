@@ -28,7 +28,7 @@ namespace MMXR.FreeLook
         private const float DefaultAimSens = 0.35f;
 
         /// <summary>每帧多少像素以内当手抖丢掉。MouseLookDeadzone 可覆盖，设 0 关掉。</summary>
-        private const float DefaultDeadzone = 1.5f;
+        private const float DefaultDeadzone = 0.5f;
 
         private static readonly FieldInfo VcamField = AccessTools.Field(typeof(CamController), "_currentVirtualCamera");
         private static readonly FieldInfo LockField = AccessTools.Field(typeof(CamController), "_lockUserControl");
