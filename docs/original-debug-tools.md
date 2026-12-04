@@ -34,7 +34,7 @@
 | 11 | CharaFunc | `DebugCharaFuncMenu` | PC000 Lv7… + 乗車 / 経験値 100~1000000 / 1000000G / HP回復 | 单人功用：上下车、加经验（六档）、加钱、回满 HP |
 | 12 | Scene | `DebugSceneMenu` | デバッグ / Zone / UT / ダンジョン / イベント | 按地图类型列出传送点，确认后 `MapJumpManager.Jump(点对象名, 显示文本)` 直接传送 |
 | 13 | Graphic | `DebugGraphicMenu` | AmbientOcclusion / Bloom / DepthOfField / MotionBlur / Antialiasing + Enabled 行 | 后处理开关（这份 volume profile 实际只有 4 个效果，AA 单独走 `RefreshAntiAliasingMode`） |
-| 14 | Camera | 无组件（场景绑 UnityEvent） | デバッグカメラ / デバッグカメラモード / 位置コントロール / 回転コントロール / キャラを追従 / キャラ入力を無効化 + ON / OFF | 自由调试相机：脱离角色、手动定位与转向、跟随角色、禁用角色输入 |
+| 14 | Camera | 无组件（场景绑 UnityEvent） | 三列：設定項目 `デバッグカメラ` / UI 一覧 `デバッグカメラモード・位置コントロール・回転コントロール・キャラを追従・キャラ入力を無効化` / 表示可否 `ON・OFF` | 调试相机的**配置面板**（选对象 → 选属性 → 置开关）。设计意图是脱离角色、手动定位转向、跟随角色、禁用角色输入；实测在常规存档地图里点它不驱动任何相机（见 `debug-menu-usage.md` 第 14 节） |
 | 15 | Viewer | `DebugViewerMenu` | PC1 / PC2 / PC3 / DOG / Enemy / Difficulty | 现场检查器：选目标后能改它的装备、经验、载具武器/引擎/芯片，还能 `OnDecideEnemySpawner` 刷指定敌人 |
 | 16 | TestRun | 无组件 | 39 行（见下） | 测试运行开关组，分三块：行为开关 / 伤害计算 UI 一览 / 表示可否 ON-OFF |
 | 17 | Time | `DebugTimeMenu` | 0:00 / 6:00 / 12:00 / 18:00 | 把游戏内时钟推到四个时点之一（只往前推，走 `TimeUtils.TimeSpecification`） |
