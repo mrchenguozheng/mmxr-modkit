@@ -19,10 +19,10 @@ namespace MMXR.Vehicle
     /// 所以原版的 TurnOnSpotlight / TurnOffSpotlight、昼夜判定、下车 requestOff、
     /// F_FORCE_FLASHLIGHT_OFF 剧情旗标全都碰不到它。晚上两套叠在一起，原版那点亮度影响很小。
     ///
-    /// 三档（都跟昼夜无关，白天也亮）：
-    ///   0 关：自己的灯 enabled = false，画面退回原版；
+    /// 三档（自己的灯都跟昼夜无关，白天也亮）：
+    ///   0 原版：自己的灯 enabled = false，画面完全交给原版那套 —— 原版灯在夜里会自己亮；
     ///   1 更远：range × 2.5，亮度沿用 prefab；
-    ///   2 更亮：range × 2，亮度 × 3.5。
+    ///   2 远光：range 比「更远」再远一截（× 4），亮度只加一点点（× 1.3）。
     /// 倍数走 mmxr-tuning.json（VehLamp*），基准值取自 _spotlightPrefab 而不是场上实例，
     /// 免得复用旧灯时把已经放大过一轮的值再放大一次。
     /// </summary>
@@ -234,8 +234,8 @@ namespace MMXR.Vehicle
             }
             else
             {
-                rangeMul = MxTuning.Get("VehLampBrightRangeMul", 2f);
-                intensityMul = MxTuning.Get("VehLampBrightIntensityMul", 3.5f);
+                rangeMul = MxTuning.Get("VehLampBrightRangeMul", 4f);
+                intensityMul = MxTuning.Get("VehLampBrightIntensityMul", 1.3f);
             }
             if (rangeMul <= 0f)
             {

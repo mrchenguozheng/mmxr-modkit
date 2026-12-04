@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MMXR.KeyHints
 {
-    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.60")]
+    [BepInPlugin(MxId.KeyHints, "MMXR 按键提示", "1.20.61")]
     public class KeyHintsPlugin : BaseUnityPlugin
     {
         private void Awake()
