@@ -76,7 +76,9 @@ namespace MMXR.Shared
                     {
                         continue;
                     }
-                    // 只有 F1 一览开着时，其它快捷键才响应（F1 本身、以及标了 Always 的排错键除外）
+                    // 分层权限：介入层（车灯/信息显示/小地图/警戒/拍照）随时能按，标了 Always；
+                    // 维护层（日志回看与导出、跟随诊断、CSV 遥测）只在 F1 面板开着时响应。
+                    // F1 自己是开关，不受这条约束。
                     if (!_visible && e.Id != "center.panel" && !e.Always)
                     {
                         continue;
@@ -210,17 +212,18 @@ namespace MMXR.Shared
             float colW = Mathf.Min((w - ColGap) * 0.5f, MaxColW);
             float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
+            const float footNoteH = 20f;
             int colRows = _builtColRows;
             // 区块高度每帧现量：区块的内容（原版按键图的情境、键位）会随玩家状态变，
             // 而面板宽高不变时 BuildLayout 不会重跑，缓存的旧高度会把新内容压扁。
             float blockW = w - BlockPad * 2f;
             float blocksH = MeasureBlocks(blockW);
-            float avail = Screen.height - PanelInset * 2f - headerH - blocksH - footPad;
+            float avail = Screen.height - PanelInset * 2f - headerH - blocksH - footPad - footNoteH;
             float rowH = colRows > 0
                 ? Mathf.Min(MxTheme.RowHeight, Mathf.Max(12f, avail / colRows))
                 : MxTheme.RowHeight;
             float bodyH = colRows * rowH;
-            float h = headerH + blocksH + bodyH + footPad;
+            float h = headerH + blocksH + bodyH + footPad + footNoteH;
 
             if (!_loggedGeometry)
             {
@@ -280,6 +283,11 @@ namespace MMXR.Shared
                     GUI.Label(new Rect(x0 + MxTheme.EntryX + _builtLabelW + 14f, y, _builtKeyW + 4f, rowH), r.Key, _row);
                 }
             }
+            GUI.color = Color.white;
+            // 分层脚注：维护键要面板开着才响应，收起来按下去是没动静的，先在这里写明
+            GUI.color = MxTheme.Purpose;
+            GUI.Label(new Rect(panelX + BlockPad, PanelInset + h - footNoteH, w - BlockPad * 2f, footNoteH),
+                "日志 / 诊断 / 遥测：需面板开着才响应；其余随时可按", _row);
             GUI.color = Color.white;
         }
 

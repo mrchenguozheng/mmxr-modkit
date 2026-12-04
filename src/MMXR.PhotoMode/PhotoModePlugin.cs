@@ -26,7 +26,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.43")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.46")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -98,6 +98,9 @@ namespace MMXR.PhotoMode
                 "F7 进入/退出；右键拖动旋转，滚轮缩放");
             _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F12, false,
                 "F12 保存原生分辨率 PNG 到 BepInEx\\photos");
+            // 介入层：本插件自己读 Input，本来就不受面板开关约束；标上 Always 只为让面板把它算作常驻键
+            MxHotkey.SetAlways(ToggleId, true);
+            MxHotkey.SetAlways(ShotId, true);
             MxHotkey.SetState(ToggleId, false);
 
             Logger.LogInfo("拍照模式已加载：F7 进入/退出，F12 拍照"

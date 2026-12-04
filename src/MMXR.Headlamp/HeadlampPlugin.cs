@@ -12,7 +12,7 @@ namespace MMXR.Vehicle
     /// F11 循环三档，range 按原版倍数放大（默认 2× / 3×），走 mmxr-tuning.json 的
     /// VehLightRangeFarMul / VehLightRangeFarthestMul；亮度、颜色、角度等一律沿用原版。
     /// </summary>
-    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.43")]
+    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.20.46")]
     public class HeadlampPlugin : BaseUnityPlugin
     {
         private const string ModeId = "headlamp.mode";
@@ -30,6 +30,8 @@ namespace MMXR.Vehicle
             MxDeps.Provide(MxId.Headlamp, "MMXR 车灯", Info.Metadata.Version.ToString(), "战车车灯三档照射距离");
             MxHotkey.RegisterCycle("MMXR 车灯", ModeId, "车灯", ModeNames, KeyCode.F11, false,
                 "F11 三档循环：原版 / 更远 / 最远；亮度始终用原版数值");
+            // 介入层：行车中直接按，不必先开 F1 面板
+            MxHotkey.SetAlways(ModeId, true);
             MxHotkey.SetState(ModeId, PatchVehicleLight.Mode);
             Harmony = new Harmony(MxId.Headlamp);
             MxPatches.PatchAll(Harmony, GetType().Assembly, "LIGHTS", Pending);

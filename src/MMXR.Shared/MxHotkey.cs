@@ -365,7 +365,7 @@ namespace MMXR.Shared
 
         internal static bool KeysFrozen { get; private set; }
 
-        /// <summary>把某个动作标成「不受 F1 开关限制」，排错键用（F1 收起时也能直接按）。</summary>
+        /// <summary>把某个动作标成「不受 F1 开关限制」，介入层用（F1 收起时也能直接按）。</summary>
         public static void SetAlways(string id, bool always)
         {
             MxHotkeyEntry e = _entries.Find(x => x.Id == id);

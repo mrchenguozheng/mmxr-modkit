@@ -1,6 +1,6 @@
 # 插件效果清单（逐个实机核对）
 
-核对基准：1.20.43，Steam 1637230，游戏内（`Z01_map`，存档「自動保存」），分辨率 2560×1406。
+核对基准：1.20.46，Steam 1637230，游戏内（`Z01_map`，存档「自動保存」），分辨率 2560×1406。
 每一项都标了「证据」——`log` 指 `Player.log` 原文，`shot` 指 `bridge\shots\` 下的截图。
 
 ## 一、有键位的插件（7 个）
@@ -15,7 +15,9 @@
 | MMXR 日志回看 | `logview` | **F6** 开关<br>**F2** 导出 | F6 打开整屏日志列表（缓存 32 条硬上限，序号 + 原文）；F2 把缓存写成 `BepInEx\config\MMXR-logs.txt`。F6 是唯一在 F1 收起时也能按的键 |
 | MMXR 按键提示 | `keypanel` | **无（并入 F1）** | 原「按住 F4」的键位图已并进 F1 面板顶部，不再单独占键；该项仅作为配置里的被动登记保留 |
 
-键位归 BepInEx 配置管：每个插件自己的 `BepInEx\config\mmxr.xxxxxxxx.cfg` 里有一个 `[快捷键]` 段，项名就是上表的代号（`center.panel`、`headlamp.mode`、`unitinfo.mode`、`logview.history`、`logview.export`、`keypanel.panel`、`aggro.freeze`、`photomode.toggle`、`photomode.shot`、`vehiclefollow.debug`、`vehiclefollow.csv`），值写 `KeyboardShortcut`（`F11`、`LeftControl + F2`，`None` 表示不绑）。改完重启生效。
+键位归 BepInEx 配置管：每个插件自己的 `BepInEx\config\mmxr.xxxxxxxx.cfg` 里有一个 `[快捷键]` 段，项名就是上表的代号（`center.panel`、`headlamp.mode`、`unitinfo.mode`、`logview.history`、`logview.export`、`keypanel.panel`、`aggro.freeze`、`photomode.toggle`、`photomode.shot`、`party.diag`、`party.telemetry`），值写 `KeyboardShortcut`（`F11`、`LeftControl + F2`，`None` 表示不绑）。改完重启生效。
+
+**分两层**（1.20.46 起）：介入层（车灯、信息显示、小地图、警戒抑制、拍照模式、拍照）标了 `SetAlways`，**F1 收起也能直接按**；维护层（日志回看、导出日志、跟随诊断、CSV 遥测）**必须 F1 面板开着才响应**。
 
 表里的 F2 是**默认值撞车后的改派结果**：`logview.export` 默认 F7 已被拍照模式占 —— 首次启动会把改派值直接写回 cfg，所以配置文件和面板显示的是同一个键，不会再出现"cfg 写 F7、实际按 F2"的对不上。`keypanel.panel` 在 1.20.43 之后已不读（F4 并入 F1），cfg 里残留的 `= F4` 是孤儿项，删掉不影响任何行为。
 
