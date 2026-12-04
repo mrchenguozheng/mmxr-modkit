@@ -35,6 +35,8 @@ namespace MMXR.Vehicle
         private static bool _logged;
         private static float _nextRefresh;
         private static float _nextScan;
+        /// <summary>上一次真正写进 Light 的档位。-1 表示还没写过。</summary>
+        private static int _appliedMode = -1;
         private static readonly List<Light> _tracked = new List<Light>();
         private static readonly Dictionary<Light, LightOrigin> _origin = new Dictionary<Light, LightOrigin>();
 
@@ -88,6 +90,15 @@ namespace MMXR.Vehicle
                 _nextScan = Time.unscaledTime + 2f;
                 ScanPlayerLights();
             }
+
+            // 档位没变就不重写灯的属性：cookie / shadows / cullingMask 每次赋值都可能让渲染管线重算，
+            // 稳定状态下没必要每 0.2 s 全量刷一遍。新纳管的灯在 Track 里已经按当前档位写过一次。
+            bool remode = _mode != _appliedMode;
+            if (remode)
+            {
+                _appliedMode = _mode;
+            }
+
             for (int i = _tracked.Count - 1; i >= 0; i--)
             {
                 Light l = _tracked[i];
@@ -96,7 +107,7 @@ namespace MMXR.Vehicle
                     _tracked.RemoveAt(i);
                     continue;
                 }
-                if (l.enabled)
+                if (remode && l.enabled)
                 {
                     Apply(l);
                 }
@@ -205,12 +216,14 @@ namespace MMXR.Vehicle
             {
                 return;
             }
+            OriginOf(l);
             if (!_tracked.Contains(l))
             {
                 _tracked.Add(l);
                 LogOrigin(l);
+                // 新纳管的灯立刻按当前档位写一次；之后 Refresh 只在档位变化时才重写
+                Apply(l);
             }
-            OriginOf(l);
         }
 
         private static void LogOrigin(Light l)
@@ -311,8 +324,13 @@ namespace MMXR.Vehicle
     [HarmonyPatch(typeof(VehicleBehavior), "UpdateSpotlight")]
     internal static class PatchVehicleLightAlwaysOn
     {
+        /// <summary>灯不在场时的重试间隔。</summary>
+        private const float RetryInterval = 0.5f;
+
         private static bool _init;
-        private static MethodInfo _turnOn;
+        private static float _nextTry;
+        private static Action<VehicleBehavior> _turnOn;
+        private static AccessTools.FieldRef<VehicleBehavior, List<GameObject>> _spotRef;
         private static AccessTools.FieldRef<VehicleBehavior, MmMap.FlashlightControl> _controlRef;
 
         private static void Ensure()
@@ -324,11 +342,20 @@ namespace MMXR.Vehicle
             _init = true;
             try
             {
-                _turnOn = AccessTools.Method(typeof(VehicleBehavior), "TurnOnSpotlight");
+                MethodInfo mi = AccessTools.Method(typeof(VehicleBehavior), "TurnOnSpotlight");
+                _turnOn = mi != null ? AccessTools.MethodDelegate<Action<VehicleBehavior>>(mi) : null;
             }
             catch (Exception)
             {
                 _turnOn = null;
+            }
+            try
+            {
+                _spotRef = AccessTools.FieldRefAccess<VehicleBehavior, List<GameObject>>("_spotlights");
+            }
+            catch (Exception)
+            {
+                _spotRef = null;
             }
             try
             {
@@ -357,6 +384,29 @@ namespace MMXR.Vehicle
                 {
                     return true;
                 }
+
+                // 灯已经在场上：直接跳过原版的昼夜分支，什么都不做。
+                // 每帧成本只有一次 List 遍历，不实例化、不改材质、不走反射。
+                List<GameObject> live = _spotRef != null ? _spotRef(__instance) : null;
+                if (live != null && live.Count > 0)
+                {
+                    bool anyAlive = false;
+                    for (int i = 0; i < live.Count; i++)
+                    {
+                        if (live[i] != null)
+                        {
+                            anyAlive = true;
+                            break;
+                        }
+                    }
+                    if (anyAlive)
+                    {
+                        return false;
+                    }
+                    // 只剩被销毁的残骸：清掉，否则 TurnOnSpotlight 首行 Count != 0 会直接返回，永远重建不出来
+                    live.Clear();
+                }
+
                 GameManager gm = Singleton<GameManager>.Instance;
                 if (gm == null || gm.GetIntegerFlag("F_FORCE_FLASHLIGHT_OFF") != 0)
                 {
@@ -372,7 +422,15 @@ namespace MMXR.Vehicle
                 {
                     return true;
                 }
-                _turnOn.Invoke(__instance, null);
+
+                // 灯不在场：限流后重试。__LIGHT_00/01 定位点缺失或 prefab 出错时，原版 SetSpotlight
+                // 每帧都会抛 ArgumentException 再被自己吞掉 —— 不限流就是每帧抛异常 + 每帧实例化尝试。
+                if (Time.unscaledTime < _nextTry)
+                {
+                    return false;
+                }
+                _nextTry = Time.unscaledTime + RetryInterval;
+                _turnOn(__instance);
                 return false;
             }
             catch (Exception)

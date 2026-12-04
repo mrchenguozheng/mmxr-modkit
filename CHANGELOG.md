@@ -1,5 +1,14 @@
 # CHANGELOG
 
+### 1.20.48：收掉车灯相关的每帧重建与重复写入
+
+- `PatchVehicleLightAlwaysOn` 不再每帧反射调 `TurnOnSpotlight`：`MethodInfo` 换成 `AccessTools.MethodDelegate` 缓存委托，`_spotlights` 与 `_flashlightControl` 用 `FieldRefAccess` 一次绑定。
+- **灯在场就立刻返回**：每帧成本只剩一次 `List<GameObject>` 遍历，不再实例化、不写材质、不走反射。原版白天每帧调 `TurnOffSpotlight` 的 `Destroy` + `Clear` + emissive 归零也一并被跳过。
+- 灯不在场时按 0.5 s 限流重试（`RetryInterval`）：`__LIGHT_00/01` 定位点缺失或 prefab 出错时，原版 `SetSpotlight` 每帧抛一次 `ArgumentException` 再自己吞掉，不限流就是每帧抛异常 + 每帧实例化尝试。
+- 修一个会导致灯永久点不亮的情况：`_spotlights` 里只剩被销毁的残骸（伪 null）时先 `Clear()`，否则 `TurnOnSpotlight` 首行的 `if (_spotlights.Count != 0) return;` 会一直拦住重建。
+- `PatchVehicleLight.Refresh` 不再每 0.2 s 全量重写灯的 `range / intensity / angle / cookie / shadows / cullingMask`（这几个属性赋值会让渲染管线重算）：新增 `_appliedMode`，只在**档位变化**时重刷，新纳管的灯在 `Track` 里按当前档位写一次。
+- 实测（第 3 天 23:34~23:56，夜间；第 4 天 07:26，白天，档位「更远」）：连续采样 `__LIGHT_00` 下始终**只有 1 个** `TANK_Light00(Clone)`，跨昼夜边界也没有出现销毁再重建。
+
 ### 1.20.47：车灯后两档白天也亮
 
 - 原版 `VehicleBehavior.UpdateSpotlight` 只在 `GameManager.IsNightTime` 为真时调 `TurnOnSpotlight()` 实例化两盏 Spot，白天一律 `TurnOffSpotlight()` 把它们销毁。之前只放大 range，所以「更远 / 最远」两档在白天根本不亮 —— 档位等于白切。
