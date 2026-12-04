@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.ChestGlow</AssemblyName>
-    <Version>1.20.52</Version>
+    <Version>1.20.53</Version>
     <RootNamespace>MMXR.ChestGlow</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

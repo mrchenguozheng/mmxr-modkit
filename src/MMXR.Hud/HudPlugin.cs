@@ -11,7 +11,7 @@ namespace MMXR.Vehicle
     /// <summary>
     /// 纯 HUD 插件：敌人信息卡 + 常驻距离 + 小地图敌人标记 + 队友箭头 + 小地图实心。
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
-    /// 热键由 MxHotkey 统一分配（默认 F3 信息显示三档、F5 小地图实心）。
+    /// 热键由 MxHotkey 统一分配（默认 F3 敌人信息三档、F5 小地图实心）。
     /// </summary>
     [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.49")]
     public class HudPlugin : BaseUnityPlugin
@@ -23,7 +23,7 @@ namespace MMXR.Vehicle
         private const string BarConsumer = "信息界面·血条";
         internal const string MinimapConsumer = "信息界面·小地图";
         private const string TagConsumer = "信息界面·距离";
-        /// <summary>信息显示档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
+        /// <summary>敌人信息档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
         internal static int Mode = 2;
         private float _nextRetry;
 
@@ -35,9 +35,9 @@ namespace MMXR.Vehicle
             MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), "信息卡、距离、小地图与属性图标");
             Harmony = new Harmony(MxId.Hud);
             // 多态声明：插件自己说清有几档、每档叫什么，面板直接显示 [档位名]
-            MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "信息显示",
+            MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "敌人信息",
                 new string[] { "不显示", "仅距离", "全部" }, KeyCode.F3, false,
-                "三档循环：不显示 / 仅距离 / 全部（信息卡+距离）");
+                "准星附近敌人的信息：不显示 / 仅距离 / 全部（信息卡+距离）");
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.minimap", "小地图",
                 new string[] { "原版", "实心", "隐藏" }, KeyCode.F5, false,
                 "三档循环：原版 / 实心（去半透明） / 隐藏");
@@ -111,7 +111,7 @@ namespace MMXR.Vehicle
             MxHotkey.SetState("unitinfo.mode", Mode);
             if (announce)
             {
-                MxLog.I("信息显示 档位：" + ModeName(Mode));
+                MxLog.I("敌人信息 档位：" + ModeName(Mode));
             }
         }
 
