@@ -86,3 +86,11 @@ Canvas - Perspective (ScreenSpaceCamera)
 ## 截图对照
 
 `bridge\shots\h1_bar.png`（原生基准）与 `k10_bar.png`（本轮结果）2 倍放大对照：圆形金底键帽、`F1` 深字、标签白字带描边，两条左对齐上下相邻。
+
+## 键帽形状：圆形 → 方形（2026-12-04）
+
+原版运行时把键帽换成 Steam 那套**圆形胶囊**，插件这条克隆后也跟着是圆的，和底部原生手柄提示（`X 切換角色` / `主選單` 那种方形图标底）风格不统一。
+
+现在 `MakeSlot()` 不再用 `_refCapSprite`，改用 `CapSprite()` 自绘的 64×64 九宫格：深底 `(0.10,0.11,0.09)`＋金边 `(0.84,0.76,0.42)`，圆角 6px、边框 4px，`Image.type = Sliced`（border 8）。宽键（`F12` 这种）只拉中间，圆角不变形。
+
+原版贴图仍保留在 `_refCapSprite` 里给 `MxNativeUi` 用（F1 面板那张原版按键图不在这条链路上，改不到）。实测截图：`C:\mxshot\kb7_bar.jpg`（方形键帽 + 原生方块同排）。

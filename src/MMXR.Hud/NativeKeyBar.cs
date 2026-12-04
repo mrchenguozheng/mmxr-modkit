@@ -313,9 +313,73 @@ namespace MMXR.Vehicle
             }
         }
 
-        private static Slot MakeSlot(GameObject go)
+        private static Sprite _capSprite;
+
+        /// <summary>
+        /// 方形键帽：原版运行时那套是 Steam 的圆形胶囊，插件这条按用户要求改成偏方的，
+        /// 与底部原生手柄提示（主選單那种方块）同一种观感。
+        /// 64×64 九宫格，border 20：宽键（F12）拉伸时圆角不变形。
+        /// </summary>
+        private static Sprite CapSprite()
         {
-            Transform icon = go.transform.Find("ButtonIcon");
+            if (_capSprite != null)
+            {
+                return _capSprite;
+            }
+
+            const int size = 64;
+            const int radius = 6;
+            const int border = 4;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.name = "MMXR_SquareCap";
+
+            Color fill = new Color(0.10f, 0.11f, 0.09f, 0.96f);
+            Color edge = new Color(0.84f, 0.76f, 0.42f, 1f);
+            Color clear = new Color(0f, 0f, 0f, 0f);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Min(x, size - 1 - x);
+                    float dy = Mathf.Min(y, size - 1 - y);
+                    float d;
+                    if (dx < radius && dy < radius)
+                    {
+                        float ex = radius - dx;
+                        float ey = radius - dy;
+                        d = radius - Mathf.Sqrt(ex * ex + ey * ey);
+                    }
+                    else
+                    {
+                        d = Mathf.Min(dx, dy);
+                    }
+
+                    if (d < 0.5f)
+                    {
+                        tex.SetPixel(x, y, clear);
+                    }
+                    else if (d < border)
+                    {
+                        tex.SetPixel(x, y, edge);
+                    }
+                    else
+                    {
+                        tex.SetPixel(x, y, fill);
+                    }
+                }
+            }
+
+            tex.Apply(false, false);
+            _capSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
+                SpriteMeshType.FullRect, new Vector4(radius + 2f, radius + 2f, radius + 2f, radius + 2f));
+            _capSprite.name = "MMXR_SquareCap";
+            return _capSprite;
+        }
+
+        private static Slot MakeSlot(GameObject go)
+        {            Transform icon = go.transform.Find("ButtonIcon");
             Transform key = icon == null ? null : icon.Find("Button/Text_Button");
             Transform label = go.transform.Find("Text_Content");
             if (key == null || label == null)
@@ -334,9 +398,20 @@ namespace MMXR.Vehicle
             }
 
             Image cap = icon.Find("Button") == null ? null : icon.Find("Button").GetComponent<Image>();
-            if (cap != null && _refCapSprite != null)
+            if (cap != null)
             {
-                cap.sprite = _refCapSprite;
+                Sprite square = CapSprite();
+                if (square != null)
+                {
+                    // 方形九宫格替掉原版圆胶囊：宽键拉伸时只拉中间，圆角保持
+                    cap.sprite = square;
+                    cap.type = Image.Type.Sliced;
+                    cap.preserveAspect = false;
+                }
+                else if (_refCapSprite != null)
+                {
+                    cap.sprite = _refCapSprite;
+                }
             }
 
             slot.KeyFont = slot.Key == null ? null : slot.Key.GetComponent<LocalizeFontAssetSwap>();
