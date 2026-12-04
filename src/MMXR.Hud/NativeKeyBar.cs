@@ -49,9 +49,6 @@ namespace MMXR.Vehicle
 
         private const int MaxSlots = 6;
 
-        /// <summary>这条键位条本身要不要露出来（F2 切）。配置里的 NativeKeyBar 是总闸，这里是运行时开关。</summary>
-        internal static bool Shown = true;
-
         private class Slot
         {
             public GameObject Root;
@@ -759,9 +756,11 @@ namespace MMXR.Vehicle
             {
                 return;
             }
+            // 跟 F1 面板互斥：面板开着时上面已经有整页键位，这条就别再摆一份；
+            // 面板收起时它才出来当常驻速查。一个键管两件事，不用再记第二个键。
             bool show = NativeGuideVisible()
                 && !MxUiGate.Hidden
-                && Shown
+                && !MxHotkey.PanelOpen
                 && MxTuning.Get("NativeKeyBar", 1f) > 0.5f;
             float target = show ? 1f : 0f;
             if (!Mathf.Approximately(_group.alpha, target))

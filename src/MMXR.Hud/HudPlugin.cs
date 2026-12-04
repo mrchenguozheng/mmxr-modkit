@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F3 敌人信息三档、F5 小地图实心）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.58")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.59")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -44,11 +44,6 @@ namespace MMXR.Vehicle
             // 介入层：这两个是游戏里随手切的显示档，不必先开 F1 面板
             MxHotkey.SetAlways("unitinfo.mode", true);
             MxHotkey.SetAlways("unitinfo.minimap", true);
-            // F2 留给键位条自己：左下角那条插件键位条显隐。它是「条的开关」，所以不列在条里
-            MxHotkey.Register("MMXR 键位条", "keybar.toggle", "键位条", KeyCode.F2, false,
-                "F2 收起/展开左下角插件键位条", 5);
-            MxHotkey.SetAlways("keybar.toggle", true);
-            MxHotkey.SetState("keybar.toggle", NativeKeyBar.Shown);
             // 敌人清单登记成共享库服务：信息显示切到「不显示」时两个消费者都释放，扫描随之停掉
             MxService.Provide(MxService.EnemyTargets, "MMXR 信息界面", "敌人目标",
                 "全场景敌人清单（1 Hz 扫描），血条与距离标签共用");
@@ -97,13 +92,6 @@ namespace MMXR.Vehicle
                 MxHotkey.SetState("unitinfo.minimap", mode);
                 MxLog.I("小地图 档位：" + PatchMiniMapSolid.ModeName(mode));
             }
-            if (MxHotkey.Pressed("keybar.toggle"))
-            {
-                NativeKeyBar.Shown = !NativeKeyBar.Shown;
-                MxHotkey.SetState("keybar.toggle", NativeKeyBar.Shown);
-                MxLog.I("插件键位条 " + (NativeKeyBar.Shown ? "展开" : "收起"));
-            }
-
             EnemyHpBar.Tick();
             TargetDistanceTag.Tick();
             NativeEnemyInfoPanel.Tick();
