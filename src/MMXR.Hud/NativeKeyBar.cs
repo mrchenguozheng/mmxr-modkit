@@ -31,7 +31,8 @@ namespace MMXR.Vehicle
             "unitinfo.mode",
             "photomode.toggle",
             "logview.history",
-            "aggro.freeze"
+            "aggro.freeze",
+            "headlamp.mode"
         };
 
         private static readonly string[] Labels =
@@ -41,10 +42,11 @@ namespace MMXR.Vehicle
             "敌人信息",
             "拍照模式",
             "日志",
-            "警戒抑制"
+            "警戒抑制",
+            "车灯"
         };
 
-        private const int MaxSlots = 6;
+        private const int MaxSlots = 7;
 
         private class Slot
         {
