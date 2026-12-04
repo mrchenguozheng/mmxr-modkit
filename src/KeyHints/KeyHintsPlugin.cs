@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using BepInEx;
 using Mm24f.Battle;
 using Mm24f.Core;
@@ -26,85 +26,201 @@ namespace MMXR.KeyHints
     }
 
     /// <summary>
-    /// F1 面板顶部的「原版按键」一块。
+    /// F1 面板顶部的「原版按键」一块：按绑定数据现算，逐键画在规整网格上。
     ///
-    /// 图借原版「鍵盤操作」页那张 <c>ControllerSteam_Keybord</c>（1768×648：橙色键帽 + 每条后面的黑条），
-    /// 直接按面板宽度等比缩放贴上去；黑条上的功能名自己写（原版那张图里这块是空的，由游戏的本地化文本填）。
-    /// 不再自己按键盘物理位置画键位图 —— 键帽位置、行距、间距全部照原版，我们只补字。
+    /// 不贴原版「控制器導覽」那张烘焙图：那张图是固定 1768×648 的位图，键位写死在像素里，
+    /// 改过绑定就对不上，黑条上的功能名也只能按量出来的槽位硬贴，同一动作占两颗键时还会重复写两遍。
+    /// 这里每个动作只在它真实绑定的那颗键上标一次。
     ///
-    /// 槽位坐标是量图得来的（1768×648 基准像素），键名以原版图为准固定，不随玩家改键变化：
-    /// 这一段就是「原版默认怎么按」的参照，玩家的自定义键位在下面的插件表里。
+    /// 版式是**对齐网格**，不照真实键盘那套半格错开：每排都从 0 列起排、宽键占整数列，
+    /// 上下排严格对列，按行扫下来不会左右飘。
     /// </summary>
     public class KeyHintsBehaviour : MonoBehaviour, IMxPanelBlock
     {
-        private const float PanelPad = 12f;
-        private const float HeaderH = 36f;
-        private const float ImgW = 1768f;
-        private const float ImgH = 648f;
-        private const float BaseFont = 44f;   // 1768 宽基准下的字号；1180 面板下算出来正好落在 RenderPx
-        /// <summary>
-        /// 实际交给字体的字号。游戏这套字体是 dynamic font，字形只在几档尺寸下稳定，
-        /// 28 号已实测正确；换字号（包括用 GUI.matrix 放大，它也会按缩放后的尺寸重建字形）
-        /// 都会让字形索引错位，「刹车」画成「刹牛」、「左转」画成「石转」。所以这里钉死。
-        /// </summary>
-        private const int RenderPx = 28;
-        private const float RowH = 39f;       // 键帽行高（基准像素）
+        // ---------- 尺寸（基准像素，绘制时整体乘 s） ----------
 
-        /// <summary>一条说明：x/y 是黑条左边与行中心（1768×648 基准像素），w 是能写多宽，id 决定写什么。</summary>
-        private struct Slot
+        private const float Unit = 46f;        // 一格键的边长
+        private const float LabelBand = 20f;   // 每排上方留给功能名的一条
+        private const float ColumnGap = Unit;   // 主区与小键盘之间只空一格
+        private const float PanelPad = 12f;
+        private const float PadSide = 50f;     // 小键盘中间一排把功能名写在键右侧，需要的位置
+        private const float MainCols = 13f;    // 主区列数：数字排 13 颗键铺满
+        private const float HeaderH = 36f;     // 标题 + 分隔线，与面板其它块一致
+        private const float FootH = 22f;       // 块底那行 Shift 说明
+
+        // ---------- 字体 ----------
+
+        private Font _font;
+        private GUIStyle _stTitle, _stState, _stKey, _stKeyTiny, _stKeyShift, _stLabel, _stFoot;
+        private float _styleS = -1f;
+
+        // ---------- 内容 ----------
+
+        private class Cap
         {
+            public string Key;
             public float X;
-            public float Y;
+            public int Y;
             public float W;
-            public int Id;
+            public int Region;      // 0 主区 1 方向键
+            public bool Shifted;
+            public string Label;
+            public float LabelW;    // 功能名宽度（基准像素），只在 Measure 里量一次
+            public string Text;     // 键面上那行字
         }
 
-        private static readonly Slot[] Slots =
+        private class Chunk
         {
-            // 左列：移动 + 交互（X = 键帽右边界 + 30）
-            new Slot { X = 179f, Y = 68f, W = 420f, Id = 1 },   // W / ↑
-            new Slot { X = 179f, Y = 130f, W = 420f, Id = 2 },  // S / ↓
-            new Slot { X = 179f, Y = 192f, W = 420f, Id = 3 },  // A / ←
-            new Slot { X = 179f, Y = 254f, W = 420f, Id = 4 },  // D / →
-            new Slot { X = 223f, Y = 334f, W = 350f, Id = 5 },  // J / Space
-            new Slot { X = 200f, Y = 396f, W = 380f, Id = 6 },  // H / Esc
+            public int Region;
+            public int MinY;
+            public int MaxY;
+            public List<Cap> Caps = new List<Cap>();
+        }
 
-            // 中列：镜头 + 单键
-            new Slot { X = 879f, Y = 68f, W = 290f, Id = 7 },   // Shift+↑
-            new Slot { X = 879f, Y = 130f, W = 290f, Id = 8 },  // Shift+↓
-            new Slot { X = 879f, Y = 192f, W = 290f, Id = 9 },  // Shift+←
-            new Slot { X = 879f, Y = 254f, W = 290f, Id = 10 }, // Shift+→
-            new Slot { X = 764f, Y = 316f, W = 420f, Id = 11 }, // R
-            new Slot { X = 764f, Y = 398f, W = 420f, Id = 12 }, // Q
-            new Slot { X = 764f, Y = 460f, W = 420f, Id = 13 }, // P
-            new Slot { X = 764f, Y = 522f, W = 420f, Id = 14 }, // K
-            new Slot { X = 764f, Y = 584f, W = 420f, Id = 15 }, // L
+        private class PadKey
+        {
+            public string Key;
+            public string Label;
+            public float LabelW;
+            public string Text;
+            public bool Shifted;
+            public int Col;
+            public int Row;
+        }
 
-            // 右列：菜单（X = 键帽右边界 + 30）
-            new Slot { X = 1379f, Y = 68f, W = 380f, Id = 16 },  // V
-            new Slot { X = 1379f, Y = 130f, W = 380f, Id = 17 }, // C
-            new Slot { X = 1379f, Y = 192f, W = 380f, Id = 18 }, // I
-            new Slot { X = 1379f, Y = 254f, W = 380f, Id = 19 }, // E
-            new Slot { X = 1379f, Y = 316f, W = 380f, Id = 20 }, // U
-            new Slot { X = 1379f, Y = 440f, W = 380f, Id = 21 }, // H（虚线以下）
-            new Slot { X = 1379f, Y = 502f, W = 380f, Id = 22 }  // O
-        };
+        private struct Bind
+        {
+            public string Key;
+            public string Pole;
+            public string Mod;
+        }
 
-        private Texture2D _img;
-        private bool _imgTried;
-        private GUIStyle _stTitle, _stState, _stText;
+        private readonly List<Chunk> _chunks = new List<Chunk>();
+        private readonly List<PadKey> _pad = new List<PadKey>();
+        private Dictionary<string, List<Bind>> _binds;
+        private static readonly Dictionary<string, Cap> Layout = BuildLayout();
+
+        private float _naturalW;
+        private float _naturalH;
+        private float _scale = 1f;
+        private int _minY = 99;
+        private int _maxY = -1;
+        private bool _needBottom = false;
+        private bool _hasPad;
+        private bool _anyShift;
+        private bool _dirty = true;
 
         private bool _inVehicle;
         private bool _inWar;
         private int _sig = -1;
-        private float _panelW;
-        private float _panelH;
+
+        // ---------- 键位网格 ----------
+
+        private static void AddKey(Dictionary<string, Cap> map, string key, float x, int y, float w, int region = 0)
+        {
+            var c = new Cap();
+            c.Key = key;
+            c.X = x;
+            c.Y = y;
+            c.W = w;
+            c.Region = region;
+            map[key] = c;
+        }
+
+        /// <summary>
+        /// 规整网格：每排都从 0 列起排、宽键占整数列，上下排严格对列。
+        /// 不照真实键盘那种半格错开 —— 少一格看着像错位，对齐之后顺着列就能读下来。
+        /// </summary>
+        private static Dictionary<string, Cap> BuildLayout()
+        {
+            var m = new Dictionary<string, Cap>(StringComparer.Ordinal);
+
+            // 第 0 排：Esc + F1…F12，每颗 1 列
+            AddKey(m, "Escape", 0f, 0, 1f);
+            for (var i = 1; i <= 12; i++)
+            {
+                AddKey(m, "F" + i, i, 0, 1f);
+            }
+
+            // 第 1 排：13 颗字符键，正好对上 F 排的列
+            string[] digits = { "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=" };
+            for (var i = 0; i < digits.Length; i++)
+            {
+                AddKey(m, digits[i], i, 1, 1f);
+            }
+
+            // 第 2 排：Tab 占 2 列，Q…P 从第 2 列起
+            string[] qwerty = { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" };
+            AddKey(m, "Tab", 0f, 2, 2f);
+            for (var i = 0; i < qwerty.Length; i++)
+            {
+                AddKey(m, qwerty[i], 2f + i, 2, 1f);
+            }
+
+            // 第 3 排：A…L 从 0 列起，与上一排的 Tab 左对齐
+            string[] home = { "A", "S", "D", "F", "G", "H", "J", "K", "L" };
+            for (var i = 0; i < home.Length; i++)
+            {
+                AddKey(m, home[i], i, 3, 1f);
+            }
+
+            // 第 4 排：左右 Shift 各占 2 列，Z…M 从第 2 列起
+            string[] bottom = { "Z", "X", "C", "V", "B", "N", "M" };
+            AddKey(m, "LeftShift", 0f, 4, 2f);
+            AddKey(m, "RightShift", 9f, 4, 2f);
+            for (var i = 0; i < bottom.Length; i++)
+            {
+                AddKey(m, bottom[i], 2f + i, 4, 1f);
+            }
+
+            // 第 5 排：修饰键与空格，宽度也取整列
+            AddKey(m, "LeftControl", 0f, 5, 1f);
+            AddKey(m, "LeftAlt", 1f, 5, 1f);
+            AddKey(m, "Space", 2f, 5, 4f);
+            AddKey(m, "RightAlt", 6f, 5, 1f);
+            AddKey(m, "RightControl", 7f, 5, 1f);
+            AddKey(m, "Return", 8f, 5, 2f);
+
+            // 方向键：塞进主区右下角那块空位（第 3 排右侧到回车键之前），不额外占行
+            AddKey(m, "UpArrow", 11f, 4, 1f, 1);
+            AddKey(m, "LeftArrow", 10f, 5, 1f, 1);
+            AddKey(m, "DownArrow", 11f, 5, 1f, 1);
+            AddKey(m, "RightArrow", 12f, 5, 1f, 1);
+
+            return m;
+        }
+
+        private static bool PadCell(string key, out int col, out int row)
+        {
+            col = 0;
+            row = 0;
+            if (key == null || !key.StartsWith("Keypad")) { return false; }
+            var n = key.Length > 6 ? key.Substring(6) : "";
+            switch (n)
+            {
+                case "7": col = 0; row = 0; break;
+                case "8": col = 1; row = 0; break;
+                case "9": col = 2; row = 0; break;
+                case "4": col = 0; row = 1; break;
+                case "5": col = 1; row = 1; break;
+                case "6": col = 2; row = 1; break;
+                case "1": col = 0; row = 2; break;
+                case "2": col = 1; row = 2; break;
+                case "3": col = 2; row = 2; break;
+                case "0": col = 1; row = 3; break;
+                default: return false;
+            }
+            return true;
+        }
+
+        // ---------- 生命周期 ----------
 
         private void Start()
         {
             // 这一段不占键位：跟着 F1 面板一起出现
             MxHotkey.RegisterPassive("MMXR 按键提示", "keypanel.panel", "原版按键图", "并进 F1 面板顶部，随 F1 一起显示");
             MxHotkey.AddPanelBlock(this);
+            LoadBinds();
         }
 
         private void Update()
@@ -130,207 +246,586 @@ namespace MMXR.KeyHints
                 alive = false;
             }
 
-            var sig = alive ? ((veh ? 1 : 0) + (war ? 2 : 0) + 4) : 0;
+            if (!alive)
+            {
+                _sig = -1;
+                return;
+            }
+
+            var sig = (veh ? 1 : 0) + (war ? 2 : 0) + 4;
             if (sig != _sig)
             {
                 _sig = sig;
                 _inVehicle = veh;
                 _inWar = war;
+                if (_binds == null) { LoadBinds(); }
+                BuildChunks();
             }
         }
 
-        // ---------- 文字 ----------
+        // ---------- 键位解析 ----------
 
-        /// <summary>每个槽位写什么：车载与步行两套，战斗里多一条逃跑。</summary>
-        private string LabelOf(int id)
+        /// <summary>只认原版键位（mmxr_keys_defaults.txt 快照），不读玩家改过的 mmxr_keys.txt。</summary>
+        private void LoadBinds()
         {
-            switch (id)
+            _binds = new Dictionary<string, List<Bind>>(StringComparer.Ordinal);
+
+            var def = Path.Combine(Paths.ConfigPath, "mmxr_keys_defaults.txt");
+            if (File.Exists(def)) { ParseDefaults(def); }
+
+            if (_binds.Count == 0)
             {
-                case 1: return _inVehicle ? "加速" : "前进";
-                case 2: return _inVehicle ? "刹车" : "后退";
-                case 3: return _inVehicle ? "左转" : "左移";
-                case 4: return _inVehicle ? "右转" : "右移";
-                case 5: return "交互 / 决定";
-                case 6: return "取消 / 返回";
-                case 7: return "镜头上";
-                case 8: return "镜头下";
-                case 9: return "镜头左";
-                case 10: return "镜头右";
-                case 11: return "镜头回中";
-                case 12: return "-"; // 原版：Q（快照里没有对应动作，只标一道横线不猜）
-                case 13: return _inVehicle ? "刹车" : "步行 / 奔跑";
-                case 14: return _inVehicle ? "炮塔左转" : "瞄准缩小";
-                case 15: return _inVehicle ? "炮塔右转" : "瞄准放大";
-                case 16: return "主菜单";
-                case 17: return "系统菜单";
-                case 18: return "行动菜单";
-                case 19: return "乘降菜单";
-                case 20: return "换人";
-                case 21: return _inWar ? "逃跑开关" : "-";
-                case 22: return _inVehicle ? "加速" : "行动说明";
-                default: return "";
+                var user = Path.Combine(Paths.ConfigPath, "mmxr_keys.txt");
+                if (File.Exists(user)) { ParseUser(user); }
             }
+        }
+
+        private void ParseUser(string path)
+        {
+            foreach (var raw in File.ReadAllLines(path))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line[0] == '#') { continue; }
+                var eq = line.IndexOf('=');
+                if (eq <= 0) { continue; }
+                var action = line.Substring(0, eq).Trim();
+                var parts = line.Substring(eq + 1).Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length < 2) { continue; }
+                var b = new Bind();
+                b.Key = parts[0];
+                b.Pole = parts[1];
+                b.Mod = parts.Length > 2 ? parts[2] : "None";
+                AddBind(action, b);
+            }
+        }
+
+        private void ParseDefaults(string path)
+        {
+            var re = new System.Text.RegularExpressions.Regex(
+                "name=(?<name>.+?)\\s+key=(?<key>[^\\s]+)\\s+pole=(?<pole>[^\\s]+)(?:\\s+mod=(?<mod>.+))?");
+
+            foreach (var raw in File.ReadAllLines(path))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line[0] == '#') { continue; }
+                var m = re.Match(line);
+                if (!m.Success) { continue; }
+                var b = new Bind();
+                b.Key = m.Groups["key"].Value;
+                b.Pole = m.Groups["pole"].Value;
+                b.Mod = m.Groups["mod"].Success ? m.Groups["mod"].Value.Replace(" ", "") : "None";
+                AddBind(m.Groups["name"].Value.Trim(), b);
+            }
+        }
+
+        private void AddBind(string action, Bind b)
+        {
+            List<Bind> list;
+            if (!_binds.TryGetValue(action, out list))
+            {
+                list = new List<Bind>();
+                _binds[action] = list;
+            }
+            list.Add(b);
+        }
+
+        private static string ShortKey(string key)
+        {
+            switch (key)
+            {
+                case "UpArrow": return "↑";
+                case "DownArrow": return "↓";
+                case "LeftArrow": return "←";
+                case "RightArrow": return "→";
+                case "Space": return "空格";
+                case "Escape": return "Esc";
+                case "LeftShift":
+                case "RightShift": return "⇧";
+                case "LeftControl":
+                case "RightControl": return "Ctrl";
+                case "LeftAlt":
+                case "RightAlt": return "Alt";
+                case "Return": return "回车";
+                case "Tab": return "Tab";
+                default: break;
+            }
+            if (key != null && key.StartsWith("Keypad")) { return key.Substring(6); }
+            if (key != null && key.StartsWith("Alpha") && key.Length == 6) { return key.Substring(5); }
+            return key;
+        }
+
+        // ---------- 内容构建 ----------
+
+        private static Cap FindCap(List<Cap> caps, string key)
+        {
+            for (var i = 0; i < caps.Count; i++)
+            {
+                if (caps[i].Key == key) { return caps[i]; }
+            }
+            return null;
+        }
+
+        private Chunk GetChunk(int region, int y)
+        {
+            for (var i = 0; i < _chunks.Count; i++)
+            {
+                var t = _chunks[i];
+                if (t.Region == region && t.MinY == y) { return t; }
+            }
+            var c = new Chunk();
+            c.Region = region;
+            c.MinY = y;
+            c.MaxY = y;
+            _chunks.Add(c);
+            return c;
+        }
+
+        /// <summary>登记一颗键；同一颗键被两个动作共用时只画一次，功能名优先用不带 Shift 的那个。</summary>
+        private void PutCap(string key, string label, bool shifted, bool prefer)
+        {
+            int col, row;
+            if (PadCell(key, out col, out row))
+            {
+                PadKey hit = null;
+                for (var i = 0; i < _pad.Count; i++)
+                {
+                    if (_pad[i].Key == key) { hit = _pad[i]; break; }
+                }
+                if (hit == null)
+                {
+                    hit = new PadKey();
+                    hit.Key = key;
+                    hit.Label = label;
+                    hit.Text = ShortKey(key);
+                    hit.Shifted = shifted;
+                    hit.Col = col;
+                    hit.Row = row;
+                    _pad.Add(hit);
+                }
+                else if (prefer && hit.Shifted && !shifted)
+                {
+                    hit.Label = label;
+                    hit.Shifted = false;
+                }
+                return;
+            }
+
+            Cap pos;
+            if (!Layout.TryGetValue(key, out pos)) { return; }
+
+            var region = pos.Region;
+            var c = GetChunk(region, pos.Y);
+
+            var exist = FindCap(c.Caps, key);
+            if (exist != null)
+            {
+                if (prefer && exist.Shifted && !shifted)
+                {
+                    exist.Label = label;
+                    exist.Shifted = false;
+                }
+                return;
+            }
+
+            var cap = new Cap();
+            cap.Key = key;
+            cap.Text = ShortKey(key);
+            cap.X = pos.X;
+            cap.Y = pos.Y;
+            cap.W = pos.W;
+            cap.Region = region;
+            cap.Shifted = shifted;
+            cap.Label = label;
+            c.Caps.Add(cap);
+
+            if (pos.Y > c.MaxY) { c.MaxY = pos.Y; }
+        }
+
+        /// <summary>把一个动作的原版键全部摊出；prefer=true 表示这条是不带 Shift 的基准绑定。</summary>
+        private void AddAction(string action, string label)
+        {
+            AddAction(action, label, null);
+        }
+
+        /// <summary>正/负两个方向分开命名（前进/后退、左转/右转），标签才够短，不会互相压住。</summary>
+        private void AddAction(string action, string posLabel, string negLabel)
+        {
+            List<Bind> list;
+            if (_binds == null || !_binds.TryGetValue(action, out list)) { return; }
+
+            for (var i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (string.IsNullOrEmpty(b.Key)) { continue; }
+                var shifted = b.Mod != null && b.Mod != "None" && b.Mod.Length > 0;
+                var lab = posLabel;
+                if (negLabel != null && b.Pole == "Negative") { lab = negLabel; }
+                PutCap(b.Key, lab, shifted, !shifted);
+            }
+        }
+
+        private void BuildChunks()
+        {
+            _chunks.Clear();
+            _pad.Clear();
+
+            if (_inVehicle)
+            {
+                AddAction("Vehicle Accel", "加速");
+                AddAction("Vehicle Brake", "刹车");
+                AddAction("Move Horizontal", "右转", "左转");
+                AddAction("Turret Rotate L", "炮塔左转");
+                AddAction("Turret Rotate R", "炮塔右转");
+                AddAction("Camera Horizontal", "镜头左", "镜头右");
+                AddAction("Camera Vertical", "镜头上", "镜头下");
+                AddAction("Camera Recenter", "镜头回中");
+                AddAction("Interact", "交互");
+                AddAction("RideMenu", "乘降菜单");
+                AddAction("ActionMenu", "行动菜单");
+                AddAction("OpenMainMenu", "主菜单");
+                AddAction("OpenSystemMenu", "系统菜单");
+                AddAction("CharaChange", "换人");
+                if (_inWar) { AddAction("Runaway", "逃跑开关"); }
+            }
+            else
+            {
+                AddAction("Move Vertical", "前进", "后退");
+                AddAction("Move Horizontal", "右移", "左移");
+                AddAction("Camera Horizontal", "镜头左", "镜头右");
+                AddAction("Camera Vertical", "镜头上", "镜头下");
+                AddAction("Camera Recenter", "镜头回中");
+                AddAction("Interact", "交互");
+                AddAction("RideMenu", "乘降菜单");
+                AddAction("ActionMenu", "行动菜单");
+                AddAction("OpenMainMenu", "主菜单");
+                AddAction("OpenSystemMenu", "系统菜单");
+                AddAction("CharaChange", "换人");
+                if (_inWar) { AddAction("Runaway", "逃跑开关"); }
+            }
+
+            _chunks.Sort(delegate(Chunk a, Chunk b)
+            {
+                if (a.Region != b.Region) { return a.Region.CompareTo(b.Region); }
+                return a.MinY.CompareTo(b.MinY);
+            });
+
+            for (var i = 0; i < _chunks.Count; i++)
+            {
+                _chunks[i].Caps.Sort(delegate(Cap a, Cap b) { return a.X.CompareTo(b.X); });
+            }
+
+            _dirty = true;
+        }
+
+        // ---------- 字体与样式 ----------
+
+        private void EnsureFont()
+        {
+            if (_font != null) { return; }
+            try
+            {
+                _font = Font.CreateDynamicFontFromOSFont(
+                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Arial" }, 16);
+            }
+            catch
+            {
+                _font = null;
+            }
+        }
+
+        private GUIStyle Make(float size, TextAnchor anchor, Color ink)
+        {
+            var st = new GUIStyle(GUI.skin.label);
+            st.font = _font != null ? _font : GUI.skin.font;
+            st.fontSize = Mathf.Max(8, Mathf.RoundToInt(size));
+            st.wordWrap = false;
+            st.alignment = anchor;
+            st.normal.textColor = ink;
+            return st;
+        }
+
+        /// <summary>标题行字号固定（与面板其它块一致）；键盘区字号随 s 走，s 变了才重建样式。</summary>
+        private void EnsureStyles(float s)
+        {
+            EnsureFont();
+
+            if (_stTitle == null)
+            {
+                _stTitle = Make(15f, TextAnchor.MiddleLeft, new Color(0.96f, 0.96f, 0.96f, 1f));
+                _stState = Make(15f, TextAnchor.MiddleRight, Color.white);
+            }
+
+            if (Mathf.Abs(_styleS - s) < 0.01f && _stKey != null) { return; }
+            _styleS = s;
+
+            _stKey = Make(18f * s, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.74f, 1f));
+            _stKeyTiny = new GUIStyle(_stKey);
+            _stKeyTiny.fontSize = Mathf.Max(8, Mathf.RoundToInt(11f * s));
+            _stKeyShift = new GUIStyle(_stKey);
+            _stKeyShift.normal.textColor = new Color(1f, 0.78f, 0.45f, 1f);
+            _stLabel = Make(11f * s, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
+            _stFoot = Make(11f * s, TextAnchor.MiddleRight, new Color(0.70f, 0.70f, 0.70f, 1f));
+        }
+
+        /// <summary>量宽用基准字号（s=1），绘制时整体乘 s，比例一致。</summary>
+        private GUIStyle MeasureStyle()
+        {
+            var st = new GUIStyle(GUI.skin.label);
+            st.font = _font != null ? _font : GUI.skin.font;
+            st.fontSize = 10;
+            st.wordWrap = false;
+            return st;
+        }
+
+        // ---------- 版面测量 ----------
+
+        private static int LabelSide(Chunk c, Cap cap)
+        {
+            if (cap.Y == c.MinY) { return 0; }
+            if (cap.Y == c.MaxY) { return 1; }
+            return 2;
+        }
+
+        /// <summary>状态变化后量一次：行范围、功能名宽度、块的自然尺寸。之后每帧绘制直接复用。</summary>
+        private void Measure()
+        {
+            var st = MeasureStyle();
+
+            _minY = 99;
+            _maxY = -1;
+            _needBottom = false;
+            _anyShift = false;
+
+            for (var i = 0; i < _chunks.Count; i++)
+            {
+                var c = _chunks[i];
+                for (var j = 0; j < c.Caps.Count; j++)
+                {
+                    var cap = c.Caps[j];
+                    if (cap.Y < _minY) { _minY = cap.Y; }
+                    if (cap.Y > _maxY) { _maxY = cap.Y; }
+                    if (cap.Shifted) { _anyShift = true; }
+                    cap.LabelW = st.CalcSize(new GUIContent(cap.Label)).x;
+                    if (LabelSide(c, cap) == 1) { _needBottom = true; }
+                }
+            }
+
+            var padW = 0f;
+            var padRows = 0;
+            _hasPad = _pad.Count > 0;
+            if (_hasPad)
+            {
+                var side = false;
+                for (var i = 0; i < _pad.Count; i++)
+                {
+                    var k = _pad[i];
+                    if (k.Row + 1 > padRows) { padRows = k.Row + 1; }
+                    if (k.Row == 1) { side = true; }
+                    if (k.Shifted) { _anyShift = true; }
+                    k.LabelW = st.CalcSize(new GUIContent(k.Label)).x;
+                }
+                padW = 3f * Unit + (side ? PadSide : 0f) + 8f;
+            }
+
+            if (_maxY < _minY)
+            {
+                _naturalW = PanelPad * 2f + MainCols * Unit;
+                _naturalH = HeaderH + Unit + LabelBand;
+                _dirty = false;
+                return;
+            }
+
+            var rows = _maxY - _minY + 1;
+            var gridH = rows * (Unit + LabelBand) + (_needBottom ? LabelBand : 0f);
+
+            var padH = _hasPad ? (padRows * (Unit + LabelBand)) : 0f;
+            var bodyH = Mathf.Max(gridH, padH);
+
+            _naturalW = PanelPad * 2f + MainCols * Unit + (_hasPad ? ColumnGap + padW : 0f);
+            _naturalH = HeaderH + bodyH + (_anyShift ? FootH : 0f) + 6f;
+            _dirty = false;
         }
 
         // ---------- 作为 F1 面板的一块 ----------
 
-        /// <summary>排最前：原版按键是底子，插件的键位表接在下面。</summary>
+        /// <summary>排最前：按键布局是底子，插件的键位表接在下面。</summary>
         public int Order { get { return 0; } }
 
         public float MeasureWidth(float width)
         {
-            EnsureGui();
-            if (!EnsureImage()) { return 0f; }
-            _panelW = width;
-            _panelH = HeaderH + ImgH * ((width - PanelPad * 2f) / ImgW) + 6f;
-            return _panelH;
+            EnsureFont();
+            EnsureBinds();
+            if (_dirty) { Measure(); }
+
+            var inner = width - PanelPad * 2f;
+            var fitW = inner / Mathf.Max(160f, _naturalW - PanelPad * 2f);
+            // 面板里这块排在插件键表上方，最多占屏高 45%，剩下留给键表
+            var fitH = Screen.height * 0.45f / Mathf.Max(1f, _naturalH);
+            var s = Mathf.Min(fitW, fitH);
+            if (s > 1.6f) { s = 1.6f; }
+            if (s < 0.55f) { s = 0.55f; }
+            _scale = s;
+            EnsureStyles(s);
+
+            return _naturalH * s + 8f;
+        }
+
+        private void EnsureBinds()
+        {
+            if (_binds == null) { LoadBinds(); }
+            if (_chunks.Count == 0 && !_dirty)
+            {
+                BuildChunks();
+            }
         }
 
         public void Draw(Rect area)
         {
-            if (!EnsureImage()) { return; }
-            var wide = area.width - PanelPad * 2f;
-            var s = wide / ImgW;
-            if (s <= 0f) { return; }
+            if (_scale <= 0f || _maxY < _minY) { return; }
+            var s = _scale;
 
             // 左侧情境色条：战车橙 / 步行绿，与 F1 面板里其他区块同一套语义
             GUI.DrawTexture(new Rect(area.x, area.y, 3f, area.height), Texture2D.whiteTexture,
                 ScaleMode.StretchToFill, false, 0f,
                 _inVehicle ? new Color(0.86f, 0.62f, 0.28f, 0.95f) : new Color(0.42f, 0.78f, 0.55f, 0.95f), 0f, 0f);
 
-            GUI.Label(new Rect(area.x + PanelPad, area.y + 6f, 200f, 22f), "原版按键", _stTitle);
+            GUI.Label(new Rect(area.x + PanelPad, area.y + 6f, 220f, 22f), "原版按键", _stTitle);
 
             _stState.normal.textColor = _inVehicle
                 ? new Color(0.96f, 0.72f, 0.36f, 1f)
                 : new Color(0.50f, 0.88f, 0.64f, 1f);
-            GUI.Label(new Rect(area.x + area.width - 178f, area.y + 6f, 166f, 22f),
+            GUI.Label(new Rect(area.x + area.width - 190f, area.y + 6f, 178f, 22f),
                 _inVehicle ? (_inWar ? "战车 · 战斗中" : "战车") : (_inWar ? "步行 · 战斗中" : "步行"), _stState);
 
             GUI.DrawTexture(new Rect(area.x + PanelPad, area.y + 31f, area.width - PanelPad * 2f, 1f),
                 Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, new Color(1f, 1f, 1f, 0.18f), 0f, 0f);
 
-            // 原版键帽图整张贴上去：键帽位置、黑条、行距都照原版，效果等于游戏自己的操作说明页
-            var imgX = area.x + PanelPad;
-            var img = new Rect(imgX, area.y + HeaderH, wide, ImgH * s);
-            GUI.color = Color.white;
-            GUI.DrawTexture(img, _img, ScaleMode.StretchToFill, true);
+            var unit = Unit * s;
+            var band = LabelBand * s;
+            var rowH = unit + band;
+            var blockW = _naturalW * s;
+            var x0 = area.x + PanelPad + Mathf.Max(0f, (area.width - PanelPad * 2f - blockW) * 0.5f);
+            var y0 = area.y + HeaderH + band;   // 第一排键帽的顶边
 
-            // 黑条上补中文功能名：字号钉死 RenderPx（见常量注释），不随面板缩放
-            _stText.fontSize = RenderPx;
-            var h = RowH * s;
-            for (var i = 0; i < Slots.Length; i++)
+            // 先铺一层完整键盘网格（未绑定的键也画出来，行列才看得出来是齐的）
+            DrawGrid(x0, y0, s, unit, rowH);
+
+            // 再画绑定层：可用的键亮起来，并标功能名
+            for (var i = 0; i < _chunks.Count; i++)
             {
-                var text = LabelOf(Slots[i].Id);
-                if (string.IsNullOrEmpty(text)) { continue; }
-                var r = new Rect(imgX + Slots[i].X * s, img.y + (Slots[i].Y - RowH * 0.5f) * s,
-                    Slots[i].W * s, h);
-                // 逐字自绘（字距、描边都在 DrawSlotText 里）；「-」= 该格没有动作，画淡不抢眼
-                DrawSlotText(text, r, text == "-" ? new Color(1f, 1f, 1f, 0.30f) : Color.white);
+                var c = _chunks[i];
+                var capTop = y0 + (c.MinY - _minY) * rowH;
+                for (var j = 0; j < c.Caps.Count; j++)
+                {
+                    var cap = c.Caps[j];
+                    var r = Snap(new Rect(x0 + cap.X * unit, capTop + (cap.Y - c.MinY) * rowH,
+                        cap.W * unit - 2f * s, unit - 2f * s));
+                    GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f,
+                        cap.Shifted ? new Color(0.86f, 0.62f, 0.24f, 0.30f) : new Color(1f, 1f, 1f, 0.15f), 0f, 0f);
+
+                    var text = cap.Text != null ? cap.Text : ShortKey(cap.Key);
+                    var st = cap.Shifted ? _stKeyShift : _stKey;
+                    if (text.Length > 1) { st = _stKeyTiny; }
+                    GUI.Label(r, text, st);
+
+                    var lw = cap.LabelW * s;
+                    var side = LabelSide(c, cap);
+                    if (side == 0)
+                    {
+                        GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y - band, lw, band - 2f * s)),
+                            cap.Label, _stLabel);
+                    }
+                    else if (side == 1)
+                    {
+                        GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y + r.height + 2f * s, lw, band - 2f * s)),
+                            cap.Label, _stLabel);
+                    }
+                    else
+                    {
+                        GUI.Label(Snap(new Rect(r.x + r.width + 4f * s, r.y, lw, r.height)), cap.Label, _stLabel);
+                    }
+                }
+            }
+
+            if (_hasPad)
+            {
+                DrawPad(x0 + MainCols * unit + ColumnGap * s, y0, s, unit, band);
+            }
+
+            if (_anyShift)
+            {
+                GUI.Label(new Rect(area.x + PanelPad, area.y + area.height - FootH, area.width - PanelPad * 2f, FootH - 2f),
+                    "琥珀色键需要按住 Shift", _stFoot);
+            }
+        }
+
+        /// <summary>整张键盘的底：每颗键一个极淡的格子，让行列对齐看得出来，又不抢绑定键的视线。</summary>
+        private void DrawGrid(float x0, float y0, float s, float unit, float rowH)
+        {
+            var gap = 2f * s;
+            var plate = new Color(1f, 1f, 1f, 0.055f);
+            foreach (var kv in Layout)
+            {
+                var p = kv.Value;
+                if (p.Y < _minY || p.Y > _maxY) { continue; }
+                var r = Snap(new Rect(x0 + p.X * unit, y0 + (p.Y - _minY) * rowH, p.W * unit - gap, unit - gap));
+                GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, plate, 0f, 0f);
+            }
+
+            GUI.color = new Color(1f, 1f, 1f, 0.22f);
+            foreach (var kv in Layout)
+            {
+                var p = kv.Value;
+                if (p.Y < _minY || p.Y > _maxY) { continue; }
+                var r = Snap(new Rect(x0 + p.X * unit, y0 + (p.Y - _minY) * rowH, p.W * unit - gap, unit - gap));
+                var text = ShortKey(p.Key);
+                GUI.Label(r, text, text.Length > 1 ? _stKeyTiny : _stKey);
             }
             GUI.color = Color.white;
+        }
+
+        /// <summary>把绘制矩形吸附到整像素，避免半像素边缘、键帽宽窄差 1px、文字发虚。</summary>
+        private static Rect Snap(Rect r)
+        {
+            return new Rect(Mathf.Round(r.x), Mathf.Round(r.y), Mathf.Round(r.width), Mathf.Round(r.height));
         }
 
         /// <summary>
-        /// 逐字画。这个字库对个别汉字的 advance 不准（「上」「下」会凭空多出半个字宽），
-        /// 用 Label 整串排版就会出现「镜头　上」这种断口，所以按字号自己步进，间距全由我们定。
-        /// 全角按 1 个字宽、半角按 0.56、空格 0.5，够这几条固定文案用。
+        /// 小键盘区（挂在主键区右侧，按真实小键盘的 3×3 摆）：
+        /// 第一排功能名写上方，中间一排写右侧，最后一排写下方。
         /// </summary>
-        private void DrawSlotText(string text, Rect r, Color ink)
+        private void DrawPad(float left, float top, float s, float unit, float band)
         {
-            var cw = (float)RenderPx;
-            var x = r.x;
-            for (var i = 0; i < text.Length; i++)
+            var gap = 2f * s;
+            var rowH = unit + band;
+
+            for (var i = 0; i < _pad.Count; i++)
             {
-                var ch = text[i];
-                if (ch == ' ')
-                {
-                    x += cw * 0.5f;
-                    continue;
-                }
-                var w = ch < 0x2E80 ? cw * 0.56f : cw;
-                var g = new Rect(x, r.y, w + 2f, r.height);
-                if (text != "-")
-                {
-                    // 左右各偏一像素再压一遍黑，笔画才不至于在描边下虚掉
-                    GUI.color = new Color(0f, 0f, 0f, 0.85f);
-                    GUI.Label(new Rect(g.x + 1f, g.y + 1f, g.width, g.height), ch.ToString(), _stText);
-                    GUI.Label(new Rect(g.x - 1f, g.y + 1f, g.width, g.height), ch.ToString(), _stText);
-                }
-                GUI.color = ink;
-                GUI.Label(g, ch.ToString(), _stText);
-                x += w * 1.02f;
+                var k = _pad[i];
+                var r = Snap(new Rect(left + k.Col * unit, top + k.Row * rowH, unit - gap, unit - gap));
+                GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f,
+                    k.Shifted ? new Color(0.86f, 0.62f, 0.24f, 0.30f) : new Color(1f, 1f, 1f, 0.15f), 0f, 0f);
+                GUI.Label(r, k.Text != null ? k.Text : ShortKey(k.Key), k.Shifted ? _stKeyShift : _stKey);
             }
-            GUI.color = Color.white;
-        }
 
-        // ---------- 资源 ----------
-
-        /// <summary>原版按键图编在 dll 里，第一次用到时解一张 Texture2D，之后复用。</summary>
-        private bool EnsureImage()
-        {
-            if (_img != null) { return true; }
-            if (_imgTried) { return false; }
-            _imgTried = true;
-            try
+            for (var i = 0; i < _pad.Count; i++)
             {
-                using (Stream st = Assembly.GetExecutingAssembly()
-                    .GetManifestResourceStream("MMXR.KeyHints.keystrip.png"))
+                var k = _pad[i];
+                var r = Snap(new Rect(left + k.Col * unit, top + k.Row * rowH, unit - gap, unit - gap));
+                var lw = k.LabelW * s;
+                if (k.Row == 0)
                 {
-                    if (st == null)
-                    {
-                        MxLog.W("原版按键图：嵌入资源缺失");
-                        return false;
-                    }
-                    var bytes = new byte[st.Length];
-                    var read = 0;
-                    while (read < bytes.Length)
-                    {
-                        var n = st.Read(bytes, read, bytes.Length - read);
-                        if (n <= 0) { break; }
-                        read += n;
-                    }
-                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                    if (!tex.LoadImage(bytes))
-                    {
-                        MxLog.W("原版按键图：PNG 解码失败");
-                        return false;
-                    }
-                    tex.wrapMode = TextureWrapMode.Clamp;
-                    tex.filterMode = FilterMode.Bilinear;
-                    _img = tex;
+                    GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y - band, lw, band - gap)), k.Label, _stLabel);
                 }
-                MxLog.I("原版按键图 已载入 " + _img.width + "x" + _img.height);
-                return true;
+                else if (k.Row >= 2)
+                {
+                    GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y + r.height + gap, lw, band - gap)), k.Label, _stLabel);
+                }
+                else
+                {
+                    GUI.Label(Snap(new Rect(r.x + r.width + 4f * s, r.y, lw, r.height)), k.Label, _stLabel);
+                }
             }
-            catch (Exception e)
-            {
-                MxLog.E("原版按键图 载入失败：" + e.Message);
-                return false;
-            }
-        }
-
-        private void EnsureGui()
-        {
-            // 标题/状态行跟面板表格同一字体；键帽文字在 ApplyTextFont 里另用自己的实例
-            var baseFont = GUI.skin != null ? GUI.skin.font : null;
-
-            if (_stTitle != null) { return; }
-
-            _stTitle = new GUIStyle(GUI.skin.label);
-            _stTitle.font = baseFont;
-            _stTitle.fontSize = 15;
-            _stTitle.wordWrap = false;
-            _stTitle.normal.textColor = new Color(0.96f, 0.96f, 0.96f, 1f);
-
-            _stState = new GUIStyle(_stTitle);
-            _stState.alignment = TextAnchor.MiddleRight;
-
-            _stText = new GUIStyle(GUI.skin.label);
-            _stText.font = baseFont;
-            _stText.fontSize = 16;
-            _stText.wordWrap = false;
-            _stText.alignment = TextAnchor.MiddleLeft;
-            _stText.normal.textColor = new Color(0.93f, 0.94f, 0.96f, 1f);
         }
     }
 }

@@ -43,11 +43,5 @@
     </Reference>
       <ProjectReference Include="..\MMXR.Shared\MMXR.Shared.csproj" />
   </ItemGroup>
-
-  <!-- 原版按键图（ControllerSteam_Keybord，1768×648）直接编进 dll：
-       不放游戏目录、不依赖 AssetBundle，部署只有一个 dll 要管。 -->
-  <ItemGroup>
-    <EmbeddedResource Include="Assets\keystrip.png" LogicalName="MMXR.KeyHints.keystrip.png" />
-  </ItemGroup>
 </Project>
 
