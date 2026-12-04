@@ -28,6 +28,29 @@ namespace MMXR.Shared
         private static readonly List<MxHotkeyEntry> _entries = new List<MxHotkeyEntry>();
         private static MxHotkeyHost _host;
 
+        // F1 面板里额外挂的区块（原版按键图之类）：面板只负责给位置，内容由插件自己画
+        private static readonly List<IMxPanelBlock> _blocks = new List<IMxPanelBlock>();
+
+        internal static List<IMxPanelBlock> PanelBlocks
+        {
+            get { return _blocks; }
+        }
+
+        /// <summary>F1 面板当前是否展开：挂在面板上的区块只在这时候维护内容（收起时不做任何查询）。</summary>
+        public static bool PanelOpen { get; internal set; }
+
+        /// <summary>往 F1 面板里挂一段内容，按 Order 从小到大从上往下排。</summary>
+        public static void AddPanelBlock(IMxPanelBlock block)
+        {
+            if (block == null || _blocks.Contains(block))
+            {
+                return;
+            }
+            _blocks.Add(block);
+            _blocks.Sort((a, b) => a.Order.CompareTo(b.Order));
+            _version++;
+        }
+
         // 每个插件自己的 BepInEx Config：键位存在它自己的 cfg 里，卸载该插件时配置跟着走
         private static readonly Dictionary<string, ConfigFile> _cfgs = new Dictionary<string, ConfigFile>();
         private const string KeySection = "快捷键";

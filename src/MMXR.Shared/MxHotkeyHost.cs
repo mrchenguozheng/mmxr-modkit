@@ -40,6 +40,7 @@ namespace MMXR.Shared
 
         private void Update()
         {
+            MxHotkey.PanelOpen = _visible;
             // 拍照模式会把键全部冻住（它自己直接读 Input）；日志回看只压面板，键照常轮询，否则 F6 关不掉自己
             if (MxHotkey.KeysFrozen)
             {
@@ -145,11 +146,22 @@ namespace MMXR.Shared
         private static int _builtColRows;
         private static string _builtTitle;
         private static bool _loggedGeometry;
+        private static bool _blockErrorLogged;
+
+        // 挂在面板上的区块：每次画时按面板宽度现量高度（内容会随玩家状态变）
+        private static readonly List<float> _blockHs = new List<float>();
+
+        /// <summary>区块左右内边距、区块之间以及与表格之间的空隙。</summary>
+        private const float BlockPad = 10f;
+        private const float BlockGap = 10f;
 
         /// <summary>两列之间的空隙。</summary>
         private const float ColGap = 24f;
-        /// <summary>面板最大宽度：速查表两列够写就行，不占满整屏。</summary>
-        private const float MaxPanelW = 780f;
+        /// <summary>面板最大宽度。原版按键图按面板内宽等比缩放，780 只能缩到 0.42 倍、字读不清，
+        /// 所以按原图 1768 宽取 1180（约 0.64 倍）；速查表两列另有列宽封顶，不会跟着摊开。</summary>
+        private const float MaxPanelW = 1180f;
+        /// <summary>速查表单列最大宽度，面板再宽也只到这里，整体居中。</summary>
+        private const float MaxColW = 400f;
 
         // 底色：自己造一张 1×1 的实色纹理。直接拿 Texture2D.whiteTexture 乘 GUI.color 在这版 Unity 上不显色，
         // 把颜色直接烘进纹理最稳，也不受 GUI.color 的乘算影响。
@@ -195,36 +207,68 @@ namespace MMXR.Shared
 
             GUI.depth = 0;
             float w = Mathf.Min(Screen.width - PanelInset * 2f, MaxPanelW);
-            float colW = (w - ColGap) * 0.5f;
+            float colW = Mathf.Min((w - ColGap) * 0.5f, MaxColW);
             float headerH = MxTheme.HeaderHeight;
             const float footPad = 8f;
             int colRows = _builtColRows;
-            float avail = Screen.height - PanelInset * 2f - headerH - footPad;
+            // 区块高度每帧现量：区块的内容（原版按键图的情境、键位）会随玩家状态变，
+            // 而面板宽高不变时 BuildLayout 不会重跑，缓存的旧高度会把新内容压扁。
+            float blockW = w - BlockPad * 2f;
+            float blocksH = MeasureBlocks(blockW);
+            float avail = Screen.height - PanelInset * 2f - headerH - blocksH - footPad;
             float rowH = colRows > 0
                 ? Mathf.Min(MxTheme.RowHeight, Mathf.Max(12f, avail / colRows))
                 : MxTheme.RowHeight;
             float bodyH = colRows * rowH;
-            float h = headerH + bodyH + footPad;
+            float h = headerH + blocksH + bodyH + footPad;
 
             if (!_loggedGeometry)
             {
                 _loggedGeometry = true;
                 MxLog.I("面板几何：屏幕 " + Screen.width + "x" + Screen.height + "，块 " + (int)w + "x" + (int)h
-                    + "，每列 " + colRows + " 行，行高 " + rowH.ToString("0.#"));
+                    + "，区块 " + (int)blocksH + "，每列 " + colRows + " 行，行高 " + rowH.ToString("0.#"));
             }
 
             GUI.color = Color.white;
             // 面板贴右上角：左上角是敌人信息卡（uGUI Canvas 画在 IMGUI 之上，压不住，叠着就没法读），右上基本是空的
             float panelX = Screen.width - w - PanelInset;
+            // 表格两列整体在面板内居中（列宽已封顶，宽面板下不会贴到两侧）
+            float tableX = panelX + (w - (colW * 2f + ColGap)) * 0.5f;
             GUI.DrawTexture(new Rect(panelX, PanelInset, w, h), Plate, ScaleMode.StretchToFill, true);
 
             GUI.Label(new Rect(panelX + 8f, PanelInset + 4f, w - 16f, 20f), _builtTitle, _title);
 
+            // 先画挂在面板上的自定义区块（原版按键图排 0，插件自己的往后）
+            float by = PanelInset + headerH;
+            List<IMxPanelBlock> blocks = MxHotkey.PanelBlocks;
+            for (int i = 0; i < blocks.Count && i < _blockHs.Count; i++)
+            {
+                float bh = _blockHs[i];
+                if (bh <= 0f)
+                {
+                    continue;
+                }
+                try
+                {
+                    blocks[i].Draw(new Rect(panelX + BlockPad, by, blockW, bh));
+                }
+                catch (Exception ex)
+                {
+                    if (!_blockErrorLogged)
+                    {
+                        _blockErrorLogged = true;
+                        MxLog.E("面板区块绘制失败（已跳过）：" + ex.Message);
+                    }
+                }
+                by += bh + BlockGap;
+            }
+
+            float tableTop = by;
             for (int i = 0; i < _rows.Count; i++)
             {
                 PanelRow r = _rows[i];
-                float x0 = panelX + r.Col * (colW + ColGap);
-                float y = PanelInset + headerH + _rowIndexInCol(i) * rowH;
+                float x0 = tableX + r.Col * (colW + ColGap);
+                float y = tableTop + _rowIndexInCol(i) * rowH;
                 GUI.color = r.Ink;
                 if (r.Kind == 0)
                 {
@@ -252,6 +296,36 @@ namespace MMXR.Shared
                 }
             }
             return n;
+        }
+
+        /// <summary>逐块问高度：宽定高，区块内容变了高度也跟着变，所以每次画时现量。</summary>
+        private float MeasureBlocks(float blockW)
+        {
+            _blockHs.Clear();
+            float total = 0f;
+            List<IMxPanelBlock> blocks = MxHotkey.PanelBlocks;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                float bh = 0f;
+                try
+                {
+                    bh = Mathf.Max(0f, blocks[i].MeasureWidth(blockW));
+                }
+                catch (Exception ex)
+                {
+                    if (!_blockErrorLogged)
+                    {
+                        _blockErrorLogged = true;
+                        MxLog.E("面板区块测高失败（已跳过）：" + ex.Message);
+                    }
+                }
+                _blockHs.Add(bh);
+                if (bh > 0f)
+                {
+                    total += bh + BlockGap;
+                }
+            }
+            return total;
         }
 
         /// <summary>
@@ -302,7 +376,7 @@ namespace MMXR.Shared
             }
 
             float w = Mathf.Min(Screen.width - PanelInset * 2f, MaxPanelW);
-            float colW = (w - ColGap) * 0.5f;
+            float colW = Mathf.Min((w - ColGap) * 0.5f, MaxColW);
             if (labelW < MxTheme.MinLabel)
             {
                 labelW = MxTheme.MinLabel;

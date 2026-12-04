@@ -1,5 +1,20 @@
 # CHANGELOG
 
+### 1.20.43：F1 面板顶部改成原版键帽图 + 自绘文字（F4 并入 F1）
+
+- **F4 不再单独占键**，原「按住 F4 的按键提示」并进 F1 面板顶部：新增 `IMxPanelBlock` 接口（`Order` / `MeasureWidth` / `Draw`），`MxHotkey` 加 `PanelBlocks`、`AddPanelBlock`、`PanelOpen`，宿主按区块顺序先画区块再画表格。
+  - 区块高度改成**每帧现量**（`MeasureBlocks`）：面板宽高不变时 `BuildLayout` 不重跑，缓存旧高度会把新内容压扁（实测出现过区块 67px、原版图被压成一条）。
+- **借原版资源，不自己画键位**：`ControllerSteam_Keybord`（1768×648，橙红键帽 + 22 条黑条）从 `resources.assets` 导出（`scripts\export_keystrip.py`）后嵌入 `KeyHints.dll`（`Assets\keystrip.png` → `MMXR.KeyHints.keystrip.png`），整张按面板内宽等比缩放贴上去，只在 22 个黑条槽位上自绘中文功能名。槽位坐标按三列橙像素带实测、硬编码（基准 1768×648）。
+  - 语义取自 `BepInEx\config\mmxr_keys_defaults.txt` 的原版默认绑定：W/↑ 加速或前进、S/↓ 刹车或后退、A/← 左转或左移、D/→ 右转或右移、J/Space 交互·决定、H/Esc 取消·返回、Shift+方向 镜头四向、R 镜头回中、P 刹车或步行、K/L 炮塔左右转（步行时瞄准缩放）、V/C/I/E/U 五个菜单、O 加速或行动说明、右下 H 逃跑开关（仅战斗）。
+  - Q 槽在原版快照里没有对应动作、右下 H 槽非战斗时无效，两处画淡横线（`-`），不猜。
+- **面板最大宽 780 → 1180**：780 时整张图只有 0.42 倍、字约 19px 读不清；1180 下约 0.64 倍。插件速查表两列封顶 400 并在面板内居中，不跟着摊开。
+- 文字排版的三个坑（都实机踩过、都写进注释）：
+  - `Font.CreateDynamicFontFromOSFont` 造的字体在游戏里**字形索引整体错位**（「镜头」→「镜斗」、「交互」→「夺互」、「系统」→「系統」），改用游戏自身 `GUI.skin.font`。
+  - 该字体是 dynamic font，**换字号就重建图集、再次错位**；`GUI.matrix` 缩放同样会按缩放后的尺寸重建字形（「刹车」→「刹牛」、「左转」→「石转」），所以字号钉死 28px，不再放大。
+  - 字库对个别汉字 advance 不准（「上」「下」凭空多出半个字宽），改成**逐字自绘、按字宽自己步进**；字重偏细，用 1px 双偏移黑描边压住。
+- **底板 `ControllerSteam` 找到了，但不是底板**：Sprite 在 `resources.assets`（texture 引用为空），实际贴图在 Addressables 图集 `OptionMenuTexturesAtlas`（`StreamingAssets\aa\...\defaultlocalgroup_assets_atlas_optionmenu.bundle`，4 页 2048²、DXT5），导出为 `out\keystrip\atlas_ControllerSteam.png`。它是**手柄示意图**（Xbox 手柄 + LT/LB/RT/RB/A/B/X/Y 引线），与键盘键位不是一回事，所以没有叠进面板，面板底色仍用自绘深色底。
+- 实机证据：`bridge\shots\f1wide9.png` / `f1wide9_crop.png`（1180 面板，22 条文字全出）、`f1wide9_s.jpg`（整屏）；字距/字形对照 `f1wide1`→`f1wide8` 系列。
+
 ### 1.20.27：键位交回 BepInEx 自己的配置，F1 一栏改回 IMGUI 自绘
 
 - **键位不再由共享库自己记在内存里**，改为 BepInEx 原生配置：
