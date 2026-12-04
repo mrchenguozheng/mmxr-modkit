@@ -656,7 +656,9 @@ namespace MMXR.Vehicle
                     continue;
                 }
                 keys.Add(ShortKey(key));
-                labels.Add(Labels[i]);
+                // 多态动作（F3 信息显示、F5 小地图）跟 F1 面板用同一处取值，标签带上当前档位
+                string state = MxHotkey.StateName(Order[i]);
+                labels.Add(state == null ? Labels[i] : "[" + state + "] " + Labels[i]);
             }
         }
 

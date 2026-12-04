@@ -416,6 +416,20 @@ namespace MMXR.Shared
             return e == null ? "?" : Describe(e);
         }
 
+        /// <summary>
+        /// 多态动作当前档位名（「全部」「仅距离」这种）；不是多态动作或没登记过状态就回 null。
+        /// 面板与底部键位条共用这一处取值，免得两边各写一套档位表。
+        /// </summary>
+        public static string StateName(string id)
+        {
+            MxHotkeyEntry e = _entries.Find(x => x.Id == id);
+            if (e == null || e.States == null || e.States.Length == 0 || !e.HasState)
+            {
+                return null;
+            }
+            return e.States[Mathf.Clamp(e.StateIndex, 0, e.States.Length - 1)];
+        }
+
         internal static string Describe(MxHotkeyEntry e)
         {
             string s = e.Key.ToString();
