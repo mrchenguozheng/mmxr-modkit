@@ -217,3 +217,13 @@ if (Test-Path -LiteralPath $cleaner) {
     & $cleaner -GameDir (Split-Path -Parent (Split-Path -Parent $dst)) -Quiet
 }
 
+# 配套 AHK：鼠标键/滚轮转发（不参与 BepInEx 加载，是插件之外的一层输入桥）。
+# 版本占位随 -Version 一起换，保证它和 plugins 里那批 dll 是同一版。
+$keysAhk = "$root\scripts\MMXR-MouseKeys.ahk"
+if (Test-Path -LiteralPath $keysAhk) {
+    $gameRoot = Split-Path -Parent (Split-Path -Parent $dst)
+    $ahkText = (Get-Content -LiteralPath $keysAhk -Raw) -replace '@MMXR_VERSION@', $Version
+    Set-Content -LiteralPath (Join-Path $gameRoot 'MMXR-MouseKeys.ahk') -Value $ahkText -Encoding UTF8
+    "投放：MMXR-MouseKeys.ahk（AHK v2 配套，$Version）"
+}
+

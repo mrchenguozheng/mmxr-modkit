@@ -1,0 +1,80 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+#MaxThreadsPerHotkey 5
+Persistent
+
+; ──────────────────────────────────────────────────────────────────────────
+; MMXR 配套件 @MMXR_VERSION@
+; 由 scripts\deploy.ps1 投放到游戏根目录，版本号与 BepInEx\plugins 里那批 dll 一致。
+; 它不参与 BepInEx 加载，是插件之外的最后一层输入桥：
+;   - 插件接管相机（自由视角 / 炮镜），这个脚本接管鼠标那几个游戏没绑定的键
+;   - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
+; ──────────────────────────────────────────────────────────────────────────
+
+; 游戏进程名（任务管理器里看到的那个）
+GAME_EXE := "METAL MAX Xeno Reborn.exe"
+; Steam 的 AppID（Metal Max Xeno Reborn）
+APPID    := "1637230"
+
+SetKeyDelay(0, 0)
+DetectHiddenWindows(false)
+
+; 托盘里留一个「退出」：脚本平时没有窗口，没这个只能去任务管理器杀
+A_TrayMenu.Delete()
+A_TrayMenu.Add("退出", (*) => ExitApp())
+A_TrayMenu.Add()
+A_TrayMenu.Add("MMXR 鼠标转发 @MMXR_VERSION@", (*) => "")
+A_TrayMenu.Default := "退出"
+
+; 1) 没跑就从 Steam 拉起来
+if (!ProcessExist(GAME_EXE)) {
+    Run("steam://rungameid/" APPID)
+
+    ; 先给 30 秒（Steam 没开的话光握手就要一会儿）
+    Sleep(30000)
+
+    ; 2) 还没起来就每 5 秒看一次，最多再看 6 次
+    if (!ProcessExist(GAME_EXE)) {
+        Loop(6) {
+            Sleep(5000)
+            if (ProcessExist(GAME_EXE))
+                break
+        }
+    }
+
+    ; 3) 六次都扑空就收工
+    if (!ProcessExist(GAME_EXE)) {
+        MsgBox("等了 60 秒也没等到 " GAME_EXE "`n`n"
+            . "常见原因：Steam 没登录、游戏更新中、或启动项被别的覆盖层挡了。`n"
+            . "脚本退出。", "MMXR 鼠标转发", "Icon!")
+        ExitApp()
+    }
+}
+
+; 4) 游戏在，就把它运行期间的三颗鼠标键和滚轮接到游戏自己的 action 上
+;    只用 ~ 不吞原键，游戏那边该收到的鼠标事件照收
+;    两层焦点检查：#HotIf 让热键只在游戏窗口活动时存在；回调里再确认一次，
+;    防止热键触发那一瞬间焦点已经切到别的窗口（浏览器、聊天框）还往里塞 i/j/h
+#HotIf WinActive("ahk_exe " GAME_EXE)
+~*MButton::Forward("i")     ; 中键   → I  指令菜单
+~*LButton::Forward("j")     ; 左键   → J  互动
+~*RButton::Forward("h")     ; 右键   → H  取消
+~*WheelUp::Forward("w")     ; 滚轮上 → W
+~*WheelDown::Forward("s")   ; 滚轮下 → S
+#HotIf
+
+Forward(key) {
+    global GAME_EXE
+    if (!WinActive("ahk_exe " GAME_EXE))
+        return
+    Send("{" key "}")
+}
+
+; 5) 游戏没了，脚本跟着走
+SetTimer(WatchGame, 1000)
+
+WatchGame() {
+    global GAME_EXE
+    if (!ProcessExist(GAME_EXE))
+        ExitApp()
+}
