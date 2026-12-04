@@ -23,30 +23,34 @@ namespace MMXR.Vehicle
     {
         private const float AcquireInterval = 3f;
 
-        /// <summary>要显示哪些插件键、用什么标签。按这个顺序取，最多 MaxSlots 条。</summary>
+        /// <summary>
+        /// 要显示哪些插件键、用什么标签。按这个顺序取，最多 MaxSlots 条。
+        /// 只放非调试的开关：日志、诊断、遥测、警戒抑制这些排障键不进这条，免得占着左下角。
+        /// </summary>
         private static readonly string[] Order =
         {
             "center.panel",
-            "keypanel.panel",
             "unitinfo.mode",
+            "unitinfo.minimap",
             "photomode.toggle",
-            "logview.history",
-            "aggro.freeze",
+            "photomode.shot",
             "headlamp.mode"
         };
 
         private static readonly string[] Labels =
         {
             "快捷键",
-            "按键图",
             "敌人信息",
+            "小地图",
             "拍照模式",
-            "日志",
-            "警戒抑制",
+            "拍照",
             "车灯"
         };
 
-        private const int MaxSlots = 7;
+        private const int MaxSlots = 6;
+
+        /// <summary>这条键位条本身要不要露出来（F2 切）。配置里的 NativeKeyBar 是总闸，这里是运行时开关。</summary>
+        internal static bool Shown = true;
 
         private class Slot
         {
@@ -757,6 +761,7 @@ namespace MMXR.Vehicle
             }
             bool show = NativeGuideVisible()
                 && !MxUiGate.Hidden
+                && Shown
                 && MxTuning.Get("NativeKeyBar", 1f) > 0.5f;
             float target = show ? 1f : 0f;
             if (!Mathf.Approximately(_group.alpha, target))
