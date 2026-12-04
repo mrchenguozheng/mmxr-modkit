@@ -141,8 +141,8 @@ namespace MMXR.Vehicle
             }
             // 只有一套口径：拿不到就不显示，不换成本地坐标距离凑数
             float dist = Utils.GetCharaToCharaDistance(player.gameObject, found.gameObject);
-            // 数字格式与原版 AimViewMarker 一致：F2，不做四舍五入到一位
-            _text = dist.ToString("F2") + " m";
+            // 常驻标签只给整数，向下取整（离得再近也不会提前报成上一档）
+            _text = Mathf.FloorToInt(dist).ToString() + " m";
             _ink = InkFor(dist);
         }
 

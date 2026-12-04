@@ -61,7 +61,7 @@ if (!ProcessExist(GAME_EXE)) {
 ~*LButton::Forward("Space") ; 左键   → 空格  互动
 ~*RButton::Forward("h")     ; 右键   → H     取消
 ~*WheelUp::Forward("Up")    ; 滚轮上 → ↑
-~*WheelDown::Forward("Down"); 滚轮下 → ↓
+~*WheelDown::Forward("Down") ; 滚轮下 → ↓
 #HotIf
 
 Forward(key) {

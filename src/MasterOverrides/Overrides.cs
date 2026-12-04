@@ -21,7 +21,7 @@ namespace MMXR.Overrides
     /// 目标字段可带下标，用于改数组/列表元素：_texts[2]
     /// 匹配值留空表示该表所有行都改。
     /// </summary>
-    [BepInPlugin(MxId.MasterOverrides, "Master Overrides", "1.20.66")]
+    [BepInPlugin(MxId.MasterOverrides, "Master Overrides", "1.20.67")]
     public class Plugin : BaseUnityPlugin
     {
         private ManualLogSource _log;
