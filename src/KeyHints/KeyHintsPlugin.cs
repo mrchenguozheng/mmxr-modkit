@@ -43,15 +43,15 @@ namespace MMXR.KeyHints
         private const float LabelBand = 20f;   // 每排上方留给功能名的一条
         private const float ColumnGap = Unit;   // 主区与小键盘之间只空一格
         private const float PanelPad = 12f;
-        private const float PadSide = 50f;     // 小键盘中间一排把功能名写在键右侧，需要的位置
-        private const float MainCols = 13f;    // 主区列数：数字排 13 颗键铺满
+        private const float MainCols = 10f;    // 主区右边界列数：P 落在第 9 列
         private const float HeaderH = 36f;     // 标题 + 分隔线，与面板其它块一致
         private const float FootH = 22f;       // 块底那行 Shift 说明
+        private const int DirRowTop = 4;       // 方向键那块的上沿行（Up 在 row 4，←↓→ 在 row 5）
 
         // ---------- 字体 ----------
 
         private Font _font;
-        private GUIStyle _stTitle, _stState, _stKey, _stKeyTiny, _stKeyShift, _stLabel, _stFoot;
+        private GUIStyle _stTitle, _stState, _stKey, _stKeyTiny, _stKeyShift, _stLabel, _stPadLabel, _stFoot;
         private float _styleS = -1f;
 
         // ---------- 内容 ----------
@@ -129,63 +129,49 @@ namespace MMXR.KeyHints
 
         /// <summary>
         /// 规整网格：每排都从 0 列起排、宽键占整数列，上下排严格对列。
-        /// 不照真实键盘那种半格错开 —— 少一格看着像错位，对齐之后顺着列就能读下来。
+        /// 只用得着的键进来（W A S D / J K L / Shift / C V / 空格 / 方向键），
+        /// 中间那些永远不用的空档（T Y、F G H、B N M）不占列，键才排得大。
+        /// W 压在 S 正上方、E 压在 D 正上方 —— 这是量键盘时唯一不能挪的关系。
         /// </summary>
         private static Dictionary<string, Cap> BuildLayout()
         {
             var m = new Dictionary<string, Cap>(StringComparer.Ordinal);
 
-            // 第 0 排：Esc + F1…F12，每颗 1 列
-            AddKey(m, "Escape", 0f, 0, 1f);
-            for (var i = 1; i <= 12; i++)
-            {
-                AddKey(m, "F" + i, i, 0, 1f);
-            }
+            // 第 2 排：Q 占 2 列位（Tab 位），W E R 连排，U I O P 接在后面
+            AddKey(m, "Q", 2f, 2, 1f);
+            AddKey(m, "W", 3f, 2, 1f);
+            AddKey(m, "E", 4f, 2, 1f);
+            AddKey(m, "R", 5f, 2, 1f);
+            AddKey(m, "U", 6f, 2, 1f);
+            AddKey(m, "I", 7f, 2, 1f);
+            AddKey(m, "O", 8f, 2, 1f);
+            AddKey(m, "P", 9f, 2, 1f);
 
-            // 第 1 排：13 颗字符键，正好对上 F 排的列
-            string[] digits = { "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=" };
-            for (var i = 0; i < digits.Length; i++)
-            {
-                AddKey(m, digits[i], i, 1, 1f);
-            }
+            // 第 3 排：A S D 与上文同列，J K L 紧跟其后
+            AddKey(m, "A", 2f, 3, 1f);
+            AddKey(m, "S", 3f, 3, 1f);
+            AddKey(m, "D", 4f, 3, 1f);
+            AddKey(m, "J", 5f, 3, 1f);
+            AddKey(m, "K", 6f, 3, 1f);
+            AddKey(m, "L", 7f, 3, 1f);
 
-            // 第 2 排：Tab 占 2 列，Q…P 从第 2 列起
-            string[] qwerty = { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" };
-            AddKey(m, "Tab", 0f, 2, 2f);
-            for (var i = 0; i < qwerty.Length; i++)
-            {
-                AddKey(m, qwerty[i], 2f + i, 2, 1f);
-            }
-
-            // 第 3 排：A…L 从 0 列起，与上一排的 Tab 左对齐
-            string[] home = { "A", "S", "D", "F", "G", "H", "J", "K", "L" };
-            for (var i = 0; i < home.Length; i++)
-            {
-                AddKey(m, home[i], i, 3, 1f);
-            }
-
-            // 第 4 排：左右 Shift 各占 2 列，Z…M 从第 2 列起
-            string[] bottom = { "Z", "X", "C", "V", "B", "N", "M" };
+            // 第 4 排：左 Shift 占 2 列，Z X C V 接上
             AddKey(m, "LeftShift", 0f, 4, 2f);
-            AddKey(m, "RightShift", 9f, 4, 2f);
-            for (var i = 0; i < bottom.Length; i++)
-            {
-                AddKey(m, bottom[i], 2f + i, 4, 1f);
-            }
+            AddKey(m, "Z", 2f, 4, 1f);
+            AddKey(m, "X", 3f, 4, 1f);
+            AddKey(m, "C", 4f, 4, 1f);
+            AddKey(m, "V", 5f, 4, 1f);
 
-            // 第 5 排：修饰键与空格，宽度也取整列
+            // 第 5 排：修饰键与空格，宽度取整列
             AddKey(m, "LeftControl", 0f, 5, 1f);
             AddKey(m, "LeftAlt", 1f, 5, 1f);
             AddKey(m, "Space", 2f, 5, 4f);
-            AddKey(m, "RightAlt", 6f, 5, 1f);
-            AddKey(m, "RightControl", 7f, 5, 1f);
-            AddKey(m, "Return", 8f, 5, 2f);
 
-            // 方向键：塞进主区右下角那块空位（第 3 排右侧到回车键之前），不额外占行
-            AddKey(m, "UpArrow", 11f, 4, 1f, 1);
-            AddKey(m, "LeftArrow", 10f, 5, 1f, 1);
-            AddKey(m, "DownArrow", 11f, 5, 1f, 1);
-            AddKey(m, "RightArrow", 12f, 5, 1f, 1);
+            // 方向键：塞进空格右侧那块空位（第 4 排列 7 + 第 5 排列 6–8），不额外占行
+            AddKey(m, "UpArrow", 7f, 4, 1f, 1);
+            AddKey(m, "LeftArrow", 6f, 5, 1f, 1);
+            AddKey(m, "DownArrow", 7f, 5, 1f, 1);
+            AddKey(m, "RightArrow", 8f, 5, 1f, 1);
 
             return m;
         }
@@ -414,7 +400,8 @@ namespace MMXR.KeyHints
             if (!Layout.TryGetValue(key, out pos)) { return; }
 
             var region = pos.Region;
-            var c = GetChunk(region, pos.Y);
+            // 方向键四颗并成一块，Up 好压在 ←↓→ 上沿，标签才不会落到 Down 键面上
+            var c = GetChunk(region, region == 1 ? DirRowTop : pos.Y);
 
             var exist = FindCap(c.Caps, key);
             if (exist != null)
@@ -439,6 +426,7 @@ namespace MMXR.KeyHints
             c.Caps.Add(cap);
 
             if (pos.Y > c.MaxY) { c.MaxY = pos.Y; }
+            if (pos.Y < c.MinY) { c.MinY = pos.Y; }
         }
 
         /// <summary>把一个动作的原版键全部摊出；prefer=true 表示这条是不带 Shift 的基准绑定。</summary>
@@ -464,9 +452,24 @@ namespace MMXR.KeyHints
             }
         }
 
-        private void BuildChunks()
+        /// <summary>绑定表里有没有带修饰键的条目（现在的原版默认就是镜头四向要按 Shift）。</summary>
+        private bool HasShiftBind()
         {
-            _chunks.Clear();
+            if (_binds == null) { return false; }
+            foreach (var kv in _binds)
+            {
+                var list = kv.Value;
+                for (var i = 0; i < list.Count; i++)
+                {
+                    var mod = list[i].Mod;
+                    if (!string.IsNullOrEmpty(mod) && mod != "None") { return true; }
+                }
+            }
+            return false;
+        }
+
+        private void BuildChunks()
+        {            _chunks.Clear();
             _pad.Clear();
 
             if (_inVehicle)
@@ -502,6 +505,9 @@ namespace MMXR.KeyHints
                 AddAction("CharaChange", "换人");
                 if (_inWar) { AddAction("Runaway", "逃跑开关"); }
             }
+
+            // Shift 本身没有动作，但镜头的上下左右要按住它：单独把左 Shift 画出来
+            if (HasShiftBind()) { PutCap("LeftShift", "按住", true, false); }
 
             _chunks.Sort(delegate(Chunk a, Chunk b)
             {
@@ -564,26 +570,26 @@ namespace MMXR.KeyHints
             _stKeyShift = new GUIStyle(_stKey);
             _stKeyShift.normal.textColor = new Color(1f, 0.78f, 0.45f, 1f);
             _stLabel = Make(11f * s, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
+            _stPadLabel = Make(9.5f * s, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
             _stFoot = Make(11f * s, TextAnchor.MiddleRight, new Color(0.70f, 0.70f, 0.70f, 1f));
         }
 
-        /// <summary>量宽用基准字号（s=1），绘制时整体乘 s，比例一致。</summary>
+        /// <summary>量宽用基准字号（s=1），绘制时整体乘 s，比例一致；必须与 _stLabel 的基准 11 一致，否则 4 字标签会被裁。</summary>
         private GUIStyle MeasureStyle()
         {
             var st = new GUIStyle(GUI.skin.label);
             st.font = _font != null ? _font : GUI.skin.font;
-            st.fontSize = 10;
+            st.fontSize = 11;
             st.wordWrap = false;
             return st;
         }
 
         // ---------- 版面测量 ----------
 
-        private static int LabelSide(Chunk c, Cap cap)
+        /// <summary>功能名只放键上方，整块最末一排才放下方；一律不写键右侧，免得压住邻键。</summary>
+        private int LabelSide(Cap cap)
         {
-            if (cap.Y == c.MinY) { return 0; }
-            if (cap.Y == c.MaxY) { return 1; }
-            return 2;
+            return cap.Y == _maxY ? 1 : 0;
         }
 
         /// <summary>状态变化后量一次：行范围、功能名宽度、块的自然尺寸。之后每帧绘制直接复用。</summary>
@@ -606,7 +612,7 @@ namespace MMXR.KeyHints
                     if (cap.Y > _maxY) { _maxY = cap.Y; }
                     if (cap.Shifted) { _anyShift = true; }
                     cap.LabelW = st.CalcSize(new GUIContent(cap.Label)).x;
-                    if (LabelSide(c, cap) == 1) { _needBottom = true; }
+                    if (LabelSide(cap) == 1) { _needBottom = true; }
                 }
             }
 
@@ -615,16 +621,14 @@ namespace MMXR.KeyHints
             _hasPad = _pad.Count > 0;
             if (_hasPad)
             {
-                var side = false;
                 for (var i = 0; i < _pad.Count; i++)
                 {
                     var k = _pad[i];
                     if (k.Row + 1 > padRows) { padRows = k.Row + 1; }
-                    if (k.Row == 1) { side = true; }
                     if (k.Shifted) { _anyShift = true; }
                     k.LabelW = st.CalcSize(new GUIContent(k.Label)).x;
                 }
-                padW = 3f * Unit + (side ? PadSide : 0f) + 8f;
+                padW = 3f * Unit + 8f;
             }
 
             if (_maxY < _minY)
@@ -662,7 +666,7 @@ namespace MMXR.KeyHints
             // 面板里这块排在插件键表上方，最多占屏高 45%，剩下留给键表
             var fitH = Screen.height * 0.45f / Mathf.Max(1f, _naturalH);
             var s = Mathf.Min(fitW, fitH);
-            if (s > 1.6f) { s = 1.6f; }
+            if (s > 1.85f) { s = 1.85f; }
             if (s < 0.55f) { s = 0.55f; }
             _scale = s;
             EnsureStyles(s);
@@ -707,10 +711,7 @@ namespace MMXR.KeyHints
             var x0 = area.x + PanelPad + Mathf.Max(0f, (area.width - PanelPad * 2f - blockW) * 0.5f);
             var y0 = area.y + HeaderH + band;   // 第一排键帽的顶边
 
-            // 先铺一层完整键盘网格（未绑定的键也画出来，行列才看得出来是齐的）
-            DrawGrid(x0, y0, s, unit, rowH);
-
-            // 再画绑定层：可用的键亮起来，并标功能名
+            // 只画真正用到的那几颗键（Shift + 绑定动作），没绑定的键不占版面
             for (var i = 0; i < _chunks.Count; i++)
             {
                 var c = _chunks[i];
@@ -728,21 +729,19 @@ namespace MMXR.KeyHints
                     if (text.Length > 1) { st = _stKeyTiny; }
                     GUI.Label(r, text, st);
 
-                    var lw = cap.LabelW * s;
-                    var side = LabelSide(c, cap);
+                    if (string.IsNullOrEmpty(cap.Label)) { continue; }
+
+                    var lw = cap.LabelW * s + 2f * s;
+                    var side = LabelSide(cap);
                     if (side == 0)
                     {
                         GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y - band, lw, band - 2f * s)),
                             cap.Label, _stLabel);
                     }
-                    else if (side == 1)
+                    else
                     {
                         GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y + r.height + 2f * s, lw, band - 2f * s)),
                             cap.Label, _stLabel);
-                    }
-                    else
-                    {
-                        GUI.Label(Snap(new Rect(r.x + r.width + 4f * s, r.y, lw, r.height)), cap.Label, _stLabel);
                     }
                 }
             }
@@ -759,31 +758,6 @@ namespace MMXR.KeyHints
             }
         }
 
-        /// <summary>整张键盘的底：每颗键一个极淡的格子，让行列对齐看得出来，又不抢绑定键的视线。</summary>
-        private void DrawGrid(float x0, float y0, float s, float unit, float rowH)
-        {
-            var gap = 2f * s;
-            var plate = new Color(1f, 1f, 1f, 0.055f);
-            foreach (var kv in Layout)
-            {
-                var p = kv.Value;
-                if (p.Y < _minY || p.Y > _maxY) { continue; }
-                var r = Snap(new Rect(x0 + p.X * unit, y0 + (p.Y - _minY) * rowH, p.W * unit - gap, unit - gap));
-                GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, plate, 0f, 0f);
-            }
-
-            GUI.color = new Color(1f, 1f, 1f, 0.22f);
-            foreach (var kv in Layout)
-            {
-                var p = kv.Value;
-                if (p.Y < _minY || p.Y > _maxY) { continue; }
-                var r = Snap(new Rect(x0 + p.X * unit, y0 + (p.Y - _minY) * rowH, p.W * unit - gap, unit - gap));
-                var text = ShortKey(p.Key);
-                GUI.Label(r, text, text.Length > 1 ? _stKeyTiny : _stKey);
-            }
-            GUI.color = Color.white;
-        }
-
         /// <summary>把绘制矩形吸附到整像素，避免半像素边缘、键帽宽窄差 1px、文字发虚。</summary>
         private static Rect Snap(Rect r)
         {
@@ -792,7 +766,7 @@ namespace MMXR.KeyHints
 
         /// <summary>
         /// 小键盘区（挂在主键区右侧，按真实小键盘的 3×3 摆）：
-        /// 第一排功能名写上方，中间一排写右侧，最后一排写下方。
+        /// 键名和功能名都写在键面内（上行数字、下行功能名），不往键右边的空白里伸。
         /// </summary>
         private void DrawPad(float left, float top, float s, float unit, float band)
         {
@@ -805,26 +779,19 @@ namespace MMXR.KeyHints
                 var r = Snap(new Rect(left + k.Col * unit, top + k.Row * rowH, unit - gap, unit - gap));
                 GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f,
                     k.Shifted ? new Color(0.86f, 0.62f, 0.24f, 0.30f) : new Color(1f, 1f, 1f, 0.15f), 0f, 0f);
-                GUI.Label(r, k.Text != null ? k.Text : ShortKey(k.Key), k.Shifted ? _stKeyShift : _stKey);
-            }
 
-            for (var i = 0; i < _pad.Count; i++)
-            {
-                var k = _pad[i];
-                var r = Snap(new Rect(left + k.Col * unit, top + k.Row * rowH, unit - gap, unit - gap));
-                var lw = k.LabelW * s;
-                if (k.Row == 0)
+                var text = k.Text != null ? k.Text : ShortKey(k.Key);
+                var hasLabel = !string.IsNullOrEmpty(k.Label);
+                if (!hasLabel)
                 {
-                    GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y - band, lw, band - gap)), k.Label, _stLabel);
+                    GUI.Label(r, text, k.Shifted ? _stKeyShift : _stKey);
+                    continue;
                 }
-                else if (k.Row >= 2)
-                {
-                    GUI.Label(Snap(new Rect(r.x + r.width * 0.5f - lw * 0.5f, r.y + r.height + gap, lw, band - gap)), k.Label, _stLabel);
-                }
-                else
-                {
-                    GUI.Label(Snap(new Rect(r.x + r.width + 4f * s, r.y, lw, r.height)), k.Label, _stLabel);
-                }
+
+                var topH = Mathf.Round(r.height * 0.52f);
+                GUI.Label(Snap(new Rect(r.x, r.y + unit * 0.04f, r.width, topH)), text,
+                    k.Shifted ? _stKeyShift : _stKey);
+                GUI.Label(Snap(new Rect(r.x, r.y + topH - s, r.width, r.height - topH)), k.Label, _stPadLabel);
             }
         }
     }
