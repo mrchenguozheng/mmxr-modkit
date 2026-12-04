@@ -52,7 +52,7 @@ namespace MMXR.KeyHints
         // ---------- 字体 ----------
 
         private Font _font;
-        private GUIStyle _stTitle, _stState, _stHint, _stKey, _stKeyShift, _stPadLabel;
+        private GUIStyle _stTitle, _stState, _stStateSub, _stHint, _stKey, _stKeyShift, _stPadLabel;
         private float _styleS = -1f;
 
         // ---------- 内容 ----------
@@ -568,7 +568,9 @@ namespace MMXR.KeyHints
             {
                 // 组名用表格里的金色，跟「MMXR 快捷键」那些组名同一视觉，整页看起来是一份东西
                 _stTitle = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, MxHotkey.GroupInk);
-                _stState = Make(MxHotkey.PanelFont, TextAnchor.MiddleCenter, Color.white);
+                // 情境大字比正文大一档（30 号），落在 P 下方那个空格里不挤
+                _stState = Make(30f, TextAnchor.MiddleCenter, Color.white);
+                _stStateSub = Make(18f, TextAnchor.MiddleCenter, new Color(0.62f, 0.66f, 0.72f, 1f));
                 _stHint = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, new Color(0.62f, 0.66f, 0.72f, 1f));
             }
 
@@ -697,29 +699,38 @@ namespace MMXR.KeyHints
             var x0 = area.x + PanelPad + Mathf.Max(0f, (area.width - PanelPad * 2f - blockW) * 0.5f);
             var y0 = area.y + HeaderH;   // 第一排键帽的顶边
 
-            // 战车 / 步行 的状态写在方向键与小键盘之间那条空挡里（跟方向键同一段高度），
-            // 不再压到组名行右侧去跟标题抢位置。
+            // 战车 / 步行 写在 P 正下方那一格（L 与小键盘 4 之间）：那格本来没绑键，
+            // 宽度和键帽一致，大字放得下，也不会跟标题行或方向键抢位置。
             _stState.normal.textColor = _inVehicle
                 ? new Color(0.96f, 0.72f, 0.36f, 1f)
                 : new Color(0.50f, 0.88f, 0.64f, 1f);
-            var dirMin = -1;
-            var dirMax = -1;
+            var tagX = x0 + (MainCols - 1f) * unit;
+            var tagY = y0 + rowH;
+            var tagW = unit;
+            var tagH = unit;
             for (var i = 0; i < _chunks.Count; i++)
             {
-                if (_chunks[i].Region != 1) { continue; }
-                if (dirMin < 0 || _chunks[i].MinY < dirMin) { dirMin = _chunks[i].MinY; }
-                if (_chunks[i].MaxY > dirMax) { dirMax = _chunks[i].MaxY; }
+                var c = _chunks[i];
+                if (c.Region != 0) { continue; }
+                var top = y0 + (c.MinY - _minY) * rowH;
+                for (var j = 0; j < c.Caps.Count; j++)
+                {
+                    var cap = c.Caps[j];
+                    if (cap.Key != "P") { continue; }
+                    tagW = cap.W * unit;
+                    tagX = x0 + cap.X * unit;
+                    tagY = top + (cap.Y - c.MinY + 1) * rowH;   // P 的下一排
+                }
             }
-            var gapX = x0 + MainCols * unit;
-            var gapW = ColumnGap * s;
-            var gapH = dirMin >= 0 ? (dirMax - dirMin + 1) * rowH : rowH * 2f;
-            var gapY = dirMin >= 0 ? y0 + (dirMin - _minY) * rowH : y0 + rowH;
-            var lineH = MxHotkey.PanelFont + 6f;
-            var top = gapY + (gapH - lineH * (_inWar ? 2f : 1f)) * 0.5f;
-            GUI.Label(new Rect(gapX, top, gapW, lineH), _inVehicle ? "战车" : "步行", _stState);
+            var lineH = _stState.fontSize * 1.35f;
+            var subH = _stStateSub.fontSize * 1.35f;
+            var stack = _inWar ? lineH + subH : lineH;
+            // 30 号实测：字形底比框底低约 4px，压一点点让「战车」跟右侧小键盘数字同一条中线
+            var top0 = tagY + (tagH - stack) * 0.5f - _stState.fontSize * 0.13f;
+            GUI.Label(Snap(new Rect(tagX, top0, tagW, lineH)), _inVehicle ? "战车" : "步行", _stState);
             if (_inWar)
             {
-                GUI.Label(new Rect(gapX, top + lineH, gapW, lineH), "战斗中", _stHint);
+                GUI.Label(Snap(new Rect(tagX, top0 + lineH, tagW, subH)), "战斗中", _stStateSub);
             }
 
             // 只画真正用到的那几颗键，没绑定的键不占版面
