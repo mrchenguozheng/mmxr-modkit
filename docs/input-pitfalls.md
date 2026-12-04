@@ -15,6 +15,8 @@
 - `VehicleBehavior.RotateTurret` 里的 `Input.GetButton("Turret Rotate R/L")` 是 legacy 死路径；当前 build 下不能作为“手动转炮塔”的依据。
 - 反过来说，游戏自己的 `Runaway`、`OpenMainMenu` 这类动作在战斗里是活的（按 V 会切自动攻击、`BattleManager.Update` 里 `Runaway` 会被翻转），所以拍照模式暂停时必须冻结这些读取者，不能指望“暂停了就读不到键”。见 `docs\photomode-feasibility.md` 的战斗输入隔离一节。
 
+- 2026-12-04 复核注入链路：`keybd_event` 按住 `W` 期间 `bridge.ps1 "keys"` 返回 `held=[W] anyKey=True`，说明注入能到 Unity `Input` 层；同一时段按 `O`（`Vehicle Accel`）1.4 s 战车明显位移，按 `W` 1.3 s 车纹丝不动。**“车不动”先排除按错键**：载具油门是 `Vehicle Accel`（`O` / `Keypad7`）、刹车是 `Vehicle Brake`（`P` / `Keypad9`），`Move Vertical`（`W`/`S`）在车上不驱动油门。截图 `bridge\shots\drv0_s.jpg` / `drv1_s.jpg` / `drvO_s.jpg`。
+
 ## 失败现象
 
 - 15:24 / 15:46 两版：手动没反应；日志里有 `TURRET 跟随：主炮底座已接管（自由视角）`，但没有 `TURRET 手动接管`。
