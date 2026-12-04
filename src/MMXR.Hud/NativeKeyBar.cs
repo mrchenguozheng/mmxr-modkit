@@ -33,7 +33,9 @@ namespace MMXR.Vehicle
             "unitinfo.mode",
             "unitinfo.minimap",
             "photomode.toggle",
-            "headlamp.mode"
+            "headlamp.mode",
+            "radio.next",
+            "radio.toggle"
         };
 
         private static readonly string[] Labels =
@@ -42,10 +44,12 @@ namespace MMXR.Vehicle
             "敌人信息",
             "小地图",
             "拍照模式",
-            "车灯"
+            "车灯",
+            "电台切歌",
+            "电台开关"
         };
 
-        private const int MaxSlots = 5;
+        private const int MaxSlots = 7;
 
         private class Slot
         {
@@ -92,6 +96,7 @@ namespace MMXR.Vehicle
             }
             RefreshContent();
             UpdateVisibility();
+            UpdateSongLabel();
         }
 
         private static bool EnsureBar()
@@ -205,6 +210,65 @@ namespace MMXR.Vehicle
             }
             Diag(source);
             _signature = null;
+            CreateSongLabel();
+        }
+
+        private static TextMeshProUGUI _song;
+        private static RectTransform _songRect;
+
+        /// <summary>键位条上方那行「电台 · 曲名」，字体与字号抄条里第一个格子。</summary>
+        private static void CreateSongLabel()
+        {
+            if (_song != null || _bar == null || _slots.Count == 0)
+            {
+                return;
+            }
+            TextMeshProUGUI refKey = _slots[0].Key != null ? _slots[0].Key : _slots[0].Label;
+            GameObject go = new GameObject("MMXR_RadioSong", typeof(RectTransform));
+            go.transform.SetParent(_bar.transform.parent, false);
+            TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
+            if (refKey != null)
+            {
+                t.font = refKey.font;
+                t.fontSharedMaterial = refKey.fontSharedMaterial;
+                t.fontSize = refKey.fontSize;
+            }
+            t.color = new Color(0.88f, 0.9f, 0.94f, 1f);
+            t.alignment = TextAlignmentOptions.BottomLeft;
+            t.raycastTarget = false;
+            t.text = "";
+            _songRect = t.rectTransform;
+            _songRect.anchorMin = _barRect.anchorMin;
+            _songRect.anchorMax = _barRect.anchorMax;
+            _songRect.pivot = new Vector2(0f, 0f);
+            _songRect.sizeDelta = new Vector2(900f, 44f);
+            _song = t;
+            go.SetActive(false);
+        }
+
+        /// <summary>只在电台有歌在放、且键位条本身可见时才跟着出现。</summary>
+        private static void UpdateSongLabel()
+        {
+            if (_song == null || _songRect == null || _barRect == null)
+            {
+                return;
+            }
+            string text = MxRadioLabel.Text;
+            bool show = !string.IsNullOrEmpty(text) && _group != null && _group.alpha > 0.01f;
+            if (_song.gameObject.activeSelf != show)
+            {
+                _song.gameObject.SetActive(show);
+            }
+            if (!show)
+            {
+                return;
+            }
+            if (_song.text != text)
+            {
+                _song.text = text;
+            }
+            float h = _barRect.rect.height * Mathf.Abs(_barRect.localScale.y);
+            _songRect.anchoredPosition = _barRect.anchoredPosition + new Vector2(0f, h + 6f);
         }
 
         /// <summary>

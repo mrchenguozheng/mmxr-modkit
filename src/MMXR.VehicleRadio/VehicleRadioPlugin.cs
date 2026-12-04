@@ -11,7 +11,7 @@ namespace MMXR.VehicleRadio
     /// 把它换成点唱机唱片，下车/进战斗/读图时自动交还。
     /// 参数：VehicleRadio（0/1）、VehicleRadioSecScale（调试加速）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleRadio, "MMXR 战车电台", "1.20.77")]
+    [BepInPlugin(MxId.VehicleRadio, "MMXR 战车电台", "1.20.79")]
     public class VehicleRadioPlugin : BaseUnityPlugin
     {
 
@@ -25,7 +25,9 @@ namespace MMXR.VehicleRadio
                 "F2 下一首（乘车时）", 31);
             MxHotkey.Register("MMXR 战车电台", "radio.toggle", "电台开关", KeyCode.F11, false,
                 "F11 电台开/关（乘车时）", 31);
-            MxHotkey.SetState("radio.toggle", true);
+            // 介入层：F1 面板收起时也要能按，否则得先按 F1 才切得动歌
+            MxHotkey.SetAlways("radio.next", true);
+            MxHotkey.SetAlways("radio.toggle", true);
 
             MxLog.I("战车电台已加载：F2 切歌，F11 开关");
         }
@@ -41,10 +43,12 @@ namespace MMXR.VehicleRadio
 
             if (MxHotkey.Pressed("radio.next"))
             {
+                MxLog.D("战车电台：F2 按下");
                 Radio.NextTrack();
             }
 
             Radio.Tick();
+            MxRadioLabel.Text = Radio.NowPlaying;
         }
 
         private void OnDestroy()

@@ -68,9 +68,23 @@ namespace MMXR.VehicleRadio
         private static uint _playing;
         private static float _started;
         private static float _nextPoll;
+        private static float _offSince;
         private static bool _on;
         private static bool _wasInCar;
         private static int _logLeft = 12;
+
+        /// <summary>给 HUD 那行用；没在放的时候返回 null。</summary>
+        internal static string NowPlaying
+        {
+            get
+            {
+                if (!_on || _index < 0 || _index >= Tracks.Length)
+                {
+                    return null;
+                }
+                return "电台 · " + Tracks[_index].Name;
+            }
+        }
 
         /// <summary>0.3 秒查一次玩家在哪，没必要每帧问 GameManager。</summary>
         internal static void Tick()
@@ -91,13 +105,27 @@ namespace MMXR.VehicleRadio
                 return;
             }
 
-            if (want && !_on)
+            if (want)
             {
-                Begin();
+                _offSince = 0f;
+                if (!_on)
+                {
+                    Begin();
+                }
             }
-            else if (!want && _on)
+            else if (_on)
             {
-                End();
+                // 迟滞：进档、换图那一瞬间条件会短暂不成立，等 3 秒还不行才真的交还，
+                // 否则地图曲刚发回去又被抢过来，当前这首每次都从头放。
+                if (_offSince <= 0f)
+                {
+                    _offSince = Time.unscaledTime;
+                }
+                if (Time.unscaledTime - _offSince > 3f)
+                {
+                    _offSince = 0f;
+                    End();
+                }
             }
 
             if (!_on)
@@ -117,6 +145,8 @@ namespace MMXR.VehicleRadio
             }
             if (Time.unscaledTime - _started > limit * scale)
             {
+                MxLog.D("战车电台：到时长自动切 " + (Time.unscaledTime - _started).ToString("0.0")
+                    + " / " + (limit * scale).ToString("0.0"));
                 NextTrack();
             }
         }
