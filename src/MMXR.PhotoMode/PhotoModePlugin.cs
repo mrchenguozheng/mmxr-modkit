@@ -19,14 +19,14 @@ namespace MMXR.PhotoMode
     /// MVP：
     ///   - F7 进入/退出，F12 保存原生分辨率 PNG
     ///   - 进入时接管 CamController 主相机、暂停 SystemTime、隐藏游戏 Canvas
-    ///   - 轨道机位：右键拖动旋转，滚轮缩放，围绕当前跟随角色的 __CAMERA
+    ///   - 轨道机位：移动鼠标旋转（光标已锁），滚轮缩放，围绕当前跟随角色的 __CAMERA
     ///   - 退出时按进入前的快照反向恢复相机、CinemachineBrain、FreeCamera、时间、UI、光标
     ///
     /// 输入说明：
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.61")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.62")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -61,6 +61,8 @@ namespace MMXR.PhotoMode
         private bool _shotRunning;
         private string _notice;
         private float _noticeUntil;
+        /// <summary>鼠标自由视角的启用时刻，之前 0.2 s 丢弃锁定瞬间的假位移。</summary>
+        private float _lookArm;
 
         private Vector3 _oldCameraPos;
         private Quaternion _oldCameraRot;
@@ -113,7 +115,7 @@ namespace MMXR.PhotoMode
 
             // 这里只做登记与 F1 一览显示。运行时不走 MxHotkey.Pressed：拍照模式必须能在 F1 收起时直接开。
             _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F5, false,
-                "F5 进入/退出；右键拖动旋转，滚轮缩放", 20);
+                "F5 进入/退出；移动鼠标旋转，滚轮缩放", 20);
             _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F6, false,
                 "F6 保存原生分辨率 PNG 到 BepInEx\\photos", 20);
             // 介入层：本插件自己读 Input，本来就不受面板开关约束；标上 Always 只为让面板把它算作常驻键
@@ -198,7 +200,7 @@ namespace MMXR.PhotoMode
                     MxHotkey.Describe(ToggleId) + " 退出拍照模式", _quit);
                 y += lineH + 8f;
                 GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "右键拖动旋转   ·   滚轮缩放   ·   Q/E 焦段", _line);
+                    "移动鼠标旋转   ·   滚轮缩放   ·   Q/E 焦段", _line);
                 y += step;
                 GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "WASD 平移   ·   Space/Ctrl 升降   ·   Shift 加速 ×8", _line);
@@ -604,6 +606,8 @@ namespace MMXR.PhotoMode
                 _oldCursorVisible = Cursor.visible;
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
+                // 锁定瞬间会产生一次假位移，前 0.2 s 不转，免得一进就歪
+                _lookArm = Time.unscaledTime + 0.2f;
 
                 _cam.nearClipPlane = 0.03f;
                 PlaceCamera();
@@ -819,12 +823,14 @@ namespace MMXR.PhotoMode
 
         private void OrbitUpdate()
         {
-            if (Input.GetMouseButton(1))
+            // 光标一直是锁定的，鼠标一动就转，不用按右键
+            if (Time.unscaledTime >= _lookArm)
             {
+                float sense = MxTuning.Get("PhotoLookSense", 2f);
                 float dx = Input.GetAxisRaw("Mouse X");
                 float dy = Input.GetAxisRaw("Mouse Y");
-                _yaw += dx * 2.5f;
-                _pitch -= dy * 2.5f;
+                _yaw += dx * sense;
+                _pitch -= dy * sense;
                 _pitch = Mathf.Clamp(_pitch, -85f, 85f);
             }
 
