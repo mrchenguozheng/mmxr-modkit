@@ -52,9 +52,9 @@ Input.GetButton(string name)
 | OpenSystemMenu | V（经 `MenuDefines.OpenSystemMenuKeyName`） | `GameManager.Update`、`HumanUserInput`、`VehicleUserInput` | 打开系统菜单 |
 | OpenMainMenu | C（同上字段） | 同上 | 打开主菜单 |
 | Function1 / Function2 | U / I | `CompanyLogo.Exec`（跳过开场 logo） | 开场只用于跳 logo |
-| OnDebug | **F2**（v3.9.1 取代 End，无备用键） | `MenuController.Update` | **调试总闸**，见下 |
-| DebugLog | C | `MenuController.Update` | 调试日志显示层开关 |
-| DebugMenu | V / F1 | `MenuController.Update` | 开/关系统菜单（不是调试菜单本体） |
+| OnDebug | F2（只在 Rewired 表里，**正式版不生效**） | `MenuController.Update`（legacy `Input`） | 死代码，见下 |
+| DebugLog | C（同上） | `MenuController.Update`（legacy `Input`） | 死代码 |
+| DebugMenu | V（同上） | `MenuController.Update`（legacy `Input`） | 死代码 |
 | Runaway | H / End | `BattleManager.Update` | 战斗中切换「逃跑」 |
 
 ## 调试四项到底干什么（`Mm24f.UI.MenuController.Update` 全文逻辑）
@@ -71,11 +71,13 @@ if (Input.GetButtonDown("DebugMenu")
 
 要点：
 
-- **`调试开关`（OnDebug，默认 F2，v3.9.1 起取代 End）是前置闸门，必须按住不放**。只按 `调试日志`(C) 或 `调试菜单`(V / F1) 没有任何反应——这是「这些键好像没用」的最可能原因。
-- **`调试日志`（DebugLog, C）**：切换 `Mm24f.Debugging.Logger` 单例所在对象的 `activeSelf`，即屏幕上日志层的显示/隐藏。按住 End 时按一下 C 就能看到效果。
-- **`调试菜单`（DebugMenu, V / F1）**：调的不是 19 个 `DebugXxxMenu` 调试界面，而是 `MenuController.OpenClose()` —— 游戏自带的暂停/系统菜单（`Open()` 会 `TimeManager.Pause` + `LockPlayerControl`，`Close()` 反向）。真正的调试界面要靠 `DebugMenuLoader` 插件反射打开（见 `debugmenu.md`）。限制：玩家控制被锁、行动菜单已开、菜单已开时按不动。
+- **这三个按钮在原版正式版里全都按不出来。** `Input.GetButton("OnDebug")` 是 legacy API，读的是 `InputManager.asset`；从 `globalgamemanagers` 导出的该资产共 512 条轴，逐条核对就是 Unity 默认模板（Horizontal / Vertical / Fire1-3 / Jump / Submit / Cancel，加各摇杆 `JoyNAxisM` 占位），**没有任何一条叫 OnDebug / DebugLog / DebugMenu，也没有任何 F1–F12 绑定**。轴不存在，`GetButton` 恒为 false，整段分支永远进不去。
+- `BepInEx\config\mmxr_keys_defaults.txt` 里的 `action=47 name=OnDebug key=F2` 来自 **Rewired** 的 action 表（AgentBridge 从运行时 Rewired dump），是开发期遗留项；全程序集没有任何代码用 `player.GetButton("OnDebug")` 这类 Rewired 写法去读它。Rewired 那份表里有、legacy 这边没有，两者不是一回事。
+- 所以 §调试四项 的下面三段是**代码原样**，只在开发者自己的机器上（InputManager 里还在）成立，零售版按不出来。
+- **`调试日志`（DebugLog, C）**：切换 `Mm24f.Debugging.Logger` 单例所在对象的 `activeSelf`，即屏幕上日志层的显示/隐藏。原设计是按住 OnDebug 再按 C。
+- **`调试菜单`（DebugMenu, V）**：调的不是 19 个 `DebugXxxMenu` 调试界面，而是 `MenuController.OpenClose()` —— 游戏自带的暂停/系统菜单（`Open()` 会 `TimeManager.Pause` + `LockPlayerControl`，`Close()` 反向）。真正的调试界面要靠 `DebugMenuLoader` 插件反射打开（见 `debugmenu.md`）。限制：玩家控制被锁、行动菜单已开、菜单已开时按不动。注意 DebugMenu 现在只绑 V，docs 旧版写的「V / F1」是 v3.9.1 的口径。
 - **`高速移动`（DEBUG_HIGH_SPEED）**：**全程序集 0 引用**（既没有 `ldstr "DEBUG_HIGH_SPEED"`，也没有任何 `GetButton(int)` 形式的调用）。面板上绑它、按它，游戏完全不知道。属于 Rewired 里留了 action 但代码没接的死键。
-- **`Runaway`（H / End）**：`BattleManager.Update` 里 `IsInWar && !ActionMenu.IsOpened && GetButtonDown` → 取反 `Runaway` 布尔。战斗外按无效。注意它默认绑在 End 上，而 End 又是 OnDebug —— 所以「按住 End 时按一下 H」可能同时触发逃跑切换。
+- **`Runaway`（H / End）**：`BattleManager.Update` 里 `IsInWar && !ActionMenu.IsOpened && GetButtonDown` → 取反 `Runaway` 布尔。战斗外按无效。`End` 那一列是 Rewired 旧表里的同键，随 OnDebug 一起失效。
 
 ## 代码里找不到 action 名的（谨慎结论）
 

@@ -48,7 +48,7 @@
 
 ## 开关
 
-`Input.GetKeyDown(KeyCode.F1)`，只读不消费，不影响游戏输入。F1 在游戏里没有任何绑定（`OnDebug` 是 F2）。
+`Input.GetKeyDown(KeyCode.F1)`，只读不消费，不影响游戏输入。F1 在游戏里没有任何绑定；`OnDebug` 虽然挂在 F2，但那是 Rewired 表里的遗留项，legacy `InputManager` 里没有这个轴，零售版按不出来（见 `action-audit.md`）。
 
 隐藏时 `Update` 直接返回，不再读状态；再按一次 F1 重新读并在状态变化时重建列表。
 
