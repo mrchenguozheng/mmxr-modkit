@@ -59,6 +59,8 @@ namespace MMXR.Vehicle
         }
 
         private static ButtonGuide _template;
+        private static GameObject _sourceGo;
+        private static CanvasGroup _sourceGroup;
         private static CanvasGroup _group;
         private static GameObject _bar;
         private static RectTransform _barRect;
@@ -111,6 +113,8 @@ namespace MMXR.Vehicle
                 return false;
             }
             _template = src;
+            _sourceGo = src.gameObject;
+            _sourceGroup = src.GetComponent<CanvasGroup>();
             try
             {
                 Build(src);
@@ -605,14 +609,71 @@ namespace MMXR.Vehicle
             }
         }
 
+        /// <summary>
+        /// 原版那条此刻是否露在屏幕上。读的是它自己的 activeInHierarchy（含全部祖先）
+        /// 加 CanvasGroup 透明度 —— 游戏用 <c>FieldCommandGuide.Update</c> 里的
+        /// <c>_rootPanel.SetActive(!flag)</c> 控制，判据是 ForceHidden / IsUserControlLocked /
+        /// IsInExclusiveMode 那一串；我们不去复刻这串条件，直接看结果，才不会和原版错开。
+        /// </summary>
+        private static bool NativeGuideVisible()
+        {
+            if (_sourceGo == null)
+            {
+                RebindSource();
+                if (_sourceGo == null)
+                {
+                    return true;
+                }
+            }
+            if (!_sourceGo.activeInHierarchy)
+            {
+                return false;
+            }
+            if (_sourceGroup == null)
+            {
+                _sourceGroup = _sourceGo.GetComponent<CanvasGroup>();
+            }
+            return _sourceGroup == null || _sourceGroup.alpha > 0.01f;
+        }
+
+        /// <summary>场景切换会把原版那条整个重建，父节点下按名字重新认一次。</summary>
+        private static void RebindSource()
+        {
+            if (_bar == null)
+            {
+                return;
+            }
+            Transform parent = _bar.transform.parent;
+            if (parent == null)
+            {
+                return;
+            }
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform t = parent.GetChild(i);
+                if (t == _bar.transform || !t.name.StartsWith("ButtonGuideField", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                if (!t.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                _sourceGo = t.gameObject;
+                _sourceGroup = t.GetComponent<CanvasGroup>();
+                return;
+            }
+        }
+
         private static void UpdateVisibility()
         {
             if (_group == null)
             {
                 return;
             }
-            // 场景态（战斗/菜单/锁操作）由父节点继承而来：原版那条隐藏，我们跟着隐藏
-            bool show = !MxUiGate.Hidden && MxTuning.Get("NativeKeyBar", 1f) > 0.5f;
+            bool show = NativeGuideVisible()
+                && !MxUiGate.Hidden
+                && MxTuning.Get("NativeKeyBar", 1f) > 0.5f;
             float target = show ? 1f : 0f;
             if (!Mathf.Approximately(_group.alpha, target))
             {
@@ -751,6 +812,8 @@ namespace MMXR.Vehicle
         internal static void Reset()
         {
             _template = null;
+            _sourceGo = null;
+            _sourceGroup = null;
             _barRect = null;
             _slots.Clear();
             _signature = null;

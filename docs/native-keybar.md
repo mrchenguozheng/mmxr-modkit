@@ -129,3 +129,19 @@ Canvas - Perspective (ScreenSpaceCamera)
 - 只保留一个字库：`_scFont` 一份系统字体给 uGUI `Text` 用；TMP 动态字体、fallback 挂接、`BindLabelFont` 全部删除，`MMXR.Hud.csproj` 里为 `GlyphRenderMode` 加的 `UnityEngine.TextCoreModule` 引用也一并去掉。
 
 最终效果 `C:\mxshot\tl1_bar.jpg`：上排「金色 F1 + 白色 快捷键 / 信息显示 / 拍照模式 / 日志 / 警戒抑制」。
+
+## 显隐时机跟原版那条同步（2026-12-04）
+
+原版那条不是自己决定露不露：`FieldCommandGuide.Update` 每帧算
+`flag = _forceHidden || GameManager == null || IsUserControlLocked || EventScriptEngine == null || IsInExclusiveMode`，
+然后 `_rootPanel.gameObject.SetActive(!flag)`。复刻这串条件迟早会和原版错开（原版加一个开关我们就少一条）。
+
+现在直接看结果，`NativeGuideVisible()`：
+
+- 读副本对应的原条 `ButtonGuideField_Left` 的 `activeInHierarchy`（含全部祖先，`_rootPanel` 关掉也在里面），
+- 再乘它的 `CanvasGroup.alpha`（原版若用淡出，我们跟着淡出），
+- 再与 `MxUiGate.Hidden`（Loading）和 `NativeKeyBar` 配置项相与。
+
+原条在场景切换时会整条重建，`RebindSource()` 按 `ButtonGuideField` 前缀在父节点下重新认一次，认不到就退回只按 Loading 判断。
+
+实测：`C:\mxshot\g1m.png`（按 C 开系统菜单，两条一起消失，只剩菜单自己的 A 返回 / B 确定）、`C:\mxshot\g1n.png`（Esc 退出，两条一起回来）。
