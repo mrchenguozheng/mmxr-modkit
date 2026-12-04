@@ -16,8 +16,8 @@ namespace MMXR.FreeLook
     [HarmonyPatch(typeof(CamController), "Update")]
     internal static class MouseLookPatch
     {
-        /// <summary>度/像素。滑 1000 px ≈ 160°，一屏宽差不多转小半圈。</summary>
-        private const float DefaultSens = 0.16f;
+        /// <summary>度/像素位移单位。0.16 实测太肉，调到 0.5；可被 mmxr-tuning.json 的 MouseLookSens 覆盖。</summary>
+        private const float DefaultSens = 0.5f;
 
         private static readonly FieldInfo VcamField = AccessTools.Field(typeof(CamController), "_currentVirtualCamera");
         private static readonly FieldInfo LockField = AccessTools.Field(typeof(CamController), "_lockUserControl");
