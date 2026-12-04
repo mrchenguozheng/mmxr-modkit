@@ -10,7 +10,7 @@ namespace MMXR.TitleCamera
     /// 标题画面让战车和角色整体缓慢自转，相机不动。
     /// 开关走 mmxr-tuning.json 的 TitleCam（0 关）；转速 TitleCamDegPerSec（度/秒）；轴心高度偏移 TitleCamPivotY。
     /// </summary>
-    [BepInPlugin(MxId.TitleCamera, "MMXR 标题转台", "1.20.79")]
+    [BepInPlugin(MxId.TitleCamera, "MMXR 标题转台", "1.20.86")]
     public class TitleCameraPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

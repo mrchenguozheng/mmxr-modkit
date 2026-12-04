@@ -7,9 +7,11 @@ using BepInEx;
 using HarmonyLib;
 using Mm24f.Character;
 using Mm24f.Core;
+using Mm24f.Map;
 using Mm24f.UI;
 using MMXR.Shared;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace MMXR.PhotoMode
 {
@@ -26,15 +28,23 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.79")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.86")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
         private const string ShotId = "photomode.shot";
+        private const string TimeBackId = "photomode.timeback";
+        private const string TimeFwdId = "photomode.timefwd";
         private const string CameraLocator = "__CAMERA";
 
         private KeyCode _toggleKey = KeyCode.F5;
         private KeyCode _shotKey = KeyCode.F6;
+        private KeyCode _timeBackKey = KeyCode.LeftBracket;
+        private KeyCode _timeFwdKey = KeyCode.RightBracket;
+
+        /// <summary>补光的粒度：一天 8 档，0/3/6/9/12/15/18/21 点，最后一档也还在当天。</summary>
+        private const int TimeSlotHours = 3;
+        private const int TimeSlotsPerDay = 24 / TimeSlotHours;
 
         private CamController _cc;
         private Camera _cam;
@@ -93,7 +103,7 @@ namespace MMXR.PhotoMode
         private float PanelHeight()
         {
             float lineH = Mathf.Round(UiFont * 1.45f);
-            int bodyLines = string.IsNullOrEmpty(_lastShot) ? 6 : 7;
+            int bodyLines = string.IsNullOrEmpty(_lastShot) ? 7 : 8;
             return 10f + lineH + 8f + bodyLines * (lineH + 6f) + 10f;
         }
 
@@ -123,6 +133,14 @@ namespace MMXR.PhotoMode
             MxHotkey.SetAlways(ShotId, true);
             MxHotkey.SetState(ToggleId, false);
 
+            // 时间两键同样自己读 Input（见 Update），登记只为 F1 一览里能查到当前绑的是什么
+            _timeBackKey = MxHotkey.Register("MMXR 拍照模式", TimeBackId, "时间后退", KeyCode.LeftBracket, false,
+                "[ 拍照时把时间往回拨 3 小时，不跨天", 20);
+            _timeFwdKey = MxHotkey.Register("MMXR 拍照模式", TimeFwdId, "时间前进", KeyCode.RightBracket, false,
+                "] 拍照时把时间往前拨 3 小时，不跨天", 20);
+            MxHotkey.SetAlways(TimeBackId, true);
+            MxHotkey.SetAlways(TimeFwdId, true);
+
             Logger.LogInfo("拍照模式已加载：F7 进入/退出，F12 拍照"
                 + (_inputFreezeReady ? "（输入闸门已就绪）" : "（输入闸门未安装）"));
         }
@@ -134,6 +152,11 @@ namespace MMXR.PhotoMode
                 Toggle();
             }
 
+            // 时间控制是改游戏时钟本身，天色得跟着走：没有 DayNightController 的图（Z01 就没有）
+            // 原版根本不随时刻变，这里按 DayNightController 同一套公式自己摆一次光。
+            // 拍照内外都跑，退出拍照后时刻和画面才不会脱节。
+            SyncSceneLighting();
+
             if (!_active)
             {
                 return;
@@ -142,6 +165,16 @@ namespace MMXR.PhotoMode
             if (Input.GetKeyDown(_shotKey))
             {
                 RequestShot();
+            }
+
+            if (Input.GetKeyDown(_timeBackKey))
+            {
+                ShiftTime(-1);
+            }
+
+            if (Input.GetKeyDown(_timeFwdKey))
+            {
+                ShiftTime(1);
             }
 
             if (_cam == null)
@@ -186,7 +219,7 @@ namespace MMXR.PhotoMode
                 float lineH = Mathf.Round(fs * 1.45f);
                 float step = lineH + 6f;
                 bool hasShot = !string.IsNullOrEmpty(_lastShot);
-                int bodyLines = hasShot ? 7 : 6;
+                int bodyLines = hasShot ? 8 : 7;
                 const float padX = 14f;
                 const float padY = 10f;
                 float boxW = 520f;
@@ -207,6 +240,9 @@ namespace MMXR.PhotoMode
                 y += step;
                 GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     "R 复位机位   ·   H 隐藏自身", _line);
+                y += step;
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
+                    "时间 " + ClockText() + "   ·   [ / ] 前后拨 3 小时（不跨天）", _line);
                 y += step;
                 GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     MxHotkey.Describe(ShotId) + " 拍照   ·   存原生分辨率 PNG", _line);
@@ -346,6 +382,216 @@ namespace MMXR.PhotoMode
         {
             _notice = text;
             _noticeUntil = Time.unscaledTime + 2.5f;
+        }
+
+        /// <summary>把游戏时钟按 3 小时档往前往后拨，始终留在当天（SurvivedDay 不变）。</summary>
+        private void ShiftTime(int dir)
+        {
+            var gm = Singleton<GameManager>.Instance;
+            if (gm == null || gm.saveData == null)
+            {
+                ShowNotice("改不了时间：GameManager 不在（还在标题页？）");
+                return;
+            }
+
+            double fullDay = gm.SecondsInFullDay;
+            if (fullDay <= 1.0)
+            {
+                ShowNotice("改不了时间：一天时长异常 " + fullDay.ToString("0"));
+                return;
+            }
+
+            double hourSec = fullDay / 24.0;
+            double slotSec = hourSec * TimeSlotHours;
+
+            // 玩家看到的钟点是 GameManager.CurrentTime（含 OFFSET_DATETIME），
+            // 而能写的是 SaveData._currentTime（不含偏移、SurvivedDay 按它的日界算）。
+            // 所以档位用 CurrentTime 定，改动用差值换算回 _currentTime。
+            double curClock = gm.CurrentTime % fullDay;
+            if (curClock < 0.0)
+            {
+                curClock += fullDay;
+            }
+            double baseTod = gm.saveData._currentTime % fullDay;
+            if (baseTod < 0.0)
+            {
+                baseTod += fullDay;
+            }
+            double dayStart = gm.saveData._currentTime - baseTod;
+
+            double slotF = curClock / slotSec;
+            // 严格走上一档/下一档：刚好处在档点上也要真的动一格，不是原地吸附
+            int next = dir > 0
+                ? (int)Math.Floor(slotF + 0.0001) + 1
+                : (int)Math.Ceiling(slotF - 0.0001) - 1;
+            if (next > TimeSlotsPerDay - 1)
+            {
+                ShowNotice("时间已到当天最后一档 " + (TimeSlotsPerDay - 1) * TimeSlotHours + ":00");
+                return;
+            }
+            if (next < 0)
+            {
+                ShowNotice("时间已到当天第一档 00:00");
+                return;
+            }
+
+            // 只挪当天余数，日序号（SurvivedDay）原样保留 → 不会跨天
+            double newBaseTod = baseTod + (next * slotSec - curClock);
+            if (newBaseTod < 0.0)
+            {
+                newBaseTod += fullDay;
+            }
+            if (newBaseTod >= fullDay)
+            {
+                newBaseTod -= fullDay;
+            }
+            gm.saveData._currentTime = dayStart + newBaseTod;
+
+            ShowNotice("时间 " + ClockText() + "   ·   第 " + (next * TimeSlotHours).ToString("00") + " 点档");
+        }
+
+        private static float _lastLightSync;
+        private static float _lastLightLog;
+        private static readonly Dictionary<int, float> _sunBase = new Dictionary<int, float>();
+
+        /// <summary>
+        /// 让场景光照跟上游戏时钟。有 DayNightController 的图原版自己每帧在摆，别插手；
+        /// 没有的图（Z01）原版常年不动，这里照 DayNightController 那套公式补一遍：
+        /// 太阳欧拉 = 时刻×360-90，强度按 0.23 / 0.25 / 0.73 / 0.75 四个拐点收放。
+        /// 天空盒的 m_time 直接写成本地时刻，让 SkyBox.Update 里的 compose_sky 立刻重算。
+        /// </summary>
+        private static void SyncSceneLighting()
+        {
+            if (Time.unscaledTime - _lastLightSync < 0.25f)
+            {
+                return;
+            }
+            _lastLightSync = Time.unscaledTime;
+
+            var gm = Singleton<GameManager>.Instance;
+            if (gm == null || gm.saveData == null)
+            {
+                return;
+            }
+            // 接管光照会改原版观感（Z01 本来是固定白天），想保持原样把这个调成 0
+            if (MxTuning.Get("PhotoTimeRelight", 1f) < 0.5f)
+            {
+                return;
+            }
+            // 标题画面的布光是美术定的，别拿游戏时钟去摆它
+            if (SceneManager.GetActiveScene().name == "Title")
+            {
+                return;
+            }
+
+            float fullDay = gm.SecondsInFullDay;
+            if (fullDay <= 1f)
+            {
+                return;
+            }
+
+            double tod = gm.CurrentTime % fullDay;
+            if (tod < 0.0)
+            {
+                tod += fullDay;
+            }
+            float hours = (float)(tod / fullDay * 24.0);
+            float t = hours / 24f;
+
+            try
+            {
+                int litCount = 0;
+                int skyCount = 0;
+                if (UnityEngine.Object.FindObjectsOfType<DayNightController>().Length == 0)
+                {
+                    foreach (var l in UnityEngine.Object.FindObjectsOfType<Light>())
+                    {
+                        if (l.type != LightType.Directional)
+                        {
+                            continue;
+                        }
+                        int key = l.GetInstanceID();
+                        if (!_sunBase.ContainsKey(key))
+                        {
+                            _sunBase[key] = l.intensity;
+                        }
+                        float k = 1f;
+                        if (t <= 0.23f || t >= 0.75f)
+                        {
+                            k = 0f;
+                        }
+                        else if (t <= 0.25f)
+                        {
+                            k = Mathf.Clamp01((t - 0.23f) * 50f);
+                        }
+                        else if (t >= 0.73f)
+                        {
+                            k = Mathf.Clamp01(1f - (t - 0.73f) * 50f);
+                        }
+                        l.transform.localRotation = Quaternion.Euler(t * 360f - 90f, 170f, 0f);
+                        l.intensity = _sunBase[key] * k;
+                        litCount++;
+                    }
+                }
+
+                foreach (var sb in UnityEngine.Object.FindObjectsOfType<SkyBox>())
+                {
+                    var ty = sb.GetType();
+                    var ft = ty.GetField("m_time",
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (ft != null)
+                    {
+                        ft.SetValue(sb, hours);
+                    }
+                    var fs = ty.GetField("m_time_speed",
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (fs != null && (float)fs.GetValue(sb) != 0f)
+                    {
+                        // 别让它自己漂：漂了就会跟时钟错开
+                        fs.SetValue(sb, 0f);
+                    }
+                    skyCount++;
+                }
+
+                if (Time.unscaledTime - _lastLightLog > 30f)
+                {
+                    _lastLightLog = Time.unscaledTime;
+                    MxLog.D("光照同步 t=" + t.ToString("0.000") + " 太阳=" + litCount
+                        + " 天空=" + skyCount + " 时刻=" + hours.ToString("0.00"));
+                }
+            }
+            catch (Exception ex)
+            {
+                MxLog.W("拍照模式 光照同步失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+        }
+
+        /// <summary>当前时刻 HH:MM，取 _currentTime 的当天余数，跟档位同一基准。</summary>
+        private static string ClockText()
+        {
+            var gm = Singleton<GameManager>.Instance;
+            if (gm == null || gm.saveData == null)
+            {
+                return "--:--";
+            }
+
+            double fullDay = gm.SecondsInFullDay;
+            if (fullDay <= 1.0)
+            {
+                return "--:--";
+            }
+
+            double tod = gm.CurrentTime % fullDay;
+            if (tod < 0.0)
+            {
+                tod += fullDay;
+            }
+            double hourSec = fullDay / 24.0;
+            int hh = (int)Math.Floor(tod / hourSec);
+            int mm = (int)Math.Floor((tod - hh * hourSec) / (hourSec / 60.0));
+            if (hh > 23) { hh = 23; }
+            if (mm > 59) { mm = 59; }
+            return hh.ToString("00") + ":" + mm.ToString("00");
         }
 
         private void DrawNotice()
