@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 1.20.47：车灯后两档白天也亮
+
+- 原版 `VehicleBehavior.UpdateSpotlight` 只在 `GameManager.IsNightTime` 为真时调 `TurnOnSpotlight()` 实例化两盏 Spot，白天一律 `TurnOffSpotlight()` 把它们销毁。之前只放大 range，所以「更远 / 最远」两档在白天根本不亮 —— 档位等于白切。
+- 新增 `PatchVehicleLightAlwaysOn`（`UpdateSpotlight` 的 Prefix）：档位非 0 时跳过昼夜判定，直接调 `TurnOnSpotlight()` 并返回 false。灯已存在时原方法自己就 return，不会反复实例化。
+- 仍然尊重原版四种「要求关灯」，这几种情况照原逻辑走：`requestOff`（下车/熄火）、`F_FORCE_FLASHLIGHT_OFF` 剧情旗标、玩家手动把开关拨到 `OFF`、车辆 param 的 `FlashlightControl = NEVER`。
+- 实测（第 4 天 07:59，白天）：档位「最远」时 `__LIGHT_00/TANK_Light00(Clone)` 存在、车头前方沙地出现明显光斑（`bridge\shots\day1.png`）；切回「原版」档后 Clone 消失、光斑消失（`day2.png`）；对照基线 `day0.png`。夜晚行为不变。
+
 ### 1.20.46：快捷键分层权限——介入层随时按，维护层要 F1 开着
 
 - **分成两层，按「F1 收起时能不能按」划界**：

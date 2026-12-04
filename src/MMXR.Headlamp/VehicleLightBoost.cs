@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using Mm24f.Character;
 using Mm24f.Core;
+using Mm24f.Master;
 using UnityEngine;
 using MMXR.Shared;
 
@@ -22,8 +24,7 @@ namespace MMXR.Vehicle
     /// 只改玩家自己那台，队友和敌方载具的灯不动。
     /// </summary>
     [HarmonyPatch(typeof(VehicleBehavior), "SetSpotlight")]
-    internal static class PatchVehicleLight
-    {
+    internal static class PatchVehicleLight    {
         internal const int ModeVanilla = 0;
         internal const int ModeFar = 1;
         internal const int ModeFarthest = 2;
@@ -280,8 +281,7 @@ namespace MMXR.Vehicle
             return null;
         }
 
-        private static bool IsPlayerVehicle(VehicleBehavior beh)
-        {
+        internal static bool IsPlayerVehicle(VehicleBehavior beh)        {
             VehicleBrain brain = beh.GetComponentInParent<VehicleBrain>();
             VehicleEntity ent = brain != null ? brain.GetEntity() : null;
             if (ent == null)
@@ -296,6 +296,89 @@ namespace MMXR.Vehicle
             HumanEntity leader = gm.GetLeaderHumanEntity(considerIronbase: true);
             VehicleEntity pv = leader != null ? leader.GetVehicle() : null;
             return pv != null && pv.EntityId == ent.EntityId;
+        }
+    }
+
+    /// <summary>
+    /// 后两档白天也亮。原版 <c>VehicleBehavior.UpdateSpotlight</c> 只在 <c>GameManager.IsNightTime</c>
+    /// 为真时调用 TurnOnSpotlight 生成两盏 Spot，白天一律 TurnOff 把它们销毁；所以只把 range 放大
+    /// 的话，白天照样不亮。
+    ///
+    /// 这里在档位非 0 时跳过昼夜判定，直接开灯。仍然尊重原版的四种「要求关灯」：
+    /// requestOff（下车/熄火）、F_FORCE_FLASHLIGHT_OFF 剧情旗标、玩家手动开关拨到 OFF、
+    /// 车辆 param 的 FlashlightControl = NEVER。
+    /// </summary>
+    [HarmonyPatch(typeof(VehicleBehavior), "UpdateSpotlight")]
+    internal static class PatchVehicleLightAlwaysOn
+    {
+        private static bool _init;
+        private static MethodInfo _turnOn;
+        private static AccessTools.FieldRef<VehicleBehavior, MmMap.FlashlightControl> _controlRef;
+
+        private static void Ensure()
+        {
+            if (_init)
+            {
+                return;
+            }
+            _init = true;
+            try
+            {
+                _turnOn = AccessTools.Method(typeof(VehicleBehavior), "TurnOnSpotlight");
+            }
+            catch (Exception)
+            {
+                _turnOn = null;
+            }
+            try
+            {
+                _controlRef = AccessTools.FieldRefAccess<VehicleBehavior, MmMap.FlashlightControl>("_flashlightControl");
+            }
+            catch (Exception)
+            {
+                _controlRef = null;
+            }
+        }
+
+        private static bool Prefix(VehicleBehavior __instance, bool requestOff)
+        {
+            if (PatchVehicleLight.Mode == PatchVehicleLight.ModeVanilla || requestOff || __instance == null)
+            {
+                return true;
+            }
+            Ensure();
+            if (_turnOn == null)
+            {
+                return true;
+            }
+            try
+            {
+                if (!PatchVehicleLight.IsPlayerVehicle(__instance))
+                {
+                    return true;
+                }
+                GameManager gm = Singleton<GameManager>.Instance;
+                if (gm == null || gm.GetIntegerFlag("F_FORCE_FLASHLIGHT_OFF") != 0)
+                {
+                    return true;
+                }
+                HumanBehavior.FlashLightSwitch sw = __instance.FlashLight;
+                if (sw == HumanBehavior.FlashLightSwitch.OFF)
+                {
+                    return true;
+                }
+                if (sw == HumanBehavior.FlashLightSwitch.AUTO && _controlRef != null
+                    && _controlRef(__instance) == MmMap.FlashlightControl.NEVER)
+                {
+                    return true;
+                }
+                _turnOn.Invoke(__instance, null);
+                return false;
+            }
+            catch (Exception)
+            {
+                return true;
+            }
         }
     }
 
