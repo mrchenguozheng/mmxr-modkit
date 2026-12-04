@@ -59,6 +59,8 @@ Input.GetButton(string name)
 
 ## 调试四项到底干什么（`Mm24f.UI.MenuController.Update` 全文逻辑）
 
+> 19 个调试面板各自能干什么、哪些还活着，见 `docs/original-debug-tools.md`。
+
 ```
 if (!Input.GetButton("OnDebug")) return;                   // ← 总闸：不按住 End，下面全不执行
 if (Input.GetButtonDown("DebugLog") && Logger.Instance != null)
