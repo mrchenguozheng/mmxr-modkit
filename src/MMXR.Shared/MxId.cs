@@ -86,5 +86,8 @@ namespace MMXR.Shared
 
         /// <summary>标题画面轮播点唱机的曲子。</summary>
         public const string TitleBgm = "mmxr.6f2a41c7";
+
+        /// <summary>标题画面相机缓慢环绕主角和战车。</summary>
+        public const string TitleCamera = "mmxr.48b413ef";
     }
 }
