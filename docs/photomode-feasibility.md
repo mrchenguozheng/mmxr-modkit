@@ -261,9 +261,10 @@ V2 里的时间/天气和姿势控制工作量明显高于相机本身，先不�
 | 旋转 | 右键拖动 | `Input.GetAxisRaw("Mouse X/Y") × 2.5`，俯仰夹 ±85° |
 | 距离 | 滚轮 | 半径夹 0.5–40 m，`SphereCastNonAlloc` 防穿墙 |
 | 焦段 | `Q` / `E` | FOV 15°–90°，30°/s，直接写 `_cam.fieldOfView` |
-| 平移 | `WASD` + `Space`/`LeftControl` | 沿相机 forward/right 与世界上下推 `_orbitOffset`，速度 `clamp(半径×0.35, 1.5, 12)` m/s，Shift ×3 |
+| 平移 | `WASD` + `Space`/`LeftControl` | 沿相机 forward/right 与世界上下推 `_orbitOffset`，速度 `clamp(半径×0.35, 1.5, 12)` m/s，Shift ×8 |
 | 复位 | `R` | 偏移清零、FOV 还原进入值、半径还原、角度回目标背后 |
 | 隐藏自身 | `H` | `_following` 下 `Renderer` 与 `Light` 一起 `enabled = false`；只切组件不动 GameObject，退出全还原 |
+| 读数 | 面板 | 实时显示半径、焦段、**相机高度 Y 与 X/Z 坐标**（每帧读 `_cam.transform.position`） |
 
 实测（2026-12-04，`Z01_map`，`CHASSIS_TYPE10_005`）：
 
@@ -271,6 +272,8 @@ V2 里的时间/天气和姿势控制工作量明显高于相机本身，先不�
 - `W` 1 s：机位前推约 7 m，构图从整车远景变车头近景。首版速度按 `半径×1.2` 算到 25 m/s，一按就飞过车顶，已降到 `×0.35`。
 - `H`：车体与车灯地面光斑同时消失；只关 Renderer 时灯斑还在，所以必须连 `Light` 一起关。再按一次恢复。
 - `R`：回到进入时的轨道位置与焦段，`已离开目标` 标记消失。
+- 读数：进入时面板显示 `高度 16.0 m · 位置 335.7, 687.9`；`Space` 按 1 s 后 `高度 23.1 m`（≈7 m/s），X/Z 不变，出现 `已离开目标`。
+- 加速：`Shift+W` 1 s 位移约 56 m（`335.7, 687.9` → `327.3, 632.5`），即 ×8 生效。
 - 退出：Renderer/Light 全部还原，HUD、时间、控制锁回到进入前（`暂停计数 1→0`、`控制锁 相机 1/1 → 0/0`）。
 
 ## 不做什么

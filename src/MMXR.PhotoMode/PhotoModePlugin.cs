@@ -166,13 +166,13 @@ namespace MMXR.PhotoMode
                 GUI.depth = -1000;
                 EnsureGui();
 
-                Rect rect = new Rect(16f, Screen.height - 186f, 372f, 170f);
+                Rect rect = new Rect(16f, Screen.height - 208f, 400f, 192f);
                 GUI.Box(rect, GUIContent.none, _box);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 8f, rect.width - 24f, 22f), "MMXR 拍照模式", _title);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 34f, rect.width - 24f, 20f),
                     "右键拖动旋转   ·   滚轮缩放   ·   Q/E 焦段", _line);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 56f, rect.width - 24f, 20f),
-                    "WASD 平移   ·   Space/Ctrl 升降   ·   Shift 加速", _line);
+                    "WASD 平移   ·   Space/Ctrl 升降   ·   Shift 加速 ×8", _line);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 78f, rect.width - 24f, 20f),
                     "R 复位机位   ·   H 隐藏自身", _line);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 100f, rect.width - 24f, 20f),
@@ -180,9 +180,13 @@ namespace MMXR.PhotoMode
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 122f, rect.width - 24f, 20f),
                     "半径 " + _radius.ToString("0.0") + " m   ·   焦段 " + _fov.ToString("0") + "°"
                     + (_orbitOffset.sqrMagnitude > 0.01f ? "   ·   已离开目标" : ""), _line);
+                Vector3 camPos = _cam != null ? _cam.transform.position : Vector3.zero;
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 144f, rect.width - 24f, 20f),
+                    "高度 " + camPos.y.ToString("0.0") + " m   ·   位置 "
+                    + camPos.x.ToString("0.0") + ", " + camPos.z.ToString("0.0"), _line);
                 if (!string.IsNullOrEmpty(_lastShot))
                 {
-                    GUI.Label(new Rect(rect.x + 12f, rect.y + 144f, rect.width - 24f, 20f),
+                    GUI.Label(new Rect(rect.x + 12f, rect.y + 166f, rect.width - 24f, 20f),
                         "已保存：" + Path.GetFileName(_lastShot), _line);
                 }
 
@@ -322,7 +326,7 @@ namespace MMXR.PhotoMode
                 GUI.matrix = Matrix4x4.identity;
                 GUI.depth = -1000;
                 EnsureGui();
-                Rect rect = new Rect(16f, _active ? Screen.height - 232f : Screen.height - 62f, 520f, 40f);
+                Rect rect = new Rect(16f, _active ? Screen.height - 254f : Screen.height - 62f, 520f, 40f);
                 GUI.Box(rect, GUIContent.none, _box);
                 GUI.Label(new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 22f),
                     "拍照模式：" + _notice, _line);
@@ -814,7 +818,7 @@ namespace MMXR.PhotoMode
             float speed = Mathf.Clamp(_radius * 0.35f, 1.5f, 12f);
             if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
             {
-                speed *= 3f;
+                speed *= 8f;
             }
 
             Vector3 move = Vector3.zero;
