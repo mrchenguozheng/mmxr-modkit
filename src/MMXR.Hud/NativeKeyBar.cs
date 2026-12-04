@@ -54,6 +54,7 @@ namespace MMXR.Vehicle
             public GameObject Sub;
             public LocalizeFontAssetSwap KeyFont;
             public LocalizeFontAssetSwap LabelFont;
+            public Text KeyText;
             public Text LabelText;
             public LayoutElement LabelLayout;
         }
@@ -79,6 +80,8 @@ namespace MMXR.Vehicle
         private static float _nextDiag;
         private static bool _warned;
         private static string _signature;
+        /// <summary>未经加工的原始格子，缺格子时只从它复制，避免把已加工的文字层再叠一层。</summary>
+        private static GameObject _rawSlot;
 
         internal static void Tick()
         {
@@ -193,6 +196,7 @@ namespace MMXR.Vehicle
             }
 
             _slots.Clear();
+            _rawSlot = CloneRawSlot(_bar.transform);
             CollectSlots(_bar.transform);
             if (_slots.Count == 0)
             {
@@ -376,6 +380,56 @@ namespace MMXR.Vehicle
         }
 
 
+        /// <summary>
+        /// 键名（F1 这类）也用 uGUI Text + 系统字体：原版 TMP 的键名在场景切换后会跟着原条换字号，
+        /// 「F1」被矩形裁成只剩半个字，且它的字体只有拉丁数字，何必再跟它绑一起。
+        /// </summary>
+        private static Text MakeKeyText(TextMeshProUGUI tmp)
+        {
+            if (tmp == null)
+            {
+                return null;
+            }
+            Font f = SimplifiedFont();
+            if (f == null)
+            {
+                return null;
+            }
+            try
+            {
+                GameObject go = new GameObject("MMXR_Key_SC", typeof(RectTransform));
+                go.layer = tmp.gameObject.layer;
+                RectTransform rt = (RectTransform)go.transform;
+                rt.SetParent(tmp.rectTransform, false);
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                rt.localScale = Vector3.one;
+
+                Text kt = go.AddComponent<Text>();
+                kt.font = f;
+                kt.fontSize = Mathf.Max(10, Mathf.RoundToInt((_refKeySize > 0f ? _refKeySize : 20f) * 0.9f));
+                kt.color = new Color(1f, 0.87f, 0.50f, 1f);
+                kt.alignment = TextAnchor.MiddleCenter;
+                kt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                kt.verticalOverflow = VerticalWrapMode.Overflow;
+                kt.supportRichText = false;
+                kt.raycastTarget = false;
+                kt.fontStyle = FontStyle.Bold;
+                Shadow sh = go.AddComponent<Shadow>();
+                sh.effectColor = new Color(0f, 0f, 0f, 0.9f);
+                sh.effectDistance = new Vector2(1f, -1f);
+                tmp.enabled = false;
+                return kt;
+            }
+            catch (Exception e)
+            {
+                MxLog.E("键位条 键名文字创建失败：" + e.ToString());
+                return null;
+            }
+        }
+
         private static void BindFont(TextMeshProUGUI text, TMP_FontAsset font, Material material)
         {
             if (text == null || font == null)
@@ -412,6 +466,24 @@ namespace MMXR.Vehicle
                     _slots.Add(slot);
                 }
             }
+        }
+
+        /// <summary>把第一个原始格子留一份不加工的副本；后面缺格子只从它复制。</summary>
+        private static GameObject CloneRawSlot(Transform bar)
+        {
+            for (int i = 0; i < bar.childCount; i++)
+            {
+                Transform child = bar.GetChild(i);
+                if (!child.name.StartsWith("Button_", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                GameObject raw = UnityEngine.Object.Instantiate(child.gameObject, bar, false);
+                raw.name = "MMXR_RawSlot";
+                raw.SetActive(false);
+                return raw;
+            }
+            return null;
         }
 
         private static Slot MakeSlot(GameObject go)
@@ -484,6 +556,9 @@ namespace MMXR.Vehicle
                     kr.anchoredPosition = Vector2.zero;
                     kr.sizeDelta = new Vector2(54f, 60f);
                 }
+                // 键名也不留在原版 TMP 上：进隧道这类场景原条会换字号/缩放，F1 会被裁成半个字。
+                // 和标签同一套系统字体渲染，字号按矩形自己撑，不再跟着原版 TMP 走。
+                slot.KeyText = MakeKeyText(slot.Key);
             }
             if (slot.Label != null)
             {
@@ -538,7 +613,11 @@ namespace MMXR.Vehicle
                 {
                     continue;
                 }
-                if (slot.Key != null)
+                if (slot.KeyText != null)
+                {
+                    slot.KeyText.text = keys[i];
+                }
+                else if (slot.Key != null)
                 {
                     slot.Key.text = keys[i];
                 }
@@ -591,7 +670,8 @@ namespace MMXR.Vehicle
         {
             while (_slots.Count < need && _slots.Count > 0)
             {
-                GameObject copy = UnityEngine.Object.Instantiate(_slots[0].Root, _slots[0].Root.transform.parent, false);
+                GameObject prototype = _rawSlot != null ? _rawSlot : _slots[0].Root;
+                GameObject copy = UnityEngine.Object.Instantiate(prototype, prototype.transform.parent, false);
                 copy.name = "Button_MMXR_" + _slots.Count;
                 copy.SetActive(true);
                 Slot slot = MakeSlot(copy);
@@ -819,6 +899,7 @@ namespace MMXR.Vehicle
             _signature = null;
             _nextAcquire = 0f;
             _group = null;
+            _rawSlot = null;
             if (_bar != null)
             {
                 UnityEngine.Object.Destroy(_bar);
