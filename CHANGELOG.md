@@ -1,3 +1,11 @@
+## 1.20.68
+
+拍照模式下不再画常驻距离。
+
+- `MxUiGate` 新增 `PhotoMode` 标志，由 PhotoMode 插件在进入（`MxHotkey.FreezeKeys(true)` 同一处）与退出时写；没有并进 `MxUiGate.Hidden`，免得一拍就把所有常驻面板一起关掉，各插件要收手自己判断。
+- `TargetDistanceTag.Tick` 见到该标志直接清空目标，不出数字、也不给信息卡留避让位。
+- 炮镜距离、信息卡、小地图在拍照模式下的表现没动。
+
 ## 1.20.67
 
 常驻距离标签不再带小数，AHK 配套件修一处语法。

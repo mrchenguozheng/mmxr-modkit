@@ -62,6 +62,12 @@ namespace MMXR.Vehicle
                 _target = null;
                 return;
             }
+            // 拍照模式下画面要干净，这个标签不出
+            if (MxUiGate.PhotoMode)
+            {
+                _target = null;
+                return;
+            }
 
             Camera cam = Cam();
             if (cam == null)

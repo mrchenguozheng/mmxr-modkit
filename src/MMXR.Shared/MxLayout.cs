@@ -228,6 +228,12 @@ namespace MMXR.Shared
     {
         private static Func<bool> _probe;
 
+        /// <summary>
+        /// 拍照模式是否开着。由 PhotoMode 插件维护，供只想在自家画面上收手的插件单独查询；
+        /// 不并进 <see cref="Hidden"/>，否则一拍就地把所有常驻面板一起关掉。
+        /// </summary>
+        public static bool PhotoMode;
+
         public static void SetProbe(Func<bool> probe)
         {
             _probe = probe;

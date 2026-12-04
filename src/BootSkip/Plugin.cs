@@ -23,7 +23,7 @@ namespace MMXR.BootSkip
     /// 这是正式件（BootSkip.dll）：开机跳 Logo 对所有人都是纯收益，进核心投放清单。
     /// 开发件不会再产出第二份——同 guid 的 dll 同时加载会起两个实例、打两遍补丁。
     /// </summary>
-    [BepInPlugin("mmxr.bootskip", "MMXR 开机跳过", "1.20.67")]
+    [BepInPlugin("mmxr.bootskip", "MMXR 开机跳过", "1.20.68")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
