@@ -240,7 +240,7 @@ namespace MMXR.Shared
             float tableX = panelX + BlockPad;
             GUI.DrawTexture(new Rect(panelX, PanelInset, w, h), Plate, ScaleMode.StretchToFill, true);
 
-            GUI.Label(new Rect(panelX + 8f, PanelInset + 4f, w - 16f, MxTheme.FontSize + 4f), _builtTitle, _title);
+            GUI.Label(new Rect(panelX + BlockPad + MxTheme.GroupX, PanelInset + 2f, w - BlockPad * 2f, MxTheme.FontSize + 10f), _builtTitle, _title);
 
             // 先画挂在面板上的自定义区块（原版按键图排 0，插件自己的往后）
             float by = PanelInset + headerH;

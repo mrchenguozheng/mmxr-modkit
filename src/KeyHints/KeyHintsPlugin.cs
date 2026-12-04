@@ -45,14 +45,14 @@ namespace MMXR.KeyHints
         private const float PanelPad = 8f;
         private const float CapGap = 5f;       // 键帽四周内缩，行列间距都靠它，横竖一样宽
         private const float MainCols = 8f;     // 主区右边界列数：P 落在第 7 列
-        private const float HeaderH = 26f;     // 组名行：与表格里的组名同号同高，不另画分隔线
+        private const float HeaderH = 32f;     // 组名行：与表格里的组名同号同高，不另画分隔线
         
         private const int DirRowTop = 4;       // 方向键那块的上沿行（Up 在 row 4，←↓→ 在 row 5）
 
         // ---------- 字体 ----------
 
         private Font _font;
-        private GUIStyle _stTitle, _stState, _stKey, _stKeyShift, _stPadLabel;
+        private GUIStyle _stTitle, _stState, _stHint, _stKey, _stKeyShift, _stPadLabel;
         private float _styleS = -1f;
 
         // ---------- 内容 ----------
@@ -106,6 +106,7 @@ namespace MMXR.KeyHints
         private int _maxY = -1;
         private bool _hasPad;
         private bool _dirty = true;
+        private bool _loggedMeasure;
 
         private bool _inVehicle;
         private bool _inWar;
@@ -568,16 +569,18 @@ namespace MMXR.KeyHints
                 // 组名用表格里的金色，跟「MMXR 快捷键」那些组名同一视觉，整页看起来是一份东西
                 _stTitle = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, MxHotkey.GroupInk);
                 _stState = Make(MxHotkey.PanelFont, TextAnchor.MiddleRight, Color.white);
+                _stHint = Make(MxHotkey.PanelFont, TextAnchor.MiddleLeft, new Color(0.62f, 0.66f, 0.72f, 1f));
             }
 
             if (Mathf.Abs(_styleS - s) < 0.01f && _stKey != null) { return; }
             _styleS = s;
 
-            // 键名一种字号，多字符的（「空格」）也用它，不再单独降一号
-            _stKey = Make(18f * s, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.74f, 1f));
+            // 键名一种字号，多字符的（「空格」）也用它，不再单独降一号。
+            // 比正文字号更小：18*s 在 94px 的键帽里行高超过半格，「空格」二字下缘会被削掉。
+            _stKey = Make(14f * s, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.74f, 1f));
             _stKeyShift = new GUIStyle(_stKey);
             _stKeyShift.normal.textColor = new Color(1f, 0.78f, 0.45f, 1f);
-            _stPadLabel = Make(MxHotkey.PanelFont, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
+            _stPadLabel = Make(16f, TextAnchor.MiddleCenter, new Color(0.90f, 0.92f, 0.95f, 1f));
         }
 
         // ---------- 版面测量 ----------
@@ -653,6 +656,15 @@ namespace MMXR.KeyHints
             _scale = s;
             EnsureStyles(s);
 
+            if (!_loggedMeasure)
+            {
+                _loggedMeasure = true;
+                MxLog.I("按键块测高：收到宽 " + width.ToString("0.#") + "，屏幕 " + Screen.width + "x" + Screen.height
+                    + "，自然 " + _naturalW.ToString("0.#") + "x" + _naturalH.ToString("0.#")
+                    + "，fitW " + fitW.ToString("0.##") + "，fitH " + fitH.ToString("0.##")
+                    + "，s " + s.ToString("0.##"));
+            }
+
             return _naturalH * s + 4f;
         }
 
@@ -672,13 +684,16 @@ namespace MMXR.KeyHints
 
             // 组名行：跟下面键表的组名同色同号，「琥珀色键需按住 Shift」跟在组名后面说明，
             // 不再另起一行脚注（那一行以前被块底切掉下半）。右侧只放当前情境。
-            GUI.Label(new Rect(area.x + PanelPad, area.y, area.width - PanelPad * 2f - 220f, 22f),
-                "<color=#FFBE00>原版按键</color>　<color=#9EA8B8>琥珀色键需按住 Shift</color>", _stTitle);
+            // 两块分开画：富文本会让首字往右偏几像素，跟面板标题的左边界对不齐。
+            var nameW = _stTitle.CalcSize(new GUIContent("原版按键")).x;
+            GUI.Label(new Rect(area.x + PanelPad, area.y, nameW + 2f, MxHotkey.PanelFont + 10f), "原版按键", _stTitle);
+            GUI.Label(new Rect(area.x + PanelPad + nameW + 14f, area.y, area.width - PanelPad * 2f - nameW - 240f,
+                MxHotkey.PanelFont + 10f), "琥珀色键需按住 Shift", _stHint);
 
             _stState.normal.textColor = _inVehicle
                 ? new Color(0.96f, 0.72f, 0.36f, 1f)
                 : new Color(0.50f, 0.88f, 0.64f, 1f);
-            GUI.Label(new Rect(area.x + area.width - PanelPad - 218f, area.y, 218f, 22f),
+            GUI.Label(new Rect(area.x + area.width - PanelPad - 218f, area.y, 218f, MxHotkey.PanelFont + 10f),
                 _inVehicle ? (_inWar ? "战车 · 战斗中" : "战车") : (_inWar ? "步行 · 战斗中" : "步行"), _stState);
 
             var unit = Unit * s;
@@ -712,7 +727,8 @@ namespace MMXR.KeyHints
 
         /// <summary>
         /// 键面文字：键名一行，功能名一行小字，都写在键帽里 —— 主区和小键盘同一个画法，
-        /// 不留任何文字悬在键外面。
+        /// 不留任何文字悬在键外面。两行各按自己的字号留框高（字号 × 1.35 才是 Unity 的实际行高，
+        /// 按比例切块会把「空格」这种字的下面削掉）。
         /// </summary>
         private void DrawCapFace(Rect r, string rawText, string label, string key, bool shifted, float s, float unit)
         {
@@ -725,9 +741,10 @@ namespace MMXR.KeyHints
                 return;
             }
 
-            var topH = Mathf.Round(r.height * 0.52f);
-            GUI.Label(Snap(new Rect(r.x, r.y + unit * 0.04f, r.width, topH)), text, st);
-            GUI.Label(Snap(new Rect(r.x, r.y + topH - s, r.width, r.height - topH)), label, _stPadLabel);
+            var keyH = Mathf.Min(r.height * 0.58f, _stKey.fontSize * 1.35f);
+            var topH = Mathf.Round(keyH);
+            GUI.Label(Snap(new Rect(r.x, r.y + 2f, r.width, topH)), text, st);
+            GUI.Label(Snap(new Rect(r.x, r.y + topH, r.width, r.height - topH - 2f)), label, _stPadLabel);
         }
 
         /// <summary>把绘制矩形吸附到整像素，避免半像素边缘、键帽宽窄差 1px、文字发虚。</summary>
