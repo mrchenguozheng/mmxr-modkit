@@ -36,11 +36,11 @@ namespace MMXR.Vehicle
 
         private static readonly string[] Labels =
         {
-            "快捷鍵",
-            "按鍵圖",
-            "資訊顯示",
+            "快捷键",
+            "按键图",
+            "信息显示",
             "拍照模式",
-            "日誌",
+            "日志",
             "警戒抑制"
         };
 
@@ -54,6 +54,8 @@ namespace MMXR.Vehicle
             public GameObject Sub;
             public LocalizeFontAssetSwap KeyFont;
             public LocalizeFontAssetSwap LabelFont;
+            public Text LabelText;
+            public LayoutElement LabelLayout;
         }
 
         private static ButtonGuide _template;
@@ -69,8 +71,10 @@ namespace MMXR.Vehicle
         private static Material _refLabelMaterial;
         private static float _refLabelSize;
         private static Color _refLabelColor;
+        private static Font _scFont;
         private static readonly List<Slot> _slots = new List<Slot>();
         private static float _nextAcquire;
+        private static float _nextDiag;
         private static bool _warned;
         private static string _signature;
 
@@ -115,7 +119,11 @@ namespace MMXR.Vehicle
             }
             catch (Exception e)
             {
-                MxLog.E("插件键位条 创建失败：" + e);
+                MxLog.E("插件键位条 创建失败：" + e.ToString());
+                if (_bar != null)
+                {
+                    UnityEngine.Object.Destroy(_bar);
+                }
                 _bar = null;
                 return false;
             }
@@ -275,6 +283,95 @@ namespace MMXR.Vehicle
             MxNativeUi.Provide(_refLabelFont, _refLabelMaterial, _refKeyFont, _refKeyMaterial, _refCapSprite);
         }
 
+        /// <summary>系统字库里的简体字体（uGUI Text 用）。</summary>
+        private static Font SimplifiedFont()
+        {
+            if (_scFont != null)
+            {
+                return _scFont;
+            }
+            string[] prefer = { "Microsoft YaHei", "Microsoft YaHei UI", "SimHei", "DengXian", "SimSun" };
+            foreach (string name in prefer)
+            {
+                try
+                {
+                    _scFont = Font.CreateDynamicFontFromOSFont(name, 24);
+                }
+                catch (Exception)
+                {
+                    _scFont = null;
+                }
+                if (_scFont != null)
+                {
+                    MxLog.I("键位条 简体字体：" + name);
+                    return _scFont;
+                }
+            }
+            MxLog.W("键位条 简体字体：系统字库一个都取不到");
+            return null;
+        }
+
+        /// <summary>
+        /// 原版键位条的 TMP 字体是日文字形（UDShinGoStd），没有「键」「显」这类简体专用字，
+        /// 直接写简体会掉成方框。游戏里用 TMP 动态造字体拿不到可用图集（实测整条变方框），
+        /// 所以标签改用 uGUI Text + 系统雅黑，键名（F1 这种拉丁字符）仍走原版 TMP。
+        /// </summary>
+        private static Text MakeLabelText(TextMeshProUGUI tmp)
+        {
+            if (tmp == null)
+            {
+                return null;
+            }
+            Font f = SimplifiedFont();
+            if (f == null)
+            {
+                return null;
+            }
+            try
+            {
+                // 不跟 TMP 挤在同一个 GameObject 上：同物体挂两个 Graphic 容易出问题，另起子物体
+                GameObject go = new GameObject("MMXR_Label_SC", typeof(RectTransform));
+                go.layer = tmp.gameObject.layer;
+                RectTransform rt = (RectTransform)go.transform;
+                rt.SetParent(tmp.rectTransform, false);
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                rt.localScale = Vector3.one;
+
+                Text lt = go.AddComponent<Text>();
+                lt.font = f;
+                lt.fontSize = Mathf.Max(12, Mathf.RoundToInt((_refLabelSize > 0f ? _refLabelSize : 22f) * 1.1f));
+                lt.color = _refLabelColor;
+                lt.alignment = TextAnchor.MiddleLeft;
+                lt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                lt.verticalOverflow = VerticalWrapMode.Overflow;
+                lt.supportRichText = false;
+                lt.raycastTarget = false;
+                Shadow sh = go.AddComponent<Shadow>();
+                sh.effectColor = new Color(0f, 0f, 0f, 0.9f);
+                sh.effectDistance = new Vector2(1f, -1f);
+                // TMP 关掉后它在布局里不再报宽度，靠 LayoutElement 把这一格撑到文字实际宽度，
+                // 否则所有标签会挤成一串
+                LayoutElement le = tmp.GetComponent<LayoutElement>();
+                if (le == null)
+                {
+                    le = tmp.gameObject.AddComponent<LayoutElement>();
+                }
+                le.minWidth = 40f;
+                le.preferredWidth = 88f;
+                tmp.enabled = false;
+                return lt;
+            }
+            catch (Exception e)
+            {
+                MxLog.E("键位条 简体标签创建失败：" + e.ToString());
+                return null;
+            }
+        }
+
+
         private static void BindFont(TextMeshProUGUI text, TMP_FontAsset font, Material material)
         {
             if (text == null || font == null)
@@ -386,7 +483,13 @@ namespace MMXR.Vehicle
             }
             if (slot.Label != null)
             {
-                BindFont(slot.Label, _refLabelFont, _refLabelMaterial);
+                // 原版字体是日文字形，简体标签会掉字：标签改走 uGUI Text + 系统雅黑
+                slot.LabelText = MakeLabelText(slot.Label);
+                slot.LabelLayout = slot.LabelText == null ? null : slot.Label.GetComponent<LayoutElement>();
+                if (slot.LabelText == null)
+                {
+                    BindFont(slot.Label, _refLabelFont, _refLabelMaterial);
+                }
                 if (_refLabelSize > 0f)
                 {
                     slot.Label.fontSize = _refLabelSize;
@@ -435,7 +538,21 @@ namespace MMXR.Vehicle
                 {
                     slot.Key.text = keys[i];
                 }
-                if (slot.Label != null)
+                if (slot.LabelText != null)
+                {
+                    slot.LabelText.text = labels[i];
+                    if (slot.LabelLayout != null)
+                    {
+                        float w = slot.LabelText.preferredWidth;
+                        if (w < 40f)
+                        {
+                            w = 40f;
+                        }
+                        slot.LabelLayout.preferredWidth = w + 4f;
+                        slot.LabelLayout.minWidth = w + 4f;
+                    }
+                }
+                else if (slot.Label != null)
                 {
                     slot.Label.text = labels[i];
                 }
@@ -480,7 +597,10 @@ namespace MMXR.Vehicle
                     return;
                 }
                 BindFont(slot.Key, _refKeyFont, _refKeyMaterial);
-                BindFont(slot.Label, _refLabelFont, _refLabelMaterial);
+                if (slot.LabelText == null)
+                {
+                    BindFont(slot.Label, _refLabelFont, _refLabelMaterial);
+                }
                 _slots.Add(slot);
             }
         }
@@ -540,7 +660,49 @@ namespace MMXR.Vehicle
             catch (Exception)
             {
             }
+            DiagCandidates();
             return null;
+        }
+
+        /// <summary>找不到模板时限流打印一遍候选，弄清到底哪一条不满足条件。</summary>
+        private static void DiagCandidates()
+        {
+            if (Time.unscaledTime < _nextDiag)
+            {
+                return;
+            }
+            _nextDiag = Time.unscaledTime + 60f;
+            try
+            {
+                ButtonGuide[] all = Resources.FindObjectsOfTypeAll<ButtonGuide>();
+                StringBuilder sb = new StringBuilder("键位条 模板候选 " + all.Length + " 个：");
+                for (int i = 0; i < all.Length; i++)
+                {
+                    ButtonGuide g = all[i];
+                    if (g == null)
+                    {
+                        continue;
+                    }
+                    string txt = "-";
+                    if (g.transform.childCount > 0)
+                    {
+                        Transform t = g.transform.GetChild(0).Find("Text_Content");
+                        TextMeshProUGUI tm = t == null ? null : t.GetComponent<TextMeshProUGUI>();
+                        txt = tm == null ? "noTMP" : ("「" + tm.text + "」enabled=" + tm.enabled);
+                    }
+                    sb.Append("\n  ").Append(g.name)
+                      .Append(" scene=").Append(g.gameObject.scene.IsValid())
+                      .Append(" active=").Append(g.gameObject.activeInHierarchy)
+                      .Append(" canvas=").Append(FindCanvas(g.transform) != null)
+                      .Append(" kids=").Append(g.transform.childCount)
+                      .Append(" label=").Append(txt);
+                }
+                MxLog.I(sb.ToString());
+            }
+            catch (Exception e)
+            {
+                MxLog.W("键位条 候选诊断失败：" + e.Message);
+            }
         }
 
         private static void Hide(Transform parent, string path)

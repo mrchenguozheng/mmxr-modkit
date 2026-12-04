@@ -52,15 +52,15 @@ Canvas - Perspective (ScreenSpaceCamera)
 
 | 键 | Tuning id | 标签 |
 |---|---|---|
-| F1 | `center.panel` | 插件面板 |
-| F4 | `keypanel.panel` | 按鍵圖 |
-| F3 | `unitinfo.mode` | 資訊顯示 |
+| F1 | `center.panel` | 快捷键 |
+| F4 | `keypanel.panel` | 按键图 |
+| F3 | `unitinfo.mode` | 信息显示 |
 | F7 | `photomode.toggle` | 拍照模式 |
-| F6 | `logview.history` | 日誌 |
+| F6 | `logview.history` | 日志 |
 | F8 | `aggro.freeze` | 警戒抑制 |
 
 - 键名走 `MxHotkey.Describe(id)`（Rewired 里注册后的实际绑定，所以 F2 被占时 F4 会自动出现在这里）；`"?"` / `"None"` / 空则跳过该条。
-- 标签用繁体，因为当前游戏语言是 CHN/繁体，字体是 `UDShinGoStdTC`。
+- 标签一律写简体：原版标签字体 `UDShinGoStdTC-Med SDF` 是日文字形，缺简体专用字，所以标签不走 TMP（见下文「简体文案」一节）。
 - 内容拼成 `key|label;` 当签名，没变就不重建；重建后 `LayoutRebuilder.ForceRebuildLayoutImmediate` 重排。
 - 格子不够时 `Instantiate` 第一个 `Button_NN` 追加，命名 `Button_MMXR_N`；`ButtonSub` 与 `Text_Press` 一律隐藏。
 
@@ -99,6 +99,33 @@ Canvas - Perspective (ScreenSpaceCamera)
 - 键名 `Text_Button` 改成亮金 `(1f, 0.87f, 0.50f, 1f)`——没有金底之后原版深色字在沙地上看不清。
 - 圆形帽原来占 54px，空着会让键名和标签之间拉出一道大缝；给 `ButtonIcon` 加 `LayoutElement`，`preferredWidth = minWidth = 50`。**不能更小**：38 时 `F1` 的 `1` 会和后面的中文标签挤在一起。
 
-效果：上排是「金色 F1 + 白色 快捷鍵」，无底框，与下排原生方块图标并排不打架。实测截图 `C:\mxshot\tc1_bar.jpg`。
+效果：上排是「金色 F1 + 白色 快捷键」，无底框，与下排原生方块图标并排不打架。实测截图 `C:\mxshot\tl1_bar.jpg`。
 
 原版贴图仍保留在 `_refCapSprite` 里给 `MxNativeUi` 用（F1 面板那张原版按键图不在这条链路上，改不到）。
+
+## 简体文案与标签字体（2026-12-04）
+
+插件自己的 UI 文案统一写简体，不跟游戏那条繁体/简体混排的原生提示走。
+
+### 为什么不能直接写简体
+
+原版标签字体是 `UDShinGoStdTC-Med SDF`（日文字形，材质 `UDShinGoStdTC-Med SDF-Normal-Shadow-Left`，size 22）。写「快捷键」「信息显示」时，`键`、`显` 这类简体专用字在该字库里没有字形，TMP 直接掉成方框（截图 `td1_bar.jpg`）。
+
+### 试过且不可行的三条路
+
+| 方案 | 结果 |
+|---|---|
+| 给 `_refLabelFont.fallbackFontAssetTable` 挂动态字体 | 字体建成功、日志有记录，但 TMP 生成 mesh 时不查 fallback，方框不变 |
+| 整个 label 换成动态 TMP 字体 | 动态字体落在 `TextMeshPro/Mobile/Distance Field`，这套资源下 atlas 为空，全部变方框 |
+| uGUI `Text` 与 TMP 挂在同一个 GameObject | `MakeLabelText` 抛 `NullReferenceException`，整条 bar 建不起来，还留下半成品副本（屏幕上出现两排原生提示） |
+
+### 现行做法
+
+`MakeLabelText(TextMeshProUGUI tmp)` 另起子物体 `MMXR_Label_SC`（`RectTransform` 拉伸填满 `Text_Content`），挂 uGUI `Text` + `Shadow`（`(0,0,0,0.9)`、`(1,-1)`），字体 `Font.CreateDynamicFontFromOSFont("Microsoft YaHei", 24)`，`fontSize = round(_refLabelSize × 1.1)`，`alignment = MiddleLeft`、`horizontalOverflow = Overflow`；同时把原 TMP `enabled = false`（只关组件，不改文本，保留它的 layout 语义）。
+
+- 键名（`F1` 这类拉丁字符）仍走原版 TMP，观感与原生最接近。
+- TMP 关掉后不再在布局里报宽度，必须给 `Text_Content` 挂 `LayoutElement`：`minWidth 40` / `preferredWidth 88` 打底，`RefreshContent()` 写完文本后按 `slot.LabelText.preferredWidth + 4` 动态更新，否则所有标签挤成一串（`tj1_bar.jpg`）。
+- 图标位宽度 50px 是下限，38 时 `F1` 的 `1` 会压到中文标签。
+- 只保留一个字库：`_scFont` 一份系统字体给 uGUI `Text` 用；TMP 动态字体、fallback 挂接、`BindLabelFont` 全部删除，`MMXR.Hud.csproj` 里为 `GlyphRenderMode` 加的 `UnityEngine.TextCoreModule` 引用也一并去掉。
+
+最终效果 `C:\mxshot\tl1_bar.jpg`：上排「金色 F1 + 白色 快捷键 / 信息显示 / 拍照模式 / 日志 / 警戒抑制」。

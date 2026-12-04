@@ -129,7 +129,7 @@ namespace MMXR.Shared
             brt.offsetMin = Vector2.zero; brt.offsetMax = Vector2.zero;
             bg.GetComponent<UnityEngine.UI.Image>().color = new Color(0f, 0f, 0f, 1f);
 
-            Line(root.transform, fa, "简体中文：快捷鍵面板 拍照 資訊顯示 小地圖 警戒抑制 隊友跟隨", 40);
+            Line(root.transform, fa, "简体中文：快捷键面板 拍照 信息显示 小地图 警戒抑制 队友跟随", 40);
             Line(root.transform, fa, "生僻字：暂 汇 给 诊 试 复 杂 键 盘 鼠 标 缩 绘 纵 断 遥 测", 0);
             Line(root.transform, fa, "Traditional：快捷鍵面板 拍照 資訊顯示 小地圖 警戒抑制 隊友跟隨", -40);
         }

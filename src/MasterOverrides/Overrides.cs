@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -74,7 +74,7 @@ namespace MMXR.Overrides
                     var sample = new StringBuilder();
                     sample.AppendLine("# 表名|id字段|匹配值|目标字段|新值");
                     sample.AppendLine("# 表名不带前导下划线；目标字段带下标可改数组元素；匹配值留空=全部行");
-                    sample.AppendLine("messageText|_msgId|ui_600_00_0001|_texts[2]|MOD 繼續");
+                    sample.AppendLine("messageText|_msgId|ui_600_00_0001|_texts[2]|MOD 继续");
                     sample.AppendLine("systemConst|_name|SECONDS_IN_DAY|_value|90");
                     File.WriteAllText(RulePath, sample.ToString(), new UTF8Encoding(false));
                     _log.LogInfo("no rule file, wrote sample: " + RulePath);

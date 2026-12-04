@@ -57,7 +57,7 @@ namespace MMXR.Shared
         {
             if (_root == null) { return; }
             _root.SetActive(on);
-            MxLog.I("導覽實驗：顯示=" + on);
+            MxLog.I("导览实验：显示=" + on);
         }
 
         private static void Build()
@@ -66,7 +66,7 @@ namespace MMXR.Shared
             if (src == null)
             {
                 // 标题菜单没加载时再找一次不到就报出来，方便判断「是不是只有标题菜单才有」
-                MxLog.W("導覽實驗：找不到 " + SourcePath);
+                MxLog.W("导览实验：找不到 " + SourcePath);
                 return;
             }
 
@@ -86,7 +86,7 @@ namespace MMXR.Shared
             CanvasGroup cg = _page.GetComponent<CanvasGroup>();
             if (cg != null) { cg.alpha = 1f; cg.blocksRaycasts = false; cg.interactable = false; }
 
-            MxLog.I("導覽實驗：克隆完成 " + Describe(_page.transform));
+            MxLog.I("导览实验：克隆完成 " + Describe(_page.transform));
         }
 
         private static void CreateRoot()
@@ -184,7 +184,7 @@ namespace MMXR.Shared
             _page = null;
 
             BuildBakedView(w, h, sf);
-            MxLog.I("導覽實驗：烘圖完成 " + w + "x" + h + "（屏幕 " + Screen.width + "x" + Screen.height + "）");
+            MxLog.I("导览实验：烘图完成 " + w + "x" + h + "（屏幕 " + Screen.width + "x" + Screen.height + "）");
         }
 
         private static void BuildBakedView(int w, int h, float sf)
@@ -221,10 +221,10 @@ namespace MMXR.Shared
                     if (t != null) { break; }
                 }
             }
-            if (t == null) { MxLog.W("導覽實驗：拿不到 ScreenCapture"); return null; }
+            if (t == null) { MxLog.W("导览实验：拿不到 ScreenCapture"); return null; }
 
             System.Reflection.MethodInfo m = t.GetMethod("CaptureScreenshotAsTexture", Type.EmptyTypes);
-            if (m == null) { MxLog.W("導覽實驗：ScreenCapture 没有 CaptureScreenshotAsTexture"); return null; }
+            if (m == null) { MxLog.W("导览实验：ScreenCapture 没有 CaptureScreenshotAsTexture"); return null; }
             return m.Invoke(null, null) as Texture2D;
         }
 
