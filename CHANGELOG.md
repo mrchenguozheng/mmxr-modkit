@@ -1,5 +1,15 @@
 # CHANGELOG
 
+### 1.20.49：F1 面板「原版按键」块改回自绘，对齐网格
+
+- 不再贴原版 `ControllerSteam_Keybord`（1768×648 烘焙图）：键位写死在像素里，改过绑定就对不上；黑条上的功能名也只能按量出来的槽位硬贴，`Vehicle Accel=O` / `Vehicle Brake=P` 这类在原图上被标成了 W/S。
+- 现在按 `mmxr_keys_defaults.txt` 的绑定逐键现算：每个动作只在它真实绑定的键上标一次，共用键只标一个名字，车载/步行/战斗中三套各自成图。空格、方向键、小键盘数字键都按实际绑定走。
+- 版式换成**规整网格**，不照真实键盘那套半格错开：Tab 占整 2 列、A 排从 0 列起、宽键都取整列，上下排严格对列；未绑定的键也画一层淡格，行列才看得出是齐的。
+- 方向键塞进主区右下角的空位（第 4 排列 11 + 第 5 排列 10–12），不额外占行；小键盘挂在主区右侧、只空一格，行高与主区同排对齐。
+- 字体沿用系统雅黑（原版日文字体缺简体字，见 `native-keybar.md`），字号随块宽缩放，块最多占屏高 45%，给下面的插件键表留位置。
+- 删掉 `Assets\keystrip.png` 与 `scripts\export_keystrip.py`。
+- 实测截图 `C:\mxshot\f9p_p.jpg`（战车态：E 乘降菜单、R 镜头回中、O 加速、P 刹车、K/L 炮塔左右转、J 交互、↑ 镜头上）。
+
 ### 1.20.49：车灯改成完全独立的一套灯，档位重定为「关 / 更远 / 更亮」
 
 - **不再碰原版那两盏 Spot**。1.20.47/1.20.48 是劫持 `VehicleBehavior.UpdateSpotlight` 强行开原版灯，等于接管了原版状态机（下车、剧情旗标、手动开关都得逐条照顾）。现在改为从 `_spotlightPrefab` 另外 Instantiate 两盏灯，挂到 `__LIGHT_00/01` 定位点下，名字 `mmxr_lamp`，**不**加进 `_spotlights` —— `TurnOnSpotlight` / `TurnOffSpotlight` / `requestOff` / `F_FORCE_FLASHLIGHT_OFF` 全都碰不到它，昼夜自然也不影响。晚上两套灯叠着亮，原版那点亮度影响很小。
