@@ -446,6 +446,33 @@ namespace MMXR.KeyHints
             }
         }
 
+        /// <summary>
+        /// 只摊出指定的那几颗键。战车态要单独拿 W/S 标「前进/后退」，
+        /// 但同一个动作还挂在 ↑↓ 上，那两颗得留给 Shift+↑↓ 的镜头说明。
+        /// </summary>
+        private void AddActionKeys(string action, string posLabel, string negLabel, string[] only)
+        {
+            List<Bind> list;
+            if (_binds == null || !_binds.TryGetValue(action, out list)) { return; }
+
+            for (var i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (string.IsNullOrEmpty(b.Key)) { continue; }
+                var hit = false;
+                for (var j = 0; j < only.Length; j++)
+                {
+                    if (only[j] == b.Key) { hit = true; break; }
+                }
+                if (!hit) { continue; }
+
+                var shifted = b.Mod != null && b.Mod != "None" && b.Mod.Length > 0;
+                var lab = posLabel;
+                if (negLabel != null && b.Pole == "Negative") { lab = negLabel; }
+                PutCap(b.Key, lab, shifted, !shifted);
+            }
+        }
+
         private void BuildChunks()
         {
             _chunks.Clear();
@@ -455,6 +482,7 @@ namespace MMXR.KeyHints
             {
                 AddAction("Vehicle Accel", "加速");
                 AddAction("Vehicle Brake", "刹车");
+                AddActionKeys("Move Vertical", "前进", "后退", new[] { "W", "S" });
                 AddAction("Move Horizontal", "右转", "左转");
                 AddAction("Turret Rotate L", "炮塔左转");
                 AddAction("Turret Rotate R", "炮塔右转");
