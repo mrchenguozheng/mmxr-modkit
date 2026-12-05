@@ -27,7 +27,7 @@ namespace MMXR.Vehicle
         /// 要显示哪些插件键、用什么标签。按这个顺序取，最多 MaxSlots 条。
         /// 顺序即键位顺序（F1→F8），从左到右读下去就是键号递增；
         /// 只放非调试的开关：日志、诊断、遥测、警戒抑制这些排障键不进这条，免得占着左下角。
-        /// F6 是拍照模式内部的快门，只在拍照里有效，所以条上 F5 之后直接跳到 F7。
+        /// 拍照模式内部的快门（F9）与时间档（PageUp/PageDown）只在拍照里有效，也不占这条。
         /// </summary>
         private static readonly string[] Order =
         {
@@ -36,6 +36,7 @@ namespace MMXR.Vehicle
             "unitinfo.minimap",
             "headlamp.mode",
             "photomode.toggle",
+            "fov.mode",
             "radio.next",
             "radio.toggle"
         };
@@ -47,11 +48,12 @@ namespace MMXR.Vehicle
             "小地图",
             "车灯",
             "拍照模式",
+            "视野",
             "电台切歌",
             "电台开关"
         };
 
-        private const int MaxSlots = 7;
+        private const int MaxSlots = 8;
 
         private class Slot
         {
@@ -748,10 +750,30 @@ namespace MMXR.Vehicle
             }
         }
 
-        /// <summary>F1 这种短键名保持原样；KeyCode 里没有别的长名字，留个兜底截断。</summary>
+        /// <summary>
+        /// 键帽只放得下 3~4 个字：单键短名原样用，组合键压成「C+F9 / S+F9 / A+F9」这种两段式，
+        /// 免得 Ctrl+F10 被整体截断成「Ctrl」——以前带修饰键的键就是因为这个没法进条。
+        /// </summary>
         private static string ShortKey(string key)
         {
-            return key.Length > 4 ? key.Substring(0, 4) : key;
+            int plus = key.IndexOf('+');
+            if (plus <= 0 || plus >= key.Length - 1)
+            {
+                return key.Length > 4 ? key.Substring(0, 4) : key;
+            }
+            string mod = key.Substring(0, plus);
+            string rest = key.Substring(plus + 1);
+            if (rest.Length > 3)
+            {
+                rest = rest.Substring(0, 3);
+            }
+            switch (mod)
+            {
+                case "Ctrl": return "C+" + rest;
+                case "Shift": return "S+" + rest;
+                case "Alt": return "A+" + rest;
+                default: return (mod.Length > 1 ? mod.Substring(0, 1) : mod) + "+" + rest;
+            }
         }
 
         private static void EnsureSlots(int need)

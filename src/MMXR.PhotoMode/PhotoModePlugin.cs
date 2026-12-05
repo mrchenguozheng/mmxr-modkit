@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.122")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.21.0")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -37,7 +37,7 @@ namespace MMXR.PhotoMode
         private const string CameraLocator = "__CAMERA";
 
         private KeyCode _toggleKey = KeyCode.F5;
-        private KeyCode _shotKey = KeyCode.F6;
+        private KeyCode _shotKey = KeyCode.F9;
         private KeyCode _timeBackKey = KeyCode.PageUp;
         private KeyCode _timeFwdKey = KeyCode.PageDown;
 
@@ -153,8 +153,8 @@ namespace MMXR.PhotoMode
             // 这里只做登记与 F1 一览显示。运行时不走 MxHotkey.Pressed：拍照模式必须能在 F1 收起时直接开。
             _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F5, false,
                 "F5 进入/退出；移动鼠标旋转，滚轮缩放", 20);
-            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F6, false,
-                "F6 保存原生分辨率 PNG 到 BepInEx\\photos", 20);
+            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F9, false,
+                "F9 保存原生分辨率 PNG 到 BepInEx\\photos", 20);
             // 介入层：本插件自己读 Input，本来就不受面板开关约束；标上 Always 只为让面板把它算作常驻键
             MxHotkey.SetAlways(ToggleId, true);
             MxHotkey.SetAlways(ShotId, true);
@@ -168,7 +168,7 @@ namespace MMXR.PhotoMode
             MxHotkey.SetAlways(TimeBackId, true);
             MxHotkey.SetAlways(TimeFwdId, true);
 
-            Logger.LogInfo("拍照模式已加载：F7 进入/退出，F12 拍照（输入闸门改为首次按 F5 时安装）");
+            Logger.LogInfo("拍照模式已加载：F5 进入/退出，F9 拍照（输入闸门改为首次按 F5 时安装）");
         }
 
         /// <summary>输入闸门的 4 条补丁按需安装：只装一次，第一次进拍照模式时装。</summary>
@@ -255,7 +255,7 @@ namespace MMXR.PhotoMode
                 const float padX = 14f;
                 const float padY = 10f;
                 string title = "MMXR 拍照模式";
-                // 拍照键和退出键并排放标题右边：F6 原来埋在正文中间太不显眼
+                // 拍照键和退出键并排放标题右边：快门键原来埋在正文中间太不显眼
                 string quit = MxHotkey.Describe(ToggleId) + " 退出拍照模式   ·   "
                     + MxHotkey.Describe(ShotId) + " 拍照";
                 List<string> body = BodyLines();

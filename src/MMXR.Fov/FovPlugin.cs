@@ -52,8 +52,9 @@ namespace MMXR.Fov
             MxHotkey.UseConfig("MMXR 视野", Config);
             MxDeps.RequireShared("MMXR 视野", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.Fov, "MMXR 视野", Info.Metadata.Version.ToString(), "FOV 两档 + 强制关运动模糊");
-            MxHotkey.RegisterCycle("MMXR 视野", ModeId, "视野", ModeNames, KeyCode.F7, true,
-                "Ctrl+F7 循环：舒适（视野放大，默认）/ 原版", 40);
+            // F6：视野在左下角键位条上占一格，键位重排后不再用 Ctrl 组合
+            MxHotkey.RegisterCycle("MMXR 视野", ModeId, "视野", ModeNames, KeyCode.F6, false,
+                "F6 循环：舒适（视野放大，默认）/ 原版", 40);
             MxHotkey.SetAlways(ModeId, true);
             MxHotkey.SetState(ModeId, 0);
             MxLog.I("视野 已装：默认「舒适」，倍数 FovComfortMul=" + Mul.ToString("0.00")
