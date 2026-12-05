@@ -14,7 +14,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F2 敌人信息三档、F3 小地图三档）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.117")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.118")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -215,7 +215,7 @@ namespace MMXR.Vehicle
             float barW = panel.width * (470f / 560f);
             float barH = Mathf.Max(4f, panel.height * (21f / 588f));
             float barX = panel.x + (panel.width - barW) * 0.5f;
-            float barY = panel.y + panel.height * (565f / 588f);
+            float barY = panel.y + panel.height * (544f / 588f);
             float pct = Mathf.Clamp01((float)e.Hp / Mathf.Max(1, e.HpMax));
 
             Texture2D tex = BarTex();
@@ -237,11 +237,12 @@ namespace MMXR.Vehicle
             }
             GUI.color = old;
 
-            // 当前血量数字贴在条子上沿，右端对齐条子右端（不再和面板里的行文字抢位置）
+            // 当前血量数字贴在条子上沿、水平居中；敌人数据自带最大值，就写成「当前 / 最大」
             float numH = panel.height * (22f / 588f);
             GUIStyle st = HpTextStyle(panel.height * (17f / 588f));
             Rect numR = new Rect(barX, barY - numH - panel.height * (2f / 588f), barW, numH);
-            string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString();
+            string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString()
+                + " / " + Mathf.RoundToInt(Mathf.Max(0f, e.HpMax)).ToString();
             GUI.color = new Color(0f, 0f, 0f, 0.7f * alpha);
             GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
             GUI.color = new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
@@ -256,7 +257,7 @@ namespace MMXR.Vehicle
             if (_hpText == null)
             {
                 _hpText = new GUIStyle(GUI.skin.label);
-                _hpText.alignment = TextAnchor.MiddleRight;
+                _hpText.alignment = TextAnchor.MiddleCenter;
                 _hpText.padding = new RectOffset(0, 0, 0, 0);
                 _hpText.fontStyle = FontStyle.Bold;
                 try
