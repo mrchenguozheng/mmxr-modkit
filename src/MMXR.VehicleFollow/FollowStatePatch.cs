@@ -490,20 +490,14 @@ namespace MMXR.VehicleFollow
         private static float NearHoldDist = 14f;
         private static float NativeResumeDist = 8f;
         private static float LogInterval = 30f;
-        private static float NativeOrderLag = 1f;
-        private static float LogOrderLag = 0f;
         private static float FollowBack = 16f;
 
         private static readonly Dictionary<int, float> _nativeOrigSpeed = new Dictionary<int, float>();
         private static readonly Dictionary<int, float> _nativeYaw = new Dictionary<int, float>();
         private static readonly HashSet<int> _nativeHold = new HashSet<int>();
-        private static float _playerMoveAt = -999f;
-        private static float _playerStopAt = -999f;
-        private static bool _playerWasMoving;
         private static readonly Dictionary<int, Transform> _carT = new Dictionary<int, Transform>();
         private static readonly Dictionary<int, Vector3> _natNow = new Dictionary<int, Vector3>();
         private static readonly Dictionary<int, Vector3> _natFwd = new Dictionary<int, Vector3>();
-        private static readonly Dictionary<int, bool> _natGo = new Dictionary<int, bool>();
         private static readonly Dictionary<int, Vector3> _natPos = new Dictionary<int, Vector3>();
         private static readonly Dictionary<int, float> _lastAnomaly = new Dictionary<int, float>();
         private static readonly Dictionary<int, float> _natAt = new Dictionary<int, float>();
@@ -673,8 +667,6 @@ namespace MMXR.VehicleFollow
                 }
             }
 
-            // 排队时序：记下玩家每次起步/停车的时刻，本车按 order 往后推 NativeOrderLag，
-            // 免得整队同一帧起步、同一帧刹停
             float now = Time.unscaledTime;
             float pSpeed = 0f;
             Rigidbody pBody = player.GetComponent<Rigidbody>();
@@ -683,24 +675,11 @@ namespace MMXR.VehicleFollow
                 Vector3 pv = pBody.velocity;
                 pSpeed = new Vector2(pv.x, pv.z).magnitude;
             }
-            bool playerMoving = pSpeed > 1.5f;
-            if (playerMoving && !_playerWasMoving)
-            {
-                _playerMoveAt = now;
-            }
-            else if (!playerMoving && _playerWasMoving)
-            {
-                _playerStopAt = now;
-            }
-            _playerWasMoving = playerMoving;
 
-            float lag = NativeOrderLag * Mathf.Max(0, order);
-            bool mayStart = now >= _playerMoveAt + lag;
-            bool mayStop = now >= _playerStopAt + lag;
-
-            // 到槽位熄火的迟滞：进 NativeStopDist 圈熄火，掉到 NativeResumeDist 外才再起步（防在槽位附近绕圈）
+            // 到槽位熄火的迟滞：进 NativeStopDist 圈熄火，掉到 NativeResumeDist 外才再起步（防在槽位附近绕圈）。
+            // 没有起步/停车延迟：玩家一动本车就动，玩家一停本车就跟到圈里停。
             bool hold = _nativeHold.Contains(key);
-            if (!hold && gapSlot <= NativeStopDist && mayStop)
+            if (!hold && gapSlot <= NativeStopDist)
             {
                 hold = true;
                 _nativeHold.Add(key);
@@ -718,27 +697,10 @@ namespace MMXR.VehicleFollow
             // 近距死区：与玩家车中心距在 NearHoldDist（默认 14 m ≈ 1.5 个车位）以内原地不动。
             bool nearHold = gapPlayer <= NearHoldDist;
 
-            // 这一帧走不走，三个条件一次判完：
-            //   hold     —— 已压进槽位圈
-            //   nearHold —— 离玩家车太近
-            //   mayStart —— 排队时序还没轮到本车
-            float speed = hold || nearHold || !mayStart
+            // 这一帧走不走，两个条件一次判完：压进槽位圈 / 离玩家车太近。
+            float speed = hold || nearHold
                 ? 0f
                 : Mathf.Clamp((gapSlot - NativeStopDist) * NativeSpeedK, 0f, NativeSpeedCap);
-
-            if (LogOrderLag > 0f)
-            {
-                bool before;
-                bool movingNow = speed > 0.05f;
-                bool wasMoving = _natGo.TryGetValue(key, out before) && before;
-                if (movingNow != wasMoving)
-                {
-                    _natGo[key] = movingNow;
-                    Core.Log.LogInfo(string.Format(
-                        "排队 {0} ord={1} {2}@ t={3:F2} pMove={4:F2} pStop={5:F2}",
-                        ent.EntityId, order, movingNow ? "起步" : "停住", now, _playerMoveAt, _playerStopAt));
-                }
-            }
 
             MovementBase mv = brain.Movement;
             if (mv == null)
