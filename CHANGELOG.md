@@ -1,3 +1,12 @@
+## 1.20.97
+
+拍照模式的改时间变成「只在本机内试」：进拍照时记下 `saveData._currentTime` 与 `SurvivedDay`，退出时原样写回。
+
+- 记录点放在 `Enter()`（拿到相机与跟随目标、开始布置之前），字段 `_enterCurrentTime` / `_enterSurvivedDay` / `_hasEnterTime`；`Enter()` 里任何一步失败走 `Exit()` 时如果没记成，`_hasEnterTime` 为 false 就跳过还原。
+- 还原放在恢复暂停之后，直接写 `saveData._currentTime`（同一份数据，`CurrentTime`、`CurrentTimeOfDay`、`SurvivedDay`、天空 `m_timeAction` 全部随之回到原值），并留一行日志 `拍照模式 退出：时钟还原 HH:MM（日 X）→ 日 Y HH:MM`。
+- 实测（Z01，第 3 天）：19:30 进拍照 → 连按两格到第 4 天 06:00（画面白天）→ F5 退出，桥报 `第 3 天 19:35`，日志 `时钟还原 06:00（日 2）→ 日 2 19:30`；退出后画面回到沙尘白天、HUD 恢复、时间从 19:30 继续走。
+- 也就是说拍照期间怎么翻四档都不会带到外面，四档纯当取景用。代价是离开拍照就没法把时间留在新档位。
+
 ## 1.20.96
 
 拍照模式下改时钟，直接借用原版调试菜单那一套：四档 0 / 6 / 12 / 18 点，一句 `TimeUtils.TimeSpecification(小时, 0, 0)`，不自己碰 `SaveData`，也没有任何光照补丁。

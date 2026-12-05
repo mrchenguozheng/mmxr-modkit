@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.96")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.97")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -90,6 +90,11 @@ namespace MMXR.PhotoMode
         private GUIStyle _line;
         private GUIStyle _quit;
         private string _lastShot;
+
+        // 进拍照那一刻的时钟基线，退出时写回
+        private double _enterCurrentTime;
+        private int _enterSurvivedDay;
+        private bool _hasEnterTime;
 
         /// <summary>提示面板统一字号：标题和正文同一档，靠粗体区分标题。</summary>
         private const int UiFont = 18;
@@ -629,6 +634,16 @@ namespace MMXR.PhotoMode
             _canvases.Clear();
             _lastShot = null;
 
+            // 进拍照先存档一个时钟基线：退出时原样写回，拍照期间怎么调都不带出画面
+            _hasEnterTime = false;
+            GameManager gmBase = Singleton<GameManager>.Instance;
+            if (gmBase != null && gmBase.saveData != null)
+            {
+                _enterCurrentTime = gmBase.saveData._currentTime;
+                _enterSurvivedDay = gmBase.SurvivedDay;
+                _hasEnterTime = true;
+            }
+
             try
             {
                 _oldCameraPos = _cam.transform.position;
@@ -792,6 +807,28 @@ namespace MMXR.PhotoMode
             catch (Exception ex)
             {
                 MxLog.E("拍照模式：恢复时间失败：" + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            // 把时钟写回进拍照那一刻：拍照期间调过的时间不带到外面
+            if (_hasEnterTime)
+            {
+                try
+                {
+                    GameManager gmRestore = Singleton<GameManager>.Instance;
+                    if (gmRestore != null && gmRestore.saveData != null)
+                    {
+                        int before = gmRestore.SurvivedDay;
+                        string clockBefore = ClockText();
+                        gmRestore.saveData._currentTime = _enterCurrentTime;
+                        MxLog.I("拍照模式 退出：时钟还原 " + clockBefore + "（日 " + before
+                            + "）→ 日 " + gmRestore.SurvivedDay + " " + ClockText());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MxLog.E("拍照模式：时钟还原失败：" + ex.GetType().Name + ": " + ex.Message);
+                }
+                _hasEnterTime = false;
             }
 
             try
