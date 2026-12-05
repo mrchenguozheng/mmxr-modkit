@@ -6,7 +6,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Version>1.20.116</Version>
+    <Version>1.20.117</Version>
   </PropertyGroup>
 
   <ItemGroup>

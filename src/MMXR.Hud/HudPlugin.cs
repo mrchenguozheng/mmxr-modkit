@@ -14,7 +14,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F2 敌人信息三档、F3 小地图三档）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.116")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.117")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -210,12 +210,12 @@ namespace MMXR.Vehicle
                 return;
             }
 
-            // 面板画布是 560×588；空带在耐性/状态栏下方、面板底边之上（实测 531~585），
-            // 左右与耐性栏同宽（560 里的 470，居中）。
+            // 面板画布是 560×588；空带在耐性/状态栏下方、面板底边之上（实测 531~585）。
+            // 条子贴下沿放、高度只占半格，上面那半格留给血量数字。
             float barW = panel.width * (470f / 560f);
-            float barH = Mathf.Max(6f, panel.height * (42f / 588f));
+            float barH = Mathf.Max(4f, panel.height * (21f / 588f));
             float barX = panel.x + (panel.width - barW) * 0.5f;
-            float barY = panel.y + panel.height * (537f / 588f);
+            float barY = panel.y + panel.height * (565f / 588f);
             float pct = Mathf.Clamp01((float)e.Hp / Mathf.Max(1, e.HpMax));
 
             Texture2D tex = BarTex();
@@ -236,6 +236,40 @@ namespace MMXR.Vehicle
                 GUI.DrawTexture(new Rect(barX + barW * pct, barY, barW * (1f - pct), barH), tex);
             }
             GUI.color = old;
+
+            // 当前血量数字贴在条子上沿，右端对齐条子右端（不再和面板里的行文字抢位置）
+            float numH = panel.height * (22f / 588f);
+            GUIStyle st = HpTextStyle(panel.height * (17f / 588f));
+            Rect numR = new Rect(barX, barY - numH - panel.height * (2f / 588f), barW, numH);
+            string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString();
+            GUI.color = new Color(0f, 0f, 0f, 0.7f * alpha);
+            GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
+            GUI.color = new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
+            GUI.Label(numR, num, st);
+            GUI.color = old;
+        }
+
+        private static GUIStyle _hpText;
+
+        private static GUIStyle HpTextStyle(float px)
+        {
+            if (_hpText == null)
+            {
+                _hpText = new GUIStyle(GUI.skin.label);
+                _hpText.alignment = TextAnchor.MiddleRight;
+                _hpText.padding = new RectOffset(0, 0, 0, 0);
+                _hpText.fontStyle = FontStyle.Bold;
+                try
+                {
+                    _hpText.font = Font.CreateDynamicFontFromOSFont(
+                        new string[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Meiryo", "Yu Gothic UI", "MS Gothic" }, 12);
+                }
+                catch (Exception)
+                {
+                }
+            }
+            _hpText.fontSize = Mathf.Max(10, Mathf.RoundToInt(px));
+            return _hpText;
         }
 
 
