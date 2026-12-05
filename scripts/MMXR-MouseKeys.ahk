@@ -14,6 +14,8 @@ Persistent
 
 ; 游戏进程名（任务管理器里看到的那个）
 GAME_EXE := "METAL MAX Xeno Reborn.exe"
+; Steam 的进程名：没开的话要等它自己起来再登录，等待窗口得放宽
+STEAM_EXE := "steam.exe"
 ; Steam 的 AppID（Metal Max Xeno Reborn）
 APPID    := "1637230"
 
@@ -28,25 +30,34 @@ A_TrayMenu.Add("MMXR 鼠标转发 @MMXR_VERSION@", (*) => "")
 A_TrayMenu.Default := "退出"
 
 ; 1) 没跑就从 Steam 拉起来
+;    先看 Steam 在不在：在的话只是把游戏拉起来，60 秒够；
+;    没在的话 steam:// 要先启动 Steam、等登录态、可能还要处理更新，给 180 秒
 if (!ProcessExist(GAME_EXE)) {
-    Run("steam://rungameid/" APPID)
+    steamUp := ProcessExist(STEAM_EXE) ? true : false
+    maxWaitMs := steamUp ? 60000 : 180000
 
-    ; 先给 30 秒（Steam 没开的话光握手就要一会儿）
-    Sleep(30000)
-
-    ; 2) 还没起来就每 5 秒看一次，最多再看 6 次
-    if (!ProcessExist(GAME_EXE)) {
-        Loop(6) {
-            Sleep(5000)
-            if (ProcessExist(GAME_EXE))
-                break
-        }
+    try {
+        Run("steam://rungameid/" APPID)
+    } catch as e {
+        MsgBox("拉起 Steam 失败：" e.Message "`n`n"
+            . "可能是 Steam 没装、或 steam:// 协议处理被别的软件抢了。`n"
+            . "脚本退出。", "MMXR 鼠标转发", "Icon!")
+        ExitApp()
     }
 
-    ; 3) 六次都扑空就收工
+    ; 2) 每 2 秒看一次，等到上限为止
+    startTick := A_TickCount
+    while (!ProcessExist(GAME_EXE) && (A_TickCount - startTick < maxWaitMs)) {
+        Sleep(2000)
+    }
+
+    ; 3) 等到上限还没起来就收工，说清楚当时 Steam 是什么状态
     if (!ProcessExist(GAME_EXE)) {
-        MsgBox("等了 60 秒也没等到 " GAME_EXE "`n`n"
-            . "常见原因：Steam 没登录、游戏更新中、或启动项被别的覆盖层挡了。`n"
+        waited := Round((A_TickCount - startTick) / 1000)
+        MsgBox("等了 " waited " 秒也没等到 " GAME_EXE "`n`n"
+            . (steamUp
+                ? "Steam 当时已经在跑，多半是游戏更新中、或启动项被别的覆盖层挡了。`n"
+                : "Steam 当时没开，可能还停在登录页、或者在处理更新。`n")
             . "脚本退出。", "MMXR 鼠标转发", "Icon!")
         ExitApp()
     }
