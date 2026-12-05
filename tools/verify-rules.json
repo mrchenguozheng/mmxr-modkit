@@ -47,6 +47,11 @@
       "pattern": "服务 登记冲突|服务 越权取数|服务 丢弃快照",
       "reason": "MxService 的运行时不变量被破坏",
       "status": "fail"
+    },
+    {
+      "pattern": "FREELOOK 标定",
+      "reason": "鼠标视角标定日志只允许 Debug 构建（deploy.ps1 -DebugBuild）；正式件里出现说明 #if DEBUG 被拆了",
+      "status": "fail"
     }
   ]
 }

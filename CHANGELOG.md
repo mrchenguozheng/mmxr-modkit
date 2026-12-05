@@ -57,6 +57,15 @@ CI 只编 exe，不编 dll：所有 csproj 的引用都指向游戏目录（`Ass
 
 `FreeCamera.SetDeltaAngle` 是纯加法（`_angleY += dy`，`_angleX` 夹 ±60），内部没有平滑或限速，所以灵敏度是多少、转过去就是多少，不存在插值追不上。
 
+标定日志 `MouseLookLog` 只编进 Debug 构建（`deploy.ps1 -DebugBuild`）：字段、方法、调用点全在 `#if DEBUG` 里，Release 构建整段不编译。二进制对比：
+
+| 配置 | MMXR.FreeLook.dll | 含 `FREELOOK 标定` | 含 `MouseLookLog` |
+|---|---|---|---|
+| Release | 8,192 B | False | False |
+| Debug | 9,728 B | True | True |
+
+另外在 `tools/verify-rules.json` 的 `log_forbid` 里钉了一条：正式日志里出现「FREELOOK 标定」直接判失败，防止以后有人把 `#if DEBUG` 拆了。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。

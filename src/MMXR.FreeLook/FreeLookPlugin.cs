@@ -18,6 +18,7 @@ namespace MMXR.FreeLook
     ///   MouseLookSensX（左右，默认 1.2）、MouseLookSensY（上下，默认 0.6），
     ///   老键 MouseLookSens 还在，作总乘数（默认 1）。
     /// 想看实际转了多少：把 "MouseLookLog" 设 1，每秒打一行位移与角度。
+    /// 这个开关只在 Debug 构建里存在（deploy.ps1 -DebugBuild），Release 构建整段不编译。
     /// </summary>
     [BepInPlugin(MxId.FreeLook, "MMXR 鼠标视角", "1.21.8")]
     public class FreeLookPlugin : BaseUnityPlugin

@@ -117,7 +117,10 @@ namespace MMXR.FreeLook
             }
             // 实测：向右推鼠标要让 angleY 增大，画面才是「视角右转」；鼠标上推给正（相机下沉 = 抬头）
             free.SetDeltaAngle(dy * sy * scale, dx * sx * scale);
+#if DEBUG
+            // 标定日志只在 Debug 构建里存在：Release 连调用点都不编译，不会有这个开关
             Calibrate(dx, dy, sx * scale, sy * scale);
+#endif
             if (!_logged)
             {
                 _logged = true;
@@ -198,8 +201,12 @@ namespace MMXR.FreeLook
             }
         }
 
-        // ── 标定日志：mmxr-tuning.json 里 "MouseLookLog": 1 打开，每秒打一行实际位移与转角，
+#if DEBUG
+        // ── 标定日志，只编译进 Debug 构建（deploy.ps1 -DebugBuild）。
+        //    mmxr-tuning.json 里 "MouseLookLog": 1 打开，每秒打一行实际位移与转角，
         //    用来把「手感」换成可比较的数字（每 1000 px 转多少度），别再靠拍脑袋调。
+        //    Release 构建里这段连同字段、调用点一起消失，正式包里没有这个开关；
+        //    verify-rules.json 的 log_forbid 还钉了一条：正式日志里出现「FREELOOK 标定」即判失败。
         private static float _logNext;
         private static int _logFrames;
         private static float _sumDx;
@@ -246,6 +253,7 @@ namespace MMXR.FreeLook
             _logFrames = 0;
             _logNext = now + 1f;
         }
+#endif
 
         /// <summary>
         /// 消手抖：小于 dz 像素的位移当噪声丢掉；超过的减掉 dz，于是刚过阈值时是从 0 平滑起步，
