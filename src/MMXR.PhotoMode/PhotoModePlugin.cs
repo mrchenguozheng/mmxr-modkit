@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.21.7")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.21.8")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -115,7 +115,13 @@ namespace MMXR.PhotoMode
             var lines = new List<string>();
             lines.Add("移动鼠标旋转   ·   滚轮缩放   ·   Q/E 变焦");
             lines.Add("WASD 平移   ·   Space/Ctrl 升降   ·   Shift ×8");
-            lines.Add("R 复位机位   ·   H 隐藏己方（人 + 车）");
+            // H 那一行直接把当前状态写出来：原来「隐藏了谁」是另一条横幅，挤在面板上沿会被框边裁掉半行
+            string self = _selfHidden
+                ? (_selfPeople + _selfCars > 0
+                    ? "H 显示己方（已藏 人 " + _selfPeople + " · 车 " + _selfCars + "）"
+                    : "H 显示己方（已藏自身）")
+                : "H 隐藏己方（人 + 车）";
+            lines.Add("R 复位机位   ·   " + self);
             lines.Add("时间 " + ClockText() + "   ·   档 " + (_timeIndex + 1) + "/" + Mathf.Max(1, _timeSteps.Count)
                 + "   ·   [ ] / PgUp·PgDn 换档");
 
@@ -133,6 +139,11 @@ namespace MMXR.PhotoMode
             if (!string.IsNullOrEmpty(_lastShot))
             {
                 lines.Add("已保存：" + Path.GetFileName(_lastShot));
+            }
+            // 临时提示并进面板当最后一行：单开一条横幅挂在面板上沿，文字下半会被框边切掉
+            if (_active && !string.IsNullOrEmpty(_notice) && Time.unscaledTime <= _noticeUntil)
+            {
+                lines.Add(_notice);
             }
             return lines;
         }
@@ -519,6 +530,12 @@ namespace MMXR.PhotoMode
 
         private void DrawNotice()
         {
+            // 拍照中一律不画独立横幅：提示已经并进面板正文，这里只管「没进拍照」时的底部一行
+            if (_active)
+            {
+                return;
+            }
+
             if (string.IsNullOrEmpty(_notice) || Time.unscaledTime > _noticeUntil)
             {
                 return;
@@ -1111,7 +1128,6 @@ namespace MMXR.PhotoMode
             {
                 SetOwnVisible(true);
                 _selfHidden = false;
-                ShowNotice("已显示己方");
                 MxLog.I("拍照模式 H：显示己方（人 " + _selfPeople + " · 车 " + _selfCars + "）");
                 return;
             }
@@ -1120,9 +1136,6 @@ namespace MMXR.PhotoMode
             SetOwnVisible(false);
             _selfHidden = true;
 
-            ShowNotice(_selfPeople + _selfCars > 0
-                ? "已隐藏己方（人 " + _selfPeople + " · 车 " + _selfCars + "）"
-                : "已隐藏自身");
             MxLog.I("拍照模式 H：隐藏己方 人 " + _selfPeople + " · 车 " + _selfCars
                 + " · 跟随目标 " + _selfFollower + "，Renderer+Light " + _selfParts.Count);
         }
