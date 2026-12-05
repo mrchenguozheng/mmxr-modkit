@@ -1,0 +1,21 @@
+{
+  "_说明": "Ahk2Exe 与 AHK v2 便携包的锁定版本。build-launcher.ps1 只认这里的 URL 与哈希：换版本就改这个文件（zip 与解压后的 exe 各自校验），不要改脚本里的 'latest'。二进制不进仓库，缓存在 out\\ahk2exe。",
+  "ahk2exe": {
+    "version": "1.1.37.02a2",
+    "url": "https://github.com/AutoHotkey/Ahk2Exe/releases/download/Ahk2Exe1.1.37.02a2/Ahk2Exe1.1.37.02a2.zip",
+    "zipSize": 462208,
+    "zipSha256": "C29B8C3A5124850D79FC9E66E2CA79677C377D7F31631AD3022BA159C5D9E3BE",
+    "exeRelPath": "Ahk2Exe.exe",
+    "exeSize": 995328,
+    "exeSha256": "E54A599B19BAA5C1688849BBAE7A9CF049EEFCCD4F704C67941B40DA13A625B2"
+  },
+  "ahk": {
+    "version": "2.0.33",
+    "url": "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.33/AutoHotkey_2.0.33.zip",
+    "zipSize": 3010253,
+    "zipSha256": "6764462EEF507850500C372453841512DA503D9BFDABE0130F8FB6DDC8AF6B49",
+    "exeRelPath": "AutoHotkey64.exe",
+    "exeSize": 1096704,
+    "exeSha256": "B16D6E9AE90AC154A0940139CFEB0874EBAB7EEC4E4972FB181BE42282AB57E9"
+  }
+}

@@ -5,9 +5,12 @@
 #   .\scripts\build-launcher.ps1 -Version 1.21.9       # 指定版本
 #   .\scripts\build-launcher.ps1 -DeployToGame         # 编完顺手放到游戏根目录，本机试跑用
 #
-# 依赖（缺了会自动下到 out\ahk2exe，仓库里不存二进制）：
-#   Ahk2Exe.exe        ← github.com/AutoHotkey/Ahk2Exe/releases
-#   AutoHotkey64.exe   ← autohotkey.com/download/ahk-v2.zip（作 base，exe = base + 脚本）
+# 依赖（版本与哈希锁在 tools\ahk2exe.lock.json，仓库里不存二进制）：
+#   Ahk2Exe.exe        ← github.com/AutoHotkey/Ahk2Exe/releases（1.1.37.02a2）
+#   AutoHotkey64.exe   ← github.com/AutoHotkey/AutoHotkey/releases（v2.0.33，作 base，exe = base + 脚本）
+#
+# 缺了按 lock 里的固定 URL 下到 out\ahk2exe 并校验 sha256；本机装过但版本不是锁定的那一版，
+# 会被跳过改用缓存，不让「装了什么就用什么」把版本漂移带进发布包。
 #
 # 产物：dist\MMXR Launcher.exe（pack.ps1 会把它放进发布包根目录）
 param(
@@ -31,48 +34,61 @@ if (-not $Version) {
 }
 if (-not $Version) { throw '取不到版本号：传 -Version，或检查 csproj 里的 <Version>' }
 
-# ── Ahk2Exe：本机装过就用装的，没装就拉官方包 ─────────────────────────────
-if (-not $Ahk2Exe) {
-    $cands = @(
-        "$env:LOCALAPPDATA\Programs\AutoHotkey\Compiler\Ahk2Exe.exe",
-        'C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe',
-        (Join-Path $cache 'Ahk2Exe.exe')
-    )
-    $Ahk2Exe = $cands | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-}
-if (-not $Ahk2Exe) {
-    New-Item -ItemType Directory -Path $cache -Force | Out-Null
-    $ProgressPreference = 'SilentlyContinue'
-    "没找到 Ahk2Exe，下载到 $cache"
-    $rel = (Invoke-RestMethod 'https://api.github.com/repos/AutoHotkey/Ahk2Exe/releases/latest' `
-        -Headers @{'User-Agent' = 'mmxr-build'}).assets[0].browser_download_url
-    Invoke-WebRequest $rel -OutFile (Join-Path $cache 'ahk2exe.zip') -TimeoutSec 120
-    Expand-Archive (Join-Path $cache 'ahk2exe.zip') -DestinationPath $cache -Force
-    $Ahk2Exe = Join-Path $cache 'Ahk2Exe.exe'
-}
-if ($Ahk2Exe -and -not [IO.Path]::IsPathRooted($Ahk2Exe)) { $Ahk2Exe = (Resolve-Path $Ahk2Exe).Path }
-if (-not (Test-Path -LiteralPath $Ahk2Exe)) { throw "Ahk2Exe 不可用：$Ahk2Exe" }
+# ── 依赖：Ahk2Exe 与 AHK v2 base，版本从 tools\ahk2exe.lock.json 来 ──────────
+$lockPath = Join-Path $root 'tools\ahk2exe.lock.json'
+$lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
 
-# ── base：v2 的 AutoHotkey64.exe。编出来的 exe 就是它 + 脚本，所以位数由它决定 ──
-if (-not $Base) {
-    $cands = @(
-        "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe",
-        'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe',
-        (Join-Path $cache 'v2\AutoHotkey64.exe')
-    )
-    $Base = $cands | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+function Test-Pinned {
+    param([string]$Path, [long]$Size, [string]$Sha256)
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    if ($Size -gt 0 -and (Get-Item -LiteralPath $Path).Length -ne $Size) { return $false }
+    return ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $Sha256.ToUpperInvariant())
 }
-if (-not $Base) {
-    New-Item -ItemType Directory -Path (Join-Path $cache 'v2') -Force | Out-Null
+
+function Resolve-Pinned {
+    param([string]$Key, [string]$Label, [string]$Override, [string[]]$LocalCandidates)
+    $p = $lock.$Key
+    $dest = if ($Key -eq 'ahk') { Join-Path $cache 'v2' } else { $cache }
+    $exe = Join-Path $dest $p.exeRelPath
+
+    if ($Override) {
+        if (-not (Test-Pinned $Override $p.exeSize $p.exeSha256)) {
+            throw "$Label 与锁定版本不符（期望 $($p.version)，sha256 $($p.exeSha256)）：$Override"
+        }
+        return (Resolve-Path -LiteralPath $Override).Path
+    }
+
+    # 本机装过且恰好是锁定版本才用；装的是别的版本就跳过，免得「锁了等于没锁」
+    foreach ($cand in $LocalCandidates) {
+        if (Test-Pinned $cand $p.exeSize $p.exeSha256) { return $cand }
+    }
+    if (Test-Pinned $exe $p.exeSize $p.exeSha256) { return $exe }
+
+    New-Item -ItemType Directory -Path $dest -Force | Out-Null
+    $zip = Join-Path $cache ("$Key.zip")
     $ProgressPreference = 'SilentlyContinue'
-    "没找到 AutoHotkey64.exe，下载 v2 便携包到 $cache\v2"
-    Invoke-WebRequest 'https://www.autohotkey.com/download/ahk-v2.zip' `
-        -OutFile (Join-Path $cache 'ahk-v2.zip') -TimeoutSec 180
-    Expand-Archive (Join-Path $cache 'ahk-v2.zip') -DestinationPath (Join-Path $cache 'v2') -Force
-    $Base = Join-Path $cache 'v2\AutoHotkey64.exe'
+    # 必须走 Write-Host：裸字符串会进函数输出流，把返回的 exe 路径拼成「提示 + 路径」
+    Write-Host "没找到 $Label $($p.version)，按 lock 下载 $($p.url)"
+    Invoke-WebRequest $p.url -OutFile $zip -TimeoutSec 180
+    if (-not (Test-Pinned $zip $p.zipSize $p.zipSha256)) {
+        Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+        throw "下载的 $Label 校验失败（期望 sha256 $($p.zipSha256)）"
+    }
+    Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force
+    if (-not (Test-Pinned $exe $p.exeSize $p.exeSha256)) {
+        throw "$Label 解压后校验失败：$exe（期望 sha256 $($p.exeSha256)）"
+    }
+    return $exe
 }
-if ($Base -and -not [IO.Path]::IsPathRooted($Base)) { $Base = (Resolve-Path $Base).Path }
-if (-not (Test-Path -LiteralPath $Base)) { throw "base 不可用：$Base" }
+
+$Ahk2Exe = Resolve-Pinned -Key 'ahk2exe' -Label 'Ahk2Exe' -Override $Ahk2Exe -LocalCandidates @(
+    "$env:LOCALAPPDATA\Programs\AutoHotkey\Compiler\Ahk2Exe.exe",
+    'C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe'
+)
+$Base = Resolve-Pinned -Key 'ahk' -Label 'AutoHotkey v2 base' -Override $Base -LocalCandidates @(
+    "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe",
+    'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe'
+)
 
 # ── 编：版本占位换成真版本，图标放同目录（脚本里的 SetMainIcon 是相对路径） ──
 $work = Join-Path $root 'out\launcher-build'

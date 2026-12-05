@@ -28,7 +28,20 @@
 `MMXR-MouseKeys.ahk` → `MMXR-Launcher.ahk`。它本来干两件事：游戏没跑就用 `steam://rungameid/1637230` 拉起来、然后一直挂着转发鼠标键；名字只写了后一半，玩家拿到不知道从哪儿进游戏。
 
 - `scripts\build-launcher.ps1`：Ahk2Exe 把脚本编成 `dist\MMXR Launcher.exe`（1168 KB，base 是 `AutoHotkey64.exe`，运行时内嵌，玩家不用装 AHK）。版本资源 `1.21.8.0`、图标 `assets\launcher\MMXR-Launcher.ico`（由 `docs\release\icon.png` 转 256/64/48/32/16 五档）都写进 exe。
-- `.github\workflows\build-launcher.yml`：tag `v*` 或手动触发，windows-latest 上下 Ahk2Exe 与 AHK v2 便携包 → 跑同一份 build-launcher.ps1 → 自检版本资源与"无本机路径" → 上传 artifact；tag 构建时附到 Release。
+- `.github\workflows\build-launcher.yml`：tag `v*` 或手动触发，windows-latest 上按 `tools\ahk2exe.lock.json` 取 Ahk2Exe 与 AHK v2 便携包（`actions/cache` 缓存 `out/ahk2exe`，key 跟 lock 文件的 hash 走）→ 跑同一份 build-launcher.ps1 → 自检版本资源与"无本机路径" → 上传 artifact；tag 构建时附到 Release。
+
+### 启动器依赖锁版本
+
+原来 `build-launcher.ps1` 取的是 Ahk2Exe `releases/latest`，base 取 `autohotkey.com/download/ahk-v2.zip` 这个滚动地址——上游一发版，同一份 `MMXR-Launcher.ahk` 编出来的 exe 体积、清单、图标压缩结果都可能变。
+
+- 新增 `tools\ahk2exe.lock.json`：固定 Ahk2Exe `1.1.37.02a2`（zip 462,208 B / `C29B8C3A…`）与 AutoHotkey `2.0.33`（zip 3,010,253 B / `6764462E…`），连解压后 exe 的 sha256 一起写死。
+- `build-launcher.ps1` 只认 lock：先查本机安装（版本不是锁定的那版就跳过）、再查 `out\ahk2exe` 缓存、最后按 lock 的固定 URL 下载；zip 与解压后的 exe 各校验一次 sha256，不符直接 throw。`-Ahk2Exe` / `-Base` 手动指定也要过同一道校验。
+- CI 去掉单独的下载步骤，改成 `actions/cache`：key 是 lock 文件的 hash，改 lock 才重新下载。
+- 二进制仍不进仓库（`.gitignore` 的 `/out/`）。
+
+实测：清空 `out\ahk2exe` 后跑，17.0 s 从 lock URL 下回 Ahk2Exe（zip 462,208 B → exe 995,328 B），校验通过；单独测 AHK v2 那项（zip 3,010,253 B，85 s）解压得 1,096,704 B、sha256 `B16D6E9A…` 一致。缓存命中时 base 直接取本机 `%LOCALAPPDATA%\Programs\AutoHotkey\v2\AutoHotkey64.exe`（sha256 与锁定版相同）。故意拿 `AutoHotkey32.exe` 当 `-Base` 时被拦下，退出码 1，报「与锁定版本不符（期望 2.0.33…）」。
+
+顺带修了个 PowerShell 陷阱：`Resolve-Pinned` 里那句「没找到…按 lock 下载…」原先是裸字符串，会进函数输出流，把返回的 exe 路径拼成「提示 + 路径」，`& $Ahk2Exe` 于是报「术语 … 不是命令」。改成 `Write-Host`（写主机流，不参与返回值）。这个只在缓存为空时暴露，缓存命中的路径跑不出来。
 - `pack.ps1` 加一节：exe 放发布包**根目录**（与 `BepInEx` 同级），并校验 `FileVersion` 必须等于 `<Version>.0`、二进制里不许出现本机路径。
 - 发布 README 中英各加「启动器（可选）」：列出鼠标映射表，写明从 Steam 直接启动照样能玩，只是没有这几个键。
 
