@@ -21,7 +21,7 @@ namespace MMXR.Fov
     /// 原版档原样还原；炮镜（_aimView）不参与，它的 FOV 归原版变焦管。
     /// 运动模糊不是选项——每两秒检查 PostProcessingVolume，发现被打开就 Override(false)。
     /// </summary>
-    [BepInPlugin(MxId.Fov, "MMXR 视野", "1.21.5")]
+    [BepInPlugin(MxId.Fov, "MMXR 视野", "1.21.6")]
     public class FovPlugin : BaseUnityPlugin
     {
         private const string ModeId = "fov.mode";

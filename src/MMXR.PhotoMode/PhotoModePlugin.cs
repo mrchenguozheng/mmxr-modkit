@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.21.5")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.21.6")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -54,8 +54,11 @@ namespace MMXR.PhotoMode
         private float _fov;
         private Vector3 _orbitOffset;
         private bool _selfHidden;
-        private readonly List<Renderer> _selfRenderers = new List<Renderer>();
-        private readonly List<Light> _selfLights = new List<Light>();
+        /// <summary>本次隐藏覆盖的范围：true=整队（全部人 + 全部车），false=只有自己这一套。</summary>
+        private int _selfPeople;
+        private int _selfCars;
+        private int _selfFollower;
+        private readonly List<OwnPart> _selfParts = new List<OwnPart>();
 
         private bool _active;
         private bool _paused;
@@ -112,7 +115,7 @@ namespace MMXR.PhotoMode
             var lines = new List<string>();
             lines.Add("移动鼠标旋转   ·   滚轮缩放   ·   Q/E 变焦");
             lines.Add("WASD 平移   ·   Space/Ctrl 升降   ·   Shift ×8");
-            lines.Add("R 复位机位   ·   H 隐藏自身");
+            lines.Add("R 复位机位   ·   H 隐藏己方（人 + 车）");
             lines.Add("时间 " + ClockText() + "   ·   档 " + (_timeIndex + 1) + "/" + Mathf.Max(1, _timeSteps.Count)
                 + "   ·   [ ] / PgUp·PgDn 换档");
 
@@ -728,8 +731,7 @@ namespace MMXR.PhotoMode
                 _fov = _oldFov;
                 _orbitOffset = Vector3.zero;
                 _selfHidden = false;
-                _selfRenderers.Clear();
-                _selfLights.Clear();
+                _selfParts.Clear();
 
                 HideUi();
 
@@ -833,22 +835,8 @@ namespace MMXR.PhotoMode
 
             try
             {
-                for (int i = 0; i < _selfRenderers.Count; i++)
-                {
-                    if (_selfRenderers[i] != null)
-                    {
-                        _selfRenderers[i].enabled = true;
-                    }
-                }
-                for (int i = 0; i < _selfLights.Count; i++)
-                {
-                    if (_selfLights[i] != null)
-                    {
-                        _selfLights[i].enabled = true;
-                    }
-                }
-                _selfRenderers.Clear();
-                _selfLights.Clear();
+                SetOwnVisible(true);
+                _selfParts.Clear();
                 _selfHidden = false;
             }
             catch (Exception ex)
@@ -1106,45 +1094,196 @@ namespace MMXR.PhotoMode
             ShowNotice("机位已复位");
         }
 
-        /// <summary>藏/显跟随目标本体。切 Renderer 会连车灯投影一起藏掉，所以 Light 也要跟着关；退出时全部还原。</summary>
+        /// <summary>
+        /// 藏/显「己方」，一次是整队：全队人 + 全队车。
+        ///
+        /// 不做「只藏车、留人」的细分：存档里队友可以在车顶站着，那种状态下 HumanEntity.IsRiding
+        /// 仍是 false（人没坐在座位上，是站在车的碰撞体上），任何按「是否乘车」判断的分法都会把人留在半空。
+        /// 所以这里只有两级：全藏、全显。
+        ///
+        /// 只切 Renderer 有个副作用：车灯投影也在 Renderer 上，所以 Light 一起关；
+        /// 另外部件本来就有禁用状态（损坏件、收起的天线之类），必须逐项记住原状，
+        /// 退出时按原值还原，不能一律设回 true。
+        /// </summary>
         private void ToggleSelf()
         {
-            _selfHidden = !_selfHidden;
-            if (_selfRenderers.Count == 0 && _following != null)
+            if (_selfHidden)
             {
-                Renderer[] renderers = _following.GetComponentsInChildren<Renderer>(true);
-                for (int i = 0; i < renderers.Length; i++)
+                SetOwnVisible(true);
+                _selfHidden = false;
+                ShowNotice("已显示己方");
+                MxLog.I("拍照模式 H：显示己方（人 " + _selfPeople + " · 车 " + _selfCars + "）");
+                return;
+            }
+
+            CollectOwn();
+            SetOwnVisible(false);
+            _selfHidden = true;
+
+            ShowNotice(_selfPeople + _selfCars > 0
+                ? "已隐藏己方（人 " + _selfPeople + " · 车 " + _selfCars + "）"
+                : "已隐藏自身");
+            MxLog.I("拍照模式 H：隐藏己方 人 " + _selfPeople + " · 车 " + _selfCars
+                + " · 跟随目标 " + _selfFollower + "，Renderer+Light " + _selfParts.Count);
+        }
+
+        /// <summary>一个被临时关掉的渲染件：Renderer 和 Light 二选一，Enabled 是关之前的状态。</summary>
+        private sealed class OwnPart
+        {
+            public Renderer Renderer;
+            public Light Light;
+            public bool Enabled;
+        }
+
+        private void CollectOwn()
+        {
+            _selfParts.Clear();
+            _selfPeople = 0;
+            _selfCars = 0;
+
+            List<Transform> people = new List<Transform>();
+            List<Transform> cars = new List<Transform>();
+            HashSet<int> seen = new HashSet<int>();
+
+            GameManager gm = Singleton<GameManager>.Instance;
+            if (gm != null)
+            {
+                // 队伍成员：人一个根，车一个根（正在坐的优先，没有就取名下最近那辆）。
+                // 站在车顶上的人 IsRiding 是 false，但人就在 people 里，所以照样被藏——这正是要的效果。
+                IReadOnlyList<HumanEntity> members = gm.GetAllPartyMembers(includeDog: true);
+                for (int i = 0; i < members.Count; i++)
                 {
-                    if (renderers[i] != null)
+                    HumanEntity m = members[i];
+                    if (m == null)
                     {
-                        _selfRenderers.Add(renderers[i]);
+                        continue;
+                    }
+
+                    AddRoot(people, seen, HumanRoot(gm, m));
+
+                    VehicleEntity own = m.IsRiding ? m.GetVehicle() : null;
+                    if (own == null)
+                    {
+                        own = m.GetLastVehicle();
+                    }
+                    if (own != null)
+                    {
+                        AddRoot(cars, seen, VehicleRoot(gm, own));
+                    }
+                }
+            }
+
+            // 相机跟随目标（步行时是角色，乘车时是车）；上面没覆盖到就补一个，别漏主体
+            _selfFollower = 0;
+            if (_following != null && !seen.Contains(_following.GetInstanceID()))
+            {
+                AddRoot(cars, seen, _following);
+                _selfFollower = 1;
+            }
+
+            _selfPeople = people.Count;
+            _selfCars = cars.Count;
+
+            HashSet<int> seenParts = new HashSet<int>();
+            Flatten(people, seenParts);
+            Flatten(cars, seenParts);
+        }
+
+        private static void AddRoot(List<Transform> list, HashSet<int> seen, Transform t)
+        {
+            if (t == null)
+            {
+                return;
+            }
+            if (seen.Add(t.GetInstanceID()))
+            {
+                list.Add(t);
+            }
+        }
+
+        private static Transform HumanRoot(GameManager gm, HumanEntity e)
+        {
+            try
+            {
+                HumanBrain b = gm.FindHumanGameObject(e);
+                return b != null ? b.transform : null;
+            }
+            catch (Exception)
+            {
+                // 字典里没这个实体（还没实例化、或不是 PC/NPC 字典里的），跳过即可
+                return null;
+            }
+        }
+
+        private static Transform VehicleRoot(GameManager gm, VehicleEntity v)
+        {
+            if (v == null)
+            {
+                return null;
+            }
+            try
+            {
+                VehicleBrain b = gm.FindVehicleGameObject(v);
+                return b != null ? b.transform : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>展开整棵子树的 Renderer 与 Light，按 InstanceID 去重（车和乘客可能互相是父级）。</summary>
+        private void Flatten(List<Transform> roots, HashSet<int> seenParts)
+        {
+            for (int i = 0; i < roots.Count; i++)
+            {
+                Transform t = roots[i];
+                if (t == null)
+                {
+                    continue;
+                }
+
+                Renderer[] renderers = t.GetComponentsInChildren<Renderer>(true);
+                for (int k = 0; k < renderers.Length; k++)
+                {
+                    Renderer r = renderers[k];
+                    if (r != null && seenParts.Add(r.GetInstanceID()))
+                    {
+                        _selfParts.Add(new OwnPart { Renderer = r, Enabled = r.enabled });
                     }
                 }
 
-                Light[] lights = _following.GetComponentsInChildren<Light>(true);
-                for (int i = 0; i < lights.Length; i++)
+                Light[] lights = t.GetComponentsInChildren<Light>(true);
+                for (int k = 0; k < lights.Length; k++)
                 {
-                    if (lights[i] != null)
+                    Light l = lights[k];
+                    if (l != null && seenParts.Add(l.GetInstanceID()))
                     {
-                        _selfLights.Add(lights[i]);
+                        _selfParts.Add(new OwnPart { Light = l, Enabled = l.enabled });
                     }
                 }
             }
-            for (int i = 0; i < _selfRenderers.Count; i++)
+        }
+
+        /// <summary>visible=true 时按记录的原状还原，false 时全部关掉。</summary>
+        private void SetOwnVisible(bool visible)
+        {
+            for (int i = 0; i < _selfParts.Count; i++)
             {
-                if (_selfRenderers[i] != null)
+                OwnPart p = _selfParts[i];
+                if (p == null)
                 {
-                    _selfRenderers[i].enabled = !_selfHidden;
+                    continue;
+                }
+                if (p.Renderer != null)
+                {
+                    p.Renderer.enabled = visible ? p.Enabled : false;
+                }
+                else if (p.Light != null)
+                {
+                    p.Light.enabled = visible ? p.Enabled : false;
                 }
             }
-            for (int i = 0; i < _selfLights.Count; i++)
-            {
-                if (_selfLights[i] != null)
-                {
-                    _selfLights[i].enabled = !_selfHidden;
-                }
-            }
-            ShowNotice(_selfHidden ? "已隐藏自身" : "已显示自身");
         }
 
         private void PlaceCamera()

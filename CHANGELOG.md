@@ -1,3 +1,30 @@
+## 1.21.6
+
+拍照模式的 H 从「只藏相机跟随的那一个」改成「藏己方整队」，修掉「车没了、坐在车顶的队友和狗浮在半空」。
+
+**根因**
+
+H 原来只对 `CamController.Following` 这棵子树关 Renderer。但乘客不是车 GameObject 的子物体——位置由车的座位点/碰撞体驱动，Transform 各自独立。车一藏，人留在原坐标，就成了悬空的半截人。队友名下那另一台跟着的车也不在 following 里，照样留在画面。
+
+更麻烦的是：队友站在车顶时 `HumanEntity.IsRiding` 仍是 `false`（人没坐在座位上，是站在车的碰撞体上）。所以按「是否乘车」去分「藏车时连带藏谁」这条路走不通，任何细分都会漏人。
+
+**改法**
+
+`H` 一次处理整队：遍历 `GetAllPartyMembers(includeDog: true)`，每个成员的 `FindHumanGameObject` 与 `GetVehicle() ?? GetLastVehicle()` 的 `FindVehicleGameObject` 都收进去，`GetComponentsInChildren<Renderer/Light>(true)` 展开、按 InstanceID 去重。相机跟随目标另外兜底补一个，不依赖它是否在队伍里。
+
+**顺带修的还原 bug**
+
+原来退出时一律 `renderer.enabled = true`，会把本来禁用的部件（损坏件、收起的天线）打开。现在逐件记 `enabled` 原值，再次按 H 和退出拍照都按原值还原。
+
+**实测**
+
+| 场景 | 日志 | 结果 |
+|---|---|---|
+| 满队站车顶 | `隐藏己方 人 4 · 车 2，Renderer+Light 127` | 两辆战车、3 名队员、狗全部消失，无浮空残留 |
+| 单车上路 | `隐藏己方 人 1 · 车 1，Renderer+Light 37` | 车与影子一起消失 |
+| 再按一次 H | `显示己方（人 1 · 车 1）` | 与隐藏前逐像素一致 |
+| F5 退出 | `时钟还原 19:21（日 2）→ 日 2 19:21` | UI、小地图、键位条全回来 |
+
 ## 1.21.5
 
 把「同一个事实被写了好几遍，改一处漏一处」这类 bug 从流程上掐掉。1.21.4 审计出的 9 个问题里 5 个属于这一类，全部不是逻辑写错。
