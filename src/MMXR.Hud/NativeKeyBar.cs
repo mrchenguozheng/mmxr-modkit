@@ -101,11 +101,30 @@ namespace MMXR.Vehicle
             UpdateSongLabel();
         }
 
+        private static bool InMap()
+        {
+            try
+            {
+                Mm24f.Core.GameManager gm = Mm24f.Core.Singleton<Mm24f.Core.GameManager>.Instance;
+                return gm != null && gm.GetLeaderHumanEntity() != null;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         private static bool EnsureBar()
         {
             if (_bar != null)
             {
                 return true;
+            }
+            // 原版键位条只在进图后才存在：标题画面里 FindObjectsOfTypeAll 扫全场景要 ~290 ms，
+            // 而且找不到模板还会每 3 s 重试一次。进图之前直接不试。
+            if (!InMap())
+            {
+                return false;
             }
             if (Time.unscaledTime < _nextAcquire)
             {

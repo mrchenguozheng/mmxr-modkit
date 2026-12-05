@@ -71,6 +71,12 @@ namespace MMXR.Vehicle
                 }
                 return;
             }
+            // 标题和菜单里没有箱子：预制体加载与小地图字典扫描都推迟到进图后的第一帧，
+            // 不给启动期白窗再添 0.7 s 的 Addressables 冷加载。
+            if (!InMap())
+            {
+                return;
+            }
             LoadFx();
             if (Time.unscaledTime < _nextScan)
             {
@@ -233,6 +239,20 @@ namespace MMXR.Vehicle
                 MxLog.I("宝箱光效 首个原版特效实例已生成：" + _haloGo.name + " 粒子系统=" + _haloPss.Length + " 渲染器=" + prs.Length);
             }
             _shownKey = key;
+        }
+
+        /// <summary>进图后（场上有主角）才算进入干活状态；标题画面读不到主角就整段跳过。</summary>
+        private static bool InMap()
+        {
+            try
+            {
+                GameManager gm = Singleton<GameManager>.Instance;
+                return gm != null && gm.GetLeaderHumanEntity() != null;
+            }
+            catch (System.Exception)
+            {
+                return false;
+            }
         }
 
         /// <summary>异步取一次原版预制体；失败才退回 sprite 方案。</summary>

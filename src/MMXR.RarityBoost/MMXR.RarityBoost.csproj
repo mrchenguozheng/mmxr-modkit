@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.RarityBoost</AssemblyName>
-    <Version>1.20.120</Version>
+    <Version>1.20.121</Version>
     <RootNamespace>MMXR.RarityBoost</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
