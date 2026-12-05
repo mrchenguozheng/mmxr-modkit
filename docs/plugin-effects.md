@@ -65,3 +65,14 @@
 - 按键提示面板自带半透明底，压在敌人信息卡上时能透出底下的字。
 - 「立绘」当前套件为空，等于没换图；要换图得先往 `skin.ini` 填套件名并把贴图放进 `BepInEx\portraits\`。
 - 「产出星级」与「成就」都依赖实际游戏行为（掉落、42 条成就），本次无法在存档里直接造出证据。
+
+## 六、已记录、明确不修复的副作用
+
+### 拍照模式换时间会顺手解锁「存活 50 天」（`MMXR_15351IUP`）
+
+- 机制：`GameManager.Update` 每帧判 `if (SurvivedDay >= 50) UnlockTrophy("MMXR_15351IUP")`（`Mm24f.Core\GameManager.cs` L754），`SurvivedDay = floor(_currentTime / SecondsInFullDay)`。
+- 触发路径：拍照模式的 25 档（进入时刻 + 24 整点）里，凡是要跨天的档位都靠原版 `TimeUtils.TimeSpecification` 补一整天推进。若当前是第 49 天，一次换档就能把 `SurvivedDay` 顶到 50，那一帧成就即解锁，写进 `_saveData._unlockedTrophies`。
+- 退出拍照只还原 `_currentTime`，不还原成就名单，所以这条会留在存档里（并可能被 `SteamStatsAndAchievements` 同步到 Steam）。
+- **明确不修复**：想过在进出拍照时对 `_unlockedTrophies` 做快照 + 回滚，代码写过一版（1.20.99 内部试做，1.20.100 已全部删除），结论是不采用——回滚别人的成就名单等于插件去滚动成就，比副作用本身更糟：一旦 Steam 已收到解锁，回滚只会造成存档与平台状态不一致，而且「哪些成就该算」不该由取景功能替玩家判断。
+- 现状：插件侧除了还原时钟，不动任何成就数据；要规避就自己别在第 49 天用换档（或换档后不跨天）。
+
