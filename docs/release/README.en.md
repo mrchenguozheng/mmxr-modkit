@@ -22,7 +22,27 @@ Version in this package: see `CHANGELOG.md` / the release page.
    `...\Metal Max Xeno Reborn\BepInEx\plugins\`.
 3. Start the game.
 
-Nothing else is required: no launcher, no config editing, no game file backup.
+Nothing else is required: no config editing, no game file backup. Injection goes
+through the winhttp proxy, so launching from the Steam library works too.
+
+## Launcher (optional)
+
+The archive root also ships **`MMXR Launcher.exe`**. Double-click it instead of
+the Steam button and it starts the game and adds the mouse bindings the game
+never had:
+
+| Mouse | Sends | Action |
+|---|---|---|
+| Middle | I | Command menu |
+| Left | Space | Interact / confirm |
+| Right | H | Cancel |
+| Wheel up/down | ↑ / ↓ | Menu and list navigation |
+| Hold W / S | also holds O / P | Vehicle accel / brake (walking stays W/S) |
+
+It only forwards while the game window is in the foreground, stays in the tray
+after the game exits, and resumes forwarding on the next launch (tray menu has
+"退出" / Exit). Starting from Steam works exactly the same, just without these
+mouse mappings — delete the exe if you'd rather not keep a background process.
 
 ## Uninstall
 

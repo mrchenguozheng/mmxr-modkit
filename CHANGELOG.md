@@ -23,6 +23,19 @@
 | 按 R | 同上 | 末行加 `机位已复位`，完整显示 |
 | F5 退出 | — | 时钟还原 `07:14（日 33）→ 日 33 07:14`，血条/键位条/小地图/电台名全回 |
 
+### 启动器：改名 + 编成 exe
+
+`MMXR-MouseKeys.ahk` → `MMXR-Launcher.ahk`。它本来干两件事：游戏没跑就用 `steam://rungameid/1637230` 拉起来、然后一直挂着转发鼠标键；名字只写了后一半，玩家拿到不知道从哪儿进游戏。
+
+- `scripts\build-launcher.ps1`：Ahk2Exe 把脚本编成 `dist\MMXR Launcher.exe`（1168 KB，base 是 `AutoHotkey64.exe`，运行时内嵌，玩家不用装 AHK）。版本资源 `1.21.8.0`、图标 `assets\launcher\MMXR-Launcher.ico`（由 `docs\release\icon.png` 转 256/64/48/32/16 五档）都写进 exe。
+- `.github\workflows\build-launcher.yml`：tag `v*` 或手动触发，windows-latest 上下 Ahk2Exe 与 AHK v2 便携包 → 跑同一份 build-launcher.ps1 → 自检版本资源与"无本机路径" → 上传 artifact；tag 构建时附到 Release。
+- `pack.ps1` 加一节：exe 放发布包**根目录**（与 `BepInEx` 同级），并校验 `FileVersion` 必须等于 `<Version>.0`、二进制里不许出现本机路径。
+- 发布 README 中英各加「启动器（可选）」：列出鼠标映射表，写明从 Steam 直接启动照样能玩，只是没有这几个键。
+
+CI 只编 exe，不编 dll：所有 csproj 的引用都指向游戏目录（`Assembly-CSharp.dll`、`UnityEngine.*`），那些是游戏本体的私有程序集，不能进公开仓库。
+
+实测：双击 `dist\MMXR Launcher.exe` → 6 秒内进程 `MMXR Launcher` 起来、20 秒内 `METAL MAX Xeno Reborn` 被 Steam 拉起（pid 22836）；exe 二进制扫 `C:\My` / `C:\Users` / `steamapps` / `DEV_` 全部为 False。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。

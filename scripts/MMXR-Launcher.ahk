@@ -1,15 +1,27 @@
+;@Ahk2Exe-SetMainIcon MMXR-Launcher.ico
+;@Ahk2Exe-SetVersion @MMXR_VERSION@.0
+;@Ahk2Exe-SetName MMXR Launcher
+;@Ahk2Exe-SetProductName MMXR Launcher
+;@Ahk2Exe-SetDescription MMXR 启动器：拉起 METAL MAX Xeno Reborn 并转发鼠标键
+;@Ahk2Exe-SetCopyright MMXR
+
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 #MaxThreadsPerHotkey 5
 Persistent
 
 ; ──────────────────────────────────────────────────────────────────────────
-; MMXR 配套件 @MMXR_VERSION@
-; 由 scripts\deploy.ps1 投放到游戏根目录，版本号与 BepInEx\plugins 里那批 dll 一致。
-; 它不参与 BepInEx 加载，是插件之外的最后一层输入桥：
-;   - 插件接管相机（自由视角 / 炮镜），这个脚本接管鼠标那几个游戏没绑定的键
-;   - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
-;   - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
+; MMXR 启动器 @MMXR_VERSION@
+; 玩家侧就双击这一个：没在跑就从 Steam 把游戏拉起来，然后一直挂着转发鼠标键。
+; 开发机上由 scripts\deploy.ps1 投放 .ahk 到游戏根目录；发布包里是编译后的
+; MMXR Launcher.exe（scripts\build-launcher.ps1 或 GitHub Actions 编）。
+;
+; 两件事：
+;   1) 启动器：游戏没跑就 Run("steam://rungameid/1637230")，Steam 没开也一起等
+;   2) 输入桥：插件接管相机（自由视角 / 炮镜），这个脚本接管鼠标那几个游戏没绑定的键
+;      - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
+;      - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
+;      - W/S 额外按下一份 O/P，开车时不用换手
 ; 游戏退出时不跟着退：先停转发、问一句要不要退出脚本；留着的话游戏再起来自动接上。
 ; ──────────────────────────────────────────────────────────────────────────
 
@@ -30,9 +42,9 @@ DetectHiddenWindows(false)
 
 ; 托盘里留一个「退出」：脚本平时没有窗口，没这个只能去任务管理器杀
 A_TrayMenu.Delete()
-A_TrayMenu.Add("退出", (*) => ExitApp())
+A_TrayMenu.Add("退出 / Exit", (*) => ExitApp())
 A_TrayMenu.Add()
-A_TrayMenu.Add("MMXR 鼠标转发 @MMXR_VERSION@", (*) => "")
+A_TrayMenu.Add("MMXR 启动器 @MMXR_VERSION@", (*) => "")
 A_TrayMenu.Default := "退出"
 
 ; 1) 没跑就从 Steam 拉起来
@@ -47,7 +59,7 @@ if (!ProcessExist(GAME_EXE)) {
     } catch as e {
         MsgBox("拉起 Steam 失败：" e.Message "`n`n"
             . "可能是 Steam 没装、或 steam:// 协议处理被别的软件抢了。`n"
-            . "脚本退出。", "MMXR 鼠标转发", "Icon!")
+            . "脚本退出。", "MMXR 启动器", "Icon!")
         ExitApp()
     }
 
@@ -64,7 +76,7 @@ if (!ProcessExist(GAME_EXE)) {
             . (steamUp
                 ? "Steam 当时已经在跑，多半是游戏更新中、或启动项被别的覆盖层挡了。`n"
                 : "Steam 当时没开，可能还停在登录页、或者在处理更新。`n")
-            . "脚本退出。", "MMXR 鼠标转发", "Icon!")
+            . "脚本退出。", "MMXR 启动器", "Icon!")
         ExitApp()
     }
 }
@@ -141,18 +153,19 @@ WatchGame() {
     res := MsgBox("游戏已退出。`n`n"
         . "转发已暂停，脚本还留在托盘里（现在按鼠标键不会往游戏里发东西）。`n"
         . "选「否」就保持暂停：下次游戏启动会自动接着转发，不会再弹这个框。`n`n"
-        . "要现在退出脚本吗？", "MMXR 鼠标转发", "YesNo Icon?")
+        . "要现在退出脚本吗？", "MMXR 启动器", "YesNo Icon?")
 
     if (res = "Yes")
         ExitApp()
 
     ; 留着：继续盯着进程，游戏再起来就恢复
-    TrayTip("转发已暂停。游戏重新启动后会自动恢复。", "MMXR 鼠标转发", 1)
+    TrayTip("转发已暂停。游戏重新启动后会自动恢复。", "MMXR 启动器", 1)
 }
 
 ResumeForwarding() {
     global Paused, Asked
     Paused := false
     Asked := false
-    TrayTip("检测到游戏启动，转发已恢复。", "MMXR 鼠标转发", 1)
+    TrayTip("检测到游戏启动，转发已恢复。", "MMXR 启动器", 1)
 }
+

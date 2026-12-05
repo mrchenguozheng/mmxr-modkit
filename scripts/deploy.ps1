@@ -190,13 +190,14 @@ if (Test-Path -LiteralPath $cleaner) {
 
 # 立绘套件替换已从主线剥离（2026-12-05），产物在 src\_parked\portrait-replace\，本脚本不再投放 portraits 目录。
 
-# 配套 AHK：鼠标键/滚轮转发（不参与 BepInEx 加载，是插件之外的一层输入桥）。
+# 配套启动器：拉起游戏 + 鼠标键/滚轮转发（不参与 BepInEx 加载，是插件之外的一层输入桥）。
 # 版本占位随 -Version 一起换，保证它和 plugins 里那批 dll 是同一版。
-$keysAhk = "$root\scripts\MMXR-MouseKeys.ahk"
+# 开发机只投 .ahk（改一次就能看见效果）；玩家用的 .exe 由 build-launcher.ps1 / CI 编出来，随 pack.ps1 进包。
+$keysAhk = "$root\scripts\MMXR-Launcher.ahk"
 if (Test-Path -LiteralPath $keysAhk) {
     $gameRoot = Split-Path -Parent (Split-Path -Parent $dst)
     $ahkText = (Get-Content -LiteralPath $keysAhk -Raw) -replace '@MMXR_VERSION@', $Version
-    Set-Content -LiteralPath (Join-Path $gameRoot 'MMXR-MouseKeys.ahk') -Value $ahkText -Encoding UTF8
-    "投放：MMXR-MouseKeys.ahk（AHK v2 配套，$Version）"
+    Set-Content -LiteralPath (Join-Path $gameRoot 'MMXR-Launcher.ahk') -Value $ahkText -Encoding UTF8
+    "投放：MMXR-Launcher.ahk（启动器 + 鼠标转发，AHK v2，$Version）"
 }
 

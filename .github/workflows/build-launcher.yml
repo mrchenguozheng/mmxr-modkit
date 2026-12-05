@@ -1,0 +1,81 @@
+name: build-launcher
+
+# 只编玩家侧的 MMXR Launcher.exe（AHK 脚本 → 自带运行时的单文件）。
+# 插件 dll 不在这里编：csproj 的引用全指向游戏目录（Assembly-CSharp.dll、UnityEngine.*），
+# 那些是游戏本体的私有程序集，不能进仓库，所以 dll 仍然由本机 deploy.ps1 编、pack.ps1 打包。
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取版本号
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
+          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "版本：$v"
+
+      - name: 下载 Ahk2Exe 与 AHK v2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'out\ahk2exe' | Out-Null
+          $rel = (Invoke-RestMethod 'https://api.github.com/repos/AutoHotkey/Ahk2Exe/releases/latest' `
+            -Headers @{ 'User-Agent' = 'mmxr-ci' }).assets[0].browser_download_url
+          "Ahk2Exe: $rel"
+          Invoke-WebRequest $rel -OutFile 'out\ahk2exe\ahk2exe.zip'
+          Expand-Archive 'out\ahk2exe\ahk2exe.zip' -DestinationPath 'out\ahk2exe' -Force
+          Invoke-WebRequest 'https://www.autohotkey.com/download/ahk-v2.zip' -OutFile 'out\ahk2exe\ahk-v2.zip'
+          Expand-Archive 'out\ahk2exe\ahk-v2.zip' -DestinationPath 'out\ahk2exe\v2' -Force
+          Get-ChildItem 'out\ahk2exe' -Recurse -Filter '*.exe' | ForEach-Object { $_.FullName }
+
+      - name: 编译 MMXR Launcher.exe
+        shell: pwsh
+        run: |
+          .\scripts\build-launcher.ps1 `
+            -Version '${{ steps.ver.outputs.version }}' `
+            -Ahk2Exe 'out\ahk2exe\Ahk2Exe.exe' `
+            -Base 'out\ahk2exe\v2\AutoHotkey64.exe'
+
+      - name: 自检（版本资源、无本机路径）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'dist\MMXR Launcher.exe'
+          if (-not (Test-Path $exe)) { throw '没编出 exe' }
+          $vi = (Get-Item $exe).VersionInfo
+          if ($vi.FileVersion -ne '${{ steps.ver.outputs.version }}.0') {
+            throw "版本资源不对：$($vi.FileVersion)，期望 ${{ steps.ver.outputs.version }}.0"
+          }
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path $exe))
+          $ascii = [Text.Encoding]::ASCII.GetString($bytes)
+          $utf16 = [Text.Encoding]::Unicode.GetString($bytes)
+          foreach ($p in @('C:\Users\', 'steamapps', 'bridge\cmd.txt', 'DEV_')) {
+            if ($ascii.Contains($p) -or $utf16.Contains($p)) { throw "exe 里含「$p」" }
+          }
+          "{0:N0} B，版本 {1}，无本机路径" -f (Get-Item $exe).Length, $vi.FileVersion
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MMXR-Launcher-${{ steps.ver.outputs.version }}
+          path: dist/MMXR Launcher.exe
+          if-no-files-found: error
+
+      - name: 附到 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MMXR Launcher.exe
+          fail_on_unmatched_files: true

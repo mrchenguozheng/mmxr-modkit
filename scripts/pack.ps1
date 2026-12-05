@@ -109,6 +109,26 @@ Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $st
 Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
 "文档 OK：README.md / README.zh-CN.md / LICENSE / CHANGELOG.md"
 
+# ── 4.2 启动器：exe 放包根，玩家解压后双击它进游戏（顺带接管鼠标键） ──────
+# 没编过就先编一份；版本资源与本次 tag 对齐，路径/开发件痕迹同样扫一遍。
+$launcher = Join-Path $dist 'MMXR Launcher.exe'
+if (-not (Test-Path -LiteralPath $launcher)) {
+    & (Join-Path $root 'scripts\build-launcher.ps1') -Version $Version
+}
+if (-not (Test-Path -LiteralPath $launcher)) { throw '启动器没编出来：dist\MMXR Launcher.exe' }
+$lvi = (Get-Item -LiteralPath $launcher).VersionInfo
+if ($lvi.FileVersion -ne "$Version.0") {
+    throw "启动器版本资源是 $($lvi.FileVersion)，本次要发 $Version（重跑 scripts\build-launcher.ps1）"
+}
+$lbytes = [IO.File]::ReadAllBytes($launcher)
+$lascii = [Text.Encoding]::ASCII.GetString($lbytes)
+$lutf16 = [Text.Encoding]::Unicode.GetString($lbytes)
+foreach ($p in $forbidden) {
+    if ($lascii.Contains($p) -or $lutf16.Contains($p)) { throw "启动器里含「$p」" }
+}
+Copy-Item -LiteralPath $launcher -Destination (Join-Path $stage 'MMXR Launcher.exe') -Force
+"启动器 OK：MMXR Launcher.exe（$([math]::Round((Get-Item -LiteralPath $launcher).Length / 1KB)) KB，$($lvi.FileVersion)）"
+
 # 4.1 平衡覆盖 ← 随包带一份默认配置（MasterOverrides 启动时读 BepInEx\config\mmxr_overrides.txt）
 $stageConfig = Join-Path $stage 'BepInEx\config'
 New-Item -ItemType Directory -Path $stageConfig -Force | Out-Null

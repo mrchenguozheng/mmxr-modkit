@@ -41,6 +41,26 @@ py save_tool.py pack --tag save_data0
 
 依赖 `pycryptodome`。`pack` 只写 `<tag>.new`，不覆盖原始存档；替换 `m_SaveDataClass` 后会重新把外壳凑到 16 字节对齐。
 
+## build-launcher.ps1
+
+把 `MMXR-Launcher.ahk` 编成玩家侧单文件 `dist\MMXR Launcher.exe`（AHK v2 运行时内嵌，玩家不用装 AHK）。
+
+```powershell
+pwsh -File .\build-launcher.ps1                      # 版本取 csproj
+pwsh -File .\build-launcher.ps1 -DeployToGame        # 顺带丢进游戏根目录试跑
+```
+
+| 参数 | 默认值 |
+|---|---|
+| `-Version` | `src\MMXR.PhotoMode\MMXR.PhotoMode.csproj` 的 `<Version>` |
+| `-Ahk2Exe` | 本机 AHK 安装目录的 `Compiler\Ahk2Exe.exe`；没有就下到 `out\ahk2exe` |
+| `-Base` | 本机 `v2\AutoHotkey64.exe`；没有就下 `ahk-v2.zip` 到 `out\ahk2exe\v2` |
+| `-OutDir` | `dist` |
+
+脚本里的 `;@Ahk2Exe-SetVersion` / `SetMainIcon` 指令负责 exe 的版本资源与图标（图标源 `assets\launcher\MMXR-Launcher.ico`，由 `docs\release\icon.png` 转出）。
+`pack.ps1` 会校验 exe 的 `FileVersion` 是否等于 `<Version>.0`，并把 exe 放进发布包根目录。
+GitHub Actions 的 `.github/workflows/build-launcher.yml` 跑的是同一份脚本。
+
 ## 约定
 
 - 新脚本命名用动词短语，如 `unpack-masterdata.ps1`、`decode-save.ps1`
