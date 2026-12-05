@@ -15,7 +15,7 @@ namespace MMXR.FreeLook
     /// 只管自由视角：瞄准、锁定、菜单、事件相机、拍照模式都不是 FREELOOK，一律不碰。
     /// 想关掉：mmxr-tuning.json 里 "MouseLook": 0；灵敏度 "MouseLookSens"（度/像素，默认 0.16）。
     /// </summary>
-    [BepInPlugin(MxId.FreeLook, "MMXR 鼠标视角", "1.21.3")]
+    [BepInPlugin(MxId.FreeLook, "MMXR 鼠标视角", "1.21.4")]
     public class FreeLookPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

@@ -26,8 +26,10 @@ Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll�
 
 ```
 MMXR.Shared.dll  MMXR.VehicleFollow.dll  MMXR.Combat.dll  MMXR.AggroRange.dll
-MMXR.DlcGate.dll     MMXR.Hud.dll    MMXR.Headlamp.dll  MMXR.RarityBoost.dll
-MMXR.ChestGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
+MMXR.DlcGate.dll  MMXR.Hud.dll  MMXR.Headlamp.dll  MMXR.RarityBoost.dll
+MMXR.TurretFollow.dll  MMXR.PhotoMode.dll  MMXR.ChestGlow.dll  MMXR.Portrait.dll
+MMXR.Achievements.dll  MMXR.FreeLook.dll  MMXR.Fov.dll  MMXR.VehicleRadio.dll
+MMXR.TitleBgm.dll  MMXR.TitleCamera.dll  MMXR.LanguageFix.dll
 MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 ```
 
@@ -58,8 +60,7 @@ MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 - **产出星级（MMXR.RarityBoost）**：掉落 / 制造 / 商店的产出按概率抬星：+1/+2/+3/+4 依次 30%/10%/5%/2%，单件最多到 ★5，概率可在 mmxr-tuning.json 改。
 - **宝箱光效（MMXR.ChestGlow）**：只给离玩家最近的道具箱挂原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），资源点不处理，不改原资源文件。
 - **车灯（MMXR.Headlamp）**：战车车灯三档（关 / 更远 / 更亮），F11 循环；另挂一套独立的灯，跟原版昼夜开关无关，白天也亮。
-- **立绘（MMXR.Portrait）**：强制使用原版（織田 non）立绘套，并可用
-  `BepInEx\portraits\skin.ini` 按名字替换贴图；不动任何 bundle。
+- **立绘（MMXR.Portrait）**：新档默认用原版（織田 non）立绘套，游戏内视觉模式设置项照旧可改；老存档按自己的值显示。不动任何 bundle。
 - **成就（MMXR.Achievements）**：补上原版永远收不到的第 43 条成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
 - **DLC 闸门（MMXR.DlcGate）**：DLC 拥有标记不一致时仍能读档。
 - **Master Overrides**：用 `BepInEx\config\mmxr_overrides.txt` 改 MasterData 表，一行一条规则，不用重打包。

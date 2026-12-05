@@ -11,7 +11,7 @@ namespace MMXR.VehicleRadio
     /// 把它换成点唱机唱片，下车/进战斗/读图时自动交还。
     /// 参数：VehicleRadio（0/1）、VehicleRadioSecScale（调试加速）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleRadio, "MMXR 战车电台", "1.21.3")]
+    [BepInPlugin(MxId.VehicleRadio, "MMXR 战车电台", "1.21.4")]
     public class VehicleRadioPlugin : BaseUnityPlugin
     {
 

@@ -30,8 +30,10 @@ Delete these 15 files from `BepInEx\plugins\`:
 
 ```
 MMXR.Shared.dll  MMXR.VehicleFollow.dll  MMXR.Combat.dll  MMXR.AggroRange.dll
-MMXR.DlcGate.dll     MMXR.Hud.dll    MMXR.Headlamp.dll  MMXR.RarityBoost.dll
-MMXR.ChestGlow.dll MMXR.Portrait.dll MMXR.Achievements.dll
+MMXR.DlcGate.dll  MMXR.Hud.dll  MMXR.Headlamp.dll  MMXR.RarityBoost.dll
+MMXR.TurretFollow.dll  MMXR.PhotoMode.dll  MMXR.ChestGlow.dll  MMXR.Portrait.dll
+MMXR.Achievements.dll  MMXR.FreeLook.dll  MMXR.Fov.dll  MMXR.VehicleRadio.dll
+MMXR.TitleBgm.dll  MMXR.TitleCamera.dll  MMXR.LanguageFix.dll
 MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
 ```
 
@@ -72,9 +74,9 @@ holds the defaults. Delete both files to restore defaults.
 - **Treasure (`MMXR.ChestGlow`)** — replaces / adds the chest glow: instantiates the vanilla
   `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest only (resource nodes untouched).
 - **Lights (`MMXR.Headlamp`)** — vehicle and humanoid spotlight range/brightness.
-- **Portrait (`MMXR.Portrait`)** — forces the original (Oda Non) portrait set
-  instead of the Reborn artwork, and can replace textures by name via
-  `BepInEx\portraits\skin.ini`. No game bundle is touched.
+- **Portrait (`MMXR.Portrait`)** — new games start on the original (Oda Non) portrait set;
+  the in-game visual-mode setting still works and older saves keep their own value.
+  No game bundle is touched.
 - **Achievements (`MMXR.Achievements`)** — restores the platinum achievement the vanilla build never unlocks
   (Steam stays at 42/43 forever). Only that one is granted; no other achievement is touched.
 - **DLC gate (`MMXR.DlcGate`)** — lets a save load when DLC ownership flags differ.

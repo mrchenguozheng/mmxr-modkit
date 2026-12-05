@@ -94,7 +94,7 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 
 部署同时写构建指纹：每次 `dotnet build` 带 `-p:InformationalVersion=<版本>+<git 短 sha>`，启动日志里是 `共享库 MMXR.Shared 1.18.19（构建 1.18.19+xxxxxxx）`。没有 `（构建 …）` 就是手编的 dll。
 
-`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 断言日志（13 个登记插件、依赖 0 不满足、服务启用数、构建指纹、无服务断言告警、无白名单外异常）→ 检查 17 个 dll 在位 → 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。（`BootSkip` 不登记 MxDeps，所以「13 个插件」不变，实际加载的插件 dll 是 16 个。）
+`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 断言日志（插件数与「插件 已声明：」行数自洽、依赖 0 不满足、服务启用数、构建指纹、无服务断言告警、无白名单外异常）→ 检查 25 个 dll 在位（23 核心件 + 2 开发件）→ 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。插件数不写死：加插件只需在 registry 登记一行，脚本跟着日志自洽。
 
 ## 归档
 

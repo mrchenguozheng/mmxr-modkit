@@ -64,7 +64,7 @@ namespace MMXR.Shared
         /// <summary>宝箱与资源点光效。</summary>
         public const string ChestGlow = "mmxr.chestglow";
 
-        /// <summary>立绘套装切换与贴图替换。</summary>
+        /// <summary>新档默认織田non 画风（贴图替换已剥离，见 src\_parked\portrait-replace）。</summary>
         public const string Portrait = "mmxr.portrait";
 
         /// <summary>补齐原版永远不解锁的第 43 条成就。</summary>

@@ -10,7 +10,7 @@
 #       .\scripts\verify.ps1 -Version 1.18.16
 #       .\scripts\verify.ps1 -NoDeploy -NoLaunch  # 只查已部署目录与最后一份日志
 param(
-    [string]$Version = '1.20.9',
+    [string]$Version = '',
     [switch]$NoDeploy,
     [switch]$NoLaunch,
     [switch]$NoDev
@@ -18,6 +18,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
+# 不写死默认版本：取共享库 csproj 当前的 <Version>（deploy 每次会把全工程版本统一改写）
+if (-not $Version) {
+    $v = [regex]::Match((Get-Content -LiteralPath "$root\src\MMXR.Shared\MMXR.Shared.csproj" -Raw), '<Version>([^<]+)</Version>')
+    if (-not $v.Success) { throw '读不到 MMXR.Shared.csproj 的 <Version>' }
+    $Version = $v.Groups[1].Value
+}
 $game = 'C:\My\steamapps\common\Metal Max Xeno Reborn'
 $dst = "$game\BepInEx\plugins"
 $log = "$env:USERPROFILE\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log"
@@ -96,7 +102,9 @@ if (-not (Test-Path -LiteralPath $log)) {
     if (-not $m.Success) {
         Add-Fail '日志里没有「插件声明 完成」行'
     } else {
-        if ([int]$m.Groups[1].Value -ne 16) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 16" }
+        # 不写死插件数：拿日志里「插件 已声明：」的行数自洽校验，增删插件不用改这里
+        $declared = ($lines | Where-Object { $_ -match '插件 已声明：' }).Count
+        if ([int]$m.Groups[1].Value -ne $declared) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 已声明行数 $declared" }
         if ($m.Groups[2].Value -ne $Version) { Add-Fail "共享库版本 $($m.Groups[2].Value) ≠ 期望 $Version" }
 
         $stampLine = [regex]::Match($text, '共享库 MMXR\.Shared \d+\.\d+\.\d+（构建 ([\w\.\+\-]+)）')
@@ -139,7 +147,8 @@ if (-not (Test-Path -LiteralPath $log)) {
 $expect = @(
     'MMXR.Shared.dll', 'MMXR.VehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.AggroRange.dll', 'MMXR.DlcGate.dll',
     'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.TurretFollow.dll', 'MMXR.PhotoMode.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll', 'MMXR.Achievements.dll',
-    'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll'
+    'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll',
+    'MMXR.FreeLook.dll', 'MMXR.Fov.dll', 'MMXR.TitleBgm.dll', 'MMXR.TitleCamera.dll', 'MMXR.VehicleRadio.dll'
 )
 if (-not $NoDev) { $expect += @('DEV_AgentBridge.dll', 'DEV_DebugMenuLoader.dll') }
 foreach ($n in $expect) {

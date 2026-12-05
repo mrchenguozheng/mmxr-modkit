@@ -1,3 +1,16 @@
+## 1.21.4
+
+对 1.21.3 做一轮静态审计，修掉三处「代码与承诺不一致」真缺陷，另补两个会让发行包少件、自检必挂的清单问题。
+
+- `MxPatches.Retry` 注释写「每秒最多试一次」，实现却每次调用都立刻反射重试 → 按 tag 加 1 秒节流（`_lastRetry` + `Stopwatch.GetTimestamp()`）。挂载失败的插件不再每帧反射。
+- `MMXR 立绘` 剥离替换功能后没有 `Update`，启动期挂载失败就永久静默（功能无提示失效）→ 补 `Update` 里 `Retry(Harmony, "PORTRAIT", Pending)`。
+- `MMXR 标题转台` 没有任何 Harmony 补丁类，却仍调 `PatchAll`，日志打出 `TITLESPIN 补丁挂载完成 ok=0 暂挂=0 用时=0ms`，看着像挂载失败 → 重写为纯 `Update` 调 `TitleSpin.Poll()`，删掉 `Harmony`/`Pending`/`PatchAll`/`Retry`/`OnDestroy`。
+- `scripts\pack.ps1` 的 `$parts` 缺 `MMXR.FreeLook` / `MMXR.Fov` / `MMXR.TitleBgm` / `MMXR.TitleCamera` / `MMXR.VehicleRadio` → **正式发布包会少 5 个插件**；已补齐（23 个文件 = Shared + 22 插件），头注释 17/18 一并改。
+- `scripts\verify.ps1`：插件数断言写死 16（实际 21）、默认 `$Version` 写死 1.20.9，不带参数跑必挂 → 改成「插件数 = 日志里『插件 已声明：』行数」自洽比对、`$Version` 默认从 `MMXR.Shared.csproj` 的 `<Version>` 读；`$expect` 补 5 个 dll。
+- 发行文档 `docs\release\README.zh-CN.md` / `README.en.md` 的 dll 清单缺 8 个（TurretFollow / PhotoMode / LanguageFix / FreeLook / Fov / TitleBgm / TitleCamera / VehicleRadio），已补全；立绘段不再提 `skin.ini`。
+- `src\MMXR.Shared\MxId.cs` 的 Portrait 注释改回现状（只做新档默认，替换实现归档在 `src\_parked\portrait-replace`）。
+- 实测：部署 `1.21.4`（23 个 dll，构建 `1.21.4+107fbe4`），日志 `PORTRAIT 补丁挂载完成 ok=1`、`补丁账本 启动期 6 条`、无 `TITLESPIN ok=0`；`scripts\verify.ps1` 从「必挂」变为 `通过：25 个 dll 在位，日志断言全过`（23 核心件 + 2 开发件）。
+
 ## 1.21.3
 
 立绘收窄：**贴图替换整块撤出主线，只留新档默认織田non**。替换不值得继续占开发时间，以后单独排期。

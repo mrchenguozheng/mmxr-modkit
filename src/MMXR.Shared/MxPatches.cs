@@ -43,6 +43,7 @@ namespace MMXR.Shared
         }
 
         private static readonly List<Deferred> _deferred = new List<Deferred>();
+        private static readonly Dictionary<string, long> _lastRetry = new Dictionary<string, long>();
 
         /// <summary>启动期立即挂：标题画面就会用到的补丁走这个。</summary>
         public static void PatchAll(Harmony harmony, Assembly asm, string tag, List<Type> pending)
@@ -162,13 +163,20 @@ namespace MMXR.Shared
                 + " 用时=" + sw.ElapsedMilliseconds + "ms" + (later ? "（进图后）" : string.Empty));
         }
 
-        /// <summary>每秒最多试一次，成功的从队列移除。返回剩余数量。</summary>
+        /// <summary>每秒最多试一次（按 tag 独立计），成功的从队列移除。返回剩余数量。</summary>
         public static int Retry(Harmony harmony, string tag, List<Type> pending)
         {
             if (pending == null || pending.Count == 0)
             {
                 return 0;
             }
+            long now = Stopwatch.GetTimestamp();
+            long last;
+            if (_lastRetry.TryGetValue(tag, out last) && now - last < Stopwatch.Frequency)
+            {
+                return pending.Count;
+            }
+            _lastRetry[tag] = now;
             for (int i = pending.Count - 1; i >= 0; i--)
             {
                 Type ty = pending[i];

@@ -20,7 +20,7 @@
 [*][b]Loot[/b] — drop / craft / shop rarity forced to the top tier.
 *[b]Treasure[/b] — replaces/adds the chest glow: the vanilla FX_MAP_Treasure_Scrap_01 prefab on the nearest chest only (resource nodes untouched).
 [*][b]Lights[/b] — vehicle and humanoid spotlight range/brightness.
-[*][b]Portrait[/b] — original (Oda Non) portrait set instead of the Reborn artwork; textures replaceable via skin.ini.
+[*][b]Portrait[/b] — new games start on the original (Oda Non) portrait set; the in-game visual-mode setting still works.
 *[b]Achievements[/b] — restores the platinum achievement the vanilla build never unlocks (Steam stays at 42/43); no other achievement is touched.
 [*][b]DLC gate[/b] — a save still loads when DLC ownership flags disagree.
 [*][b]Master Overrides[/b] — edit MasterData tables from a text file, no repacking.
