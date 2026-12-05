@@ -29,18 +29,35 @@ namespace MMXR.Shared
 
         public static void I(string msg)
         {
-            try { Log.LogInfo(msg); } catch (Exception) { }
+            try { Log.LogInfo(Stamp(msg)); } catch (Exception) { }
         }
 
         public static void W(string msg)
         {
-            try { Log.LogWarning(msg); } catch (Exception) { }
+            try { Log.LogWarning(Stamp(msg)); } catch (Exception) { }
         }
 
         public static void E(string msg)
         {
-            try { Log.LogError(msg); } catch (Exception) { }
+            try { Log.LogError(Stamp(msg)); } catch (Exception) { }
         }
+
+        /// <summary>
+        /// 调试构建给每行加「进程启动至今的毫秒数」，用来量启动各段耗时。
+        /// Release 编译时整段去掉，日志格式不变。
+        /// </summary>
+        private static string Stamp(string msg)
+        {
+#if DEBUG
+            return "[" + BootClock.ElapsedMilliseconds + "ms] " + msg;
+#else
+            return msg;
+#endif
+        }
+
+#if DEBUG
+        private static readonly System.Diagnostics.Stopwatch BootClock = System.Diagnostics.Stopwatch.StartNew();
+#endif
 
         /// <summary>
         /// 临时诊断用。标了 [Conditional("DEBUG")]，Release 编译时调用点整条消失，
