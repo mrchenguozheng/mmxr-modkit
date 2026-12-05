@@ -14,7 +14,7 @@ namespace MMXR.Portrait
     ///      名字对不上或套件缺失就回退原版。
     /// 不动任何 bundle，删 dll 即恢复。
     /// </summary>
-    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.20.97")]
+    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.20.99")]
     public class PortraitPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

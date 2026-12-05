@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.97")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.99")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -237,7 +237,8 @@ namespace MMXR.PhotoMode
                     "R 复位机位   ·   H 隐藏自身", _line);
                 y += step;
                 GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "时间 " + ClockText() + "   ·   [ ] 或 PgUp / PgDn  0 / 6 / 12 / 18 点四档", _line);
+                    "时间 " + ClockText() + "   ·   [ ] 或 PgUp / PgDn 换档 "
+                        + (_timeIndex + 1) + "/" + Mathf.Max(1, _timeSteps.Count), _line);
                 y += step;
                 GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
                     MxHotkey.Describe(ShotId) + " 拍照   ·   存原生分辨率 PNG", _line);
@@ -379,9 +380,42 @@ namespace MMXR.PhotoMode
             _noticeUntil = Time.unscaledTime + 2.5f;
         }
 
-        /// <summary>原版调试菜单（DebugTimeMenu）就这 4 个按钮：0 / 6 / 12 / 18 点。
-        /// 改时钟直接借它的 TimeUtils.TimeSpecification，不自己写 SaveData。</summary>
-        private static readonly int[] TimeSteps = { 0, 6, 12, 18 };
+        /// <summary>档位 = 进入拍照那一刻的时刻 + 24 个整点，按时间顺序排成一圈。
+        /// 除「进入时刻」那一格用存下来的原值，其余都调原版 TimeUtils.TimeSpecification。</summary>
+        private readonly List<float> _timeSteps = new List<float>();
+        private int _timeIndex;
+        private double _enterClock;   // 进入时的钟点（秒，含 OFFSET，与 CurrentTime 同基准）
+
+        private void BuildTimeSteps()
+        {
+            _timeSteps.Clear();
+            _timeIndex = 0;
+            var gm = Singleton<GameManager>.Instance;
+            if (gm == null)
+            {
+                return;
+            }
+            float fullDay = gm.SecondsInFullDay;
+            if (fullDay <= 1f)
+            {
+                return;
+            }
+            float hourSec = fullDay / 24f;
+            _enterClock = gm.CurrentTime % fullDay;
+            if (_enterClock < 0.0)
+            {
+                _enterClock += fullDay;
+            }
+            float entryHour = (float)(_enterClock / hourSec);
+
+            _timeSteps.Add(entryHour);                       // 0 号：进入时刻（可以是 19:34 这种）
+            int startHour = Mathf.Clamp((int)Math.Floor(entryHour), 0, 23);
+            for (int i = 1; i <= 24; i++)
+            {
+                _timeSteps.Add((startHour + i) % 24);         // 之后 24 个整点，绕一圈回到 entry 前一小时
+            }
+            MxLog.I("拍照模式 时间档：进入 " + entryHour.ToString("0.00") + "h，共 " + _timeSteps.Count + " 档");
+        }
 
         private void ShiftTime(int dir)
         {
@@ -392,42 +426,39 @@ namespace MMXR.PhotoMode
                 return;
             }
 
-            float fullDay = gm.SecondsInFullDay;
-            if (fullDay <= 1f)
+            if (_timeSteps.Count == 0)
             {
-                ShowNotice("改不了时间：一天时长异常 " + fullDay.ToString("0"));
+                BuildTimeSteps();
+            }
+            if (_timeSteps.Count == 0)
+            {
+                ShowNotice("改不了时间：档位没建起来");
                 return;
             }
 
-            float hourSec = fullDay / 24f;
-            double curClock = gm.CurrentTime % fullDay;
-            if (curClock < 0.0)
-            {
-                curClock += fullDay;
-            }
-            int curHour = Mathf.Clamp((int)Math.Floor(curClock / hourSec), 0, 23);
+            _timeIndex = (_timeIndex + dir + _timeSteps.Count) % _timeSteps.Count;
+            float target = _timeSteps[_timeIndex];
+            int dayBefore = gm.SurvivedDay;
 
-            int nearest = 0;
-            int bestGap = int.MaxValue;
-            for (int i = 0; i < TimeSteps.Length; i++)
+            if (_timeIndex == 0)
             {
-                int gap = Mathf.Abs(TimeSteps[i] - curHour);
-                if (gap < bestGap)
+                // 回到进拍照那一刻：写回原值，免得 TimeSpecification 把它推到次日
+                if (_hasEnterTime && gm.saveData != null)
                 {
-                    bestGap = gap;
-                    nearest = i;
+                    gm.saveData._currentTime = _enterCurrentTime;
                 }
             }
+            else
+            {
+                int hour = Mathf.Clamp(Mathf.RoundToInt(target), 0, 23);
+                TimeUtils.TimeSpecification(hour, 0, 0);
+            }
 
-            int pick = (nearest + dir + TimeSteps.Length) % TimeSteps.Length;
-
-            // 原版 DebugTimeMenu 的四个按钮就是这一句，别的什么都不做。
-            int dayBefore = gm.SurvivedDay;
-            TimeUtils.TimeSpecification(TimeSteps[pick], 0, 0);
-            MxLog.I("拍照模式 时间：" + TimeSteps[pick] + ":00，日 " + dayBefore + " → " + gm.SurvivedDay
+            MxLog.I("拍照模式 时间：" + (int)(target) + ":" + Mathf.RoundToInt((target - Mathf.Floor(target)) * 60f).ToString("00")
+                + "（档 " + (_timeIndex + 1) + "/" + _timeSteps.Count + "），日 " + dayBefore + " → " + gm.SurvivedDay
                 + "，现在 " + ClockText());
 
-            ShowNotice("时间 " + ClockText() + "   ·   " + TimeSteps[pick].ToString("00") + ":00");
+            ShowNotice("时间 " + ClockText() + "   ·   档 " + (_timeIndex + 1) + "/" + _timeSteps.Count);
         }
 
         /// <summary>当前时刻 HH:MM，取 _currentTime 的当天余数，跟档位同一基准。</summary>
@@ -643,6 +674,7 @@ namespace MMXR.PhotoMode
                 _enterSurvivedDay = gmBase.SurvivedDay;
                 _hasEnterTime = true;
             }
+            BuildTimeSteps();
 
             try
             {
