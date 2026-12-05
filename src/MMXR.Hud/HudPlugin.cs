@@ -159,7 +159,8 @@ namespace MMXR.Vehicle
         {
             // 血条是纯展示，只画 Repaint 这一遍
             if (Event.current.type != EventType.Repaint) { return; }
-            if (MxUiGate.Hidden) { return; }
+            // 拍照模式要干净画面：这里画的血条与数字走 IMGUI，不受 Canvas 隐藏影响，得自己收手
+            if (MxUiGate.Hidden || MxUiGate.PhotoMode) { return; }
             // 距离先画（它优先）；敌人信息只走原版大面板，旧 IMGUI 小卡不再回退
             TargetDistanceTag.Draw();
             DrawPanelHpBar();

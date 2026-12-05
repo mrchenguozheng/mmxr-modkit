@@ -45,7 +45,7 @@ namespace MMXR.Vehicle
             Dist = -1f;
             Cos = -1f;
 
-            if (MxUiGate.Hidden)
+            if (MxUiGate.Hidden || MxUiGate.PhotoMode)
             {
                 return;
             }

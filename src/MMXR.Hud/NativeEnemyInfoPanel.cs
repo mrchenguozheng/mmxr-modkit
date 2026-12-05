@@ -187,7 +187,9 @@ namespace MMXR.Vehicle
             }
 
             RefreshAimingPanel();
-            if (MxUiGate.Hidden || InAimView() || SourceVisible())
+            // 拍照模式：面板的 Canvas 已被 HideUi 关掉，但这里的接管逻辑还在跑，
+            // 会把血条/数字画在那个已经不可见的面板位置上，所以直接收手
+            if (MxUiGate.Hidden || MxUiGate.PhotoMode || InAimView() || SourceVisible())
             {
                 FadeOut();
                 return;
