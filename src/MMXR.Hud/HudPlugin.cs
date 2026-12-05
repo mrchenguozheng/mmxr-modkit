@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BepInEx;
 using HarmonyLib;
+using Mm24f.Character;
 using Mm24f.Core;
 using UnityEngine;
 using MMXR.Shared;
@@ -13,7 +14,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F2 敌人信息三档、F3 小地图三档）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.108")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.116")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -153,7 +154,90 @@ namespace MMXR.Vehicle
             if (MxUiGate.Hidden) { return; }
             // 距离先画（它优先）；敌人信息只走原版大面板，旧 IMGUI 小卡不再回退
             TargetDistanceTag.Draw();
+            DrawPanelHpBar();
         }
+
+        private static Texture2D _barTex;
+
+        private static Texture2D BarTex()
+        {
+            if (_barTex == null)
+            {
+                _barTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                _barTex.SetPixel(0, 0, Color.white);
+                _barTex.Apply();
+                _barTex.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return _barTex;
+        }
+
+        /// <summary>
+        /// 把血量条画进原版信息面板底部那条空白带（描述与耐性下面、面板下沿之上）。
+        /// 位置和尺寸全部按面板实际屏幕矩形等比算，换分辨率/改面板缩放都跟着走。
+        /// 面板自己没有血条，也不画血量数字，所以这里补「条 + 数字」两样。
+        /// </summary>
+        private static void DrawPanelHpBar()
+        {
+            if (!EnemyHpBar.Enabled || !NativeEnemyInfoPanel.Ready)
+            {
+                return;
+            }
+            Rect panel;
+            if (!NativeEnemyInfoPanel.TryGetPanelScreenRect(out panel))
+            {
+                return;
+            }
+            EnemyBrain brain = NativeEnemyInfoPanel.Target;
+            if (brain == null)
+            {
+                return;
+            }
+            EnemyEntity e = null;
+            try
+            {
+                e = brain.GetEntity();
+            }
+            catch (Exception)
+            {
+            }
+            if (e == null || e.HpMax <= 0)
+            {
+                return;
+            }
+            float alpha = Mathf.Clamp01(NativeEnemyInfoPanel.Alpha);
+            if (alpha <= 0.01f)
+            {
+                return;
+            }
+
+            // 面板画布是 560×588；空带在耐性/状态栏下方、面板底边之上（实测 531~585），
+            // 左右与耐性栏同宽（560 里的 470，居中）。
+            float barW = panel.width * (470f / 560f);
+            float barH = Mathf.Max(6f, panel.height * (42f / 588f));
+            float barX = panel.x + (panel.width - barW) * 0.5f;
+            float barY = panel.y + panel.height * (537f / 588f);
+            float pct = Mathf.Clamp01((float)e.Hp / Mathf.Max(1, e.HpMax));
+
+            Texture2D tex = BarTex();
+            Color old = GUI.color;
+            GUI.depth = 1;
+
+            // 外框压一圈暗边，满血的白条不会和面板底色糊在一起
+            GUI.color = new Color(0f, 0f, 0f, 0.65f * alpha);
+            GUI.DrawTexture(new Rect(barX - 1f, barY - 1f, barW + 2f, barH + 2f), tex);
+            GUI.color = new Color(0f, 0f, 0f, 0.55f * alpha);
+            GUI.DrawTexture(new Rect(barX, barY, barW, barH), tex);
+            GUI.color = new Color(0.92f, 0.93f, 0.95f, 0.9f * alpha);
+            GUI.DrawTexture(new Rect(barX, barY, barW * pct, barH), tex);
+            // 已损失的那一段压一层暗红，方便一眼看出掉了多少
+            if (pct < 0.999f)
+            {
+                GUI.color = new Color(0.55f, 0.12f, 0.12f, 0.55f * alpha);
+                GUI.DrawTexture(new Rect(barX + barW * pct, barY, barW * (1f - pct), barH), tex);
+            }
+            GUI.color = old;
+        }
+
 
         private void OnDestroy()
         {

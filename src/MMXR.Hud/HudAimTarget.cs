@@ -64,6 +64,9 @@ namespace MMXR.Vehicle
             // 出现与消失永远同步，不再有「有数字没卡片」的 200–320 m 夹层
             float maxDeg = MxTuning.Get("AimTargetDeg", 8f);
             float maxRange = MxTuning.Get("AimTargetRange", 320f);
+            // 原版 IsInsight 的射线只对 BlindEnemySightLayerMask 里的层生效，蚂蚁钻地/贴地时经常判成不通视；
+            // 默认仍然遵守，调成 0 可以只按锥角+距离选，用于排查与截图核对
+            bool sightGate = MxTuning.Get("AimSightGate", 1f) >= 0.5f;
             float cosLimit = Mathf.Cos(maxDeg * Mathf.Deg2Rad);
 
             EnemyBrain found = null;
@@ -102,7 +105,7 @@ namespace MMXR.Vehicle
                     continue;
                 }
                 // 原版 ActionMenuEnemy 的口径：IsInsight 从自己相机到目标相机打一条射线判遮挡
-                if (observer != null && !observer.IsInsight(b.gameObject))
+                if (sightGate && observer != null && !observer.IsInsight(b.gameObject))
                 {
                     continue;
                 }

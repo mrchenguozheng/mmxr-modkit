@@ -43,6 +43,106 @@ namespace MMXR.Vehicle
             get { return _panel != null; }
         }
 
+        /// <summary>面板当前不透明度 0..1，给外部叠加层（血条）跟着淡入淡出用。</summary>
+        internal static float Alpha
+        {
+            get { return _alpha; }
+        }
+
+        /// <summary>
+        /// 面板在屏幕上的矩形，坐标是 GUI 口径（左上角原点、y 向下），给 IMGUI 叠加层定位用。
+        /// 面板没显示时返回 false。
+        /// </summary>
+        internal static bool TryGetScreenRect(out Rect rect)
+        {
+            rect = _screenRect;
+            if (_panel == null || !_panel.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+            RectTransform rt = _panel.GetComponent<RectTransform>();
+            if (rt == null)
+            {
+                return false;
+            }
+            if (_corners == null)
+            {
+                _corners = new Vector3[4];
+            }
+            rt.GetWorldCorners(_corners);
+            // 副本地处 ScreenSpaceOverlay：无相机投影，世界坐标即屏幕坐标（CanvasScaler 的缩放已含在内）
+            Vector2 bl = RectTransformUtility.WorldToScreenPoint(null, _corners[0]);
+            Vector2 tr = RectTransformUtility.WorldToScreenPoint(null, _corners[2]);
+            rect = new Rect(bl.x, Screen.height - tr.y, tr.x - bl.x, tr.y - bl.y);
+            _screenRect = rect;
+            return rect.width > 1f && rect.height > 1f;
+        }
+
+        /// <summary>
+        /// 可见面板（Information02 那一块，560×588）在屏幕上的矩形，GUI 口径（左上原点、y 向下）。
+        /// 根对象自身只有 524×63，子节点是溢出画的，所以不能拿根矩形当面板范围。
+        /// </summary>
+        internal static bool TryGetPanelScreenRect(out Rect rect)
+        {
+            rect = default(Rect);
+            if (_panel == null || !_panel.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+            if (_info2 == null)
+            {
+                _info2 = _panel.transform.Find("Information02");
+            }
+            RectTransform rt = _info2 as RectTransform;
+            if (rt == null)
+            {
+                return false;
+            }
+            if (_corners == null)
+            {
+                _corners = new Vector3[4];
+            }
+            rt.GetWorldCorners(_corners);
+            Vector2 bl = RectTransformUtility.WorldToScreenPoint(null, _corners[0]);
+            Vector2 tr = RectTransformUtility.WorldToScreenPoint(null, _corners[2]);
+            rect = new Rect(bl.x, Screen.height - tr.y, tr.x - bl.x, tr.y - bl.y);
+            return rect.width > 1f && rect.height > 1f;
+        }
+
+        private static Transform _info2;
+        private static Vector3[] _corners;
+        private static Rect _screenRect;
+        private static bool _layoutDumped;
+
+        /// <summary>当前喂给面板的目标（血条取值用）。</summary>
+        internal static EnemyBrain Target
+        {
+            get { return _target; }
+        }
+
+
+        /// <summary>调试用：把面板和两级子节点的名字/位置打印一次，好按实测值定血条位置。</summary>
+        private static void DumpLayout(Transform t, int depth)
+        {
+            if (t == null || depth > 2)
+            {
+                return;
+            }
+            RectTransform rt = t as RectTransform;
+            string info = rt == null
+                ? "(no rect)"
+                : "pos=" + rt.anchoredPosition.x.ToString("0") + "," + rt.anchoredPosition.y.ToString("0")
+                  + " size=" + rt.sizeDelta.x.ToString("0") + "x" + rt.sizeDelta.y.ToString("0")
+                  + " anchor=" + rt.anchorMin.x.ToString("0.0") + "," + rt.anchorMin.y.ToString("0.0")
+                  + "->" + rt.anchorMax.x.ToString("0.0") + "," + rt.anchorMax.y.ToString("0.0");
+            MxLog.I("面板结构 " + new string(' ', depth * 2) + t.name + "  " + info
+                + (t.gameObject.activeSelf ? "" : " [关]"));
+            for (int i = 0; i < t.childCount; i++)
+            {
+                DumpLayout(t.GetChild(i), depth + 1);
+            }
+        }
+
         internal static void SetTarget(EnemyBrain brain)
         {
             if (brain == null)
@@ -106,6 +206,18 @@ namespace MMXR.Vehicle
                 Refresh(entity);
             }
             StepAlpha();
+
+            if (!_layoutDumped && _alpha > 0.5f)
+            {
+                _layoutDumped = true;
+                Rect r;
+                if (TryGetScreenRect(out r))
+                {
+                    MxLog.I("面板屏幕矩形 x=" + r.x.ToString("0") + " y=" + r.y.ToString("0")
+                        + " w=" + r.width.ToString("0") + " h=" + r.height.ToString("0"));
+                }
+                DumpLayout(_panel.transform, 0);
+            }
         }
 
         private static void RefreshAimingPanel()
