@@ -1,3 +1,12 @@
+## 1.20.100
+
+拍照模式的时间换档只动时钟，不碰成就名单。
+
+- 曾经试过在退出时按进拍照前的名单回滚 `_unlockedTrophies`，按用户要求撤掉：成就归游戏管，插件不滚。
+- 已知副作用（不改代码，只记录）：`GameManager.Update` 每帧 `if (SurvivedDay >= 50) UnlockTrophy("MMXR_15351IUP")`（`GameManager.cs` L754）。所以在第 49 天进拍照、按 `]` 跨到第 50 天，会真解锁「存活 50 天」并写进 `_saveData._unlockedTrophies`；退出只还原 `_currentTime`，这条成就留着。
+- 其余日界相关只有菜单里的存活天数显示（`SurvivalDaysInMenu` / `AchieveInfomation` 读 `CurrentTime`），退出后随时钟一起回原样。
+- 回归实测：第 3 天 19:11 进拍照 → `]` 20:00 → 退出 `第 3 天 19:16`，日志 `时钟还原 20:00（日 2）→ 日 2 19:11`。
+
 ## 1.20.99
 
 档位从固定 4 档换成 25 档：**进入拍照那一刻的时刻 + 24 个整点**，按时间顺序排成一圈。
