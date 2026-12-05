@@ -13,7 +13,11 @@ namespace MMXR.FreeLook
     /// 鼠标根本不在通路上（实测普通状态推 1000 px 画面一格不动），所以这里在 Update 之后补一次位移。
     ///
     /// 只管自由视角：瞄准、锁定、菜单、事件相机、拍照模式都不是 FREELOOK，一律不碰。
-    /// 想关掉：mmxr-tuning.json 里 "MouseLook": 0；灵敏度 "MouseLookSens"（度/像素，默认 0.16）。
+    /// 想关掉：mmxr-tuning.json 里 "MouseLook": 0。
+    /// 灵敏度分两档，单位是「度 / Mouse X 轴值」（Unity 的 Mouse X ≈ 像素 × 0.1）：
+    ///   MouseLookSensX（左右，默认 1.2）、MouseLookSensY（上下，默认 0.6），
+    ///   老键 MouseLookSens 还在，作总乘数（默认 1）。
+    /// 想看实际转了多少：把 "MouseLookLog" 设 1，每秒打一行位移与角度。
     /// </summary>
     [BepInPlugin(MxId.FreeLook, "MMXR 鼠标视角", "1.21.8")]
     public class FreeLookPlugin : BaseUnityPlugin

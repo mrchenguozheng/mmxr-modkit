@@ -21,8 +21,18 @@ namespace MMXR.FreeLook
     [HarmonyPatch(typeof(CamController), "Update")]
     internal static class MouseLookPatch
     {
-        /// <summary>度/像素位移单位。0.16 实测太肉，调到 0.5；可被 mmxr-tuning.json 的 MouseLookSens 覆盖。</summary>
-        private const float DefaultSens = 0.5f;
+        /// <summary>
+        /// 左右（yaw）灵敏度，单位是「度 / Mouse X 轴值」。
+        /// Unity 的 Mouse X 已经是 像素 × InputManager.sensitivity(0.1)，所以 1.0 大致等于
+        /// 每 10 个物理像素转 1°；0.5 时代甩满一屏（2560 px）才转 128°，所以显得不跟手。
+        /// </summary>
+        private const float DefaultSensX = 1.5f;
+
+        /// <summary>上下（pitch）灵敏度。范围只有 ±60°，慢一些不碍事，单独给一档。</summary>
+        private const float DefaultSensY = 0.6f;
+
+        /// <summary>总乘数，老配置里的 MouseLookSens 仍然管用（默认 1）。</summary>
+        private const float DefaultSensScale = 1f;
 
         /// <summary>炮镜视角窄，同样的鼠标位移看着更猛，起步给 0.35；AimLookSens 可覆盖。</summary>
         private const float DefaultAimSens = 0.35f;
@@ -90,13 +100,24 @@ namespace MMXR.FreeLook
                 return;
             }
 
-            float sens = MxTuning.Get("MouseLookSens", DefaultSens);
-            if (sens <= 0f)
+            float scale = MxTuning.Get("MouseLookSens", DefaultSensScale);
+            if (scale <= 0f)
             {
-                sens = DefaultSens;
+                scale = DefaultSensScale;
+            }
+            float sx = MxTuning.Get("MouseLookSensX", DefaultSensX);
+            if (sx <= 0f)
+            {
+                sx = DefaultSensX;
+            }
+            float sy = MxTuning.Get("MouseLookSensY", DefaultSensY);
+            if (sy <= 0f)
+            {
+                sy = DefaultSensY;
             }
             // 实测：向右推鼠标要让 angleY 增大，画面才是「视角右转」；鼠标上推给正（相机下沉 = 抬头）
-            free.SetDeltaAngle(dy * sens, dx * sens);
+            free.SetDeltaAngle(dy * sy * scale, dx * sx * scale);
+            Calibrate(dx, dy, sx * scale, sy * scale);
             if (!_logged)
             {
                 _logged = true;
@@ -175,6 +196,55 @@ namespace MMXR.FreeLook
             {
                 pov.m_VerticalAxis = axis;
             }
+        }
+
+        // ── 标定日志：mmxr-tuning.json 里 "MouseLookLog": 1 打开，每秒打一行实际位移与转角，
+        //    用来把「手感」换成可比较的数字（每 1000 px 转多少度），别再靠拍脑袋调。
+        private static float _logNext;
+        private static int _logFrames;
+        private static float _sumDx;
+        private static float _sumDy;
+        private static float _sumYaw;
+        private static float _sumPitch;
+
+        private static void Calibrate(float dx, float dy, float sx, float sy)
+        {
+            if (MxTuning.Get("MouseLookLog", 0f) < 0.5f)
+            {
+                _sumDx = _sumDy = _sumYaw = _sumPitch = 0f;
+                _logFrames = 0;
+                _logNext = 0f;
+                return;
+            }
+
+            _sumDx += dx;
+            _sumDy += dy;
+            _sumYaw += dx * sx;
+            _sumPitch += dy * sy;
+            _logFrames++;
+
+            float now = Time.unscaledTime;
+            if (_logNext <= 0f)
+            {
+                _logNext = now + 1f;
+            }
+            if (now < _logNext)
+            {
+                return;
+            }
+            if (_logFrames > 0)
+            {
+                float per1000 = Mathf.Abs(_sumDx) < 0.01f ? 0f : _sumYaw / _sumDx * 100f;
+                MxLog.I("FREELOOK 标定 1 s：MouseX " + _sumDx.ToString("0.0")
+                    + " 轴值 / MouseY " + _sumDy.ToString("0.0")
+                    + " → 左右 " + _sumYaw.ToString("0.0") + "°、上下 " + _sumPitch.ToString("0.0") + "°"
+                    + "；每 1000 px 左右约 " + per1000.ToString("0") + "°"
+                    + "（sens " + sx.ToString("0.00") + "/" + sy.ToString("0.00") + "，"
+                    + _logFrames + " 帧）");
+            }
+            _sumDx = _sumDy = _sumYaw = _sumPitch = 0f;
+            _logFrames = 0;
+            _logNext = now + 1f;
         }
 
         /// <summary>
