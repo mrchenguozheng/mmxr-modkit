@@ -109,6 +109,31 @@ Release 首次运行没有配置文件时，`MxTuning` 会空手而回并记住�
 
 反编译各 Release 版的 `Reload` / `TickTuning` / `Tick`：开头一律 `if (_loaded) { return; } _loaded = true;`，其后 `File.Exists` + `File.ReadAllText`，类内 `GetLastWriteTimeUtc` 与 `unscaledTime` 出现次数均为 0。
 
+### 队友车静止贴坡：姿态只剩一个写入者
+
+读档后队友车在身边轻微摇晃。先排除「地面推车」：30 帧像素测量里背景质心极差 0.01 px（相机完全静止）、两车质心极差 <0.5 px，位置没在动；`spd=0`、`yaw`/`tilt` 恒定、`gap` 只在 10.3~10.5 m 慢漂。晃的是姿态，不是位移。
+
+反编译对出两个 rotation 写入者在同一帧互拉：
+
+- `VehicleAiInput.UpdateFollowState` 末尾 `transform.rotation = Quaternion.Lerp(transform.rotation, FromToRotation(up, normal) * AngleAxis(yaw), 0.05f)`；
+- 本插件 Prefix 里 `t.rotation = Quaternion.Slerp(t.rotation, tilt * Euler(0, yaw, 0), Clamp01(10f * dt))`。
+
+Prefix 先写、原版体后写，两个目标又不完全同源（原版 raycast 2 m、我们从 +2 m 向下 8 m），每帧先追 A 再被拉向 B，形成往复。玩家切主控到这台车时走 `MANUAL` 分支，两句都不执行，姿态只由 WheelCollider 解，所以不晃。
+
+新增 `PhysicsTakeover` 三档开关（`mmxr-tuning.json`），在 15° 沙坡、静止贴车 10 m 的同一现场各采 40~60 条 0.5 s 间隔日志（`rot` 欧拉角 + `rb.angularVelocity`）：
+
+| 档 | 做法 | 俯仰极差 | 横滚极差 | 偏航极差 |
+|---|---|---|---|---|
+| 0 | 双写（脚本 Slerp + 原版 Lerp），旧行为 | 1.52° | 2.09° | 0.31° |
+| 1 | 纯物理：吞掉原版 `UpdateFollowState` + 脚本不写 rotation + 跳过 `StopWhileNoDriver` | 5.61° | 1.45° | 18.82°（自转 0.63°/s） |
+| 2 | 单写入：保留原版体，只关脚本那句 Slerp | **0.01°** | **0.07°** | **0.24°** |
+
+档 1 反证了「交给物理」不成立：`StopWhileNoDriver()` 里 `angularVelocity = Vector3.zero` 本来就是给空车的物理冻结，去掉后水平速度虽被每帧钉成 0，但 15° 坡的重力分量通过四个 WheelCollider 持续给力矩，车会在原地慢慢自转（30 s 转 18.8°）并俯仰爬行（5.6°）。空车静止在坡上需要的不是物理自由，是一个确定的姿态。
+
+档 2 移动验证：按 O 加速后队友车 `spd` 0.4 → 4.6 → 4.8 m/s、`v` 0.44 → 4.60 → 4.80 与目标一致，`gap` 11.4 → 24.8 正常拉开；松油门后 `spd` 2.9 → 0 平滑衰减；停稳后 `rot` 极差 0.08°、角速度 0.000。
+
+`NATIVE` 周期日志顺手补了五个现场字段：`kin`（isKinematic）、`v`（刚体水平速度）、`av`（agent 速度）、`dNP`（agent.nextPosition 与 transform 的水平差）、`rot`/`w`（欧拉角与角速度）。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。

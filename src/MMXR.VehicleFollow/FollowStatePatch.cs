@@ -513,6 +513,16 @@ namespace MMXR.VehicleFollow
         private static float LogInterval = 30f;
         private static float FollowBack = 16f;
 
+        /// <summary>
+        /// 三档，实测口径见 CHANGELOG「静止贴坡姿态」：
+        /// 0 = 双方都写：脚本 Slerp(10*dt) + 原版 Lerp(0.05) 每帧互拉（旧行为，横滚极差 2.09°）。
+        /// 1 = 纯物理：Prefix 吞掉原版 UpdateFollowState，且脚本不写 rotation，姿态只由 WheelCollider 解。
+        ///     实测**更差**：坡上静止俯仰极差 5.61°、偏航 30 s 自转 18.8°（重力分量无约束）。
+        /// 2 = 单写入：保留原版体，只把脚本那句 Slerp 关掉，让原版 Lerp 0.05 独占姿态。
+        ///     实测静止俯仰极差 0.01°、横滚 0.07°、偏航 0.24°，移动跟随一切正常。默认。
+        /// </summary>
+        internal static float PhysicsTakeover = 2f;
+
         private static readonly Dictionary<int, float> _nativeOrigSpeed = new Dictionary<int, float>();
         private static readonly Dictionary<int, float> _nativeYaw = new Dictionary<int, float>();
         private static readonly HashSet<int> _nativeHold = new HashSet<int>();
@@ -807,9 +817,13 @@ namespace MMXR.VehicleFollow
                 _groundN[key] = normal;
                 _groundAt[key] = Time.unscaledTime + 0.1f;
             }
-            Quaternion tilt = Quaternion.FromToRotation(Vector3.up, normal);
-            Quaternion target = tilt * Quaternion.Euler(0f, yaw, 0f);
-            t.rotation = Quaternion.Slerp(t.rotation, target, Mathf.Clamp01(10f * dt));
+            if (PhysicsTakeover < 0.5f)
+            {
+                Quaternion tilt = Quaternion.FromToRotation(Vector3.up, normal);
+                t.rotation = Quaternion.Slerp(t.rotation, tilt * Quaternion.Euler(0f, yaw, 0f), Mathf.Clamp01(10f * dt));
+            }
+            // PhysicsTakeover=1：这里不写 t.rotation。姿态交给 WheelCollider，
+            // 与玩家驾驶走同一条物理路径；写完再被原版 Lerp 覆盖正是车身往复的根源。
 
             // 诊断：默认 LogInterval 一条；只在倾角过大 / 卡住 / 贴到玩家车时额外打一条异常。
             float tiltDeg = Vector3.Angle(normal, Vector3.up);
@@ -865,9 +879,17 @@ namespace MMXR.VehicleFollow
                     }
                 }
                 Core.Log.LogInfo(string.Format(
-                    "NATIVE{10} {0} ord={8} gapSlot={1:F1} gap={2:F1} sep={11:F1} chain={12} spd={3:F1} dir=({4:F2},{5:F2}) yaw={6:F0} tilt={7:F0} pSpeed={9:F1}",
+                    "NATIVE{10} {0} ord={8} gapSlot={1:F1} gap={2:F1} sep={11:F1} chain={12} spd={3:F1} dir=({4:F2},{5:F2}) yaw={6:F0} tilt={7:F0} pSpeed={9:F1} kin={13} v={14:F2} av={15:F2} dNP={16:F1} rot=({17:F2},{18:F2},{19:F2}) w=({20:F3},{21:F3},{22:F3})",
                     ent.EntityId, gapSlot, gapPlayer, speed, dir.x, dir.z, yaw, tiltDeg, order, pSpeed,
-                    manual ? "!F9" : (why != null ? "!" + why : ""), sep, chainUse));
+                    manual ? "!F9" : (why != null ? "!" + why : ""), sep, chainUse,
+                    rb != null && rb.isKinematic,
+                    rb != null ? new Vector2(rb.velocity.x, rb.velocity.z).magnitude : -1f,
+                    agent != null ? new Vector2(agent.velocity.x, agent.velocity.z).magnitude : -1f,
+                    agent != null ? new Vector2(agent.nextPosition.x - t.position.x, agent.nextPosition.z - t.position.z).magnitude : -1f,
+                    t.eulerAngles.x, t.eulerAngles.y, t.eulerAngles.z,
+                    rb != null ? rb.angularVelocity.x : 0f,
+                    rb != null ? rb.angularVelocity.y : 0f,
+                    rb != null ? rb.angularVelocity.z : 0f));
 #if MMXR_TELEMETRY
             TickTelemetry(gapPlayer, order, ent.EntityId, rb, t, pSpeed);
 #endif
@@ -884,7 +906,12 @@ namespace MMXR.VehicleFollow
             fkv.y = 0f;
             _natFwd[key] = fkv.sqrMagnitude > 1e-4f ? fkv.normalized : Vector3.forward;
             _natNow[key] = CenterXZ(t);
-            return true;
+            // PhysicsTakeover=1 时返回 false，把原版 UpdateFollowState 整个吞掉：
+            //   _rigidbody.velocity = agent.nextPosition - transform.position  （伪物理位移当速度）
+            //   transform.rotation = Quaternion.Lerp(..., 0.05f)                （第二个旋转写入器）
+            // 这两句与我们的写入同帧互拉，是车身微摆的直接来源。
+            // 0/1 保留原版体；2 = 只让原版那句 Lerp 写姿态，我们不写（单写入者对照）。
+            return PhysicsTakeover < 0.5f || PhysicsTakeover > 1.5f;
         }
 
         private static bool Prefix(VehicleAiInput __instance)

@@ -107,6 +107,35 @@ namespace MMXR.VehicleFollow
         }
     }
 
+    [HarmonyPatch(typeof(VehicleBehavior), "StopWhileNoDriver")]
+    internal static class PatchStopWhileNoDriver
+    {
+        // 原版给"无驾驶员的车"每帧清水平速度和全部角速度，实质是手刹 + 姿态锁。
+        // 队友车在跟随接管里要真走路：不清速度，我们的速度级驱动才不会被当帧抹平；
+        // 不清角速度，WheelCollider 才能把车身收敛到坡面姿态（否则冻在进接管时的角度）。
+        // 水平速度仍由 FollowState 每帧钉成 (0, y, 0) 或 dir*speed，所以不会溜坡。
+        private static bool Prefix(VehicleBehavior __instance)
+        {
+            try
+            {
+                if (PatchUpdateFollowState.PhysicsTakeover < 0.5f)
+                {
+                    return true;
+                }
+                if (PatchUpdateFollowState.IsPlayerVehicle(__instance.gameObject))
+                {
+                    return true;
+                }
+                return !PatchUpdateFollowState.IsDriven(__instance.gameObject);
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("StopWhileNoDriver 补丁异常: " + e.Message);
+                return true;
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(VehicleBehavior), "CapSpeed")]
     internal static class PatchCapSpeed
     {
