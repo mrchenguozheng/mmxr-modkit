@@ -47,6 +47,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述。所有 guid 都是 `mmxr
 | `mmxr.b3764b64` | `mmxr.agentbridge`     | `devcmd`      | DEV_AgentBridge   | 进程内命令通道（截图、点击、状态、UI dump）                              | 开发工具，不进一览 |
 | `mmxr.7d054ae5` | `mmxr.bootskip`        | `bootskip`    | MMXR 开机跳过       | 跳过厂商启动画面（正式件，`BootSkip.dll`）                              | 纯补丁，不进一览 |
 | `mmxr.158d4649` | `mmxr.debugmenu`       | `debugmenu`   | DEV_DebugMenuLoader | 加载原版调试菜单（由 `DEV_AgentBridge` 反射调用）                      | 开发工具，不进一览 |
+| `mmxr.f100d864` | `mmxr.fov`             | `fov`         | MMXR 视野         | 第三人称相机 FOV 两档（舒适 / 原版，Ctrl+F7），运动模糊强制关（`mmxr-tuning.json` 的 `FovComfortMul`） | 现行 |
 
 ## 拆分时的取号方式
 

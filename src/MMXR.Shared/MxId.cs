@@ -92,5 +92,8 @@ namespace MMXR.Shared
 
         /// <summary>战车内电台：开车时用点唱机的曲子顶掉地图 BGM。</summary>
         public const string VehicleRadio = "mmxr.7e9731e0";
+
+        /// <summary>视野两档（舒适/原版）与强制关运动模糊。</summary>
+        public const string Fov = "mmxr.f100d864";
     }
 }

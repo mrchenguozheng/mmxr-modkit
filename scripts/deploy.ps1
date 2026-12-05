@@ -63,6 +63,7 @@ $parts = @(
     @{ Dir = 'MMXR.FreeLook'; Out = 'MMXR.FreeLook.dll' },
     @{ Dir = 'MMXR.TitleBgm'; Out = 'MMXR.TitleBgm.dll' },
     @{ Dir = 'MMXR.TitleCamera'; Out = 'MMXR.TitleCamera.dll' },
+    @{ Dir = 'MMXR.Fov'; Out = 'MMXR.Fov.dll' },
     @{ Dir = 'MMXR.VehicleRadio'; Out = 'MMXR.VehicleRadio.dll' }
 )
 # 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。

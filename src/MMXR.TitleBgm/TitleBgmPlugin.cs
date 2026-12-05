@@ -10,7 +10,7 @@ namespace MMXR.TitleBgm
     /// 标题画面放点唱机的曲子：进标题后掐掉原版主题曲，按随机歌单轮播 24 张唱片的 BGM。
     /// 开关走 mmxr-tuning.json 的 TitleBgm（0 关）；单曲上限 TitleBgmTrackSec。
     /// </summary>
-    [BepInPlugin(MxId.TitleBgm, "MMXR 标题曲", "1.20.118")]
+    [BepInPlugin(MxId.TitleBgm, "MMXR 标题曲", "1.20.120")]
     public class TitleBgmPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
