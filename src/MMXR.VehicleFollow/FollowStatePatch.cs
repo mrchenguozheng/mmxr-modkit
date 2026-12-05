@@ -620,6 +620,11 @@ namespace MMXR.VehicleFollow
         private static float AllowRelocate = 0f;
         private static float NativeTurnDeg = 60f;
         private static float NativePlayerGuard = 8f;
+        /// <summary>
+        /// 近距死区：与玩家车中心距在这个范围内直接熄火、不挪位。
+        /// 一车位按战车全长的 7~10 m 折中取 14 m（约 1.5 个车位），想更远/更近只改 mmxr-tuning.json。
+        /// </summary>
+        private static float NearHoldDist = 14f;
         private static float NativeResumeDist = 8f;
         private static float LogInterval = 30f;
         private static float NativeOrderLag = 1f;
@@ -784,6 +789,10 @@ namespace MMXR.VehicleFollow
             Vector3 cc = CenterXZ(t);
             float dist = new Vector2(cc.x - slot.x, cc.z - slot.z).magnitude;
             float dt = Time.deltaTime;
+            // 与玩家车中心的平距。近距死区和下面的「贴玩家」都用它，提前算好，
+            // 免得速度已经算完了再回头改写。
+            Vector3 pc = CenterXZ(player.transform);
+            float pdist = new Vector2(cc.x - pc.x, cc.z - pc.z).magnitude;
 
             // 只跟随，不摆位：跑丢了也自己开回来，不瞬移。
 
@@ -863,9 +872,14 @@ namespace MMXR.VehicleFollow
                 speed = 0f;
             }
 
-            // 玩家车旁边的距离（后面用来做"只往外走、不往里挤"）
-            Vector3 pc = CenterXZ(player.transform);
-            float pdist = new Vector2(cc.x - pc.x, cc.z - pc.z).magnitude;
+            // 近距死区：与玩家车中心距在 NearHoldDist（默认 14 m ≈ 1.5 个车位）以内就原地熄火。
+            // 以前这里是「8 m 内往外挪」，玩家停着不动时队友车会一直在旁边蹭位置，
+            // 看着就是"离得太近还乱动"。现在直接停：玩家一走开 pdist 变大，下一帧自动恢复跟随。
+            bool nearHold = pdist <= NearHoldDist;
+            if (nearHold)
+            {
+                speed = 0f;
+            }
 
             MovementBase mv = brain.Movement;
             if (mv == null)
@@ -913,8 +927,9 @@ namespace MMXR.VehicleFollow
                 float bendScale = Mathf.Clamp(1f - bend / 90f, 0.15f, 1f);
                 speed *= bendScale;
 
-                // 贴玩家车太近：不冻结（一冻结就卡在玩家旁边出不来），改成先往外挪
-                if (pdist < NativePlayerGuard)
+                // 贴玩家车太近：兜底往外挪。近距死区（NearHoldDist）已经在上面把速度清零，
+                // 这里只在有人把 NearHoldDist 调到比 NativePlayerGuard 还小时才会生效。
+                if (!nearHold && pdist < NativePlayerGuard)
                 {
                     Vector3 away = cc - pc;
                     away.y = 0f;
