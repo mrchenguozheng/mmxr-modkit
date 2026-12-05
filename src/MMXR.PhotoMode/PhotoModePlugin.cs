@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.100")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.102")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -103,8 +103,35 @@ namespace MMXR.PhotoMode
         private float PanelHeight()
         {
             float lineH = Mathf.Round(UiFont * 1.45f);
-            int bodyLines = string.IsNullOrEmpty(_lastShot) ? 7 : 8;
-            return 10f + lineH + 8f + bodyLines * (lineH + 6f) + 10f;
+            return 10f + lineH + 8f + BodyLines().Count * (lineH + 6f) + 10f;
+        }
+
+        /// <summary>面板正文。每行一件事，实时量取宽度用，也保证行数和框高一致。</summary>
+        private List<string> BodyLines()
+        {
+            var lines = new List<string>();
+            lines.Add("移动鼠标旋转   ·   滚轮缩放   ·   Q/E 变焦");
+            lines.Add("WASD 平移   ·   Space/Ctrl 升降   ·   Shift ×8");
+            lines.Add("R 复位机位   ·   H 隐藏自身");
+            lines.Add("时间 " + ClockText() + "   ·   档 " + (_timeIndex + 1) + "/" + Mathf.Max(1, _timeSteps.Count)
+                + "   ·   [ ] / PgUp·PgDn 换档");
+
+            string stat = "半径 " + _radius.ToString("0.0") + " m   ·   焦段 " + _fov.ToString("0") + "°";
+            if (_orbitOffset.sqrMagnitude > 0.01f)
+            {
+                stat += "   ·   已离开目标";
+            }
+            lines.Add(stat);
+
+            Vector3 camPos = _cam != null ? _cam.transform.position : Vector3.zero;
+            lines.Add("高度 " + camPos.y.ToString("0.0") + " m   ·   位置 "
+                + camPos.x.ToString("0.0") + ", " + camPos.z.ToString("0.0"));
+
+            if (!string.IsNullOrEmpty(_lastShot))
+            {
+                lines.Add("已保存：" + Path.GetFileName(_lastShot));
+            }
+            return lines;
         }
 
         private Harmony _harmony;
@@ -213,49 +240,34 @@ namespace MMXR.PhotoMode
                 float fs = _line.fontSize;
                 float lineH = Mathf.Round(fs * 1.45f);
                 float step = lineH + 6f;
-                bool hasShot = !string.IsNullOrEmpty(_lastShot);
-                int bodyLines = hasShot ? 8 : 7;
                 const float padX = 14f;
                 const float padY = 10f;
-                float boxW = 520f;
-                float boxH = padY + lineH + 8f + bodyLines * step + padY;
+                string title = "MMXR 拍照模式";
+                // 拍照键和退出键并排放标题右边：F6 原来埋在正文中间太不显眼
+                string quit = MxHotkey.Describe(ToggleId) + " 退出拍照模式   ·   "
+                    + MxHotkey.Describe(ShotId) + " 拍照";
+                List<string> body = BodyLines();
+
+                // 宽度按最长一行实量，不再写死 520：中文加粗、字库替换后不会右边截字
+                float need = _line.CalcSize(new GUIContent(title)).x + 24f
+                    + _line.CalcSize(new GUIContent(quit)).x;
+                for (int i = 0; i < body.Count; i++)
+                {
+                    need = Mathf.Max(need, _line.CalcSize(new GUIContent(body[i])).x);
+                }
+                float boxW = Mathf.Clamp(need + padX * 2f, 440f, Screen.width - 32f);
+                float boxH = padY + lineH + 8f + body.Count * step + padY;
                 Rect rect = new Rect(16f, Screen.height - boxH - 16f, boxW, boxH);
                 GUI.Box(rect, GUIContent.none, _box);
 
                 float y = rect.y + padY;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH), "MMXR 拍照模式", _title);
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    MxHotkey.Describe(ToggleId) + " 退出拍照模式", _quit);
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH), title, _title);
+                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH), quit, _quit);
                 y += lineH + 8f;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "移动鼠标旋转   ·   滚轮缩放   ·   Q/E 焦段", _line);
-                y += step;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "WASD 平移   ·   Space/Ctrl 升降   ·   Shift 加速 ×8", _line);
-                y += step;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "R 复位机位   ·   H 隐藏自身", _line);
-                y += step;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "时间 " + ClockText() + "   ·   [ ] 或 PgUp / PgDn 换档 "
-                        + (_timeIndex + 1) + "/" + Mathf.Max(1, _timeSteps.Count), _line);
-                y += step;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    MxHotkey.Describe(ShotId) + " 拍照   ·   存原生分辨率 PNG", _line);
-                y += step;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "半径 " + _radius.ToString("0.0") + " m   ·   焦段 " + _fov.ToString("0") + "°"
-                    + (_orbitOffset.sqrMagnitude > 0.01f ? "   ·   已离开目标" : ""), _line);
-                y += step;
-                Vector3 camPos = _cam != null ? _cam.transform.position : Vector3.zero;
-                GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                    "高度 " + camPos.y.ToString("0.0") + " m   ·   位置 "
-                    + camPos.x.ToString("0.0") + ", " + camPos.z.ToString("0.0"), _line);
-                if (hasShot)
+                for (int i = 0; i < body.Count; i++)
                 {
+                    GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH), body[i], _line);
                     y += step;
-                    GUI.Label(new Rect(rect.x + padX, y, rect.width - padX * 2f, lineH),
-                        "已保存：" + Path.GetFileName(_lastShot), _line);
                 }
                 DrawNotice();
             }
@@ -457,8 +469,7 @@ namespace MMXR.PhotoMode
             MxLog.I("拍照模式 时间：" + (int)(target) + ":" + Mathf.RoundToInt((target - Mathf.Floor(target)) * 60f).ToString("00")
                 + "（档 " + (_timeIndex + 1) + "/" + _timeSteps.Count + "），日 " + dayBefore + " → " + gm.SurvivedDay
                 + "，现在 " + ClockText());
-
-            ShowNotice("时间 " + ClockText() + "   ·   档 " + (_timeIndex + 1) + "/" + _timeSteps.Count);
+            // 不另弹提示：面板那一行本来就显示时刻和档位，再弹一次就是重复
         }
 
         /// <summary>当前时刻 HH:MM，取 _currentTime 的当天余数，跟档位同一基准。</summary>
@@ -502,10 +513,13 @@ namespace MMXR.PhotoMode
                 GUI.matrix = Matrix4x4.identity;
                 GUI.depth = -1000;
                 EnsureGui();
-                Rect rect = new Rect(16f, _active ? Screen.height - PanelHeight() - 64f : Screen.height - 62f, 520f, 40f);
+                string text = "拍照模式：" + _notice;
+                float w = Mathf.Clamp(_line.CalcSize(new GUIContent(text)).x + 24f, 240f, Screen.width - 32f);
+                float h = 40f;
+                float y = _active ? Screen.height - PanelHeight() - 8f - h : Screen.height - h - 16f;
+                Rect rect = new Rect(16f, y, w, h);
                 GUI.Box(rect, GUIContent.none, _box);
-                GUI.Label(new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 22f),
-                    "拍照模式：" + _notice, _line);
+                GUI.Label(new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 22f), text, _line);
             }
             finally
             {
