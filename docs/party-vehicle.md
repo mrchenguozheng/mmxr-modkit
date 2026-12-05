@@ -294,7 +294,7 @@ driver == null                    → NO_DRIVER
 
 ## 游戏内调试面板（v1.10.6 起）
 
-独立插件 `DebugOverlay`（`src\DebugOverlay`，GUID `mmxr.d0093929`），屏幕左下角 IMGUI，**F7 开关**。
+独立插件 `DebugOverlay`（`src\DebugOverlay`，GUID `mmxr.logview`），屏幕左下角 IMGUI，**F7 开关**。
 
 | 用法 | 行为 |
 |---|---|

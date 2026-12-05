@@ -8,7 +8,7 @@
 
 ## 已实现（MVP）
 
-代码：`src\MMXR.PhotoMode\PhotoModePlugin.cs`，GUID `mmxr.1b6ea1f5`，显示名 `MMXR 拍照模式`。
+代码：`src\MMXR.PhotoMode\PhotoModePlugin.cs`，GUID `mmxr.photomode`，显示名 `MMXR 拍照模式`。
 
 - F7 进入/退出；F12 拍照；两个键直接读 `Input.GetKeyDown`，不受 F1 一览收起限制。
 - 进入：`CamController.RequestExclusive()`、`LockPlayerControl()`、禁用主相机 `CinemachineBrain`、禁用场上 `FreeCamera`、`TimeManager.SystemTime.Pause()`。

@@ -200,11 +200,11 @@ MxDeps.Provide(MxId.Battle, "MMXR 警戒抑制", Info.Metadata.Version.ToString(
 | 字段           | 类型      | 约束                                                                    |
 | ------------ | ------- | --------------------------------------------------------------------- |
 | `plugin`     | string  | 依赖方的插件名，与 `MxHotkey.Register` 的 `plugin` 一致                           |
-| `depGuid`    | string  | 被依赖方的 guid，必须引用 `MxId.*` 常量，不写字面量；共享库为 `MxId.Shared`（`mmxr.a0eb60f1`） |
+| `depGuid`    | string  | 被依赖方的 guid，必须引用 `MxId.*` 常量，不写字面量；共享库为 `MxId.Shared`（`mmxr.shared`） |
 | `minVersion` | string? | 最低版本，点分数字逐段比较；为空表示只要存在即可                                              |
 | `optional`   | bool    | 默认 false；可选项缺失只记 Warning，不影响判定                                        |
 
-**guid 是身份，不是描述。** 格式固定 `mmxr.` + 8 位十六进制（哈希源名取 SHA-256 前 4 字节），例如 `mmxr.d1f98001`。登记表 `docs\plugin-center-registry.md` 里分两列：哈希源名（算过就归档、永不改）与当前代号（随范围自由改名，例如 `hud → unitinfo`）。这样显示名、用途、代号、插件边界怎么改，依赖键、Harmony id、BepInEx 配置文件名都不会跟着漂。规则：已有 guid 永不重定义、永不复用；功能拆分给新插件新哈希，老插件保留自己的范围；代码里不出现 guid 字面量，一律引用 `MMXR.Shared.MxId` 里的常量。
+**guid 是身份，不是描述。** 格式固定 `mmxr.` + 小写短名（只含小写字母与数字），短名要能读出用途，例如 `mmxr.hud`、`mmxr.photomode`、`mmxr.fov`；日志、`BepInEx\config\mmxr.<短名>.cfg` 文件名、依赖声明里看到的都是这个名字本身。短名一经发布就当场是身份：显示名、用途、键位、范围随便改，短名不改；要改就得连配置文件名一起迁移。规则：已有 guid 永不重定义、永不复用；功能拆分给新插件新短名（`mmxr.vehicle` → `mmxr.party` / `mmxr.combat` / `mmxr.aggro` / `mmxr.dlc`），老插件保留自己的范围；代码里不出现 guid 字面量，一律引用 `MMXR.Shared.MxId` 里的常量。
 
 **每个插件都要&#x20;**`Provide`**&#x20;自己**（guid + 插件名 + 版本 + 用途），既是让别人能 `Require`，也是向中心申明 “我在、我是什么版本、我干什么”：
 
@@ -214,7 +214,7 @@ MxDeps.Provide(MxId.Battle, "MMXR 警戒抑制", Info.Metadata.Version.ToString(
 MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), "信息卡、距离、小地图与属性图标");
 ```
 
-用途是第四参，一句话说清这个插件干什么：F1 一览在每个分组标题下用灰字打出来给玩家看，启动日志也拼在 `插件 已声明` 行尾（`… （mmxr.d1f98001） — 信息卡、距离、小地图与属性图标`）。重复 `Provide` 不写用途时沿用上一次的，不会被抹掉。
+用途是第四参，一句话说清这个插件干什么：F1 一览在每个分组标题下用灰字打出来给玩家看，启动日志也拼在 `插件 已声明` 行尾（`… （mmxr.hud） — 信息卡、距离、小地图与属性图标`）。重复 `Provide` 不写用途时沿用上一次的，不会被抹掉。
 
 版本取 `Info.Metadata.Version`（即 `[BepInPlugin]` 第三段），不手写常量；`deploy.ps1` 会把 10 个 MMXR 插件源码的 `[BepInPlugin]` 版本串和各自 csproj 的 `<Version>` 一起钉成本次发布号（Master Overrides 例外，仍按自身 0.2.0 发布），所以声明出来的版本一定等于实际投放的 dll 版本。静默插件（掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides）同样 `Provide`，它们在启动日志里和 UI 插件一样有名字与版本。
 
@@ -228,7 +228,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 
 * 版本过低：`依赖版本过低：… 需要 X ≥ 1.16.0，实际 1.15.9`，同上；
 
-* 收尾：`依赖检查 完成：声明 N 条，不满足 M 条`，随后逐行打 `插件 已声明：MMXR 信息界面 1.17.3（mmxr.d1f98001）` 与 `插件声明 完成：共 11 个插件，共享库 MMXR.Shared 1.17.3`。
+* 收尾：`依赖检查 完成：声明 N 条，不满足 M 条`，随后逐行打 `插件 已声明：MMXR 信息界面 1.17.3（mmxr.hud）` 与 `插件声明 完成：共 11 个插件，共享库 MMXR.Shared 1.17.3`。
 
 插件一旦加载出来就收不回去 —— 这套机制负责**说清楚**缺了什么，不负责卸载或降级。共享库版本取 `MMXR.Shared` 程序集的 `Version`（deploy.ps1 会把它钉成本次发布号），插件声明要求的最低版本一律用 `MxDeps.MinApiVersion` 常量，不写字面量（否则会被 deploy 的版本钉正则误改）。
 
@@ -285,18 +285,18 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 
 | 插件名              | guid            | 版本     | 用途（同时也是实际内容）                  |
 | ---------------- | --------------- | ------ | ----------------------------- |
-| MMXR 队伍与战斗       | `mmxr.5a3c01d1` | 1.17.3 | 队友跟随、警戒缩放、SE 连射与迎击            |
-| MMXR 警戒抑制        | `mmxr.8840434f` | 1.17.3 | 敌人警戒值冻结，方便潜行与测试               |
-| MMXR 信息界面        | `mmxr.d1f98001` | 1.17.3 | 信息卡、距离、小地图与属性图标               |
-| MMXR 按键提示        | `mmxr.39fc28ca` | 1.17.3 | 键鼠可用按键提示面板                    |
-| MMXR 日志回看        | `mmxr.d0093929` | 1.17.3 | 日志缓存、F6 回看、接管 MMXR 日志         |
-| MMXR 车灯          | `mmxr.9a853c71` | 1.20.5 | 战车车灯三档（关 / 更远 / 更亮）        |
-| MMXR 掉落品质        | `mmxr.25fc5485` | 1.17.3 | 掉落、制造、商店强制最高星级                |
-| MMXR 宝箱光效        | `mmxr.ebeb2fad` | 1.17.3 | 宝箱与资源点的光效提示                   |
-| MMXR 立绘          | `mmxr.21de58b0` | 1.17.3 | 立绘套装切换与贴图替换                   |
-| MMXR 奖杯          | `mmxr.18d942d0` | 1.17.3 | 补齐原版缺失的白金奖杯                   |
-| Master Overrides | `mmxr.715a173d` | 0.2.0  | 按配置改写 MasterData 表（战斗改造的数值前提） |
-| 共享库              | `mmxr.a0eb60f1` | 1.17.3 | 快捷键、区域、日志、依赖与用途声明             |
+| MMXR 队伍与战斗       | `mmxr.vehicle` | 1.17.3 | 队友跟随、警戒缩放、SE 连射与迎击            |
+| MMXR 警戒抑制        | `mmxr.battle` | 1.17.3 | 敌人警戒值冻结，方便潜行与测试               |
+| MMXR 信息界面        | `mmxr.hud` | 1.17.3 | 信息卡、距离、小地图与属性图标               |
+| MMXR 按键提示        | `mmxr.keyhints` | 1.17.3 | 键鼠可用按键提示面板                    |
+| MMXR 日志回看        | `mmxr.logview` | 1.17.3 | 日志缓存、F6 回看、接管 MMXR 日志         |
+| MMXR 车灯          | `mmxr.lights` | 1.20.5 | 战车车灯三档（关 / 更远 / 更亮）        |
+| MMXR 掉落品质        | `mmxr.loot` | 1.17.3 | 掉落、制造、商店强制最高星级                |
+| MMXR 宝箱光效        | `mmxr.chestglow` | 1.17.3 | 宝箱与资源点的光效提示                   |
+| MMXR 立绘          | `mmxr.portrait` | 1.17.3 | 立绘套装切换与贴图替换                   |
+| MMXR 奖杯          | `mmxr.achievements` | 1.17.3 | 补齐原版缺失的白金奖杯                   |
+| Master Overrides | `mmxr.masteroverrides` | 0.2.0  | 按配置改写 MasterData 表（战斗改造的数值前提） |
+| 共享库              | `mmxr.shared` | 1.17.3 | 快捷键、区域、日志、依赖与用途声明             |
 
 ## 9. 序列化形式（供 dump / 校验）
 
@@ -307,7 +307,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 ```
 {
   "plugin": "MMXR 信息界面",
-  "guid": "mmxr.d1f98001",
+  "guid": "mmxr.hud",
   "version": "1.17.3",
   "hotkeys": [
     { "id": "hud.info", "label": "信息显示", "default": "F3", "ctrl": false, "kind": "toggle", "state": true },
@@ -321,7 +321,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
     { "kind": "log", "key": "vehicle", "seconds": 8 }
   ],
   "depends": [
-    { "guid": "mmxr.a0eb60f1", "min": "1.16.0", "optional": false }
+    { "guid": "mmxr.shared", "min": "1.16.0", "optional": false }
   ]
 }
 ```

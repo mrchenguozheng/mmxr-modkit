@@ -3,7 +3,7 @@
 游戏画面上常驻一块小型键盘提示，按角色当前是**步行**还是**坐在战车里**自动换那一套键位，只列这一状态下游戏代码真会读的动作。F1 开关。
 
 - 插件源码 `src/KeyHud/KeyHud.cs`，产物 `src/KeyHud/bin/Release/KeyHints.dll`，部署到 `BepInEx\plugins\KeyHints.dll`
-- 版本 1.0.0，GUID `mmxr.39fc28ca`
+- 版本 1.0.0，GUID `mmxr.keyhints`
 
 ## 界面
 

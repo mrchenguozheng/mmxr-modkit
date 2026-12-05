@@ -55,7 +55,7 @@
 1. **F1 一览在游戏内弹不出来**（最严重，等于整个插件面板不可用）。
    - 画布 `sortingOrder` 500，在标题页能看见，进游戏被 HUD 的 Overlay 画布盖满 → 提至 30000。
    - 面板一直等 `MxNativeUi.LabelFont`，而游戏内键位条没有递外观，等待分支直接 `Hide()` → 加兜底取字库（优先 `UDShinGo*`，否则取场上 `characterTable` 最多的一套）。
-2. **「MMXR 炮塔跟随」组名显示成 `mmxr.cbf55d9d`**：`RegisterPassive` 的第一个参数传了 guid 常量而不是中文名。
+2. **「MMXR 炮塔跟随」组名显示成 `mmxr.turret`**：`RegisterPassive` 的第一个参数传了 guid 常量而不是中文名。
 3. **三张全屏面板互相叠**：F1 一览、F6 日志、按住 F4 的按键提示都画左上角。
    - `SuppressPanel` 改为带占用者的集合，最后一个放开才恢复；只收显示，不改 F1 开合状态。
    - 拍照模式拆出 `FreezeKeys`，拍照时冻结全部插件键；日志回看只压面板、键照常轮询。

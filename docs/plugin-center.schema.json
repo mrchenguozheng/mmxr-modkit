@@ -14,8 +14,8 @@
     },
     "guid": {
       "type": "string",
-      "pattern": "^mmxr\\.[0-9a-f]{8}$",
-      "description": "插件自身 guid：mmxr. + 8 位十六进制（冻结节名的 SHA-256 前 4 字节），一经发布不改；依赖声明的 depGuid 指向它，共享库固定 mmxr.a0eb60f1。见 docs\\plugin-center-registry.md。"
+      "pattern": "^mmxr\\.[a-z][a-z0-9]*$",
+      "description": "插件自身 guid：mmxr. + 有含义的小写短名（如 mmxr.hud、mmxr.photomode），短名即身份，一经发布不改；依赖声明的 depGuid 指向它，共享库固定 mmxr.shared。见 docs\\plugin-center-registry.md。"
     },
     "version": {
       "type": "string",
@@ -181,8 +181,8 @@
         "properties": {
           "guid": {
             "type": "string",
-            "pattern": "^mmxr\\.[0-9a-f]{8}$",
-            "description": "被依赖方的 BepInPlugin guid（mmxr. + 8 位十六进制），代码引用 MxId 常量而非字面量；共享库固定为 mmxr.a0eb60f1。",
+            "pattern": "^mmxr\\.[a-z][a-z0-9]*$",
+            "description": "被依赖方的 BepInPlugin guid（mmxr. + 小写短名），代码引用 MxId 常量而非字面量；共享库固定为 mmxr.shared。",
           },
           "min": {
             "type": "string",

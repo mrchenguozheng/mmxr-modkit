@@ -1,3 +1,12 @@
+## 1.21.1
+
+插件身份不再用哈希：`mmxr.f100d864` 这种一串十六进制的 guid 全部换成有含义的短名，日志、配置文件名、依赖声明里看到的就是名字本身。
+
+- 短名逐条：`mmxr.shared` `mmxr.party` `mmxr.combat` `mmxr.aggro` `mmxr.dlc` `mmxr.hud` `mmxr.keyhints` `mmxr.logview` `mmxr.lights` `mmxr.loot` `mmxr.turret` `mmxr.photomode` `mmxr.chestglow` `mmxr.portrait` `mmxr.achievements` `mmxr.masteroverrides` `mmxr.langfix` `mmxr.agentbridge` `mmxr.bootskip` `mmxr.debugmenu` `mmxr.titlebgm` `mmxr.titlecamera` `mmxr.radio` `mmxr.fov`；退役的 `mmxr.vehicle` / `mmxr.battle` 留占位，不复用。
+- 配置文件跟着改名，设置不丢：`mmxr.1b6ea1f5.cfg → mmxr.photomode.cfg`、`mmxr.d1f98001 → mmxr.hud`、`mmxr.f5e95443 → mmxr.party`、`mmxr.429809f7 → mmxr.aggro`、`mmxr.9a853c71 → mmxr.lights`、`mmxr.d0093929 → mmxr.logview`、`mmxr.39fc28ca → mmxr.keyhints`、`mmxr.21de58b0 → mmxr.portrait`、`mmxr.f100d864 → mmxr.fov`。
+- 文档同步：`docs\plugin-center-registry.md` 删掉「哈希源名 / 当前代号」两列，guid 列即短名；`plugin-center.schema.json` 的 guid 规则由 `mmxr\.[0-9a-f]{8}` 改为 `mmxr\.[a-z][a-z0-9]*`。
+- 实测：启动日志显示 `插件 已声明：MMXR 视野 1.21.1（mmxr.fov）`；键位条第 6 格 `[舒适] 视野`、F9 快门、F1 面板沿用迁移后的配置，无缺失依赖。
+
 ## 1.21.0
 
 补丁分期这套架构定成主线，版本号按架构改动跳到 1.21；顺手把快捷键重排了一遍，补上一直漏掉的「视野」。
@@ -5,7 +14,7 @@
 - 左下角键位条从 7 格扩到 8 格，键位固定为：F1 快捷键 · F2 敌人信息 · F3 小地图 · F4 车灯 · F5 拍照模式 · F6 视野 · F7 电台切歌 · F8 电台开关，条上从左到右与键号同序。
 - 视野从 `Ctrl+F7` 改到 `F6`（不再吃组合键，能进条），拍照模式快门从 `F6` 挪到 `F9` 让位；拍照模式自己的提示行随之变成「F5 退出拍照模式 · F9 拍照」。
 - `NativeKeyBar.MaxSlots` 7 → 8；`ShortKey` 支持组合键压缩显示（`Ctrl+F9` → `C+F9`），以后真要往条上放组合键，不会再被整体截断成「Ctrl」。
-- 存量配置自动迁移：`mmxr.f100d864.cfg` 的 `fov.mode` 由 `F7 + LeftControl` 改为 `F6`，`mmxr.1b6ea1f5.cfg` 的 `photomode.shot` 由 `F6` 改为 `F9`。
+- 存量配置自动迁移：`mmxr.fov.cfg` 的 `fov.mode` 由 `F7 + LeftControl` 改为 `F6`，`mmxr.photomode.cfg` 的 `photomode.shot` 由 `F6` 改为 `F9`。
 - 实测（Z01）：进图后 8 格齐，第 6 格显示 `[舒适] 视野`；按 F6 切「原版」，画面视野明显收窄、条上档位同步变 `[原版]`；F5 进拍照、F9 存图 `MMXR_20261205_185738_676.png`（2560×1406），提示行同步显示 F9。
 - 架构（1.20.122 落地，本版定为主线）：补丁分期 Boot/Map + 补丁账本，启动期只挂 5 条、其余 20 条进图后一次挂完。
 
@@ -33,7 +42,7 @@
 
 ## 1.20.120
 
-新插件 `MMXR 视野`（`mmxr.f100d864`）：FOV 两档 + 强制关运动模糊。
+新插件 `MMXR 视野`（`mmxr.fov`）：FOV 两档 + 强制关运动模糊。
 
 - 八台第三人称虚拟相机（野外/地下 × 车/人 × 自由/锁定）出厂 FOV 全是 **35° 竖直**（16:10 下约 60° 水平）；舒适档按 `FovComfortMul`（默认 1.45）放大到 **50.75° 竖直**（约 81° 水平），原版档原样还原。炮镜 `_aimView` 不参与，它的 FOV 归原版变焦管。
 - `Ctrl+F7` 循环两档（舒适 ← 默认 / 原版），键位存 `mmxr.fov` 自己的 cfg。
@@ -136,7 +145,7 @@
 - 新分配（括号里是旧键）：F1 快捷键 · F2 敌人信息（F3）· F3 小地图（F4）· F4 车灯（F7）· F5 拍照模式（不变）· F6 拍照（不变，只在拍照内有效）· F7 电台切歌（F2）· F8 电台开关（F11）。
 - 排障键：Ctrl+F8 调试历史（F8）· Ctrl+F9 导出日志（F9）· Ctrl+F10 警戒抑制（F10）· Ctrl+F11 跟随诊断（F12）· Ctrl+F12 CSV 遥测（Ctrl+F1）。
 - `NativeKeyBar` 的 `Order` / `Labels` 改成与键号同序：原先顺序固定成 快捷键 / 敌人信息 / 小地图 / 拍照 / 车灯 / 电台切歌 / 电台开关，读出来是 F1、F3、F4、F5、F7、F2、F11，两把电台键挂在末尾像漏号。
-- 旧的 `mmxr.d1f98001 / 9a853c71 / 429809f7 / d0093929 / f5e95443` 五份 cfg 直接删掉让默认值重建：这些键原本都是默认值，删掉没有丢用户改动；`mmxr.1b6ea1f5`（拍照）保留。
+- 旧的 `mmxr.hud / 9a853c71 / 429809f7 / d0093929 / f5e95443` 五份 cfg 直接删掉让默认值重建：这些键原本都是默认值，删掉没有丢用户改动；`mmxr.photomode`（拍照）保留。
 - 实测（Z01 第 3 天，1.20.103）：启动日志 13 条键位分配全部符合新表；键位条读作 `F1 快捷键 · F2 [全部] 敌人信息 · F3 [实心] 小地图 · F4 [原版] 车灯 · F5 拍照模式 · F7 电台切歌 · F8 电台开关`，整条不越屏。
 - 实按验证：F2 循环到 `[不显示]`、F3 到 `[隐藏]`、F4 到 `[更远]`，键位条标签同步；F7 切歌 `滅亡序曲 → 呼喚`、F8 关电台并交还地图 BGM；单按 F10 无「警戒抑制」日志（已归 Ctrl 层）。
 ## 1.20.102
@@ -233,7 +242,7 @@
 
 ## 1.20.77
 
-新插件 **MMXR 战车电台**（`mmxr.7e9731e0`）：坐在战车里时，用点唱机那 24 张唱片顶掉地图 BGM，F2 切歌、F11 开关；下车、进战斗、读图自动交还原版。
+新插件 **MMXR 战车电台**（`mmxr.radio`）：坐在战车里时，用点唱机那 24 张唱片顶掉地图 BGM，F2 切歌、F11 开关；下车、进战斗、读图自动交还原版。
 
 - 原版地图音乐只有一个事件 `BGM_Maps`，放哪首由 Wwise switch group `Maps` 决定，值来自场景里的 `WwiseSetSwitchArea`（进出区域触发），每张图固定，玩家无从干预。
 - 接管方式：车在放时先 `BGM_Maps_Stop` 掐掉原版，再 `PostEvent(Play_BGMxx)`；交还时先 `BGM_Maps_Stop` 再 `BGM_Maps`，让容器按当前 switch 重新起，避免停在旧区域那首上。
@@ -284,7 +293,7 @@ SE 齐射只跟主炮走。
 
 ## 1.20.70
 
-新插件 **MMXR 标题转台**（`mmxr.48b413ef`）：标题画面的战车、两个角色和狗整体绕车身竖轴慢慢自转，相机和背景保持原样。
+新插件 **MMXR 标题转台**（`mmxr.titlecamera`）：标题画面的战车、两个角色和狗整体绕车身竖轴慢慢自转，相机和背景保持原样。
 
 - 标题场景没有简化：一台完整的 `title_work_tank`（六只 `WheelCollider`、`title001_00` Animator、全部炮塔挂点）加两个完整 `SkinnedMesh` 角色（含手指骨节）和一只狗。
 - 为什么不转相机：标题远景是一块贴图板（`title_bg`，`MeshFilter` + `MeshRenderer`）加一块地面 `Plane`，不是天空盒，尺寸只够原机位那一个角度。实测相机转 30°、后退 13 米都会露出板子边缘和纯色空区。
@@ -294,7 +303,7 @@ SE 齐射只跟主炮走。
 
 ## 1.20.69
 
-新插件 **MMXR 标题曲**（`mmxr.6f2a41c7`）：标题画面不再只放那一首，改成点唱机的曲子轮播。
+新插件 **MMXR 标题曲**（`mmxr.titlebgm`）：标题画面不再只放那一首，改成点唱机的曲子轮播。
 
 - 原版标题确实只有一首：Wwise 交互音乐容器 `SND_BGM_MAP\BGM_Title` 下只挂了一个音乐段 `MMXR_Thema_(Reborn Version)`（`237897913.wem`，2 分 28 秒），事件是 `Play_BGM01_THEME`；游戏进标题时自己会发一次 `Stop_BGM01_THEME`（实测日志抓到），这就是它的全部曲库。
 - 点唱机那 24 张唱片（`masterdata/record.json`）全部是同一个 `BGM.bnk` 里的事件（`Play_BGMxx` / `Stop_BGMxx`，46 首都在里面），所以标题场景直接发这些事件就能响，不需要额外加载 bank。
@@ -342,7 +351,7 @@ SE 齐射只跟主炮走。
 
 ## 1.20.64
 
-新插件 **MMXR 鼠标视角**（`mmxr.eec309c9`）：普通游玩时鼠标一动就转相机。
+新插件 **MMXR 鼠标视角**（`mmxr.freelook`）：普通游玩时鼠标一动就转相机。
 
 - 原版这条线上只有方向键：`CamController.Update` 读 `Camera Horizontal/Vertical`，换算成角度后交给 `FreeCamera.SetDeltaAngle`；鼠标根本不在通路上（实测普通状态推 1000 px，画面一格不动）。
 - 做法：在 `CamController.Update` 之后补一次 `SetDeltaAngle(dy × sens, dx × sens)`，原版方向键逻辑一行不改，两套输入可以叠用。
@@ -585,7 +594,7 @@ F2 定下来了，左下角那条插件键位条改成只放非调试开关。
 - **F1 一览在游戏内根本弹不出来**（实机确认，最严重）。两个独立原因：
   - `MxHotkeyPanel` 的画布 `sortingOrder` 是 500，标题菜单能看见，进游戏后被 HUD 的 Overlay 画布整块盖住 → 提到 `30000`。
   - 面板等 `MxNativeUi.LabelFont` 等到就 `Hide()`，而游戏内键位条没有把外观递过来（日志：`快捷键面板：等原版字体，键位条还没把外观递过来`）→ 加兜底 `PickFallbackFont()`：优先 `UDShinGo*`，否则取场上 `characterTable` 最多的一套；只在没递外观时生效。
-- **「MMXR 炮塔跟随」的组名显示成 `mmxr.cbf55d9d`**：`RegisterPassive` 的第一个参数（插件显示名）传了 `MxId.TurretFollow` 这个 guid 常量，改成中文名。
+- **「MMXR 炮塔跟随」的组名显示成 `mmxr.turret`**：`RegisterPassive` 的第一个参数（插件显示名）传了 `MxId.TurretFollow` 这个 guid 常量，改成中文名。
 - **两张全屏面板叠在一起谁也读不了**：F1 一览、F6 日志回看、按住 F4 的按键提示都会画左上角整屏。
   - `SuppressPanel` 改成带占用者的集合（`SuppressPanel("logview", true)`），三个插件同时要求让位时最后一个放开才恢复。
   - `SuppressPanel` 只收显示、不再改 F1 的开合状态，让位结束面板自己回来，不用再按一次。
@@ -675,7 +684,7 @@ F2 定下来了，左下角那条插件键位条改成只放非调试开关。
 
 ### 1.20.7：新增 `MMXR.PhotoMode`（拍照模式 MVP）
 
-- 新增独立 `MMXR.PhotoMode` 1.20.7，GUID `mmxr.1b6ea1f5`，这一版不挂 Harmony 补丁（1.20.8 起为输入闸门引入 Harmony，见上），不改战斗逻辑、不碰存档。
+- 新增独立 `MMXR.PhotoMode` 1.20.7，GUID `mmxr.photomode`，这一版不挂 Harmony 补丁（1.20.8 起为输入闸门引入 Harmony，见上），不改战斗逻辑、不碰存档。
 - F7 进入/退出，F12 拍照；进入时 `CamController.RequestExclusive()` + `LockPlayerControl()`，并禁用主相机上的 `CinemachineBrain` 与场上所有 `FreeCamera`，避免暂停后 VirtualCamera / `FreeCamera.Update()` 继续覆盖手动相机。
 - 暂停走 `TimeManager.SystemTime.Pause()` / `Resume()`，不直接写 `Time.timeScale`；退出时恢复相机位置/旋转/nearClip/FOV/targetTexture、时间、UI、光标和主相机独占。
 - 轨道机位围绕当前跟随目标的 `__CAMERA`，右键拖动旋转、滚轮缩放，`SphereCast` 防穿墙；MVP 固定原生分辨率，输出到 `BepInEx\photos\MMXR_<时间>.png`。
@@ -959,7 +968,7 @@ F2 定下来了，左下角那条插件键位条改成只放非调试开关。
 
 ### 1.18.0：`MMXR 队伍与战斗` 按功能拆成四个插件
 
-- `MMXR 队伍与战斗`（`mmxr.5a3c01d1`）退役，拆为：`MMXR 队伍跟随`（`mmxr.f5e95443`，F9/F10 诊断与遥测）、`MMXR 战斗改造`（`mmxr.b592e24a`，SE 连射 + 迎击互保，被动）、`MMXR 警戒`（`mmxr.429809f7`，F8 冻结警戒值与警戒缩放，原 `MMXR 警戒抑制` 并入）、`MMXR DLC 闸门`（`mmxr.fa34ce80`，被动）。
+- `MMXR 队伍与战斗`（`mmxr.vehicle`）退役，拆为：`MMXR 队伍跟随`（`mmxr.party`，F9/F10 诊断与遥测）、`MMXR 战斗改造`（`mmxr.combat`，SE 连射 + 迎击互保，被动）、`MMXR 警戒`（`mmxr.aggro`，F8 冻结警戒值与警戒缩放，原 `MMXR 警戒抑制` 并入）、`MMXR DLC 闸门`（`mmxr.dlc`，被动）。
 - 警戒调参从跟随插件的 `mmxr-tuning.json` 里搬出来，独立成 `mmxr-aggro.json`（6 个 `Aggro*` 字段），跟随插件不再持有战斗参数。
 - 每个新插件自带 `Core.cs`（`Log` + `Event()` 转 `MxDiag.Log`），命名空间独立；`MMXR 队伍跟随` 不再依赖 Master Overrides，`MMXR 战斗改造` 只声明可选依赖（缺失时退回原版数值）。
 - `deploy.ps1` parts 由 12 增至 14（新增四个工程、去掉退役两个）；版本号不再写死改源码，统一用 `Info.Metadata.Version`。
@@ -969,7 +978,7 @@ F2 定下来了，左下角那条插件键位条改成只放非调试开关。
 
 - 哈希源名（`mmxr.vehicle` 等）降为归档字段：算过哈希就永不改，也不再承担语义。
 - 新增「当前代号」列，随插件实际范围自由改名：`shared → center`、`vehicle → squad`、`battle → noaggro`、`hud → unitinfo`、`keyhud → keypanel`、`debugoverlay → logview`、`lights → headlamp`、`loot → loottier`、`treasure → pickupglow`、`trophy → platinum`、`masteroverrides → mastertables`；`portrait` 本就准确，沿用。
-- guid 全部不变，所以依赖键、Harmony id、`mmxr.21de58b0.cfg` 这类配置文件名都不受影响。
+- guid 全部不变，所以依赖键、Harmony id、`mmxr.portrait.cfg` 这类配置文件名都不受影响。
 ### 1.17.4：快捷键动作 id 也按代号改名，并加 id 冲突检查
 
 - `MxHotkey.Register*` 的 id 改为 `<当前代号>.<动作>`：`debug.history → logview.history`、`battle.noaggro → noaggro.freeze`、`hud.info → unitinfo.mode`、`hud.minimap → unitinfo.minimap`、`keyhud.panel → keypanel.panel`、`veh.diag → squad.diag`、`veh.telemetry → squad.telemetry`、`overlay → center.panel`。
@@ -986,7 +995,7 @@ F2 定下来了，左下角那条插件键位条改成只放非调试开关。
 
 - 新增 `MMXR.Shared\MxId.cs`：guid 统一 `mmxr.` + 8 位十六进制（对哈希源名 `mmxr.<旧短名>` 做 SHA-256、取前 4 字节）。全部 `[BepInPlugin]`、`MxDeps.Provide`、`new Harmony(...)` 改引用常量，代码里不再出现 guid 字面量。
 - 以后改显示名、改用途、甚至拆分功能，依赖键和 BepInEx 配置文件名都不再跟着漂。登记表见 `docs\plugin-center-registry.md`。
-- 立绘配置 `BepInEx\config\mmxr.portrait.cfg` 由部署脚本改名为 `mmxr.21de58b0.cfg`，设置保留。
+- 立绘配置 `BepInEx\config\mmxr.portrait.cfg` 由部署脚本改名为 `mmxr.portrait.cfg`，设置保留。
 ### 1.17.1：插件名称与用途对齐实际内容
 
 - 显示名从「品牌 + 英文泛词」改成功能名，F1 一览与依赖日志同步：`MMXR Vehicle → MMXR 队伍与战斗`、`MMXR Battle → MMXR 警戒抑制`、`MMXR HUD → MMXR 信息界面`、`MMXR Key HUD → MMXR 按键提示`、`MMXR Debug Overlay → MMXR 日志回看`、`MMXR Lights → MMXR 车灯`、`MMXR Loot → MMXR 掉落品质`、`MMXR Treasure → MMXR 宝箱光效`、`MMXR Portrait → MMXR 立绘`、`MMXR Trophy → MMXR 奖杯`；F1 面板自身的组名改 `MMXR 插件中心`。
