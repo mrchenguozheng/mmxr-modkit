@@ -86,23 +86,34 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 
 路径只在 `Directory.Build.props` 写一次：`GameDir`（游戏根）、`BepInExCore`、`GameManaged`。各 csproj 只写自己额外需要的程序集，插件之间引用 `MMXR.Shared` 一律用 `ProjectReference`（不再是 `bin\Release\MMXR.Shared.dll` 的 dll 引用，避免拿到旧共享库）。
 
-`deploy.ps1` 在编译**之前**跑三道守卫，命中就 `throw`：
+`deploy.ps1` 在编译**之前**跑守卫，命中就 `throw`：
 
-1. **补丁目标唯一性**：扫描所有可投放插件源码里的 `[HarmonyPatch(typeof(X), "Y")]`，拼接 `类型#方法#参数表`，同一个签名出现在两个插件里即失败。这条防的是「旧合并树被误加回清单」，当前扫描 21 个目标、0 冲突。同一插件内多个类打同一目标是合法用法（HUD 两份小地图补丁就是），不算冲突。
+1. **补丁目标唯一性**：扫描所有可投放插件源码里的 `[HarmonyPatch(typeof(X), "Y")]`，拼接 `类型#方法#参数表`，同一个签名出现在两个插件里即失败。这条防的是「旧合并树被误加回清单」。同一插件内多个类打同一目标是合法用法（HUD 两份小地图补丁就是），不算冲突。
 2. **共享库边界**：`MMXR.Shared.csproj` 出现 `<Reference Include="Assembly-CSharp">`，或 Shared 的 `.cs` 里出现 `using Mm24f`，即失败。
-3. **开发件前缀**：开发件的 `[BepInPlugin]` 显示名与投放文件名都必须以 `DEV_` 开头；核心件带了 `DEV_` 也失败。
+3. **清单与代码一致性**（`tools\mxxr.py guard`，以 `plugins.json` 为唯一事实源）：
+   - G1 清单自洽：dir / dll / guid 不重复，目录与工程都存在，`assembly` 必须等于 `目录名.dll`，DEV_ 前缀只出现在开发件上，第一行必须是共享库。
+   - G2 代码身份：每个插件的 `[BepInPlugin]` guid（能解析 `MxId.X` 常量）与显示名必须与清单逐字相同；共享库不许自称插件。
+   - G3 工程登记：`src\` 下有 csproj 却没在清单里 → 失败（漏登记就是发布包漏件）。
+   - G4/G5 补丁账本：有 `[HarmonyPatch]` 的插件必须走 `MxPatches`；调了 `PatchAll` 但目录里没有补丁类 → 失败。唯一豁免是 BootSkip（要能单 dll 独立发包，清单里 `ledger_exempt` 写明理由）。
+   - G6 重试单点：插件里出现 `MxPatches.Retry(` / `Stopwatch.` / `_nextRetry` → 失败。重试与节流只允许在 Shared 里，`Retry` 本身是 `private`，插件根本调不到。
+   - G7 版本统一：共享库与全部正式件的 csproj `<Version>` 必须相同。
+   - G8 发行文档：两份发行 README 的 dll 清单块（`<!-- dll-list:begin -->` 标记内）必须与清单生成结果逐字一致，否则提示跑 `python tools\mxxr.py gen-docs`。
+
+磁盘清单、文档清单、构建清单三处从此同源：改插件只改 `plugins.json` 一处。
 
 部署同时写构建指纹：每次 `dotnet build` 带 `-p:InformationalVersion=<版本>+<git 短 sha>`，启动日志里是 `共享库 MMXR.Shared 1.18.19（构建 1.18.19+xxxxxxx）`。没有 `（构建 …）` 就是手编的 dll。
 
-`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 断言日志（插件数与「插件 已声明：」行数自洽、依赖 0 不满足、服务启用数、构建指纹、无服务断言告警、无白名单外异常）→ 检查 25 个 dll 在位（23 核心件 + 2 开发件）→ 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。插件数不写死：加插件只需在 registry 登记一行，脚本跟着日志自洽。
+`scripts\verify.ps1` 是验收入口：停游戏 → 部署 → 启动 → 轮询 bridge `scene` 到 `title_bg` → 跑 `python tools\mxxr.py check-log`（插件数 = 清单里「依赖共享库的正式件数」、依赖 0 不满足、服务启用数、构建指纹、补丁账本非空、未豁免的 Warning/Error/Exception 一律失败、命中 `tools\verify-rules.json` 的禁区直接失败）→ 检查清单里的 dll 全部在位 → 截图 `bridge\shots\verify.png`，最后一行给「通过 / 失败 N 条」。
+
+日志断言是**豁免制**：任何 `[Warning` / `[Error` / `Exception` 默认算失败，只有 `tools\verify-rules.json` 的 `log_allow` 里写了 `pattern + reason + since` 的才放行。加一条豁免就是在评审时承诺「这条为什么可以不管」，不会再有「反正只是一条告警」悄悄漏到发版。
 
 ## 归档
 
-`src\_parked\` 放不投放的工程，`archive-2026-12-02\` 是这一轮的：`MMXR.Vehicle`（1.17.1 旧合并树）、`MMXR.Battle`（警戒抑制，未投放）、`KeyPanel`、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe`。判断标准只有一条：`src\` 根下每个目录要么在 `deploy.ps1` 的清单里，要么在 `_parked\`。归档后 `src\` 正好 17 个目录 = 15 核心（含 BootSkip）+ 2 开发。
+`src\_parked\` 放不投放的工程，`archive-2026-12-02\` 是这一轮的：`MMXR.Vehicle`（1.17.1 旧合并树）、`MMXR.Battle`（警戒抑制，未投放）、`KeyPanel`、`MasterDataDumper`、`HudClick`、`DebugBoard`、`PvShell`、`TextOverride`、`DebugMenuProbe`。判断标准只有一条：`src\` 根下每个目录要么在 `plugins.json` 里，要么在 `_parked\`——这条现在由守卫 G3 机械执行。
 
 ## 公开发布（Nexus + GitHub Release）
 
-- `scripts\pack.ps1 -Version X`：发布包唯一入口。前置是 HEAD 已打精确 tag `vX` 且工作区干净；它复用已验证的部署目录取 15 个 dll，强校验「数量 15 / 无 `DEV_` / `ProductVersion == X+<sha>` / 二进制里无 `C:\My\` 与 `bridge\cmd.txt`」，产出 `dist\MMXR-X.zip` + `.sha256`。
+- `scripts\pack.ps1 -Version X`：发布包唯一入口。前置是 HEAD 已打精确 tag `vX` 且工作区干净；它复用已验证的部署目录，按 `plugins.json` 取全部正式件，强校验「数量与清单一致 / 无 `DEV_` / `ProductVersion == X+<sha>` / 二进制里无 `C:\My\` 与 `bridge\cmd.txt`」，产出 `dist\MMXR-X.zip` + `.sha256`。
 - 发布文案在 `docs\release\`：`README.en.md` / `README.zh-CN.md`（包内改名 `README.md`）、`LICENSE`、`NEXUS.md`、`icon.png`。
 - **`[BepInDependency("BepInEx", "5.4.0")]` 在 BepInEx 5 上是死路**：依赖表只查已加载插件，核心不在表里 → 全部插件被判缺依赖、直接 `Could not load`（1.19.0 实机 23 条）。BepInEx 版本改用运行期自报（`MxDeps.BepInExVersion`，取 `BepInEx.dll` 程序集版本），别再加回去。
 - 空配置首跑实测：删掉 `config\mmxr*` 后启动，仅 `mmxr-aggro.json` / `mmxr-tuning.json` 自动重建，除既有 `LOOT 补丁暂挂` 外零 Error。

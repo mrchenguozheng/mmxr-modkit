@@ -24,7 +24,7 @@ namespace MMXR.VehicleFollow
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.21.4")]
+    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.21.5")]
     public class VehicleFollowPlugin : BaseUnityPlugin
     {
         internal static VehicleFollowPlugin Instance;
@@ -34,7 +34,6 @@ namespace MMXR.VehicleFollow
         /// <summary>补丁没覆盖到的路径（比如车已在 HIDING 且不会再自己出来）强制拉回 FOLLOW。</summary>
         internal static readonly System.Collections.Generic.List<Type> PendingPatches =
             new System.Collections.Generic.List<Type>();
-        private float _nextPatchRetry;
 
         private void Awake()
         {
@@ -99,11 +98,6 @@ namespace MMXR.VehicleFollow
 
         private void Update()
         {
-            if (PendingPatches.Count > 0 && Time.unscaledTime >= _nextPatchRetry)
-            {
-                _nextPatchRetry = Time.unscaledTime + 3f;
-                MxPatches.Retry(_harmony, "PARTY", PendingPatches);
-            }
 
             // 参数热读：只改 BepInEx\config\mmxr-tuning.json 里的数值就生效，不用重编译
             PatchUpdateFollowState.TickTuning();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
@@ -42,7 +42,16 @@ namespace MMXR.Shared
             public Func<bool> Ready;
         }
 
+        /// <summary>启动期/进图后挂载失败的那几个补丁类，等 Tick 统一重试。</summary>
+        private sealed class Recheck
+        {
+            public Harmony Harmony;
+            public string Tag;
+            public List<Type> Pending;
+        }
+
         private static readonly List<Deferred> _deferred = new List<Deferred>();
+        private static readonly List<Recheck> _rechecks = new List<Recheck>();
         private static readonly Dictionary<string, long> _lastRetry = new Dictionary<string, long>();
 
         /// <summary>启动期立即挂：标题画面就会用到的补丁走这个。</summary>
@@ -74,8 +83,17 @@ namespace MMXR.Shared
             MxLog.I(tag + " 补丁 推迟到进图后挂载（等触发条件，启动期不挂）");
         }
 
-        /// <summary>每帧调一次：把触发条件满足的延迟任务挂上。由 MxHotkeyHost 驱动。</summary>
+        /// <summary>
+        /// 每帧调一次（由 MxHotkeyHost 驱动）：挂延迟任务，顺带给没挂上的补丁类重试。
+        /// 重试只有这一个入口，插件不许自己写 Update 轮询——那样漏一行就永久静默失效。
+        /// </summary>
         public static void Tick()
+        {
+            TickDeferred();
+            TickRechecks();
+        }
+
+        private static void TickDeferred()
         {
             if (_deferred.Count == 0)
             {
@@ -104,6 +122,45 @@ namespace MMXR.Shared
             {
                 MxLog.I("补丁账本 启动期 " + BootOk + " 条 " + BootMs + " ms；进图后 " + LaterOk + " 条 " + LaterMs + " ms");
             }
+        }
+
+        private static void TickRechecks()
+        {
+            if (_rechecks.Count == 0)
+            {
+                return;
+            }
+            for (int i = _rechecks.Count - 1; i >= 0; i--)
+            {
+                Recheck r = _rechecks[i];
+                if (r.Pending == null || r.Pending.Count == 0)
+                {
+                    _rechecks.RemoveAt(i);
+                    continue;
+                }
+                Retry(r.Harmony, r.Tag, r.Pending);
+                if (r.Pending.Count == 0)
+                {
+                    _rechecks.RemoveAt(i);
+                    MxLog.I(r.Tag + " 补丁补挂完成（无残留）");
+                }
+            }
+        }
+
+        private static void Watch(Harmony harmony, string tag, List<Type> pending)
+        {
+            if (pending == null || pending.Count == 0)
+            {
+                return;
+            }
+            for (int i = 0; i < _rechecks.Count; i++)
+            {
+                if (_rechecks[i].Tag == tag)
+                {
+                    return;
+                }
+            }
+            _rechecks.Add(new Recheck { Harmony = harmony, Tag = tag, Pending = pending });
         }
 
         private static void Apply(Harmony harmony, Assembly asm, string tag, List<Type> pending, bool later)
@@ -161,10 +218,14 @@ namespace MMXR.Shared
             }
             MxLog.I(tag + " 补丁挂载完成 ok=" + ok + " 暂挂=" + pending.Count
                 + " 用时=" + sw.ElapsedMilliseconds + "ms" + (later ? "（进图后）" : string.Empty));
+            Watch(harmony, tag, pending);
         }
 
-        /// <summary>每秒最多试一次（按 tag 独立计），成功的从队列移除。返回剩余数量。</summary>
-        public static int Retry(Harmony harmony, string tag, List<Type> pending)
+        /// <summary>
+        /// 每秒最多试一次（按 tag 独立计），成功的从队列移除。返回剩余数量。
+        /// 故意不是 public：插件调不到，重试只能由 Tick 统一驱动（漏写 Update 就静默失效的老坑）。
+        /// </summary>
+        private static int Retry(Harmony harmony, string tag, List<Type> pending)
         {
             if (pending == null || pending.Count == 0)
             {

@@ -1,0 +1,36 @@
+{
+  "_readme": [
+    "插件清单的唯一事实源。deploy.ps1 / pack.ps1 / verify.ps1 / 发行 README 的 dll 清单全部从这里读或生成，不再各写一份。",
+    "新增插件：先在这里登记一行，再写代码；顺序即编译与投放顺序（Shared 必须第一个）。",
+    "kind: shared = 共享库（无 BepInPlugin）; core = 正式件; dev = 开发件（投放名带 DEV_ 前缀）",
+    "改完跑：python tools\\mxxr.py guard ; python tools\\mxxr.py gen-docs"
+  ],
+  "plugins": [
+    {"dir": "MMXR.Shared",      "assembly": "MMXR.Shared.dll",      "deploy": "MMXR.Shared.dll",      "kind": "shared", "guid": "mmxr.shared",          "display": "MMXR 插件中心"},
+    {"dir": "MMXR.VehicleFollow","assembly": "MMXR.VehicleFollow.dll","deploy": "MMXR.VehicleFollow.dll","kind": "core", "guid": "mmxr.party",           "display": "MMXR 队友战车跟随"},
+    {"dir": "MMXR.Combat",      "assembly": "MMXR.Combat.dll",      "deploy": "MMXR.Combat.dll",      "kind": "core", "guid": "mmxr.combat",          "display": "MMXR 战斗改造"},
+    {"dir": "MMXR.AggroRange",  "assembly": "MMXR.AggroRange.dll",  "deploy": "MMXR.AggroRange.dll",  "kind": "core", "guid": "mmxr.aggro",           "display": "MMXR 警戒"},
+    {"dir": "MMXR.DlcGate",     "assembly": "MMXR.DlcGate.dll",     "deploy": "MMXR.DlcGate.dll",     "kind": "core", "guid": "mmxr.dlc",             "display": "MMXR DLC 闸门"},
+    {"dir": "MMXR.Hud",         "assembly": "MMXR.Hud.dll",         "deploy": "MMXR.Hud.dll",         "kind": "core", "guid": "mmxr.hud",             "display": "MMXR 信息界面"},
+    {"dir": "MMXR.Headlamp",    "assembly": "MMXR.Headlamp.dll",    "deploy": "MMXR.Headlamp.dll",    "kind": "core", "guid": "mmxr.lights",          "display": "MMXR 车灯"},
+    {"dir": "MMXR.RarityBoost", "assembly": "MMXR.RarityBoost.dll", "deploy": "MMXR.RarityBoost.dll", "kind": "core", "guid": "mmxr.loot",            "display": "MMXR 产出星级"},
+    {"dir": "MMXR.TurretFollow","assembly": "MMXR.TurretFollow.dll","deploy": "MMXR.TurretFollow.dll","kind": "core", "guid": "mmxr.turret",          "display": "MMXR 炮塔跟随"},
+    {"dir": "MMXR.PhotoMode",   "assembly": "MMXR.PhotoMode.dll",   "deploy": "MMXR.PhotoMode.dll",   "kind": "core", "guid": "mmxr.photomode",       "display": "MMXR 拍照模式"},
+    {"dir": "MMXR.ChestGlow",   "assembly": "MMXR.ChestGlow.dll",   "deploy": "MMXR.ChestGlow.dll",   "kind": "core", "guid": "mmxr.chestglow",       "display": "MMXR 宝箱光效"},
+    {"dir": "MMXR.Portrait",    "assembly": "MMXR.Portrait.dll",    "deploy": "MMXR.Portrait.dll",    "kind": "core", "guid": "mmxr.portrait",        "display": "MMXR 立绘"},
+    {"dir": "MMXR.Achievements","assembly": "MMXR.Achievements.dll","deploy": "MMXR.Achievements.dll","kind": "core", "guid": "mmxr.achievements",    "display": "MMXR 成就"},
+    {"dir": "MasterOverrides",  "assembly": "MasterOverrides.dll",  "deploy": "MasterOverrides.dll",  "kind": "core", "guid": "mmxr.masteroverrides", "display": "Master Overrides"},
+    {"dir": "BootSkip",         "assembly": "BootSkip.dll",         "deploy": "BootSkip.dll",         "kind": "core", "guid": "mmxr.bootskip",        "display": "MMXR 开机跳过",
+     "ledger_exempt": "要能单 dll 独立发包（不引用 MMXR.Shared），所以自己 new Harmony + PatchAll"},
+    {"dir": "KeyHints",         "assembly": "KeyHints.dll",         "deploy": "KeyHints.dll",         "kind": "core", "guid": "mmxr.keyhints",        "display": "MMXR 按键提示"},
+    {"dir": "LogView",          "assembly": "LogView.dll",          "deploy": "LogView.dll",          "kind": "core", "guid": "mmxr.logview",         "display": "MMXR 日志回看"},
+    {"dir": "MMXR.LanguageFix", "assembly": "MMXR.LanguageFix.dll", "deploy": "MMXR.LanguageFix.dll", "kind": "core", "guid": "mmxr.langfix",         "display": "MMXR 语言修复"},
+    {"dir": "MMXR.FreeLook",    "assembly": "MMXR.FreeLook.dll",    "deploy": "MMXR.FreeLook.dll",    "kind": "core", "guid": "mmxr.freelook",        "display": "MMXR 鼠标视角"},
+    {"dir": "MMXR.TitleBgm",    "assembly": "MMXR.TitleBgm.dll",    "deploy": "MMXR.TitleBgm.dll",    "kind": "core", "guid": "mmxr.titlebgm",        "display": "MMXR 标题曲"},
+    {"dir": "MMXR.TitleCamera",  "assembly": "MMXR.TitleCamera.dll","deploy": "MMXR.TitleCamera.dll", "kind": "core", "guid": "mmxr.titlecamera",     "display": "MMXR 标题转台"},
+    {"dir": "MMXR.Fov",         "assembly": "MMXR.Fov.dll",         "deploy": "MMXR.Fov.dll",         "kind": "core", "guid": "mmxr.fov",             "display": "MMXR 视野"},
+    {"dir": "MMXR.VehicleRadio","assembly": "MMXR.VehicleRadio.dll","deploy": "MMXR.VehicleRadio.dll","kind": "core", "guid": "mmxr.radio",           "display": "MMXR 战车电台"},
+    {"dir": "AgentBridge",      "assembly": "AgentBridge.dll",      "deploy": "DEV_AgentBridge.dll",  "kind": "dev",  "guid": "mmxr.agentbridge",     "display": "DEV_AgentBridge"},
+    {"dir": "DebugMenuLoader",  "assembly": "DebugMenuLoader.dll",  "deploy": "DEV_DebugMenuLoader.dll","kind": "dev","guid": "mmxr.debugmenu",       "display": "DEV_DebugMenuLoader"}
+  ]
+}

@@ -14,7 +14,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F2 敌人信息三档、F3 小地图三档）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.21.4")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.21.5")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -26,7 +26,6 @@ namespace MMXR.Vehicle
         private const string TagConsumer = "信息界面·距离";
         /// <summary>敌人信息档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
         internal static int Mode = 2;
-        private float _nextRetry;
 
         private void Awake()
         {
@@ -89,11 +88,6 @@ namespace MMXR.Vehicle
 
         private void Update()
         {
-            if (Pending.Count > 0 && Time.unscaledTime >= _nextRetry)
-            {
-                _nextRetry = Time.unscaledTime + 3f;
-                MxPatches.Retry(Harmony, "HUD", Pending);
-            }
 
             // 键位由快捷键中心统一分配，这里只问"这一帧按了没有"
             if (MxHotkey.Pressed("unitinfo.mode"))
@@ -286,7 +280,6 @@ namespace MMXR.Vehicle
             _hpText.fontSize = Mathf.Max(10, Mathf.RoundToInt(px));
             return _hpText;
         }
-
 
         private void OnDestroy()
         {

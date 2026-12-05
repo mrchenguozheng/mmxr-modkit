@@ -1,3 +1,4 @@
+using System;
 using BepInEx;
 using HarmonyLib;
 using Mm24f.Battle;
@@ -65,7 +66,8 @@ namespace MMXR.PhotoMode
         {
             try
             {
-                harmony.PatchAll(typeof(PhotoInputFreeze).Assembly);
+                // 走 Shared 账本：这 4 条补丁在这台 mono 上要 ~300 ms，失败也要有人重试。
+                MxPatches.PatchAll(harmony, typeof(PhotoInputFreeze).Assembly, "PHOTO", Pending);
                 return true;
             }
             catch (System.Exception ex)
@@ -74,6 +76,10 @@ namespace MMXR.PhotoMode
                 return false;
             }
         }
+
+        /// <summary>挂载失败等 Shared 统一重试的补丁类（正常应为空）。</summary>
+        private static readonly System.Collections.Generic.List<Type> Pending =
+            new System.Collections.Generic.List<Type>();
     }
 
     [HarmonyPatch(typeof(BattleManager), "Update")]

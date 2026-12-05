@@ -22,16 +22,18 @@ Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll�
 
 ## 卸载
 
-删掉 `BepInEx\plugins\` 里这 15 个文件：
+把 `BepInEx\plugins\` 里下面这些文件删掉即可（配置留在 `BepInEx\config` 不影响，插件不在就没人读）：
 
+<!-- dll-list:begin 由 plugins.json 生成，勿手改：python tools\mxxr.py gen-docs -->
 ```
-MMXR.Shared.dll  MMXR.VehicleFollow.dll  MMXR.Combat.dll  MMXR.AggroRange.dll
-MMXR.DlcGate.dll  MMXR.Hud.dll  MMXR.Headlamp.dll  MMXR.RarityBoost.dll
-MMXR.TurretFollow.dll  MMXR.PhotoMode.dll  MMXR.ChestGlow.dll  MMXR.Portrait.dll
-MMXR.Achievements.dll  MMXR.FreeLook.dll  MMXR.Fov.dll  MMXR.VehicleRadio.dll
-MMXR.TitleBgm.dll  MMXR.TitleCamera.dll  MMXR.LanguageFix.dll
-MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
+MMXR.VehicleFollow.dll    MMXR.Combat.dll           MMXR.AggroRange.dll       MMXR.DlcGate.dll
+MMXR.Hud.dll              MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MMXR.TurretFollow.dll
+MMXR.PhotoMode.dll        MMXR.ChestGlow.dll        MMXR.Portrait.dll         MMXR.Achievements.dll
+MasterOverrides.dll       BootSkip.dll              KeyHints.dll              LogView.dll
+MMXR.LanguageFix.dll      MMXR.FreeLook.dll         MMXR.TitleBgm.dll         MMXR.TitleCamera.dll
+MMXR.Fov.dll              MMXR.VehicleRadio.dll
 ```
+<!-- dll-list:end -->
 
 `BepInEx\config` 里的配置可以留着，插件不在就没人读它们。
 

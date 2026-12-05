@@ -91,66 +91,18 @@ if (-not $NoLaunch) {
     } catch { }
 }
 
-# ── 3. 日志断言 ────────────────────────────────────────────────────────────
-if (-not (Test-Path -LiteralPath $log)) {
-    Add-Fail "找不到 Player.log：$log"
-} else {
-    $lines = Get-Content -LiteralPath $log
-    $text = $lines -join "`n"
+# ── 3. 日志断言（规则见 tools\verify-rules.json：未豁免的告警一律算失败） ──
+$logArgs = @("$root\tools\mxxr.py", 'check-log', '--log', $log, '--version', $Version)
+if (-not $NoDev) { $logArgs += '--dev' }
+$logOut = & python @logArgs 2>&1
+$logCode = $LASTEXITCODE
+$logOut | ForEach-Object { "$_" }
+if ($logCode -ne 0) { $fails.Add('日志断言未通过（见上）') }
 
-    $m = [regex]::Match($text, '插件声明 完成：共 (\d+) 个插件，共享库 MMXR\.Shared (\d+\.\d+\.\d+)')
-    if (-not $m.Success) {
-        Add-Fail '日志里没有「插件声明 完成」行'
-    } else {
-        # 不写死插件数：拿日志里「插件 已声明：」的行数自洽校验，增删插件不用改这里
-        $declared = ($lines | Where-Object { $_ -match '插件 已声明：' }).Count
-        if ([int]$m.Groups[1].Value -ne $declared) { Add-Fail "插件数 $($m.Groups[1].Value) ≠ 已声明行数 $declared" }
-        if ($m.Groups[2].Value -ne $Version) { Add-Fail "共享库版本 $($m.Groups[2].Value) ≠ 期望 $Version" }
-
-        $stampLine = [regex]::Match($text, '共享库 MMXR\.Shared \d+\.\d+\.\d+（构建 ([\w\.\+\-]+)）')
-        if (-not $stampLine.Success) {
-            Add-Fail '构建指纹缺失（dll 是手编的，或 deploy 没传 -p:InformationalVersion）'
-        } else {
-            "      构建指纹：$($stampLine.Groups[1].Value)"
-        }
-    }
-
-    $dep = [regex]::Match($text, '依赖检查 完成：声明 (\d+) 条，不满足 (\d+) 条')
-    if (-not $dep.Success) { Add-Fail '日志里没有「依赖检查 完成」行' }
-    elseif ([int]$dep.Groups[2].Value -ne 0) { Add-Fail "依赖不满足 $($dep.Groups[2].Value) 条" }
-
-    $svc = [regex]::Match($text, '服务检查 完成：登记 (\d+) 项，启用 (\d+) 项，跳过 (\d+) 项')
-    if (-not $svc.Success) { Add-Fail '日志里没有「服务检查 完成」行' }
-    else {
-        "      服务：登记 $($svc.Groups[1].Value)，启用 $($svc.Groups[2].Value)，跳过 $($svc.Groups[3].Value)"
-        if ([int]$svc.Groups[2].Value -lt 1) { Add-Fail '一个服务都没启用（消费者没登记？）' }
-        if ($text -match '无提供方：') { Add-Fail '有服务被 Demand 了但没有任何提供方' }
-    }
-
-    # 服务断言：不许出现越权取数 / 丢弃快照 / 登记冲突
-    foreach ($pat in @('服务 越权取数', '服务 丢弃快照', '服务 登记冲突')) {
-        if ($text -match $pat) { Add-Fail "服务断言触发：$pat" }
-    }
-
-    # 异常：排除已知的两类（Mono 回退加载器的 Fallback handler、LOOT 的已知 HarmonyException）
-    $bad = $lines | Where-Object {
-        $_ -match 'Exception' -and
-        $_ -notmatch 'Fallback handler could not load library' -and
-        $_ -notmatch 'LOOT 补丁暂挂'
-    }
-    if ($bad) { Add-Fail "日志里有意外异常：$($bad[0])" }
-
-    if ($text -notmatch '开机 Logo 已跳过') { Add-Warn '没看到 BootSkip 的跳过日志（BootSkip.dll 是正式件，没生效？）' }
-}
-
-# ── 4. 目录清单 ────────────────────────────────────────────────────────────
-$expect = @(
-    'MMXR.Shared.dll', 'MMXR.VehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.AggroRange.dll', 'MMXR.DlcGate.dll',
-    'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.TurretFollow.dll', 'MMXR.PhotoMode.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll', 'MMXR.Achievements.dll',
-    'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll',
-    'MMXR.FreeLook.dll', 'MMXR.Fov.dll', 'MMXR.TitleBgm.dll', 'MMXR.TitleCamera.dll', 'MMXR.VehicleRadio.dll'
-)
-if (-not $NoDev) { $expect += @('DEV_AgentBridge.dll', 'DEV_DebugMenuLoader.dll') }
+# ── 4. 目录清单（来自 plugins.json：shared + core，-Dev 再加 dev） ──────────
+$manifest = Get-Content -LiteralPath (Join-Path $root 'plugins.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$expect = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } | ForEach-Object { $_.deploy })
+if (-not $NoDev) { $expect += @($manifest.plugins | Where-Object { $_.kind -eq 'dev' } | ForEach-Object { $_.deploy }) }
 foreach ($n in $expect) {
     if (-not (Test-Path -LiteralPath (Join-Path $dst $n))) { Add-Fail "缺少 dll：$n" }
 }

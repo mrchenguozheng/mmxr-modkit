@@ -15,14 +15,13 @@ namespace MMXR.AggroRange
     ///   2. 警戒抑制（NoAggroMode）：F8 冻结敌人警戒值，只站岗不追不打，调试/潜行用。
     /// 前者原属 MMXR.Vehicle，后者原属 MMXR.Battle；两者改的都是敌人 AI，所以并到一处。
     /// </summary>
-    [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.21.4")]
+    [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.21.5")]
     public class AggroRangePlugin : BaseUnityPlugin
     {
         private Harmony _harmony;
 
         internal static readonly System.Collections.Generic.List<Type> PendingPatches =
             new System.Collections.Generic.List<Type>();
-        private float _nextPatchRetry;
 
         private void Awake()
         {
@@ -74,65 +73,13 @@ namespace MMXR.AggroRange
 
         private void PatchClasses()
         {
-            PendingPatches.Clear();
-            Type[] all = typeof(AggroRangePlugin).Assembly.GetTypes();
-            int ok = 0;
-            for (int i = 0; i < all.Length; i++)
-            {
-                Type ty = all[i];
-                if (ty == null || !ty.IsClass)
-                {
-                    continue;
-                }
-                bool marked;
-                try
-                {
-                    marked = ty.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0;
-                }
-                catch (Exception)
-                {
-                    marked = false;
-                }
-                if (!marked)
-                {
-                    continue;
-                }
-                try
-                {
-                    _harmony.CreateClassProcessor(ty).Patch();
-                    ok++;
-                }
-                catch (Exception e)
-                {
-                    PendingPatches.Add(ty);
-                    Exception inner = e.InnerException ?? e;
-                    Core.Log.LogWarning("补丁暂挂 " + ty.Name + ": " + inner.GetType().Name + " " + inner.Message);
-                }
-            }
-            Core.Log.LogInfo("补丁挂载完成 ok=" + ok + " 暂挂=" + PendingPatches.Count);
+            // 挂载、账本、失败重试全交给 Shared：插件里不再有第二份「扫类型 + 试挂 + 3 秒轮询」循环。
+            MxPatches.PatchAll(_harmony, typeof(AggroRangePlugin).Assembly, "AGGRO", PendingPatches);
         }
 
         private void Update()
         {
             AggroTuning.Tick();
-
-            if (PendingPatches.Count > 0 && Time.unscaledTime >= _nextPatchRetry)
-            {
-                _nextPatchRetry = Time.unscaledTime + 3f;
-                for (int i = PendingPatches.Count - 1; i >= 0; i--)
-                {
-                    Type ty = PendingPatches[i];
-                    try
-                    {
-                        _harmony.CreateClassProcessor(ty).Patch();
-                        PendingPatches.RemoveAt(i);
-                        Core.Log.LogInfo("补丁补挂成功 " + ty.Name);
-                    }
-                    catch (Exception)
-                    {
-                    }
-                }
-            }
 
             if (!MxHotkey.Pressed("aggro.freeze"))
             {

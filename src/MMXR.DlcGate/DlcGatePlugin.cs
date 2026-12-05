@@ -11,14 +11,13 @@ namespace MMXR.DlcGate
     /// 免得 DLC 下架/退款/家庭共享失效之后，自己打了几百小时的档被标成不可用。
     /// 只动返回值，不伪造 Aoc.IsHave，不影响 DLC 内容本身的可用性判断。
     /// </summary>
-    [BepInPlugin(MxId.DlcGate, "MMXR DLC 闸门", "1.21.4")]
+    [BepInPlugin(MxId.DlcGate, "MMXR DLC 闸门", "1.21.5")]
     public class DlcGatePlugin : BaseUnityPlugin
     {
         private Harmony _harmony;
 
         internal static readonly System.Collections.Generic.List<Type> PendingPatches =
             new System.Collections.Generic.List<Type>();
-        private float _nextPatchRetry;
 
         private void Awake()
         {
@@ -48,64 +47,8 @@ namespace MMXR.DlcGate
 
         private void PatchClasses()
         {
-            PendingPatches.Clear();
-            Type[] all = typeof(DlcGatePlugin).Assembly.GetTypes();
-            int ok = 0;
-            for (int i = 0; i < all.Length; i++)
-            {
-                Type ty = all[i];
-                if (ty == null || !ty.IsClass)
-                {
-                    continue;
-                }
-                bool marked;
-                try
-                {
-                    marked = ty.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0;
-                }
-                catch (Exception)
-                {
-                    marked = false;
-                }
-                if (!marked)
-                {
-                    continue;
-                }
-                try
-                {
-                    _harmony.CreateClassProcessor(ty).Patch();
-                    ok++;
-                }
-                catch (Exception e)
-                {
-                    PendingPatches.Add(ty);
-                    Exception inner = e.InnerException ?? e;
-                    Core.Log.LogWarning("补丁暂挂 " + ty.Name + ": " + inner.GetType().Name + " " + inner.Message);
-                }
-            }
-            Core.Log.LogInfo("补丁挂载完成 ok=" + ok + " 暂挂=" + PendingPatches.Count);
-        }
-
-        private void Update()
-        {
-            if (PendingPatches.Count == 0 || Time.unscaledTime < _nextPatchRetry)
-            {
-                return;
-            }
-            _nextPatchRetry = Time.unscaledTime + 3f;
-            for (int i = PendingPatches.Count - 1; i >= 0; i--)
-            {
-                Type ty = PendingPatches[i];
-                try
-                {
-                    _harmony.CreateClassProcessor(ty).Patch();
-                    PendingPatches.RemoveAt(i);
-                    Core.Log.LogInfo("补丁补挂成功 " + ty.Name);
-                }
-                catch (Exception)
-                {
-                }
-            }
+            // 挂载、账本、失败重试全交给 Shared，插件里不留第二份「扫类型 + 试挂 + 轮询」循环。
+            MxPatches.PatchAll(_harmony, typeof(DlcGatePlugin).Assembly, "DLC", PendingPatches);
         }
     }
 }

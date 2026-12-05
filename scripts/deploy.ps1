@@ -11,12 +11,17 @@ $configuration = if ($DebugBuild) { 'Debug' } else { 'Release' }
 $ErrorActionPreference = 'Stop'
 $root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
 $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
+
+# ── 清单：唯一事实源是仓库根的 plugins.json ────────────────────────────────
+# 以前这份清单在 deploy / pack / verify / 两份发行 README 里各写一遍，加插件漏一处就漏件。
+$manifest = Get-Content -LiteralPath (Join-Path $root 'plugins.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$py = Get-Command python -ErrorAction SilentlyContinue
+if (-not $py) { throw '找不到 python：清单守卫与文档同步都靠 tools\mxxr.py（装 Python 3 后重试）' }
+
+$pluginDirs = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } | ForEach-Object { $_.dir })
 # 所有插件一起升版：源码里的 [BepInPlugin] 版本串 + 各自 csproj 的 <Version> 统一钉成本次发布号。
 # 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
-$pluginDirs = @(
-    'MMXR.VehicleFollow', 'MMXR.Combat', 'MMXR.AggroRange', 'MMXR.DlcGate', 'MMXR.Hud', 'MMXR.Headlamp', 'MMXR.RarityBoost',
-    'MMXR.TurretFollow', 'MMXR.PhotoMode', 'MMXR.ChestGlow', 'MMXR.Portrait', 'MMXR.Achievements', 'MasterOverrides', 'BootSkip', 'KeyHints', 'LogView', 'MMXR.LanguageFix', 'MMXR.FreeLook', 'MMXR.Fov', 'MMXR.TitleBgm', 'MMXR.TitleCamera', 'MMXR.VehicleRadio'
-)
+# 开发件各自带版本号，不参与统一升版。
 foreach ($d in $pluginDirs) {
     $dir = "$root\src\$d"
     foreach ($cs in (Get-ChildItem -LiteralPath $dir -Filter '*.cs' -File)) {
@@ -40,43 +45,18 @@ $sharedRaw = Get-Content -LiteralPath $sharedProj -Raw
 $sharedRaw = [regex]::Replace($sharedRaw, '<Version>[^<]+</Version>', "<Version>$Version</Version>")
 Set-Content -LiteralPath $sharedProj -Value $sharedRaw -NoNewline
 
-# 八个工程逐个编译：共享库必须最先
-$parts = @(
-    @{ Dir = 'MMXR.Shared';   Out = 'MMXR.Shared.dll' },
-    @{ Dir = 'MMXR.VehicleFollow';    Out = 'MMXR.VehicleFollow.dll' },
-    @{ Dir = 'MMXR.Combat';   Out = 'MMXR.Combat.dll' },
-    @{ Dir = 'MMXR.AggroRange';    Out = 'MMXR.AggroRange.dll' },
-    @{ Dir = 'MMXR.DlcGate';      Out = 'MMXR.DlcGate.dll' },
-    @{ Dir = 'MMXR.Hud';      Out = 'MMXR.Hud.dll' },
-    @{ Dir = 'MMXR.Headlamp';   Out = 'MMXR.Headlamp.dll' },
-    @{ Dir = 'MMXR.RarityBoost';     Out = 'MMXR.RarityBoost.dll' },
-    @{ Dir = 'MMXR.TurretFollow';    Out = 'MMXR.TurretFollow.dll' },
-    @{ Dir = 'MMXR.PhotoMode';      Out = 'MMXR.PhotoMode.dll' },
-    @{ Dir = 'MMXR.ChestGlow'; Out = 'MMXR.ChestGlow.dll' },
-    @{ Dir = 'MMXR.Portrait'; Out = 'MMXR.Portrait.dll' },
-    @{ Dir = 'MMXR.Achievements';   Out = 'MMXR.Achievements.dll' },
-    @{ Dir = 'MasterOverrides'; Out = 'MasterOverrides.dll' },
-    @{ Dir = 'BootSkip';      Out = 'BootSkip.dll' },
-    @{ Dir = 'KeyHints';        Out = 'KeyHints.dll' },
-    @{ Dir = 'LogView';  Out = 'LogView.dll' },
-    @{ Dir = 'MMXR.LanguageFix'; Out = 'MMXR.LanguageFix.dll' },
-    @{ Dir = 'MMXR.FreeLook'; Out = 'MMXR.FreeLook.dll' },
-    @{ Dir = 'MMXR.TitleBgm'; Out = 'MMXR.TitleBgm.dll' },
-    @{ Dir = 'MMXR.TitleCamera'; Out = 'MMXR.TitleCamera.dll' },
-    @{ Dir = 'MMXR.Fov'; Out = 'MMXR.Fov.dll' },
-    @{ Dir = 'MMXR.VehicleRadio'; Out = 'MMXR.VehicleRadio.dll' }
-)
-# 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的 1.18.x 版本钉。
+# 逐个编译：共享库必须最先（plugins.json 里它就是第一行）
+$parts = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } |
+    ForEach-Object { @{ Dir = $_.dir; Out = $_.deploy } })
+# 开发件：不进正式投放，只有 -Dev 才编译并复制。它们各自带自己的版本号，不参与上面的统一版本钉。
 # 强制前缀 DEV_（文件名与显示名都用同一串）：目录里一眼能分出哪些是给自己验证的，
 # 日志里 grep DEV_ 就能拿到全部开发件；正式包里混进一个 DEV_ 也一眼可见。
 #   DEV_AgentBridge     — 进程内控制通道（截图/点击/dump）；外部模拟键鼠被 UIPI 拦死，验证只能靠它
 #   DEV_DebugMenuLoader — 游戏调试面板开关，由 AgentBridge 的 debugmenu 命令反射调用
 # BootSkip 已转正：它是纯收益、要跟正式包一起发，走上面的 $parts（BootSkip.dll），开发件里不再留第二份。
 $DEV_PREFIX = 'DEV_'
-$devParts = @(
-    @{ Dir = 'AgentBridge';     Build = 'AgentBridge.dll';     Out = 'DEV_AgentBridge.dll' },
-    @{ Dir = 'DebugMenuLoader'; Build = 'DebugMenuLoader.dll'; Out = 'DEV_DebugMenuLoader.dll' }
-)
+$devParts = @($manifest.plugins | Where-Object { $_.kind -eq 'dev' } |
+    ForEach-Object { @{ Dir = $_.dir; Build = $_.assembly; Out = $_.deploy } })
 
 # ── 构建指纹 ────────────────────────────────────────────────────────────────
 # 每个 dll 里写 1.18.x+<git sha>，插件启动日志会把它打出来。
@@ -121,26 +101,13 @@ if ($sharedHits) {
 }
 "守卫 OK：共享库不引用游戏程序集"
 
-# ── 守卫③：开发件强制 DEV_ 前缀，核心件不许带 ──────────────────────────────
-# 文件名与 [BepInPlugin] 显示名必须同一串前缀：plugins\ 里一眼分得清，日志里 grep DEV_ 拿全套。
-function Get-BepName([string]$dir) {
-    foreach ($cs in (Get-ChildItem -LiteralPath (Join-Path $srcOf $dir) -Filter '*.cs' -File -Recurse)) {
-        $m = [regex]::Match((Get-Content -LiteralPath $cs.FullName -Raw), '\[BepInPlugin\("[^"]*",\s*"([^"]+)"')
-        if ($m.Success) { return $m.Groups[1].Value }
-    }
-    return $null
-}
-foreach ($p in $devParts) {
-    $n = Get-BepName $p.Dir
-    if (-not $n) { throw "开发件「$($p.Dir)」找不到 BepInPlugin 显示名" }
-    if (-not $n.StartsWith($DEV_PREFIX)) { throw "开发件命名违规：$($p.Dir) 的显示名「$n」缺 $DEV_PREFIX 前缀" }
-    if (-not $p.Out.StartsWith($DEV_PREFIX)) { throw "开发件命名违规：$($p.Dir) 的投放文件名「$($p.Out)」缺 $DEV_PREFIX 前缀" }
-}
-foreach ($p in $parts) {
-    $n = Get-BepName $p.Dir
-    if ($n -and $n.StartsWith($DEV_PREFIX)) { throw "核心件命名违规：$($p.Dir) 的显示名「$n」带了 $DEV_PREFIX，核心件不许带开发前缀" }
-}
-"守卫 OK：开发件 $DEV_PREFIX 前缀齐全（$($devParts.Count) 个），核心件无开发前缀"
+# ── 守卫③：清单 / 代码身份 / 补丁账本 / 文档清单（tools\mxxr.py） ───────────
+# 这一组以前靠人眼：新插件漏登记、补丁没进账本、PatchAll 空转、发行 README 清单缺件，
+# 全是「同一事实写了两遍，改了漏一处」。现在全部由 plugins.json 驱动并在编译前 throw。
+$guardOut = & python "$root\tools\mxxr.py" guard 2>&1
+$guardCode = $LASTEXITCODE
+$guardOut | ForEach-Object { "$_" }
+if ($guardCode -ne 0) { throw "守卫未通过（见上，改完用 python tools\mxxr.py guard 复跑）" }
 
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"

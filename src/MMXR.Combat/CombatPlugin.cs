@@ -15,14 +15,13 @@ namespace MMXR.Combat
     ///   - SeVolley：主武器攻击后追加一次主动 SE 齐射 + 战后回满（mmxr-se.json）
     ///   - TeamIntercept：全队互保迎击、大破仍可迎击、拦截飘字（mmxr-intercept.json）
     /// </summary>
-    [BepInPlugin(MxId.Combat, "MMXR 战斗改造", "1.21.4")]
+    [BepInPlugin(MxId.Combat, "MMXR 战斗改造", "1.21.5")]
     public class CombatPlugin : BaseUnityPlugin
     {
         private Harmony _harmony;
 
         internal static readonly System.Collections.Generic.List<Type> PendingPatches =
             new System.Collections.Generic.List<Type>();
-        private float _nextPatchRetry;
 
         private void Awake()
         {
@@ -55,14 +54,6 @@ namespace MMXR.Combat
         }
 
         /// <summary>重试暂挂的补丁（进图后才挂的那批，失败了每秒再试）。</summary>
-        private void Update()
-        {
-            if (PendingPatches.Count > 0 && Time.unscaledTime >= _nextPatchRetry)
-            {
-                _nextPatchRetry = Time.unscaledTime + 3f;
-                MxPatches.Retry(_harmony, "COMBAT", PendingPatches);
-            }
-        }
 
         /// <summary>进图判据：游戏里已经有主角实体，说明离开了标题/载入画面。</summary>
         private static bool InMap()

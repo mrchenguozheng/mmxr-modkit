@@ -1,5 +1,5 @@
 # 发布包打包：只从"已验证的部署目录"取件，不重新拼一份自己的 bin 产物。
-# 这样「发布包 = verify.ps1 验过的那 23 个 dll」，不会出现包里的二进制和自检过的不是同一份。
+# 这样「发布包 = verify.ps1 验过的那批 dll」，不会出现包里的二进制和自检过的不是同一份。
 #
 # 前置：HEAD 必须已经打了 tag v<Version>，且工作区干净。
 # 用法：
@@ -20,14 +20,10 @@ $plugins = Join-Path $game 'BepInEx\plugins'
 $dist = Join-Path $root 'dist'
 $docDir = Join-Path $root 'docs\release'
 
-# 正式包只认这 23 个文件（顺序无关，仅为清单）：共享库 + 22 个插件。
-# 开发件（DEV_AgentBridge / DEV_DebugMenuLoader）不在其中——它们靠 127.0.0.1 通道控制游戏，不该出现在别人的机器上。
-$parts = @(
-    'MMXR.Shared.dll', 'MMXR.VehicleFollow.dll', 'MMXR.Combat.dll', 'MMXR.AggroRange.dll', 'MMXR.DlcGate.dll',
-    'MMXR.Hud.dll', 'MMXR.Headlamp.dll', 'MMXR.RarityBoost.dll', 'MMXR.TurretFollow.dll', 'MMXR.PhotoMode.dll', 'MMXR.ChestGlow.dll', 'MMXR.Portrait.dll',
-    'MMXR.Achievements.dll', 'MasterOverrides.dll', 'BootSkip.dll', 'KeyHints.dll', 'LogView.dll', 'MMXR.LanguageFix.dll',
-    'MMXR.FreeLook.dll', 'MMXR.Fov.dll', 'MMXR.TitleBgm.dll', 'MMXR.TitleCamera.dll', 'MMXR.VehicleRadio.dll'
-)
+# 正式包清单来自 plugins.json（唯一事实源）：shared + core 的投放名，顺序同清单。
+# 开发件（kind=dev，DEV_ 前缀）不在其中——它们靠 127.0.0.1 通道控制游戏，不该出现在别人的机器上。
+$manifest = Get-Content -LiteralPath (Join-Path $root 'plugins.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$parts = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } | ForEach-Object { $_.deploy })
 
 # ── 0. 发布前提：tag 与工作区状态 ───────────────────────────────────────────
 $sha = (& git -C $root rev-parse --short HEAD).Trim()

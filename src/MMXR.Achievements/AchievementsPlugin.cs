@@ -23,13 +23,12 @@ namespace MMXR.Achievements
     /// 不伪造任何其他成就、不论证赏金猎人的派生逻辑、不改老存档的其他字段。
     /// 补进存档后，游戏自带的 AchievementManager.Update 会在 2 秒内把它推给 Steam。
     /// </summary>
-    [BepInPlugin(MxId.Achievements, "MMXR 成就", "1.21.4")]
+    [BepInPlugin(MxId.Achievements, "MMXR 成就", "1.21.5")]
     public class AchievementsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         internal static readonly List<Type> Pending = new List<Type>();
         private Harmony _harmony;
-        private float _nextRetry;
         private float _nextProbe;
 
         private void Awake()
@@ -48,11 +47,6 @@ namespace MMXR.Achievements
 
         private void Update()
         {
-            if (Pending.Count > 0 && Time.unscaledTime >= _nextRetry)
-            {
-                _nextRetry = Time.unscaledTime + 3f;
-                MxPatches.Retry(_harmony, "ACHIEVEMENTS", Pending);
-            }
 
             if (TrophyFix.Settled || Time.unscaledTime < _nextProbe)
             {

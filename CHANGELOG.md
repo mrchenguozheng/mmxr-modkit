@@ -1,3 +1,37 @@
+## 1.21.5
+
+把「同一个事实被写了好几遍，改一处漏一处」这类 bug 从流程上掐掉。1.21.4 审计出的 9 个问题里 5 个属于这一类，全部不是逻辑写错。
+
+**清单收成一份**
+
+- 新增 `plugins.json`：每个插件一行（`dir / assembly / deploy / kind / guid / display`），顺序即编译与投放顺序。deploy、pack、verify 全部从它取清单，两份发行 README 的 dll 块由它生成（`<!-- dll-list:begin -->` 标记内，`python tools\mxxr.py gen-docs` 重写）。「这 15 个文件」「17 个 dll」这类手写数字一并删掉，改成不带数字的表述。
+- `pack.ps1` 的 `$parts` 从 18 行硬编码变成 `$manifest.plugins` 读取——这正是 1.21.4 差点发出去漏 5 个插件的那个口子。
+
+**重试收进 Shared，插件不再能自己写**
+
+- `MxPatches.Retry` 改成 `private`，插件在编译期就调不到；重试改由 `MxPatches.Tick()` 里的 `TickRechecks()` 统一驱动（1 秒/tag 节流），`Apply()` 后只要还有暂挂就自动登记。`Retry` 的名字和位置不变，但「剥离功能时把 Update 一起删掉 → 功能永久静默失效」这条路已经不存在了（1.21.3 的 `MMXR 立绘` 就是这个坑）。
+- 删掉 9 个插件里的 `Update` 重试块与 `_nextRetry` 字段（Achievements / Combat / Headlamp / Hud / Portrait / RarityBoost / TitleBgm / TurretFollow / VehicleFollow）。
+- `MMXR 警戒`、`MMXR DLC 闸门` 各自还有一份「扫类型 + 试挂 + 3 秒轮询」的 MxPatches 副本（这是第三、第四份实现），改成调 `MxPatches.PatchAll`。
+- `MMXR 语言修复` 从裸 `Harmony.PatchAll(typeof(...))` 改走账本；`拍照模式` 的输入闸门同理（`PHOTO 补丁挂载完成 ok=4`）。
+
+**守卫从 3 条扩到 8 条（`tools\mxxr.py guard`，deploy 编译前 throw）**
+
+G1 清单自洽 / G2 代码身份与清单逐字一致（能解析 `MxId.X`）/ G3 有 csproj 就必须登记 / G4 有补丁类必须走账本 / G5 没有补丁类不许 PatchAll / G6 插件里不许出现 `MxPatches.Retry(`、`Stopwatch.`、`_nextRetry` / G7 版本统一 / G8 发行文档 dll 块与清单逐字一致。原本的「开发件 DEV_ 前缀」守卫并入 G1。BootSkip 是唯一豁免（要能单 dll 独立发包），理由写在清单的 `ledger_exempt` 字段里。
+
+**日志断言改成豁免制**
+
+- 新增 `tools/verify-rules.json`：任何 `[Warning` / `[Error` / `Exception` 默认算失败，只有 `log_allow` 里写了 `pattern + reason + since` 的才放行（当前 3 条：Fallback handler、LOOT 暂挂、ButtonGuideField）。禁区列表 4 条：`补丁挂载完成 ok=0 暂挂=0`、`暂挂=[1-9]`、`补丁补挂失败`、服务断言。
+- 插件数断言从「自洽」升级成「= 清单里依赖共享库的正式件数」：加插件漏登记会当场失败。
+- `scripts\verify.ps1` 的日志断言整段交给 `python tools\mxxr.py check-log`，脚本本身只剩部署/启动/截图/目录核对。
+
+**实测（1.21.5，构建 1.21.5+58d8dc2，23 个 dll）**
+
+- `verify.ps1`：`到 title_bg 21.4 s`、`插件 21 个（清单期望 21）`、`启动期补丁 9 条`、`通过：25 个 dll 在位，日志断言全过`（零告警）。
+- 启动期补丁 6 → 9 条（语言修复、警戒、DLC 闸门并入账本，各 54~56 ms）。
+- 进图后 `TURRET 1 / PARTY 3 / LOOT 5 / HUD 4 / COMBAT 5`，`补丁账本 启动期 9 条 528 ms；进图后 18 条 853 ms`，全程 `暂挂=0`。
+- 拍照模式：F5 进 → `PHOTO 补丁挂载完成 ok=4 暂挂=0 用时=194ms`、输入闸门冻结 BattleManager.Update；F5 出 → 时钟/相机/UI 恢复，暂停计数 0。
+- 语言修复：`保留存档语言 CHN（跳过 FULL 强制 ENG）` 照旧。
+
 ## 1.21.4
 
 对 1.21.3 做一轮静态审计，修掉三处「代码与承诺不一致」真缺陷，另补两个会让发行包少件、自检必挂的清单问题。

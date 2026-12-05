@@ -1,0 +1,476 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""MMXR 工程守卫 / 清单生成 / 日志断言。
+
+唯一事实源是仓库根的 plugins.json。deploy.ps1 / pack.ps1 / verify.ps1 都从它取清单，
+发行 README 的 dll 清单块由 gen-docs 生成。不再各处手抄一份。
+
+用法：
+    python tools\\mxxr.py guard                      # 编译前守卫，任何一条不过 exit 1
+    python tools\\mxxr.py gen-docs                   # 按 manifest 重写发行 README 的 dll 块
+    python tools\\mxxr.py check-docs                 # 只比对不写（verify 用）
+    python tools\\mxxr.py check-log --log <Player.log> --version 1.21.4 [--dev]
+    python tools\\mxxr.py parts --kind core|dev|all  # 投放 dll 名，一行一个
+    python tools\\mxxr.py build --kind core|dev      # 编译清单 dir|assembly，一行一个
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+MANIFEST = ROOT / "plugins.json"
+RULES = ROOT / "tools" / "verify-rules.json"
+DOCS = [
+    ROOT / "docs" / "release" / "README.zh-CN.md",
+    ROOT / "docs" / "release" / "README.en.md",
+]
+
+BEGIN = "<!-- dll-list:begin 由 plugins.json 生成，勿手改：python tools\\mxxr.py gen-docs -->"
+BEGIN_MARK = "<!-- dll-list:begin"
+END = "<!-- dll-list:end -->"
+
+
+# ── 基础读取 ────────────────────────────────────────────────────────────────
+def load_manifest():
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    return data["plugins"]
+
+
+def entries(mf, kind):
+    if kind == "all":
+        return list(mf)
+    return [e for e in mf if e["kind"] == kind]
+
+
+def csproj_path(e):
+    return SRC / e["dir"] / ("%s.csproj" % e["dir"])
+
+
+def source_text(e):
+    """把插件目录下所有 .cs 拼起来（守卫只需文本层面的事实）。"""
+    d = SRC / e["dir"]
+    if not d.is_dir():
+        return ""
+    parts = []
+    for f in sorted(d.rglob("*.cs")):
+        try:
+            parts.append(f.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            pass
+    return "\n".join(parts)
+
+
+def refs_shared(e):
+    p = csproj_path(e)
+    if not p.exists():
+        return False
+    t = p.read_text(encoding="utf-8", errors="replace")
+    return "MMXR.Shared.csproj" in t
+
+
+def mxid_map():
+    """MxId.cs 的 常量名 -> guid，供 BepInPlugin(MxId.X, ...) 解析。"""
+    p = SRC / "MMXR.Shared" / "MxId.cs"
+    out = {}
+    if not p.exists():
+        return out
+    for m in re.finditer(r'public\s+const\s+string\s+(\w+)\s*=\s*"([^"]+)"', p.read_text(encoding="utf-8")):
+        out[m.group(1)] = m.group(2)
+    return out
+
+
+RE_BEP = re.compile(r'\[BepInPlugin\(\s*([^,]+?)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)\]')
+
+
+def bep_decls(e, ids):
+    """返回 [(guid, display, version)]，guid 已解析常量。"""
+    out = []
+    for m in RE_BEP.finditer(source_text(e)):
+        g = m.group(1).strip()
+        if g.startswith("MxId."):
+            g = ids.get(g[5:], "?%s" % g)
+        else:
+            g = g.strip('"')
+        out.append((g, m.group(2), m.group(3)))
+    return out
+
+
+def project_version(e):
+    p = csproj_path(e)
+    if not p.exists():
+        return None
+    m = re.search(r"<Version>([^<]+)</Version>", p.read_text(encoding="utf-8", errors="replace"))
+    return m.group(1) if m else None
+
+
+# ── 文档清单块 ──────────────────────────────────────────────────────────────
+def dll_block(mf):
+    """4 列对齐的 dll 清单，按 manifest 顺序（Shared 在前）。"""
+    names = [e["deploy"] for e in entries(mf, "core")]
+    width = 26
+    rows = []
+    for i in range(0, len(names), 4):
+        chunk = names[i:i + 4]
+        rows.append("".join(n.ljust(width) for n in chunk).rstrip())
+    return "\n".join(rows)
+
+
+def doc_region(text):
+    i = text.find(BEGIN_MARK)
+    j = text.find(END)
+    if i < 0 or j < 0 or j < i:
+        return None
+    body_start = text.find("```", i)
+    if body_start < 0 or body_start > j:
+        return None
+    body_start = text.find("\n", body_start) + 1
+    body_end = text.rfind("```", body_start, j)
+    if body_end < 0:
+        return None
+    return body_start, body_end
+
+
+def check_docs(mf):
+    """返回 [(path, 问题)]，空表示一致。"""
+    bad = []
+    want = dll_block(mf)
+    for p in DOCS:
+        if not p.exists():
+            bad.append((p, "文件不存在"))
+            continue
+        text = p.read_text(encoding="utf-8")
+        reg = doc_region(text)
+        if reg is None:
+            bad.append((p, "缺 dll 清单标记块（%s / %s）" % (BEGIN, END)))
+            continue
+        have = text[reg[0]:reg[1]].strip("\n")
+        if have.strip() != want.strip():
+            bad.append((p, "dll 清单与 plugins.json 不一致"))
+    return bad
+
+
+def gen_docs(mf):
+    want = dll_block(mf)
+    changed = []
+    for p in DOCS:
+        text = p.read_text(encoding="utf-8")
+        reg = doc_region(text)
+        if reg is None:
+            raise SystemExit("失败：%s 里找不到 dll 清单标记块，先手工加上两行标记" % p)
+        new = text[:reg[0]] + want + "\n" + text[reg[1]:]
+        if new != text:
+            p.write_text(new, encoding="utf-8")
+            changed.append(p)
+    return changed
+
+
+# ── 守卫 ────────────────────────────────────────────────────────────────────
+def guard():
+    fails = []
+    oks = []
+    mf = load_manifest()
+    ids = mxid_map()
+
+    # G1 清单自身的完整性
+    seen_dir, seen_dll, seen_guid = {}, {}, {}
+    for e in mf:
+        for key, bag in (("dir", seen_dir), ("deploy", seen_dll), ("guid", seen_guid)):
+            v = e[key]
+            if v in bag:
+                fails.append("G1 清单重复：%s「%s」同时出现在 %s 和 %s" % (key, v, bag[v], e["dir"]))
+            bag[v] = e["dir"]
+        if not (SRC / e["dir"]).is_dir():
+            fails.append("G1 清单里的目录不存在：src\\%s" % e["dir"])
+        if not csproj_path(e).exists():
+            fails.append("G1 清单里的工程不存在：src\\%s\\%s.csproj" % (e["dir"], e["dir"]))
+        if e["assembly"] != e["dir"] + ".dll":
+            fails.append("G1 %s 的 assembly 应等于「目录名+.dll」，实际 %s" % (e["dir"], e["assembly"]))
+        if e["kind"] == "dev":
+            if not e["deploy"].startswith("DEV_"):
+                fails.append("G1 %s 是开发件，投放名必须带 DEV_ 前缀" % e["dir"])
+            if not e["display"].startswith("DEV_"):
+                fails.append("G1 %s 是开发件，显示名必须带 DEV_ 前缀" % e["dir"])
+        elif e["kind"] == "core":
+            if e["deploy"].startswith("DEV_"):
+                fails.append("G1 %s 是正式件，投放名不许带 DEV_ 前缀" % e["dir"])
+            if e["display"].startswith("DEV_"):
+                fails.append("G1 %s 是正式件，显示名不许带 DEV_ 前缀" % e["dir"])
+    if mf and mf[0]["kind"] != "shared":
+        fails.append("G1 清单第一行必须是共享库（编译与投放顺序）")
+    if not fails:
+        oks.append("G1 清单自洽：%d 项（shared %d / core %d / dev %d），无重复"
+                   % (len(mf), len(entries(mf, "shared")), len(entries(mf, "core")), len(entries(mf, "dev"))))
+
+    # G2 代码里的身份与清单一致（guid / 显示名唯一，共享库不得自称插件）
+    for e in mf:
+        decls = bep_decls(e, ids)
+        if e["kind"] == "shared":
+            if decls:
+                fails.append("G2 %s 是共享库，不该有 [BepInPlugin]（%s）" % (e["dir"], decls[0][1]))
+            continue
+        if not decls:
+            fails.append("G2 %s 源码里找不到 [BepInPlugin]" % e["dir"])
+            continue
+        if len(decls) > 1:
+            fails.append("G2 %s 有 %d 个 [BepInPlugin]，一个程序集只能有一个插件身份" % (e["dir"], len(decls)))
+        g, d, v = decls[0]
+        if g != e["guid"]:
+            fails.append("G2 %s 的 guid 是「%s」，清单写「%s」" % (e["dir"], g, e["guid"]))
+        if d != e["display"]:
+            fails.append("G2 %s 的显示名是「%s」，清单写「%s」" % (e["dir"], d, e["display"]))
+        if not re.match(r"^\d+\.\d+\.\d+$", v):
+            fails.append("G2 %s 的版本串「%s」不是 x.y.z" % (e["dir"], v))
+    if not any(f.startswith("G2") for f in fails):
+        oks.append("G2 代码身份一致：%d 个插件的 guid / 显示名与清单逐字一致"
+                   % len([e for e in mf if e["kind"] != "shared"]))
+
+    # G3 src 下每个工程都必须登记（防止新插件漏登记，包和自检都跟着漏）
+    registered = {e["dir"] for e in mf}
+    for d in sorted(SRC.iterdir()):
+        if not d.is_dir() or d.name == "_parked":
+            continue
+        if not list(d.glob("*.csproj")):
+            continue
+        if d.name not in registered:
+            fails.append("G3 src\\%s 有工程但没在 plugins.json 登记（漏登记 = 发布包漏件）" % d.name)
+    if not any(f.startswith("G3") for f in fails):
+        oks.append("G3 工程登记完整：src 下 %d 个工程全部在清单里" % len(registered))
+
+    # G4/G5 补丁必须走账本；没有补丁类就不许挂
+    exempt = []
+    for e in mf:
+        if e["kind"] == "shared":
+            continue
+        t = source_text(e)
+        has_patch = "[HarmonyPatch" in t
+        calls = ("PatchAll(" in t) or ("PatchWhenReady(" in t)
+        if calls and not has_patch:
+            fails.append("G5 %s 调了 PatchAll 但目录里没有任何 [HarmonyPatch]（空转，日志会打 ok=0）" % e["dir"])
+        if has_patch and "MxPatches." not in t:
+            why = e.get("ledger_exempt")
+            if why:
+                exempt.append("%s（%s）" % (e["dir"], why))
+            else:
+                fails.append("G4 %s 有 [HarmonyPatch] 却没走 MxPatches 账本（挂载不进账本、失败无重试）" % e["dir"])
+    if not any(f[:2] in ("G4", "G5") for f in fails):
+        tail = "；豁免：" + "、".join(exempt) if exempt else ""
+        oks.append("G4/G5 补丁账本完整：有补丁类的插件全走 MxPatches，无空 PatchAll" + tail)
+
+    # G6 重试与节流只能留在 Shared：插件里出现就是回退到「自己写 Update 轮询」
+    for e in mf:
+        if e["kind"] == "shared":
+            continue
+        t = source_text(e)
+        for pat, why in (
+            ("MxPatches.Retry(", "补丁重试由 Shared 的 Tick 统一驱动，插件不要自己调"),
+            ("Stopwatch.", "节流计时统一走 Shared，插件里不要自建"),
+            ("_nextRetry", "补丁重试节流已收进 Shared，插件里不该再有 _nextRetry"),
+        ):
+            if pat in t:
+                fails.append("G6 %s 里出现「%s」：%s" % (e["dir"], pat, why))
+    if not any(f.startswith("G6") for f in fails):
+        oks.append("G6 重试/节流单点：插件里没有自建重试与计时（MxPatches.Retry 为 internal）")
+
+    # G7 版本统一：正式件与共享库的 csproj 版本必须一致（deploy 会统一改写）
+    vers = {}
+    for e in mf:
+        if e["kind"] == "dev":
+            continue
+        v = project_version(e)
+        if v:
+            vers.setdefault(v, []).append(e["dir"])
+    if len(vers) > 1:
+        detail = "；".join("%s: %d 个" % (k, len(v)) for k, v in vers.items())
+        fails.append("G7 版本不统一（%s），先跑一次 deploy.ps1 -Version <v>" % detail)
+    elif vers:
+        oks.append("G7 版本统一：共享库与 %d 个正式件都是 %s" % (len(entries(mf, "core")), list(vers)[0]))
+
+    # G8 发行文档的 dll 清单块
+    bad = check_docs(mf)
+    for p, why in bad:
+        fails.append("G8 %s：%s（跑 python tools\\mxxr.py gen-docs）" % (p.relative_to(ROOT), why))
+    if not bad:
+        oks.append("G8 发行文档清单一致：%d 个 dll 与清单同步" % len(entries(mf, "core")))
+
+    for s in oks:
+        if not any(f.startswith(s[:2]) for f in fails):
+            print("守卫 OK：" + s[3:])
+    if fails:
+        for f in fails:
+            print("守卫 FAIL：" + f)
+        return 1
+    return 0
+
+
+# ── 日志断言 ────────────────────────────────────────────────────────────────
+def load_rules():
+    if not RULES.exists():
+        return {"log_allow": [], "log_forbid": []}
+    return json.loads(RULES.read_text(encoding="utf-8"))
+
+
+def check_log(log_path, version, dev):
+    fails, warns, info = [], [], []
+    mf = load_manifest()
+    rules = load_rules()
+    allow = [(r["pattern"], r.get("reason", "")) for r in rules.get("log_allow", [])]
+    forbid = [(r["pattern"], r.get("reason", ""), r.get("status", "fail")) for r in rules.get("log_forbid", [])]
+
+    p = Path(log_path)
+    if not p.exists():
+        print("FAIL  找不到日志：%s" % p)
+        return 1
+    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    text = "\n".join(lines)
+
+    # 1) 插件数与已声明行数自洽，且等于清单里「依赖共享库的正式件」数
+    m = re.search(r"插件声明 完成：共 (\d+) 个插件，共享库 MMXR\.Shared (\d+\.\d+\.\d+)", text)
+    if not m:
+        fails.append("日志里没有「插件声明 完成」行")
+    else:
+        n_log = int(m.group(1))
+        declared = sum(1 for l in lines if "插件 已声明：" in l)
+        expect = len([e for e in entries(mf, "core") if e["kind"] != "shared" and refs_shared(e)])
+        if n_log != declared:
+            fails.append("插件数 %d ≠ 日志「插件 已声明：」行数 %d" % (n_log, declared))
+        if n_log != expect:
+            fails.append("插件数 %d ≠ 清单里依赖共享库的正式件数 %d（有人加了工程没登记，或登记了没写 MxDeps）" % (n_log, expect))
+        if m.group(2) != version:
+            fails.append("共享库版本 %s ≠ 期望 %s" % (m.group(2), version))
+        info.append("插件：%d 个（清单期望 %d）" % (n_log, expect))
+
+    st = re.search(r"共享库 MMXR\.Shared \d+\.\d+\.\d+（构建 ([\w\.\+\-]+)）", text)
+    if not st:
+        fails.append("构建指纹缺失（dll 是手编的，或 deploy 没传 -p:InformationalVersion）")
+    else:
+        info.append("构建指纹：%s" % st.group(1))
+
+    dep = re.search(r"依赖检查 完成：声明 (\d+) 条，不满足 (\d+) 条", text)
+    if not dep:
+        fails.append("日志里没有「依赖检查 完成」行")
+    elif int(dep.group(2)) != 0:
+        fails.append("依赖不满足 %s 条" % dep.group(2))
+
+    svc = re.search(r"服务检查 完成：登记 (\d+) 项，启用 (\d+) 项，跳过 (\d+) 项", text)
+    if not svc:
+        fails.append("日志里没有「服务检查 完成」行")
+    else:
+        info.append("服务：登记 %s，启用 %s，跳过 %s" % (svc.group(1), svc.group(2), svc.group(3)))
+        if int(svc.group(2)) < 1:
+            fails.append("一个服务都没启用（消费者没登记？）")
+
+    bl = re.search(r"补丁账本 启动期 (\d+) 条", text)
+    if not bl:
+        fails.append("日志里没有「补丁账本 启动期」行（补丁没挂？）")
+    elif int(bl.group(1)) < 1:
+        fails.append("启动期一个补丁都没挂上")
+    else:
+        info.append("启动期补丁：%s 条" % bl.group(1))
+
+    for pat in ("服务 越权取数", "服务 丢弃快照", "服务 登记冲突"):
+        if pat in text:
+            fails.append("服务断言触发：%s" % pat)
+
+    # 2) 不该出现的东西：告警/错误一律当失败，除非在 verify-rules.json 里写明理由
+    def allowed(line):
+        for pat, _ in allow:
+            if re.search(pat, line):
+                return True
+        return False
+
+    noise = []
+    for l in lines:
+        if re.search(r"\[(Warning|Error)\s*:", l) or re.search(r"\b(Warning|Error)\s*:", l) or "Exception" in l:
+            if not allowed(l):
+                noise.append(l.strip())
+    if noise:
+        for l in noise[:6]:
+            fails.append("未豁免的告警/异常：%s" % l[:160])
+        if len(noise) > 6:
+            fails.append("…… 另有 %d 条未豁免告警" % (len(noise) - 6))
+
+    # 3) 显式禁区
+    for pat, why, status in forbid:
+        hit = [l.strip() for l in lines if re.search(pat, l)]
+        if hit:
+            msg = "禁区命中「%s」：%s（%s）" % (pat, hit[0][:120], why)
+            (fails if status == "fail" else warns).append(msg)
+
+    # 4) 该有却没有的（只告警，不拦）
+    for r in rules.get("log_warn_if_missing", []):
+        if not re.search(r["pattern"], text):
+            warns.append("缺少预期行「%s」：%s" % (r["pattern"], r.get("reason", "")))
+
+    for i in info:
+        print("      " + i)
+    for w in warns:
+        print("WARN  " + w)
+    for f in fails:
+        print("FAIL  " + f)
+    if fails:
+        print("失败：%d 条" % len(fails))
+        return 1
+    print("日志断言全过%s" % ("（%d 条警告）" % len(warns) if warns else ""))
+    return 0
+
+
+# ── 入口 ────────────────────────────────────────────────────────────────────
+def main():
+    ap = argparse.ArgumentParser(prog="mxxr.py")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("guard")
+    sub.add_parser("gen-docs")
+    sub.add_parser("check-docs")
+    sp = sub.add_parser("check-log")
+    sp.add_argument("--log", required=True)
+    sp.add_argument("--version", required=True)
+    sp.add_argument("--dev", action="store_true")
+    for name in ("parts", "build"):
+        s = sub.add_parser(name)
+        s.add_argument("--kind", default="core", choices=["core", "dev", "all", "shared"])
+    a = ap.parse_args()
+
+    if a.cmd == "guard":
+        return guard()
+    if a.cmd == "gen-docs":
+        mf = load_manifest()
+        changed = gen_docs(mf)
+        for p in changed:
+            print("已重写：%s" % p.relative_to(ROOT))
+        if not changed:
+            print("无需改动：发行文档清单已是最新")
+        return 0
+    if a.cmd == "check-docs":
+        bad = check_docs(load_manifest())
+        for p, why in bad:
+            print("FAIL  %s：%s" % (p.relative_to(ROOT), why))
+        if bad:
+            return 1
+        print("OK    发行文档清单与 plugins.json 一致")
+        return 0
+    if a.cmd == "check-log":
+        return check_log(a.log, a.version, a.dev)
+    if a.cmd == "parts":
+        mf = load_manifest()
+        for e in entries(mf, a.kind):
+            print(e["deploy"])
+        return 0
+    if a.cmd == "build":
+        mf = load_manifest()
+        for e in entries(mf, a.kind):
+            print("%s|%s" % (e["dir"], e["assembly"]))
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

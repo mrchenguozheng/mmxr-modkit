@@ -13,7 +13,7 @@ namespace MMXR.Portrait
     /// 套件替换（portraits 目录 + skin.ini 的贴图覆盖）已从本插件剥离，代码与工具归档在
     /// src\_parked\portrait-replace\，等重新排期后再接回来。不动任何 bundle，删 dll 即恢复。
     /// </summary>
-    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.21.4")]
+    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.21.5")]
     public class PortraitPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -35,15 +35,6 @@ namespace MMXR.Portrait
             MxPatches.PatchAll(Harmony, typeof(PortraitPlugin).Assembly, "PORTRAIT", Pending);
             MxLog.I("立绘 已登记 新档=织田non(" + ForceOdanon.Value + ") 补丁=启动期挂载"
                     + (Pending.Count > 0 ? "，待重试 " + Pending.Count + " 条" : ""));
-        }
-
-        private void Update()
-        {
-            // 启动期挂载失败（类型被延迟加载之类）时，每秒再试一次，别让功能静默失效。
-            if (Pending.Count > 0)
-            {
-                MxPatches.Retry(Harmony, "PORTRAIT", Pending);
-            }
         }
 
         private void OnDestroy()

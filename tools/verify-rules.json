@@ -1,0 +1,52 @@
+{
+  "_readme": [
+    "verify.ps1 的日志断言规则。原则：日志里任何 Warning / Error / Exception 默认算失败，",
+    "只有在这里写明 pattern + reason + since 的才算豁免（并且能在评审时被追问「为什么它能豁免」）。",
+    "log_forbid 是显式禁区：命中即失败（status=warn 则只告警）。"
+  ],
+  "log_allow": [
+    {
+      "pattern": "Fallback handler could not load library",
+      "reason": "Mono 回退加载器探测 D3D 依赖，与 MMXR 代码无关，原版启动也有",
+      "since": "2026-12-05"
+    },
+    {
+      "pattern": "LOOT 补丁暂挂",
+      "reason": "产出星级的目标方法在进图前不存在，按设计推迟到进图后挂载（随后会打「补丁补挂成功」）",
+      "since": "2026-12-05"
+    },
+    {
+      "pattern": "插件键位条 未找到原版 ButtonGuideField",
+      "reason": "启动期（标题画面）还没有 ButtonGuide 实例，属正常；进图后 8 格条实测正常显示。每个进程只打一次",
+      "since": "2026-12-05"
+    }
+  ],
+  "log_warn_if_missing": [
+    {
+      "pattern": "开机 Logo 已跳过",
+      "reason": "BootSkip 是正式件，没打这行说明它没生效"
+    }
+  ],
+  "log_forbid": [
+    {
+      "pattern": "补丁挂载完成 ok=0 暂挂=0",
+      "reason": "插件里没有任何 [HarmonyPatch]，PatchAll 在空转（1.21.4 修掉的 MMXR 标题转台就是这种）",
+      "status": "fail"
+    },
+    {
+      "pattern": "暂挂=[1-9]",
+      "reason": "有补丁启动期没挂上；确认是设计内推迟就写进 log_allow，否则就是漏挂",
+      "status": "fail"
+    },
+    {
+      "pattern": "补丁补挂失败|补丁挂载失败",
+      "reason": "重试后仍挂不上，功能实际是失效的",
+      "status": "fail"
+    },
+    {
+      "pattern": "服务 登记冲突|服务 越权取数|服务 丢弃快照",
+      "reason": "MxService 的运行时不变量被破坏",
+      "status": "fail"
+    }
+  ]
+}

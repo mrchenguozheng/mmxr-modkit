@@ -15,10 +15,13 @@ namespace MMXR.LanguageFix
     /// 这里只做一件事：如果系统设置槽 save_data10 已经存在，就在原方法执行前把标志清掉，
     /// 让 FULL 分支跳过强制 ENG，保留玩家已经写进存档的语言。首次启动没有存档时不碰，原版行为不变。
     /// </summary>
-    [BepInPlugin(MxId.LanguageFix, "MMXR 语言修复", "1.21.4")]
+    [BepInPlugin(MxId.LanguageFix, "MMXR 语言修复", "1.21.5")]
     public class LanguageFixPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
+        /// <summary>启动期挂载失败、等 Shared 统一重试的补丁类（正常应为空）。</summary>
+        internal static readonly System.Collections.Generic.List<Type> Pending =
+            new System.Collections.Generic.List<Type>();
 
         private void Awake()
         {
@@ -27,15 +30,9 @@ namespace MMXR.LanguageFix
                 Info.Metadata.Version.ToString(), "阻止 FULL 区域每次启动强制切英文");
 
             Harmony = new Harmony(MxId.LanguageFix);
-            try
-            {
-                Harmony.PatchAll(typeof(PatchSetRomTypeLanguage));
-                MxLog.I("语言修复 挂载完成：已有系统设置时保留存档语言");
-            }
-            catch (Exception e)
-            {
-                MxLog.E("语言修复 挂载失败 " + e);
-            }
+            // 走 MxPatches 账本：进账本 = 挂载条数与失败重试都有人管，不会静默失效。
+            // SetRomTypeLanguage 在标题画面就会调用，必须启动期挂，不能推迟到进图。
+            MxPatches.PatchAll(Harmony, typeof(LanguageFixPlugin).Assembly, "LANGFIX", Pending);
         }
 
         private void OnDestroy()

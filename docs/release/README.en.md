@@ -26,16 +26,18 @@ Nothing else is required: no launcher, no config editing, no game file backup.
 
 ## Uninstall
 
-Delete these 15 files from `BepInEx\plugins\`:
+Delete the files listed below from `BepInEx\plugins\`:
 
+<!-- dll-list:begin generated from plugins.json, do not edit: python tools\mxxr.py gen-docs -->
 ```
-MMXR.Shared.dll  MMXR.VehicleFollow.dll  MMXR.Combat.dll  MMXR.AggroRange.dll
-MMXR.DlcGate.dll  MMXR.Hud.dll  MMXR.Headlamp.dll  MMXR.RarityBoost.dll
-MMXR.TurretFollow.dll  MMXR.PhotoMode.dll  MMXR.ChestGlow.dll  MMXR.Portrait.dll
-MMXR.Achievements.dll  MMXR.FreeLook.dll  MMXR.Fov.dll  MMXR.VehicleRadio.dll
-MMXR.TitleBgm.dll  MMXR.TitleCamera.dll  MMXR.LanguageFix.dll
-MasterOverrides.dll  BootSkip.dll  KeyHints.dll  LogView.dll
+MMXR.VehicleFollow.dll    MMXR.Combat.dll           MMXR.AggroRange.dll       MMXR.DlcGate.dll
+MMXR.Hud.dll              MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MMXR.TurretFollow.dll
+MMXR.PhotoMode.dll        MMXR.ChestGlow.dll        MMXR.Portrait.dll         MMXR.Achievements.dll
+MasterOverrides.dll       BootSkip.dll              KeyHints.dll              LogView.dll
+MMXR.LanguageFix.dll      MMXR.FreeLook.dll         MMXR.TitleBgm.dll         MMXR.TitleCamera.dll
+MMXR.Fov.dll              MMXR.VehicleRadio.dll
 ```
+<!-- dll-list:end -->
 
 Your configs in `BepInEx\config` can be left in place; they are ignored when
 the plugins are gone.
