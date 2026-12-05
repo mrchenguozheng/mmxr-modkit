@@ -10,6 +10,7 @@ Persistent
 ;   - 插件接管相机（自由视角 / 炮镜），这个脚本接管鼠标那几个游戏没绑定的键
 ;   - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
 ;   - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
+; 游戏退出时不跟着退：先停转发、问一句要不要退出脚本；留着的话游戏再起来自动接上。
 ; ──────────────────────────────────────────────────────────────────────────
 
 ; 游戏进程名（任务管理器里看到的那个）
@@ -18,6 +19,11 @@ GAME_EXE := "METAL MAX Xeno Reborn.exe"
 STEAM_EXE := "steam.exe"
 ; Steam 的 AppID（Metal Max Xeno Reborn）
 APPID    := "1637230"
+
+; 转发开关：游戏退出后置 true，热键照旧存在但什么都不发
+Paused := false
+; 已经问过「要不要退出」没有：问过就不再问，只等游戏重新起来
+Asked := false
 
 SetKeyDelay(0, 0)
 DetectHiddenWindows(false)
@@ -87,14 +93,18 @@ if (!ProcessExist(GAME_EXE)) {
 ~*s Up::ForwardUp("p")
 
 Forward(key) {
-    global GAME_EXE
+    global GAME_EXE, Paused
+    if (Paused)
+        return
     if (!WinActive("ahk_exe " GAME_EXE))
         return
     Send("{" key "}")
 }
 
 ForwardDown(key) {
-    global GAME_EXE
+    global GAME_EXE, Paused
+    if (Paused)
+        return
     if (!WinActive("ahk_exe " GAME_EXE))
         return
     Send("{" key " down}")
@@ -104,11 +114,45 @@ ForwardUp(key) {
     Send("{" key " up}")
 }
 
-; 5) 游戏没了，脚本跟着走
+; 游戏走了那一刻把手里的 O/P 松开，别让它们卡在按下状态
+ReleaseHeld() {
+    Send("{o up}{p up}")
+}
+
+; 5) 每秒看一次游戏进程：没了就停转发、问要不要退出；回来就自动接上
 SetTimer(WatchGame, 1000)
 
 WatchGame() {
-    global GAME_EXE
-    if (!ProcessExist(GAME_EXE))
+    global GAME_EXE, Paused, Asked
+    if (ProcessExist(GAME_EXE)) {
+        if (Paused)
+            ResumeForwarding()
+        return
+    }
+
+    ; 游戏已经没了；只问一次，之后安静等它回来
+    if (Asked)
+        return
+
+    Asked := true
+    Paused := true
+    ReleaseHeld()
+
+    res := MsgBox("游戏已退出。`n`n"
+        . "转发已暂停，脚本还留在托盘里（现在按鼠标键不会往游戏里发东西）。`n"
+        . "选「否」就保持暂停：下次游戏启动会自动接着转发，不会再弹这个框。`n`n"
+        . "要现在退出脚本吗？", "MMXR 鼠标转发", "YesNo Icon?")
+
+    if (res = "Yes")
         ExitApp()
+
+    ; 留着：继续盯着进程，游戏再起来就恢复
+    TrayTip("转发已暂停。游戏重新启动后会自动恢复。", "MMXR 鼠标转发", 1)
+}
+
+ResumeForwarding() {
+    global Paused, Asked
+    Paused := false
+    Asked := false
+    TrayTip("检测到游戏启动，转发已恢复。", "MMXR 鼠标转发", 1)
 }
