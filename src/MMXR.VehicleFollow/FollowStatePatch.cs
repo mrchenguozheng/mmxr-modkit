@@ -182,19 +182,33 @@ namespace MMXR.VehicleFollow
         }
 #endif
 
-        /// <summary>参数从 BepInEx\config\mmxr-tuning.json 热读：只改数值、不重编译、不重载。</summary>
+        /// <summary>参数从 BepInEx\config\mmxr-tuning.json 读入：只改数值、不重编译、不重载。
+        /// 热读只在 Debug 构建里存在（每秒查 mtime）；Release 只读一次。</summary>
         private static string _tunePath;
+#if DEBUG
         private static DateTime _tuneStamp = DateTime.MinValue;
         private static float _nextTune;
+#else
+        private static bool _tuneLoaded;
+#endif
         private static Dictionary<string, FieldInfo> _tuneFields;
 
         internal static void TickTuning()
         {
+#if DEBUG
             if (Time.unscaledTime < _nextTune)
             {
                 return;
             }
             _nextTune = Time.unscaledTime + 1f;
+#else
+            // Release：只读一次，之后不再碰磁盘
+            if (_tuneLoaded)
+            {
+                return;
+            }
+            _tuneLoaded = true;
+#endif
             if (_tunePath == null)
             {
                 _tunePath = Path.Combine(Paths.ConfigPath, "mmxr-tuning.json");
@@ -204,15 +218,22 @@ namespace MMXR.VehicleFollow
                 if (!File.Exists(_tunePath))
                 {
                     WriteTuningTemplate();
+#if DEBUG
                     _tuneStamp = File.GetLastWriteTimeUtc(_tunePath);
+#else
+                    // Release 下模板是刚写出来的，让共享读取器别再冻在「文件不存在」那一次的结果上
+                    MMXR.Shared.MxTuning.Invalidate();
+#endif
                     return;
                 }
+#if DEBUG
                 DateTime st = File.GetLastWriteTimeUtc(_tunePath);
                 if (st == _tuneStamp)
                 {
                     return;
                 }
                 _tuneStamp = st;
+#endif
                 ApplyTuning(File.ReadAllText(_tunePath));
             }
             catch (Exception e)

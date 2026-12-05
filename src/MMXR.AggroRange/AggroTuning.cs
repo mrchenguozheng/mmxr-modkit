@@ -25,17 +25,31 @@ namespace MMXR.AggroRange
         internal static float AggroThreatVeh = 0.55f;   // 坐车时同上，车更招眼所以缩得轻
 
         private static string _path;
+#if DEBUG
         private static DateTime _stamp = DateTime.MinValue;
         private static float _next;
+#else
+        private static bool _loaded;
+#endif
         private static Dictionary<string, FieldInfo> _fields;
 
         internal static void Tick()
         {
+#if DEBUG
+            // Debug：每秒最多查一次 mtime，文件改了就整份重读
             if (Time.unscaledTime < _next)
             {
                 return;
             }
             _next = Time.unscaledTime + 1f;
+#else
+            // Release：只读一次，之后不再碰磁盘
+            if (_loaded)
+            {
+                return;
+            }
+            _loaded = true;
+#endif
             if (_path == null)
             {
                 _path = Path.Combine(Paths.ConfigPath, "mmxr-aggro.json");
@@ -45,15 +59,19 @@ namespace MMXR.AggroRange
                 if (!File.Exists(_path))
                 {
                     WriteTemplate();
+#if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
+#endif
                     return;
                 }
+#if DEBUG
                 DateTime st = File.GetLastWriteTimeUtc(_path);
                 if (st == _stamp)
                 {
                     return;
                 }
                 _stamp = st;
+#endif
                 Apply(File.ReadAllText(_path));
             }
             catch (Exception e)

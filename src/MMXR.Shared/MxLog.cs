@@ -73,14 +73,22 @@ namespace MMXR.Shared
     }
 
     /// <summary>
-    /// mmxr-tuning.json 的共享热读器：各插件自带静态字段做缓存，每秒查一次文件 mtime，
-    /// 变了就重新解析。键名与旧版一致，所以老的配置文件不用改。
+    /// mmxr-tuning.json 的共享读取器。键名与旧版一致，所以老的配置文件不用改。
+    ///
+    /// 热重载只在 Debug 构建里存在：每秒查一次文件 mtime，变了就重新解析，
+    /// 改完存盘一两秒内生效（<c>deploy.ps1 -DebugBuild</c> 编的那套）。
+    /// Release 构建只读一次，之后不再碰磁盘；正式包里改这个 json 要重启游戏才生效，
+    /// 既没有每秒一次的文件时间戳查询，也不给「运行中改数值」留口子。
     /// </summary>
     public static class MxTuning
     {
         private static readonly Dictionary<string, float> _values = new Dictionary<string, float>();
+#if DEBUG
         private static DateTime _stamp = DateTime.MinValue;
         private static float _nextCheck = -1f;
+#else
+        private static bool _loaded;
+#endif
 
         private static string Path
         {
@@ -106,14 +114,38 @@ namespace MMXR.Shared
             return (int)Get(key, fallback);
         }
 
+        /// <summary>
+        /// 让下一次 Get 重新读盘。只有一个用途：Release 首次运行时 mmxr-tuning.json 还不存在，
+        /// 首次 Reload 会空手而归并就此记住「已读过」；等写模板的一方补出文件后调这里解开，
+        /// 否则整个进程的 tuning 会一直停在内置默认值上。
+        /// </summary>
+        public static void Invalidate()
+        {
+#if DEBUG
+            _nextCheck = -1f;
+#else
+            _loaded = false;
+#endif
+        }
+
         private static void Reload()
         {
+#if DEBUG
+            // Debug：每秒最多查一次 mtime，文件改了就整份重读
             float now = UnityEngine.Time.unscaledTime;
             if (now < _nextCheck)
             {
                 return;
             }
             _nextCheck = now + 1f;
+#else
+            // Release：整个进程只读一次，之后不再碰磁盘（没有每秒的 mtime 查询，也没有热重载）
+            if (_loaded)
+            {
+                return;
+            }
+            _loaded = true;
+#endif
             try
             {
                 string p = Path;
@@ -121,12 +153,14 @@ namespace MMXR.Shared
                 {
                     return;
                 }
+#if DEBUG
                 DateTime st = File.GetLastWriteTimeUtc(p);
                 if (st == _stamp)
                 {
                     return;
                 }
                 _stamp = st;
+#endif
                 string text = File.ReadAllText(p);
                 _values.Clear();
                 foreach (Match m in Regex.Matches(text, "\"([A-Za-z0-9_]+)\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)"))

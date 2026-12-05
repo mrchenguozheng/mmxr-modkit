@@ -42,17 +42,31 @@ namespace MMXR.Combat
         internal static float MaxSe = 0f;      // 每次齐射最多打几件 SE，0 = 不限（按车上的实际件数）
 
         private static string _path;
+#if DEBUG
         private static DateTime _stamp = DateTime.MinValue;
         private static float _next;
+#else
+        private static bool _loaded;
+#endif
         private static int _logLeft = 10;
 
         internal static void Tick()
         {
+#if DEBUG
+            // Debug：每秒最多查一次 mtime，文件改了就整份重读
             if (Time.unscaledTime < _next)
             {
                 return;
             }
             _next = Time.unscaledTime + 1f;
+#else
+            // Release：只读一次，之后不再碰磁盘
+            if (_loaded)
+            {
+                return;
+            }
+            _loaded = true;
+#endif
             try
             {
                 if (_path == null)
@@ -63,16 +77,20 @@ namespace MMXR.Combat
                 {
                     File.WriteAllText(_path,
                         "{\n  \"Volley\": 1,\n  \"BattleReload\": 1,\n  \"MaxSe\": 0\n}\n");
+#if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
+#endif
                     Core.Log.LogInfo("已生成主动 SE 参数模板 " + _path);
                     return;
                 }
+#if DEBUG
                 DateTime st = File.GetLastWriteTimeUtc(_path);
                 if (st == _stamp)
                 {
                     return;
                 }
                 _stamp = st;
+#endif
                 string text = File.ReadAllText(_path);
                 Volley = ReadFloat(text, "Volley", Volley);
                 BattleReload = ReadFloat(text, "BattleReload", BattleReload);

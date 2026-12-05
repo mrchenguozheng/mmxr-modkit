@@ -66,6 +66,36 @@ CI 只编 exe，不编 dll：所有 csproj 的引用都指向游戏目录（`Ass
 
 另外在 `tools/verify-rules.json` 的 `log_forbid` 里钉了一条：正式日志里出现「FREELOOK 标定」直接判失败，防止以后有人把 `#if DEBUG` 拆了。
 
+### 参数文件热读只在 Debug 构建
+
+`BepInEx\config` 下几个 json 原先都是「每秒查一次 mtime，改完存盘一两秒内生效」，正式包里也带这套轮询：主线程每秒 `File.GetLastWriteTimeUtc` 若干次，玩家运行中改文件还会悄悄改掉行为。改成只有 Debug 构建保留热读，Release 首次读到就冻住。
+
+涉及的读取器（都在各自 `Tick`/`Reload` 里拆 `#if DEBUG`）：
+
+| 文件 | 位置 | 读的参数 |
+|---|---|---|
+| `MxTuning` | `MMXR.Shared\MxLog.cs` | `mmxr-tuning.json`（共享，各插件 `Get`） |
+| `PatchUpdateFollowState.TickTuning` | `MMXR.VehicleFollow\FollowStatePatch.cs` | 同一份 `mmxr-tuning.json`（反射写跟随字段） |
+| `SeVolley.Tick` | `MMXR.Combat\SeVolley.cs` | `mmxr-se.json` |
+| `TeamIntercept.Tick` | `MMXR.Combat\TeamIntercept.cs` | `mmxr-intercept.json` |
+| `AggroTuning.Tick` | `MMXR.AggroRange\AggroTuning.cs` | `mmxr-aggro.json` |
+
+- Debug：`_stamp` / `_next` 字段与 mtime 比对整体编译进去，行为不变（1 s 节流热读）。
+- Release：字段换成 `bool _loaded`，第一次调用读一遍就 `return`，之后不再碰磁盘；没有 `Time.unscaledTime`、没有 `File.GetLastWriteTimeUtc`。改 json 要重启游戏。
+
+Release 首次运行没有配置文件时，`MxTuning` 会空手而回并记住「已读过」，而模板是 `PatchUpdateFollowState` 写的——顺序上 `MxTuning` 先跑就永远停在默认值。为此加 `MxTuning.Invalidate()`：Release 下把 `_loaded` 清回 false，写模板的一方补出文件后调一次，下一次 `Get` 就正常读入（这份调用只在 `#else` 分支里）。
+
+二进制与反编译对比：
+
+| 程序集 | Release | Debug | Release 含 `GetLastWriteTimeUtc` |
+|---|---|---|---|
+| MMXR.Shared.dll | 61,440 B | 66,560 B | False |
+| MMXR.VehicleFollow.dll | 23,552 B | 25,088 B | False |
+| MMXR.Combat.dll | 18,432 B | 20,480 B | False |
+| MMXR.AggroRange.dll | 12,800 B | 13,824 B | False |
+
+反编译各 Release 版的 `Reload` / `TickTuning` / `Tick`：开头一律 `if (_loaded) { return; } _loaded = true;`，其后 `File.Exists` + `File.ReadAllText`，类内 `GetLastWriteTimeUtc` 与 `unscaledTime` 出现次数均为 0。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。
