@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -8,72 +7,34 @@ using MMXR.Shared;
 namespace MMXR.Portrait
 {
     /// <summary>
-    /// 立绘插件，两件事：
-    ///   ① 视觉模式：把原版那个"换哪套画"的变量按配置置成织田non（不拦截命名逻辑，设置项照旧存在）。
-    ///   ② 套件替换：portraits 目录里的 skin.ini 指定一个子文件夹，用里面的图按名字替换当前那套立绘，
-    ///      名字对不上或套件缺失就回退原版。
-    /// 不动任何 bundle，删 dll 即恢复。
+    /// 立绘插件，只干一件事：
+    ///   把原版那个"换哪套画"的变量（SaveData 的 _config_visualFlag）在新档出厂时置成织田non。
+    ///   不拦截命名逻辑，游戏内视觉模式设置项照旧存在、也能改；老存档一概不碰。
+    /// 套件替换（portraits 目录 + skin.ini 的贴图覆盖）已从本插件剥离，代码与工具归档在
+    /// src\_parked\portrait-replace\，等重新排期后再接回来。不动任何 bundle，删 dll 即恢复。
     /// </summary>
-    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.21.2")]
+    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.21.3")]
     public class PortraitPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
-        /// <summary>进图后挂补丁时，挂失败的类排在这里（本插件只有两条，正常不会失败）。</summary>
+        /// <summary>启动期挂载失败、等待重试的补丁类（正常应为空）。</summary>
         internal static readonly System.Collections.Generic.List<Type> Pending =
             new System.Collections.Generic.List<Type>();
         internal static ConfigEntry<bool> ForceOdanon;
-        internal static ConfigEntry<string> OverrideDir;
-        internal static ConfigEntry<string> SkinFile;
-        internal static ConfigEntry<bool> LogEach;
 
         private void Awake()
         {
             MxDeps.RequireShared("MMXR 立绘", MxDeps.MinApiVersion);
-            MxDeps.Provide(MxId.Portrait, "MMXR 立绘", Info.Metadata.Version.ToString(), "立绘套装切换与贴图替换");
+            MxDeps.Provide(MxId.Portrait, "MMXR 立绘", Info.Metadata.Version.ToString(), "新档默认织田non 画风");
             MxHotkey.RegisterPassive("MMXR 立绘", "portrait.passive", "立绘", "MMXR 立绘 被动生效，无按键");
             ForceOdanon = Config.Bind("立绘", "ForceOdanon", true,
-                "true = 把视觉模式变量置成织田non 版（_config_visualFlag=true）。false = 不动它，交给游戏内设置和套件。");
-            OverrideDir = Config.Bind("立绘", "OverrideDir",
-                Path.Combine(Paths.BepInExRootPath, "portraits"),
-                "套件根目录。里面放 skin.ini，skin.ini 指向的子文件夹里放图。");
-            SkinFile = Config.Bind("替换", "SkinFile", "skin.ini",
-                "套件设置文件名（相对 OverrideDir）。内容形如 skin = odanon_hd；留空则用原版。");
-            LogEach = Config.Bind("替换", "LogEach", true, "每张被替换的图打一行日志（查名字时方便）。");
-
-            try
-            {
-                Directory.CreateDirectory(OverrideDir.Value);
-            }
-            catch (Exception e)
-            {
-                MxLog.W("立绘 目录创建失败 " + e.Message);
-            }
-
-            PortraitSkin.Root = OverrideDir.Value;
-            PortraitSkin.SettingsName = SkinFile.Value;
-            // 只扫一次：目录内容在启动时定下，之后不再监控改动（要换套件就重启游戏）
-            PortraitSkin.ScanNow();
+                "true = 把视觉模式变量置成织田non 版（_config_visualFlag=true）。false = 不动它，交给游戏内设置。");
 
             Harmony = new Harmony(MxId.Portrait);
-            // 两条补丁（换装变量、立绘贴图）只在进图后才会被调用，推迟到进图再挂：
-            // 这台 mono 上一条补丁要 60~110 ms，压在启动期白窗不划算。
-            MxPatches.PatchWhenReady(Harmony, typeof(PortraitPlugin).Assembly, "PORTRAIT", Pending, InMap);
-            MxLog.I("立绘 已登记 新档=织田non(" + ForceOdanon.Value + ") 根目录=" + OverrideDir.Value
-                    + " 设置=" + SkinFile.Value + " 套件图=" + PortraitSkin.Count + "（补丁进图后挂）");
-        }
-
-        /// <summary>进图判据：主角实体存在即已在场景里。</summary>
-        private static bool InMap()
-        {
-            try
-            {
-                Mm24f.Core.GameManager gm = Mm24f.Core.Singleton<Mm24f.Core.GameManager>.Instance;
-                return gm != null && gm.GetLeaderHumanEntity() != null;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            // NewGame 在"新游戏"按下那一刻就调用，早于进图，所以必须启动期挂，不能推迟。
+            MxPatches.PatchAll(Harmony, typeof(PortraitPlugin).Assembly, "PORTRAIT", Pending);
+            MxLog.I("立绘 已登记 新档=织田non(" + ForceOdanon.Value + ") 补丁=启动期挂载"
+                    + (Pending.Count > 0 ? "，待重试 " + Pending.Count + " 条" : ""));
         }
 
         private void OnDestroy()

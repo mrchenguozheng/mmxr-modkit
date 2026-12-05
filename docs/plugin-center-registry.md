@@ -31,7 +31,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 | `mmxr.turret` | MMXR 炮塔跟随 | 玩家战车自由视角下主炮底座跟随相机水平朝向；机枪随底座机械联动，不做独立旋转 | 现行 |
 | `mmxr.photomode` | MMXR 拍照模式 | 独立拍照模式：暂停、接管主相机、轨道机位、隐藏游戏 UI、原生分辨率 PNG | 现行 |
 | `mmxr.chestglow` | MMXR 宝箱光效 | 只给离玩家最近的道具箱挂原版发光（FX\_MAP\_Treasure\_Scrap\_01 预制体），资源点不处理 | 现行 |
-| `mmxr.portrait` | MMXR 立绘 | 新档视觉模式 + `portraits\skin.ini` 贴图替换 | 现行 |
+| `mmxr.portrait` | MMXR 立绘 | 新档视觉模式置成織田non（`SaveData.NewGame` Postfix），游戏内设置项照旧可改 | 现行 |
 | `mmxr.achievements` | MMXR 成就 | 补齐原版永远不解锁的第 43 条成就（ACH\_METAL\_TO\_THE\_MAX，Steam 卡 42/43） | 现行 |
 | `mmxr.masteroverrides` | Master Overrides | 按 `mmxr_overrides.txt` 改写 MasterData 表；SE 连射 / 迎击的数值前提 | 现行 |
 | `mmxr.langfix` | MMXR 语言修复 | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 已保存的语言；纯补丁，不进一览 | 现行 |

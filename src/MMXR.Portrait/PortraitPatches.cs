@@ -2,8 +2,6 @@ using System;
 using HarmonyLib;
 using Mm24f.Core;
 using MMXR.Shared;
-using UnityEngine;
-using UnityEngine.UI;
 
 namespace MMXR.Portrait
 {
@@ -34,23 +32,6 @@ namespace MMXR.Portrait
             catch (Exception e)
             {
                 MxLog.W("立绘 NewGame 改值失败 " + e.GetType().Name + ": " + e.Message);
-            }
-        }
-    }
-
-    /// <summary>
-    /// 套件替换：UI 图片赋值那一刻查一次套件表，目录里有同名图就换成我们的。
-    /// 名字对不上不动，原版资源照常显示。
-    /// </summary>
-    [HarmonyPatch(typeof(Image), "set_sprite")]
-    internal static class PatchSpriteOverride
-    {
-        private static void Prefix(ref Sprite value)
-        {
-            Sprite replacement;
-            if (PortraitSkin.TryGet(value, out replacement))
-            {
-                value = replacement;
             }
         }
     }

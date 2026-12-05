@@ -1,3 +1,15 @@
+## 1.21.3
+
+立绘收窄：**贴图替换整块撤出主线，只留新档默认織田non**。替换不值得继续占开发时间，以后单独排期。
+
+- `MMXR 立绘` 只剩一件事：`GameManager.SaveData.NewGame` 的 Postfix 把 `_config_visualFlag` 从 false 改成 true（受 `ForceOdanon` 控制）。游戏内视觉模式设置项照旧存在、也能改，老存档不碰。
+- 补丁挂载从"进图后"改回**启动期**（`MxPatches.PatchAll`）。原来推迟到进图才挂是错的：`NewGame` 在标题画面按下"新游戏"那一刻就调用，进图前补丁还没挂上，这一条此前等于没生效。
+- 删掉 `PortraitSkin.cs`、`PortraitSpec.cs`、`Image.set_sprite` 全局 Prefix，以及 `OverrideDir` / `SkinFile` / `LogEach` 三个配置项；插件不再创建 `BepInEx\portraits\`，不再读 `skin.ini`。
+- 替换相关的实现、尺寸规格表、守卫、工具、文档整体移到 `src\_parked\portrait-replace\`（含 `README.md` 写清重新接回要动的五处）。
+- `scripts\deploy.ps1` 不再投放 `portraits\sprite-spec.tsv` 与 `portraits\README.txt`。
+- 开发桥保留 `sprites <kw>`（仅 `-Dev` 部署，通用侦察能力，不属于替换功能）。
+- 1.21.2 的规格表/守卫/工具条目保留为历史记录，那些产物现在都在 `src\_parked\` 下。
+
 ## 1.21.2
 
 立绘从"能换"补成"换得可控"：尺寸固定成规格表、运行时守卫、做套件的工具三件一起上。

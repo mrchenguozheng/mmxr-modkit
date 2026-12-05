@@ -36,7 +36,7 @@
 | Master Overrides | `mastertables` | 按 `mmxr_overrides.txt` 改写 MasterData 表 | 本次改写 `itemVehicleWeapon` 多条 `_weight` |
 | MMXR 宝箱光效 | `pickupglow` | 只给离玩家最近的道具箱挂原版发光预制体 | 在册宝箱 47 只，最近 `OBJ_BOX_Z01_0290`（190.5 m），光效实例 1、粒子系统 2 |
 | MMXR 产出星级 | `loottier` | 掉落 / 制造 / 商店产出按概率抬星，+1/+2/+3/+4 = 30/10/5/2 %，封顶 ★5 | 已启用；本次未发生产出，无触发记录 |
-| MMXR 立绘 | `portrait` | 新档视觉模式 + `BepInEx\portraits\skin.ini` 贴图替换 | 新档视觉 = 織田non；套件 = 无（未填 skin），所以贴图走原版 |
+| MMXR 立绘 | `portrait` | 只改新档出厂值：视觉模式变量置成織田non（游戏内设置项照旧可改）。贴图替换已剥离到 `src\_parked\portrait-replace\` | 新档视觉 = 織田non；无套件目录、无贴图补丁 |
 | MMXR 成就 | `achievements` | 补齐原版永远不解锁的第 43 条 `ACH_METAL_TO_THE_MAX`（其余 42 条齐了才结算） | 已加载 |
 | MMXR DLC 闸门 | `dlc` | 按存档里的 DLC 标记放行内容；授权失效不锁档 | 补丁 `ok=1 暂挂=0` |
 | MMXR 语言修复 | `langfix` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 的语言 | `保留存档语言 CHN（跳过 FULL 强制 ENG）` |
@@ -65,7 +65,7 @@
 
 - F1 收起时，除了 F1 与 F6，其它插件键一律不响应。这是既定设计（防误触），代价是「想看按键提示得先开 F1」。
 - 按键提示面板自带半透明底，压在敌人信息卡上时能透出底下的字。
-- 「立绘」当前套件为空，等于没换图；要换图得先往 `skin.ini` 填套件名并把贴图放进 `BepInEx\portraits\`。
+- 「立绘」只保留新档默认画风，没有套件替换能力（贴图替换已归档，见 `src\_parked\portrait-replace\README.md`）。
 - 「产出星级」与「成就」都依赖实际游戏行为（掉落、42 条成就），本次无法在存档里直接造出证据。
 
 ## 六、已记录、明确不修复的副作用
