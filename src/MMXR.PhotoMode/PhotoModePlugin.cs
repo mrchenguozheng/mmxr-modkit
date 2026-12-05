@@ -27,7 +27,7 @@ namespace MMXR.PhotoMode
     ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
-    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.121")]
+    [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.20.122")]
     public class PhotoModePlugin : BaseUnityPlugin
     {
         private const string ToggleId = "photomode.toggle";
@@ -146,9 +146,9 @@ namespace MMXR.PhotoMode
                 "暂停并接管主相机，轨道机位、隐藏 UI、输出 PNG");
 
             // 战斗里 legacy Input 的读取点（逃跑、自动攻击、菜单光标、瞄准开火）不看玩家控制锁，
-            // 只能按读取者打补丁；这里只装闸门，不装补丁时不进入拍照模式也不会受影响。
+            // 只能按读取者打补丁；这 4 条补丁在这台 mono 上要 300 ms，改成第一次按 F5 时才装，
+            // 不占启动期白窗。没进过拍照模式就完全不装，也不影响正常游玩。
             _harmony = new Harmony(MxId.PhotoMode);
-            _inputFreezeReady = PhotoInputFreeze.Install(_harmony);
 
             // 这里只做登记与 F1 一览显示。运行时不走 MxHotkey.Pressed：拍照模式必须能在 F1 收起时直接开。
             _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F5, false,
@@ -168,8 +168,20 @@ namespace MMXR.PhotoMode
             MxHotkey.SetAlways(TimeBackId, true);
             MxHotkey.SetAlways(TimeFwdId, true);
 
-            Logger.LogInfo("拍照模式已加载：F7 进入/退出，F12 拍照"
-                + (_inputFreezeReady ? "（输入闸门已就绪）" : "（输入闸门未安装）"));
+            Logger.LogInfo("拍照模式已加载：F7 进入/退出，F12 拍照（输入闸门改为首次按 F5 时安装）");
+        }
+
+        /// <summary>输入闸门的 4 条补丁按需安装：只装一次，第一次进拍照模式时装。</summary>
+        private void EnsureInputFreeze()
+        {
+            if (_inputFreezeReady)
+            {
+                return;
+            }
+            long t0 = System.Environment.TickCount;
+            _inputFreezeReady = PhotoInputFreeze.Install(_harmony);
+            MxLog.I("拍照模式 输入闸门 " + (_inputFreezeReady ? "已就绪" : "安装失败")
+                + "（用时 " + (System.Environment.TickCount - t0) + " ms）");
         }
 
         private void Update()
@@ -324,6 +336,8 @@ namespace MMXR.PhotoMode
             }
             else
             {
+                // 进拍照模式前先把输入闸门装上：之后战斗中那些直接读 Input 的点才不会动
+                EnsureInputFreeze();
                 string reason;
                 if (!CanEnter(out reason))
                 {

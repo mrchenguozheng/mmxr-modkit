@@ -24,7 +24,7 @@ namespace MMXR.VehicleFollow
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.121")]
+    [BepInPlugin(MxId.VehicleFollow, "MMXR 队友战车跟随", "1.20.122")]
     public class VehicleFollowPlugin : BaseUnityPlugin
     {
         internal static VehicleFollowPlugin Instance;
@@ -64,9 +64,9 @@ namespace MMXR.VehicleFollow
                 "场上所有载具（1 Hz 扫描），队伍跟随与小地图队友箭头共用");
             MxService.Demand(MxService.WorldVehicles, "队伍跟随");
 
-            // 不能整包 PatchAll：只要有一个补丁类在挂载时把游戏类型提前初始化，Harmony 会中断整批。
-            // 改成逐类挂 + 失败的排队重试。
-            PatchClasses();
+            // 补丁推迟到进图后再挂：载具 AI、跟随状态这些目标在标题期不会被调用，
+            // 而每条补丁在这台 mono 上要 60~110 ms，压在启动期就是那段白窗。
+            MxPatches.PatchWhenReady(_harmony, GetType().Assembly, "PARTY", PendingPatches, InMap);
 
             // 步行队员不接管：原版 HumanAiInput.UpdateFollowState 本来就会跟（按队伍序号分间距），
             // 只有战车需要这套补丁——原版把「有人乘坐但玩家没开」的车藏起来。
@@ -83,45 +83,18 @@ namespace MMXR.VehicleFollow
             }
         }
 
-        /// <summary>逐个补丁类挂载，失败的只影响自己，不再拖垮整批。</summary>
-        private void PatchClasses()
+        /// <summary>进图判据：主角实体存在才算离开了标题/载入画面，这时才挂补丁。</summary>
+        private static bool InMap()
         {
-            PendingPatches.Clear();
-            Type[] all = typeof(VehicleFollowPlugin).Assembly.GetTypes();
-            int ok = 0;
-            for (int i = 0; i < all.Length; i++)
+            try
             {
-                Type ty = all[i];
-                if (ty == null || !ty.IsClass)
-                {
-                    continue;
-                }
-                bool marked;
-                try
-                {
-                    marked = ty.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0;
-                }
-                catch (Exception)
-                {
-                    marked = false;
-                }
-                if (!marked)
-                {
-                    continue;
-                }
-                try
-                {
-                    _harmony.CreateClassProcessor(ty).Patch();
-                    ok++;
-                }
-                catch (Exception e)
-                {
-                    PendingPatches.Add(ty);
-                    Exception inner = e.InnerException ?? e;
-                    Core.Log.LogWarning("补丁暂挂 " + ty.Name + ": " + inner.GetType().Name + " " + inner.Message);
-                }
+                GameManager gm = Singleton<GameManager>.Instance;
+                return gm != null && gm.GetLeaderHumanEntity() != null;
             }
-            Core.Log.LogInfo("补丁挂载完成 ok=" + ok + " 暂挂=" + PendingPatches.Count);
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private void Update()
@@ -129,20 +102,7 @@ namespace MMXR.VehicleFollow
             if (PendingPatches.Count > 0 && Time.unscaledTime >= _nextPatchRetry)
             {
                 _nextPatchRetry = Time.unscaledTime + 3f;
-                for (int i = PendingPatches.Count - 1; i >= 0; i--)
-                {
-                    Type ty = PendingPatches[i];
-                    try
-                    {
-                        _harmony.CreateClassProcessor(ty).Patch();
-                        PendingPatches.RemoveAt(i);
-                        Core.Log.LogInfo("补丁补挂成功 " + ty.Name);
-                    }
-                    catch (Exception)
-                    {
-                        // 时机还没到，下轮再试
-                    }
-                }
+                MxPatches.Retry(_harmony, "PARTY", PendingPatches);
             }
 
             // 参数热读：只改 BepInEx\config\mmxr-tuning.json 里的数值就生效，不用重编译

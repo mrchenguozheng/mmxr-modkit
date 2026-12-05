@@ -36,10 +36,16 @@ namespace MMXR.Shared
             MxDeps.VerifyAll();
             // 所有消费者声明都到位了，这里统一算服务引用计数：谁在提供、谁在消费、启用还是跳过
             MxService.ResolveAll();
+            // 启动期补丁账本：条数与耗时，加了插件之后一眼看得见代价
+            MxLog.I("补丁账本 启动期 " + MxPatches.BootOk + " 条 " + MxPatches.BootMs
+                + " ms；等进图再挂 " + MxPatches.Queued + " 个插件");
         }
 
         private void Update()
         {
+            // 进图后才该挂的补丁：条件一到就挂，挂完打一行账本
+            MxPatches.Tick();
+
             MxHotkey.PanelOpen = _visible;
             // 拍照模式会把键全部冻住（它自己直接读 Input）；日志回看只压面板，键照常轮询，否则 F6 关不掉自己
             if (MxHotkey.KeysFrozen)

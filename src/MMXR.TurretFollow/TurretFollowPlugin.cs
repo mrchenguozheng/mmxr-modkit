@@ -4,6 +4,7 @@ using BepInEx;
 using HarmonyLib;
 using MMXR.Shared;
 using UnityEngine;
+using Mm24f.Core;
 
 namespace MMXR.Turret
 {
@@ -22,7 +23,7 @@ namespace MMXR.Turret
     ///   - 只转 _turretRoot（主炮底座）；机枪没有独立逻辑，作为底座的一部分机械联动
     ///   - 手动 Turret Rotate L/R 优先，松手后 2 秒内保持手动朝向，不跟相机
     /// </summary>
-    [BepInPlugin(MxId.TurretFollow, "MMXR 炮塔跟随", "1.20.121")]
+    [BepInPlugin(MxId.TurretFollow, "MMXR 炮塔跟随", "1.20.122")]
     public class TurretFollowPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -38,7 +39,21 @@ namespace MMXR.Turret
                 "自由视角下主炮底座跟随相机；机枪随底座机械联动，不做独立旋转");
 
             Harmony = new Harmony(MxId.TurretFollow);
-            MxPatches.PatchAll(Harmony, GetType().Assembly, "TURRET", Pending);
+            MxPatches.PatchWhenReady(Harmony, GetType().Assembly, "TURRET", Pending, InMap);
+        }
+
+        /// <summary>进图判据：角色实体存在即已在场景里，标题期不挂补丁。</summary>
+        private static bool InMap()
+        {
+            try
+            {
+                GameManager gm = Singleton<GameManager>.Instance;
+                return gm != null && gm.GetLeaderHumanEntity() != null;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private void Update()

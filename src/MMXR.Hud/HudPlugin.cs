@@ -14,7 +14,7 @@ namespace MMXR.Vehicle
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
     /// 热键由 MxHotkey 统一分配（默认 F2 敌人信息三档、F3 小地图三档）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.121")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.122")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -56,7 +56,21 @@ namespace MMXR.Vehicle
             MxHotkey.SetState("unitinfo.minimap", PatchMiniMapSolid.Mode);
             // Loading/读图期间所有常驻面板一起收起来：判据放在 HUD 插件里，其它插件只需要问 MxUiGate
             MxUiGate.SetProbe(IsLoading);
-            MxPatches.PatchAll(Harmony, GetType().Assembly, "HUD", Pending);
+            MxPatches.PatchWhenReady(Harmony, GetType().Assembly, "HUD", Pending, InMap);
+        }
+
+        /// <summary>进图判据：有主角实体才说明进了场景，标题/读图期不挂 HUD 补丁。</summary>
+        private static bool InMap()
+        {
+            try
+            {
+                GameManager gm = Singleton<GameManager>.Instance;
+                return gm != null && gm.GetLeaderHumanEntity() != null;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         /// <summary>游戏的 LoadingPanel 只在读图时 Show（GameObject 激活），其余时间 Hide。</summary>

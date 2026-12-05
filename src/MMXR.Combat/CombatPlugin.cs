@@ -3,6 +3,7 @@ using BepInEx;
 using HarmonyLib;
 using MMXR.Shared;
 using UnityEngine;
+using Mm24f.Core;
 
 namespace MMXR.Combat
 {
@@ -14,7 +15,7 @@ namespace MMXR.Combat
     ///   - SeVolley：主武器攻击后追加一次主动 SE 齐射 + 战后回满（mmxr-se.json）
     ///   - TeamIntercept：全队互保迎击、大破仍可迎击、拦截飘字（mmxr-intercept.json）
     /// </summary>
-    [BepInPlugin(MxId.Combat, "MMXR 战斗改造", "1.20.121")]
+    [BepInPlugin(MxId.Combat, "MMXR 战斗改造", "1.20.122")]
     public class CombatPlugin : BaseUnityPlugin
     {
         private Harmony _harmony;
@@ -41,7 +42,7 @@ namespace MMXR.Combat
                 "MMXR 战斗改造 被动生效，无按键");
 
             _harmony = new Harmony(MxId.Combat);
-            PatchClasses();
+            MxPatches.PatchWhenReady(_harmony, GetType().Assembly, "COMBAT", PendingPatches, InMap);
             Core.Log.LogInfo("MMXR 战斗改造 版本 " + Info.Metadata.Version + " 已加载");
         }
 
@@ -53,66 +54,27 @@ namespace MMXR.Combat
             }
         }
 
-        private void PatchClasses()
-        {
-            PendingPatches.Clear();
-            Type[] all = typeof(CombatPlugin).Assembly.GetTypes();
-            int ok = 0;
-            for (int i = 0; i < all.Length; i++)
-            {
-                Type ty = all[i];
-                if (ty == null || !ty.IsClass)
-                {
-                    continue;
-                }
-                bool marked;
-                try
-                {
-                    marked = ty.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0;
-                }
-                catch (Exception)
-                {
-                    marked = false;
-                }
-                if (!marked)
-                {
-                    continue;
-                }
-                try
-                {
-                    _harmony.CreateClassProcessor(ty).Patch();
-                    ok++;
-                }
-                catch (Exception e)
-                {
-                    PendingPatches.Add(ty);
-                    Exception inner = e.InnerException ?? e;
-                    Core.Log.LogWarning("补丁暂挂 " + ty.Name + ": " + inner.GetType().Name + " " + inner.Message);
-                }
-            }
-            Core.Log.LogInfo("补丁挂载完成 ok=" + ok + " 暂挂=" + PendingPatches.Count);
-        }
-
+        /// <summary>重试暂挂的补丁（进图后才挂的那批，失败了每秒再试）。</summary>
         private void Update()
         {
-            if (PendingPatches.Count == 0 || Time.unscaledTime < _nextPatchRetry)
+            if (PendingPatches.Count > 0 && Time.unscaledTime >= _nextPatchRetry)
             {
-                return;
+                _nextPatchRetry = Time.unscaledTime + 3f;
+                MxPatches.Retry(_harmony, "COMBAT", PendingPatches);
             }
-            _nextPatchRetry = Time.unscaledTime + 3f;
-            for (int i = PendingPatches.Count - 1; i >= 0; i--)
+        }
+
+        /// <summary>进图判据：游戏里已经有主角实体，说明离开了标题/载入画面。</summary>
+        private static bool InMap()
+        {
+            try
             {
-                Type ty = PendingPatches[i];
-                try
-                {
-                    _harmony.CreateClassProcessor(ty).Patch();
-                    PendingPatches.RemoveAt(i);
-                    Core.Log.LogInfo("补丁补挂成功 " + ty.Name);
-                }
-                catch (Exception)
-                {
-                    // 时机还没到，下轮再试
-                }
+                GameManager gm = Singleton<GameManager>.Instance;
+                return gm != null && gm.GetLeaderHumanEntity() != null;
+            }
+            catch (Exception)
+            {
+                return false;
             }
         }
     }
