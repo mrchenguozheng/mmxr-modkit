@@ -145,3 +145,27 @@ Canvas - Perspective (ScreenSpaceCamera)
 原条在场景切换时会整条重建，`RebindSource()` 按 `ButtonGuideField` 前缀在父节点下重新认一次，认不到就退回只按 Loading 判断。
 
 实测：`C:\mxshot\g1m.png`（按 C 开系统菜单，两条一起消失，只剩菜单自己的 A 返回 / B 确定）、`C:\mxshot\g1n.png`（Esc 退出，两条一起回来）。
+## 键位总表（1.20.103 起）
+
+一条规则：**玩家键占满 F1–F8 裸键，从左到右就是键号递增；排障键一律降到 Ctrl 层，不上键位条。**
+
+| 键 | 显示 | 动作 id | 层 | 备注 |
+| --- | --- | --- | --- | --- |
+| F1 | 快捷键 | `center.panel` | 面板 | 面板开关本身，始终响应 |
+| F2 | [档] 敌人信息 | `unitinfo.mode` | 介入 | 不显示 / 仅距离 / 全部 |
+| F3 | [档] 小地图 | `unitinfo.minimap` | 介入 | 原版 / 实心 / 隐藏 |
+| F4 | [档] 车灯 | `headlamp.mode` | 介入 | 原版 / 更远 / 远光 |
+| F5 | 拍照模式 | `photomode.toggle` | 介入 | 进出拍照 |
+| F6 | 拍照 | `photomode.shot` | 介入 | 只在拍照模式里有效，所以键位条上没有它，F5 之后直接跳到 F7 |
+| F7 | 电台切歌 | `radio.next` | 介入 | 乘车时 |
+| F8 | 电台开关 | `radio.toggle` | 介入 | 乘车时 |
+| Ctrl+F8 | [开/关] 调试历史 | `logview.history` | 维护 | 需 F1 面板开着 |
+| Ctrl+F9 | 导出日志 | `logview.export` | 维护 | 需 F1 面板开着 |
+| Ctrl+F10 | 警戒抑制 | `aggro.freeze` | 介入 | 调试用，裸 F10 不再响应 |
+| Ctrl+F11 | 跟随诊断 | `party.diag` | 维护 | 需 F1 面板开着 |
+| Ctrl+F12 | CSV 遥测 | `party.telemetry` | 维护 | 需 F1 面板开着 |
+| PgUp / PgDn（或 `[` `]`） | 时间后退 / 前进 | `photomode.timeback` / `timefwd` | 拍照内 | 25 档：进入时刻 + 24 整点 |
+
+重排前的问题：`Order` 数组的显示顺序和键号无关，实际读出来是 F1、F3、F4、F5、F7、F2、F11 —— 中间插了两把电台键，看着像漏号。现在 `Order` 与键号同序，最短一条就是 F1→F8（F6 缺位见上表）。
+
+`NativeKeyBar` 的 `Order` / `Labels` 两个数组按同一顺序写，改顺序必须两个一起改；`MaxSlots` 现为 7。

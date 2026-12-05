@@ -25,15 +25,17 @@ namespace MMXR.Vehicle
 
         /// <summary>
         /// 要显示哪些插件键、用什么标签。按这个顺序取，最多 MaxSlots 条。
+        /// 顺序即键位顺序（F1→F8），从左到右读下去就是键号递增；
         /// 只放非调试的开关：日志、诊断、遥测、警戒抑制这些排障键不进这条，免得占着左下角。
+        /// F6 是拍照模式内部的快门，只在拍照里有效，所以条上 F5 之后直接跳到 F7。
         /// </summary>
         private static readonly string[] Order =
         {
             "center.panel",
             "unitinfo.mode",
             "unitinfo.minimap",
-            "photomode.toggle",
             "headlamp.mode",
+            "photomode.toggle",
             "radio.next",
             "radio.toggle"
         };
@@ -43,8 +45,8 @@ namespace MMXR.Vehicle
             "快捷键",
             "敌人信息",
             "小地图",
-            "拍照模式",
             "车灯",
+            "拍照模式",
             "电台切歌",
             "电台开关"
         };

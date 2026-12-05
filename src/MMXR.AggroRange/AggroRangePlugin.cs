@@ -15,7 +15,7 @@ namespace MMXR.AggroRange
     ///   2. 警戒抑制（NoAggroMode）：F8 冻结敌人警戒值，只站岗不追不打，调试/潜行用。
     /// 前者原属 MMXR.Vehicle，后者原属 MMXR.Battle；两者改的都是敌人 AI，所以并到一处。
     /// </summary>
-    [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.20.102")]
+    [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.20.104")]
     public class AggroRangePlugin : BaseUnityPlugin
     {
         private Harmony _harmony;
@@ -38,7 +38,7 @@ namespace MMXR.AggroRange
                 Core.Log = BepInEx.Logging.Logger.CreateLogSource("MMXR 警戒");
             }
 
-            MxHotkey.Register("MMXR 警戒", "aggro.freeze", "警戒抑制", KeyCode.F10, false,
+            MxHotkey.Register("MMXR 警戒", "aggro.freeze", "警戒抑制", KeyCode.F10, true,
                 "敌人只站岗，不追不打（调试用）", 50);
             // 介入层：战斗里要能随手按，不必先开 F1 面板
             MxHotkey.SetAlways("aggro.freeze", true);

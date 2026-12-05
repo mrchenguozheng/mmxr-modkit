@@ -12,7 +12,7 @@ namespace MMXR.LogView
     /// 已整体删掉：屏幕上平时不留任何日志，想看就按 F6 把缓存倒出来，再按一次收起。
     /// 数据仍然由 MMXR.Shared 的 MxDiag 收集，这里只画。
     /// </summary>
-    [BepInPlugin(MxId.LogView, "MMXR 日志回看", "1.20.102")]
+    [BepInPlugin(MxId.LogView, "MMXR 日志回看", "1.20.104")]
     public class LogViewPlugin : BaseUnityPlugin
     {
         private const float Left = 14f;
@@ -41,10 +41,10 @@ namespace MMXR.LogView
             MxHotkey.UseConfig("MMXR 日志回看", Config);
             MxDeps.RequireShared("MMXR 日志回看", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.LogView, "MMXR 日志回看", Info.Metadata.Version.ToString(), "只收 MMXR 自己的日志（缓存 32 条硬上限），F8 回看，F9 导出文本");
-            MxHotkey.Register("MMXR 日志回看", "logview.history", "调试历史", KeyCode.F8, false, "回看最近日志（不受显示秒数限制）", 40);
+            MxHotkey.Register("MMXR 日志回看", "logview.history", "调试历史", KeyCode.F8, true, "Ctrl+F8 回看最近日志（不受显示秒数限制）", 40);
             // 维护层：日志与导出属于排障，按约定要在 F1 面板开着时才能按（不标 Always）
             MxHotkey.SetState("logview.history", _history);
-            MxHotkey.Register("MMXR 日志回看", "logview.export", "导出日志", KeyCode.F9, false, "把当前缓存的 MMXR 日志写成文本", 40);
+            MxHotkey.Register("MMXR 日志回看", "logview.export", "导出日志", KeyCode.F9, true, "Ctrl+F9 把当前缓存的 MMXR 日志写成文本", 40);
         }
 
         private void Update()

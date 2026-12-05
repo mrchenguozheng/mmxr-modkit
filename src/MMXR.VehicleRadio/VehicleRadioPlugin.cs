@@ -5,13 +5,13 @@ using UnityEngine;
 namespace MMXR.VehicleRadio
 {
     /// <summary>
-    /// 战车电台：开车时用 F2 切歌，F11 开关整台电台。
+    /// 战车电台：开车时用 F7 切歌，F8 开关整台电台。
     ///
     /// 原版地图 BGM 每张图固定（BGM_Maps 容器 + Maps switch），这个插件在乘车期间
     /// 把它换成点唱机唱片，下车/进战斗/读图时自动交还。
     /// 参数：VehicleRadio（0/1）、VehicleRadioSecScale（调试加速）。
     /// </summary>
-    [BepInPlugin(MxId.VehicleRadio, "MMXR 战车电台", "1.20.102")]
+    [BepInPlugin(MxId.VehicleRadio, "MMXR 战车电台", "1.20.104")]
     public class VehicleRadioPlugin : BaseUnityPlugin
     {
 
@@ -19,17 +19,17 @@ namespace MMXR.VehicleRadio
         {
             MxDeps.RequireShared("MMXR 战车电台", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.VehicleRadio, "MMXR 战车电台", Info.Metadata.Version.ToString(),
-                "乘车时把地图 BGM 换成点唱机唱片，F2 切歌，F11 开关");
+                "乘车时把地图 BGM 换成点唱机唱片，F7 切歌，F8 开关");
 
-            MxHotkey.Register("MMXR 战车电台", "radio.next", "电台切歌", KeyCode.F2, false,
-                "F2 下一首（乘车时）", 31);
-            MxHotkey.Register("MMXR 战车电台", "radio.toggle", "电台开关", KeyCode.F11, false,
-                "F11 电台开/关（乘车时）", 31);
+            MxHotkey.Register("MMXR 战车电台", "radio.next", "电台切歌", KeyCode.F7, false,
+                "F7 下一首（乘车时）", 31);
+            MxHotkey.Register("MMXR 战车电台", "radio.toggle", "电台开关", KeyCode.F8, false,
+                "F8 电台开/关（乘车时）", 31);
             // 介入层：F1 面板收起时也要能按，否则得先按 F1 才切得动歌
             MxHotkey.SetAlways("radio.next", true);
             MxHotkey.SetAlways("radio.toggle", true);
 
-            MxLog.I("战车电台已加载：F2 切歌，F11 开关");
+            MxLog.I("战车电台已加载：" + MxHotkey.Describe("radio.next") + " 切歌，" + MxHotkey.Describe("radio.toggle") + " 开关");
         }
 
         private void Update()
@@ -43,7 +43,7 @@ namespace MMXR.VehicleRadio
 
             if (MxHotkey.Pressed("radio.next"))
             {
-                MxLog.D("战车电台：F2 按下");
+                MxLog.D("战车电台：" + MxHotkey.Describe("radio.next") + " 按下");
                 Radio.NextTrack();
             }
 
