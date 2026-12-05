@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.Headlamp</AssemblyName>
-    <Version>1.21.1</Version>
+    <Version>1.21.2</Version>
     <RootNamespace>MMXR.Headlamp</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

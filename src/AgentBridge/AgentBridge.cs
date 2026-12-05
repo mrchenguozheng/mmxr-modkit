@@ -1030,6 +1030,10 @@ namespace MMXR.AgentBridge
                     DumpTextures(a[0], a[1]);
                     return;
 
+                case "sprites":
+                    DumpSprites(a.Length > 0 ? a[0] : "");
+                    return;
+
                 case "find":
                     if (a.Length < 1) { Fail("BAD_ARGS", "find needs a keyword"); return; }
                     FindKw(a[0]);
@@ -2867,8 +2871,40 @@ namespace MMXR.AgentBridge
             if (n == 0) { Say("(no sprite image under this node)"); }
         }
 
-        private static string Sanitize(string s)
+        /// <summary>枚举内存里已加载的 Sprite（名字 / rect 尺寸 / ppu / 贴图名），写 sprites.txt。
+        /// 用来补"游戏运行时拼的图集"那部分尺寸规格（包里没有独立 Sprite 的那些）。</summary>
+        private void DumpSprites(string kw)
         {
+            var seen = new HashSet<string>();
+            var rows = new List<string>();
+            foreach (var o in Resources.FindObjectsOfTypeAll(typeof(Sprite)))
+            {
+                var sp = o as Sprite;
+                if (sp == null) { continue; }
+                var name = sp.name ?? "";
+                if (name.EndsWith("(Clone)", StringComparison.Ordinal))
+                {
+                    name = name.Substring(0, name.Length - 7);
+                }
+                if (name.Length == 0) { continue; }
+                if (!string.IsNullOrEmpty(kw) && name.IndexOf(kw, StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                var r = sp.rect;
+                var key = name + "\t" + (int)r.width + "x" + (int)r.height;
+                if (!seen.Add(key)) { continue; }
+                var tex = sp.texture;
+                rows.Add(name + "\t" + (int)r.width + "\t" + (int)r.height + "\t" + sp.pixelsPerUnit.ToString("0.#") + "\t" + (tex != null ? tex.name : "-"));
+            }
+            rows.Sort(StringComparer.OrdinalIgnoreCase);
+            var dir = Path.Combine(DumpDir, "sprites");
+            Directory.CreateDirectory(dir);
+            var file = Path.Combine(dir, "sprites-" + (string.IsNullOrEmpty(kw) ? "all" : Sanitize(kw)) + ".txt");
+            File.WriteAllLines(file, rows);
+            Say("sprites kw=" + (kw ?? "") + " -> " + file + "（" + rows.Count + " 条）");
+            var show = rows.Count > 25 ? 25 : rows.Count;
+            for (var i = 0; i < show; i++) { Say("  " + rows[i]); }
+        }
+
+        private static string Sanitize(string s)        {
             var sb = new System.Text.StringBuilder();
             foreach (var ch in s)
             {

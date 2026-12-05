@@ -221,6 +221,21 @@ if (Test-Path -LiteralPath $cleaner) {
     & $cleaner -GameDir (Split-Path -Parent (Split-Path -Parent $dst)) -Quiet
 }
 
+# 立绘：规格表与说明跟着一起投放（守卫和 tools\portrait-skin.ps1 共用同一份）
+$portraits = Join-Path (Split-Path -Parent $dst) 'portraits'
+$specTsv = "$root\data\portrait-spec.tsv"
+$portraitReadme = "$root\data\portrait-README.txt"
+if (Test-Path -LiteralPath $specTsv) {
+    New-Item -ItemType Directory -Force -Path $portraits | Out-Null
+    Copy-Item -LiteralPath $specTsv -Destination (Join-Path $portraits 'sprite-spec.tsv') -Force
+    $n = (Get-Content -LiteralPath $specTsv | Measure-Object -Line).Lines - 1
+    "投放：portraits\sprite-spec.tsv（$n 条规格）"
+}
+if (Test-Path -LiteralPath $portraitReadme) {
+    Copy-Item -LiteralPath $portraitReadme -Destination (Join-Path $portraits 'README.txt') -Force
+    "投放：portraits\README.txt"
+}
+
 # 配套 AHK：鼠标键/滚轮转发（不参与 BepInEx 加载，是插件之外的一层输入桥）。
 # 版本占位随 -Version 一起换，保证它和 plugins 里那批 dll 是同一版。
 $keysAhk = "$root\scripts\MMXR-MouseKeys.ahk"

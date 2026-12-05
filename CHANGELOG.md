@@ -1,3 +1,15 @@
+## 1.21.2
+
+立绘从"能换"补成"换得可控"：尺寸固定成规格表、运行时守卫、做套件的工具三件一起上。
+
+- 规格表 `data\portrait-spec.tsv`（56 条，部署到 `BepInEx\portraits\sprite-spec.tsv`）：对话大立绘 832×2048（10 角色 × 2 套）、BustUp 500×568（8 角色 × 2 套 + 狗）、菜单小头像 247×121（8 角色 × 2 套）、`dog_status` 155×146、`dog_status_skill` 247×121、`S_Dog000_00` 560×772。来源两路：包里独立 Sprite（`defaultlocalgroup_assets_portrait.bundle`）+ 运行时拼图集（开发桥 dump）。
+- 守卫：扫目录时按表校验，宽必须是原图宽的 1~8 整数倍、高 = 原图高 × 同一倍率；不合规的图直接剔除、打一行「立绘 尺寸不合规 已忽略 N 张：名字 实际尺寸：原因」，画面上回退原版。规格表缺失时打「立绘 缺规格表」，退回只看名字的老行为。
+- 工具 `tools\portrait-skin.ps1`：`List` 看规格、`New` 建套件目录 + manifest、`New -Scale -Filter` 生成占位图、`Check` 校验并以退出码 1 报错、`Export` 导出原图底版、`Deploy` 铺规格表。配套 `tools\portrait_spec_scan.py`（扫包生成表）、`tools\portrait_export.py`（导出底版）。
+- 开发桥新增 `sprites <kw>`：dump 内存里已加载 Sprite 的名字 / rect / ppu / 贴图名，补"运行时拼图集"那部分尺寸。
+- 文档：新增 `docs\portrait-skin.md`（规格、三步换套件、校验、守卫、日志关键字）；`portraits\README.txt` 尺寸表按实测更正（`dog_status` 155×146、`dog_status_skill` 247×121、BustUp 统一 500×568），并写明换套件必须重启。
+- 实测：`taris_status_odanon.png` 300×300 被 `Check` 判 FAIL（退出码 1），游戏里被守卫剔除、状态页保持原版小头像；同套件里 1000×1136 的 `BustUp_PC000_00_odanon.png` 照常替换（`ppu=200`，`人类装备`页整块蓝底）。
+- 部署脚本：`scripts\deploy.ps1` 顺带投放 `portraits\sprite-spec.tsv` 与 `portraits\README.txt`。
+
 ## 1.21.1
 
 插件身份不再用哈希：`mmxr.f100d864` 这种一串十六进制的 guid 全部换成有含义的短名，日志、配置文件名、依赖声明里看到的就是名字本身。

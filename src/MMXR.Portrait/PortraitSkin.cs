@@ -96,17 +96,66 @@ namespace MMXR.Portrait
                     }
                 }
 
+                PortraitSpec.Load(Root);
+                if (!PortraitSpec.Loaded)
+                {
+                    MxLog.W("立绘 缺规格表 " + PortraitSpec.FileName + "（" + Root + "），尺寸不校验");
+                }
+                else
+                {
+                    List<string> bad = new List<string>();
+                    List<string> drop = new List<string>();
+                    int unknown = 0;
+                    foreach (KeyValuePair<string, string> kv in Paths)
+                    {
+                        int w;
+                        int h;
+                        if (!PortraitSpec.TryReadSize(kv.Value, out w, out h))
+                        {
+                            drop.Add(kv.Key);
+                            bad.Add(kv.Key + "（读不出宽高）");
+                            continue;
+                        }
+                        string why = PortraitSpec.Check(kv.Key, w, h);
+                        if (why != null)
+                        {
+                            drop.Add(kv.Key);
+                            bad.Add(kv.Key + " " + w + "x" + h + "：" + why);
+                            continue;
+                        }
+                        int sw;
+                        int sh;
+                        if (!PortraitSpec.TrySize(kv.Key, out sw, out sh))
+                        {
+                            unknown++;
+                        }
+                    }
+                    for (int i = 0; i < drop.Count; i++)
+                    {
+                        Paths.Remove(drop[i]);
+                    }
+                    if (bad.Count > 0)
+                    {
+                        int show = bad.Count > 6 ? 6 : bad.Count;
+                        MxLog.W("立绘 尺寸不合规 已忽略 " + bad.Count + " 张：" + string.Join("；", bad.GetRange(0, show).ToArray()));
+                    }
+                    if (unknown > 0)
+                    {
+                        MxLog.I("立绘 未登记名字 " + unknown + " 张（规格表 " + PortraitSpec.Count + " 条，这些不校验尺寸）");
+                    }
+                }
+
                 if (string.IsNullOrEmpty(folder))
                 {
                     MxLog.I("立绘 套件=无（" + SettingsName + " 里没填 skin），用原版");
                 }
                 else if (Paths.Count == 0)
                 {
-                    MxLog.W("立绘 套件=" + folder + " 目录为空或不存在，回退原版：" + folderDir);
+                    MxLog.W("立绘 套件=" + folder + " 没有可用图（目录不存在 / 为空 / 全部尺寸不合规），回退原版：" + folderDir);
                 }
                 else
                 {
-                    MxLog.I("立绘 套件=" + folder + " 图=" + Paths.Count + " 目录=" + folderDir);
+                    MxLog.I("立绘 套件=" + folder + " 图=" + Paths.Count + " 规格表=" + PortraitSpec.Count + " 目录=" + folderDir);
                 }
             }
             catch (Exception e)

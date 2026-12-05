@@ -15,7 +15,7 @@ namespace MMXR.LanguageFix
     /// 这里只做一件事：如果系统设置槽 save_data10 已经存在，就在原方法执行前把标志清掉，
     /// 让 FULL 分支跳过强制 ENG，保留玩家已经写进存档的语言。首次启动没有存档时不碰，原版行为不变。
     /// </summary>
-    [BepInPlugin(MxId.LanguageFix, "MMXR 语言修复", "1.21.1")]
+    [BepInPlugin(MxId.LanguageFix, "MMXR 语言修复", "1.21.2")]
     public class LanguageFixPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
