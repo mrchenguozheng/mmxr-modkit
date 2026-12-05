@@ -39,10 +39,14 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 | `mmxr.bootskip` | MMXR 开机跳过 | 跳过厂商启动画面（正式件，`BootSkip.dll`） | 纯补丁，不进一览 |
 | `mmxr.debugmenu` | DEV_DebugMenuLoader | 加载原版调试菜单（由 `DEV_AgentBridge` 反射调用） | 开发工具，不进一览 |
 | `mmxr.fov` | MMXR 视野 | 第三人称相机 FOV 两档（舒适 / 原版，F6，键位条第 6 格），运动模糊强制关（`mmxr-tuning.json` 的 `FovComfortMul`） | 现行 |
+| `mmxr.freelook` | MMXR 鼠标视角 | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），`mmxr-tuning.json` 的 `MouseLook` / `MouseLookSens` 调参 | 现行 |
+| `mmxr.radio` | MMXR 战车电台 | 乘车时停掉 `BGM_Maps`、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 BGM | 现行 |
+| `mmxr.titlecamera` | MMXR 标题转台 | 标题画面让战车与角色整体缓慢自转、相机不动，`mmxr-tuning.json` 的 `TitleCam` / `TitleCamDegPerSec` / `TitleCamPivotY` | 现行 |
+| `mmxr.titlebgm` | MMXR 标题曲 | 只记录标题场景自己发出的 Wwise 事件名，不改任何行为；探针，不进一览 | 开发工具，不进一览 |
 
 ## 拆分时的取号方式
 
-例如把「队伍与战斗」拆成四块，各自用新代号算哈希并登记（示意，实际以 `MxId` 里新增的常量为准）：
+例如把「队伍与战斗」拆成四块，各自取新短名并登记（示意，实际以 `MxId` 里新增的常量为准）：
 
 | 新代号            | 显示名         | 从原插件带走的东西                                              |
 | `party`  | MMXR 队伍跟随   | FollowStatePatch、DrivePatches、F9（F10 仅开发构建）       |
@@ -50,7 +54,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 | `aggro`  | MMXR 警戒     | AggroRange + 现 `noaggro` 的 F8 冻结                        |
 | `dlc`    | MMXR DLC 闸门 | DlcSaveGate                                            |
 
-**已执行（1.18.0）**：`mmxr.vehicle`（哈希源名 `mmxr.vehicle`）整体退役、标“已停用”保留，哈希不复用；原 `mmxr.battle`（`noaggro`）并入 `aggro` 同样退役。
+**已执行（1.18.0）**：`mmxr.vehicle` 整体退役、标“已停用”保留，短名不复用；原 `mmxr.battle`（`noaggro`）并入 `aggro` 同样退役。
 
 ## 快捷键动作 id
 

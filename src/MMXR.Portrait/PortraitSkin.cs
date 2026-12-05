@@ -175,7 +175,14 @@ namespace MMXR.Portrait
                 string path;
                 if (!Paths.TryGetValue(name, out path))
                 {
-                    return false;
+                    // 运行时贴图常被 Unity 打上 "(Clone)" 后缀（如 taris_status_odanon(Clone)），
+                    // 套件文件名按资源名写就行，这里去掉后缀再对一次。
+                    string baseName = name.Replace("(Clone)", "").Trim();
+                    if (baseName.Length == 0 || baseName == name || !Paths.TryGetValue(baseName, out path))
+                    {
+                        return false;
+                    }
+                    name = baseName;
                 }
                 Sprite cached;
                 if (Cache.TryGetValue(name, out cached) && cached != null)

@@ -6,6 +6,9 @@
 - 配置文件跟着改名，设置不丢：`mmxr.1b6ea1f5.cfg → mmxr.photomode.cfg`、`mmxr.d1f98001 → mmxr.hud`、`mmxr.f5e95443 → mmxr.party`、`mmxr.429809f7 → mmxr.aggro`、`mmxr.9a853c71 → mmxr.lights`、`mmxr.d0093929 → mmxr.logview`、`mmxr.39fc28ca → mmxr.keyhints`、`mmxr.21de58b0 → mmxr.portrait`、`mmxr.f100d864 → mmxr.fov`。
 - 文档同步：`docs\plugin-center-registry.md` 删掉「哈希源名 / 当前代号」两列，guid 列即短名；`plugin-center.schema.json` 的 guid 规则由 `mmxr\.[0-9a-f]{8}` 改为 `mmxr\.[a-z][a-z0-9]*`。
 - 实测：启动日志显示 `插件 已声明：MMXR 视野 1.21.1（mmxr.fov）`；键位条第 6 格 `[舒适] 视野`、F9 快门、F1 面板沿用迁移后的配置，无缺失依赖。
+- 立绘：修 `(Clone)` 后缀对不上。运行时 Sprite 名会被 Unity 加后缀（实测 `taris_status_odanon(Clone)`、`BustUp_PC000_00_odanon(Clone)`），原来只做全等比较，套件文件名按资源名写（`taris_status_odanon.png`）时永远不命中；现在先全等、再剥掉 `(Clone)` 对一次。
+- 立绘首次真替换实测（Z01，套件 `test1`，`skin.ini` 已复原为空）：`taris_status_odanon.png`（494×242）命中，日志 `立绘 覆盖 taris_status_odanon ← …ppu=200`，状态页战车卡底部头像整块变成洋红；`BustUp_PC000_00_odanon.png`（1000×1136）命中，`人类装备`页 500×568 大立绘整块变成蓝底，位置与占位尺寸不变。
+- 文档同步：登记表补上 `mmxr.freelook` / `mmxr.radio` / `mmxr.titlecamera` / `mmxr.titlebgm` 四行（之前只存在于代码与部署目录），`取号方式` 一节里的「算哈希」措辞改回「取新短名」。
 
 ## 1.21.0
 
