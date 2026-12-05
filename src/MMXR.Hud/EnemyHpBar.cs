@@ -90,37 +90,12 @@ namespace MMXR.Vehicle
 
         internal static bool Enabled = true;
 
-        // 标题画面/读盘阶段 GameManager 里没有领队，GetPlayerBrain(nullable: true) 照样抛
-        // ArgumentException/NRE（内部先走 GetLeaderHumanEntity）。每帧抛一次会把日志刷爆，
-        // 所以失败后按时间退避，别每帧重试。
-        private static float _brainRetryAt;
-        private static float _brainCacheAt;
-        private static CharacterBrainBase _brainCache;
+        // 玩家脑与 IsInsight 遮挡判定都挪进 HudAimTarget 了（含标题画面的重试退避），这里不再留一份。
 
-        private static CharacterBrainBase PlayerBrainOrNull()
-        {
-            if (_brainCache != null && Time.unscaledTime - _brainCacheAt < 2f)
-            {
-                return _brainCache;
-            }
-            if (Time.unscaledTime < _brainRetryAt)
-            {
-                return null;
-            }
-            try
-            {
-                GameManager gm = Singleton<GameManager>.Instance;
-                _brainCache = gm == null ? null : gm.GetPlayerBrain(nullable: true);
-                _brainCacheAt = Time.unscaledTime;
-            }
-            catch (System.Exception)
-            {
-                _brainCache = null;
-                _brainRetryAt = Time.unscaledTime + 1f;
-            }
-            return _brainCache;
-        }
-
+        /// <summary>
+        /// 目标由 <see cref="HudAimTarget"/> 每帧统一挑一次，锥角、距离阈值都与距离标签共用
+        /// （AimTargetDeg / AimTargetRange），这里只负责 1.5 s 停留和把目标转给原版信息面板。
+        /// </summary>
         internal static void Tick()
         {
             if (!Enabled || MxTuning.Get("EnemyHpBar", 1f) < 0.5f)
@@ -129,56 +104,9 @@ namespace MMXR.Vehicle
                 NativeEnemyInfoPanel.SetTarget(null);
                 return;
             }
-            Camera cam = Cam();
-            if (cam == null)
-            {
-                _target = null;
-                NativeEnemyInfoPanel.SetTarget(null);
-                return;
-            }
-            float best = MxTuning.Get("EnemyHpBarAimDeg", 8f);
-            EnemyBrain found = null;
-            Vector3 camPos = cam.transform.position;
-            Vector3 camFwd = cam.transform.forward;
-            float maxDist = MxTuning.Get("EnemyHpBarRange", 200f);
-            // cos 阈值取代 Vector3.Angle：省掉每个敌人一次 acos
-            float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
-            CharacterBrainBase observer = PlayerBrainOrNull();
-            EnemyBrain[] all = EnemyCache.All();
-            for (int i = 0; i < all.Length; i++)
-            {
-                EnemyBrain b = all[i];
-                if (b == null || !b.isActiveAndEnabled)
-                {
-                    continue;
-                }
-                EnemyEntity e = b.GetEntity();
-                if (e == null || e.Hp <= 0)
-                {
-                    continue;
-                }
-                Vector3 p = b.transform.position;
-                Vector3 delta = p - camPos;
-                float d2 = delta.sqrMagnitude;
-                if (d2 > maxDist * maxDist || d2 < 0.0001f)
-                {
-                    continue;
-                }
-                float cosA = Vector3.Dot(camFwd, delta) / Mathf.Sqrt(d2);
-                if (cosA <= cosLimit)
-                {
-                    continue;
-                }
-                // 原版 ActionMenuEnemy 用 CharacterBrainBase.IsInsight 判遮挡：
-                // 从自己 __CAMERA 到目标 __CAMERA 打一条 Physics.Raycast，
-                // 命中 BlindEnemySightLayerMask 就不进敌人列表；结果缓存 10 帧。
-                if (observer != null && !observer.IsInsight(b.gameObject))
-                {
-                    continue;
-                }
-                cosLimit = cosA;
-                found = b;
-            }
+
+            EnemyBrain found = HudAimTarget.Available ? HudAimTarget.Brain : null;
+
             _target = found;
             NativeEnemyInfoPanel.SetTarget(found);
             if (found != null)

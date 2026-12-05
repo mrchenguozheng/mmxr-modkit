@@ -11,9 +11,9 @@ namespace MMXR.Vehicle
     /// <summary>
     /// 纯 HUD 插件：敌人信息卡 + 常驻距离 + 小地图敌人标记 + 队友箭头 + 小地图实心。
     /// 不碰任何游戏状态，坏了只影响显示，跟车辆逻辑完全解耦。
-    /// 热键由 MxHotkey 统一分配（默认 F3 敌人信息三档、F5 小地图实心）。
+    /// 热键由 MxHotkey 统一分配（默认 F2 敌人信息三档、F3 小地图三档）。
     /// </summary>
-    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.104")]
+    [BepInPlugin(MxId.Hud, "MMXR 信息界面", "1.20.108")]
     public class HudPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
@@ -37,7 +37,7 @@ namespace MMXR.Vehicle
             // 多态声明：插件自己说清有几档、每档叫什么，面板直接显示 [档位名]
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "敌人信息",
                 new string[] { "不显示", "仅距离", "全部" }, KeyCode.F2, false,
-                "F2 三档循环：准星附近敌人的信息 不显示 / 仅距离 / 全部（信息卡+距离）", 10);
+                "F2 三档循环：准星附近敌人的信息 不显示 / 仅距离 / 全部（敌人面板+距离）", 10);
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.minimap", "小地图",
                 new string[] { "原版", "实心", "隐藏" }, KeyCode.F3, false,
                 "F3 三档循环：原版 / 实心（去半透明） / 隐藏", 10);
@@ -92,6 +92,8 @@ namespace MMXR.Vehicle
                 MxHotkey.SetState("unitinfo.minimap", mode);
                 MxLog.I("小地图 档位：" + PatchMiniMapSolid.ModeName(mode));
             }
+            // 准星目标只挑一次，血条与距离标签都读这一份
+            HudAimTarget.Tick();
             EnemyHpBar.Tick();
             TargetDistanceTag.Tick();
             NativeEnemyInfoPanel.Tick();
@@ -141,7 +143,7 @@ namespace MMXR.Vehicle
             {
                 return "不显示";
             }
-            return mode == 1 ? "仅距离" : "全部（信息卡+距离）";
+            return mode == 1 ? "仅距离" : "全部（敌人面板+距离）";
         }
 
         private void OnGUI()
@@ -172,6 +174,7 @@ namespace MMXR.Vehicle
             PatchMiniMapEnemyIcons.Cleanup();
             PatchMiniMapPartyIcons.Cleanup();
             TargetDistanceTag.Reset();
+            HudAimTarget.Reset();
             NativeEnemyInfoPanel.Reset();
             NativeKeyBar.Reset();
         }

@@ -68,13 +68,6 @@ namespace MMXR.Vehicle
                 _target = null;
                 return;
             }
-
-            Camera cam = Cam();
-            if (cam == null)
-            {
-                _target = null;
-                return;
-            }
             // 炮镜一开就是它自己的地盘：原生给场上每只敌人都建了一个 marker 各画一个距离，
             // 我们这边整体让位，不做任何补充
             if (!AimView.IsOpenable)
@@ -83,70 +76,16 @@ namespace MMXR.Vehicle
                 return;
             }
 
-            Transform player = PlayerTransform();
-            if (player == null)
-            {
-                _target = null;
-                return;
-            }
-
-            // 半角；和 EnemyHpBarAimDeg 一致取 8°，总锥角 16°，不再覆盖近半屏
-            float maxDeg = MxTuning.Get("TargetDistDeg", 8f);
-            float maxDist = MxTuning.Get("TargetDistRange", 320f);
-            float best = maxDeg;
-            EnemyBrain found = null;
-            Vector3 camPos = cam.transform.position;
-            Vector3 camFwd = cam.transform.forward;
-
-            float cosLimit = Mathf.Cos(best * Mathf.Deg2Rad);
-            CharacterBrainBase observer = Singleton<GameManager>.Instance.GetPlayerBrain(nullable: true);
-            EnemyBrain[] all = EnemyCache.All();
-            for (int i = 0; i < all.Length; i++)
-            {
-                EnemyBrain b = all[i];
-                if (b == null || !b.isActiveAndEnabled)
-                {
-                    continue;
-                }
-                EnemyEntity e = b.GetEntity();
-                if (e == null || e.Hp <= 0 || e.MasterData == null || e.MasterData.NeverBattle)
-                {
-                    continue;
-                }
-                Vector3 p = b.transform.position;
-                Vector3 flat = p - player.position;
-                flat.y = 0f;
-                if (flat.sqrMagnitude > maxDist * maxDist)
-                {
-                    continue;
-                }
-                Vector3 delta = p - camPos;
-                float d2 = delta.sqrMagnitude;
-                if (d2 < 0.0001f)
-                {
-                    continue;
-                }
-                float cosA = Vector3.Dot(camFwd, delta) / Mathf.Sqrt(d2);
-                if (cosA <= cosLimit)
-                {
-                    continue;
-                }
-                // 和原版 ActionMenuEnemy 一致：只有 IsInsight 通过的目标才挂距离
-                if (observer != null && !observer.IsInsight(b.gameObject))
-                {
-                    continue;
-                }
-                cosLimit = cosA;
-                found = b;
-            }
+            // 目标与阈值全部由 HudAimTarget 统一（AimTargetDeg / AimTargetRange），与血条/信息卡同步出现
+            EnemyBrain found = HudAimTarget.Available ? HudAimTarget.Brain : null;
 
             _target = found;
             if (found == null)
             {
                 return;
             }
-            // 只有一套口径：拿不到就不显示，不换成本地坐标距离凑数
-            float dist = Utils.GetCharaToCharaDistance(player.gameObject, found.gameObject);
+            // 只有一套口径：表面距统一由 HudAimTarget 算好，拿不到就不显示
+            float dist = HudAimTarget.Dist;
             // 常驻标签只给整数，向下取整（离得再近也不会提前报成上一档）
             _text = Mathf.FloorToInt(dist).ToString() + " m";
             _ink = InkFor(dist);
