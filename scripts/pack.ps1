@@ -59,6 +59,44 @@ foreach ($n in $parts) {
 }
 "取件完成：$($parts.Count) 个 dll"
 
+# ── 2.5 运行时：BepInEx 5.4.23 + UnityDoorstop 4.3.0（LGPL-2.1，随包分发） ──
+# 玩家拿到 zip 解压到游戏根目录就能跑，不用先自己装 BepInEx。
+# 只取 dll，core 里的 .xml 文档不带；doorstop_config.ini 另行生成——
+# 本机那份的 target_assembly 写死了 Steam 绝对路径、还开着 debug_enabled，
+# 直接拷出去，别人装到别的盘就是启动即崩。
+$proxy = 'version.dll'
+$proxySrc = Join-Path $game $proxy
+if (-not (Test-Path -LiteralPath $proxySrc)) { throw "游戏根没有注入代理 $proxy，没法带运行时" }
+Copy-Item -LiteralPath $proxySrc -Destination (Join-Path $stage $proxy) -Force
+Set-Content -LiteralPath (Join-Path $stage '.doorstop_version') -Value '4.3.0' -NoNewline -Encoding ASCII
+
+$coreSrc = Join-Path $game 'BepInEx\core'
+$coreDst = Join-Path $stage 'BepInEx\core'
+New-Item -ItemType Directory -Path $coreDst -Force | Out-Null
+$coreDlls = @(Get-ChildItem -LiteralPath $coreSrc -Filter '*.dll' -File)
+foreach ($f in $coreDlls) { Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $coreDst $f.Name) -Force }
+if ($coreDlls.Count -lt 12) { throw "BepInEx core 只取到 $($coreDlls.Count) 个 dll，不像完整运行时" }
+
+$ini = @'
+[General]
+enabled = true
+target_assembly=BepInEx\core\BepInEx.Preloader.dll
+redirect_output_log = false
+ignore_disable_switch = false
+
+[UnityMono]
+dll_search_path_override =
+debug_enabled = false
+debug_address = 127.0.0.1:10000
+debug_suspend = false
+'@
+Set-Content -LiteralPath (Join-Path $stage 'doorstop_config.ini') -Value $ini -Encoding UTF8
+$iniText = Get-Content -LiteralPath (Join-Path $stage 'doorstop_config.ini') -Raw
+if ($iniText.Contains('C:\') -or $iniText.Contains('steamapps')) { throw 'doorstop_config.ini 里出现本机绝对路径' }
+if ($iniText -notmatch 'target_assembly=BepInEx\\core\\BepInEx\.Preloader\.dll') { throw 'doorstop_config.ini 的 target_assembly 不是相对路径' }
+if ($iniText -match 'debug_enabled = true') { throw 'doorstop_config.ini 还开着 debug_enabled' }
+"运行时 OK：$proxy + .doorstop_version + core $($coreDlls.Count) 个 dll + 干净的 doorstop_config.ini"
+
 # ── 3. 校验（任一失败即中止，不产出 zip） ────────────────────────────────
 $files = Get-ChildItem -LiteralPath $stagePlugins -Filter '*.dll' -File
 if ($files.Count -ne $parts.Count) {
@@ -106,8 +144,9 @@ if ($hits.Count -gt 0) {
 Copy-Item -LiteralPath (Join-Path $docDir 'README.en.md') -Destination (Join-Path $stage 'README.md') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'README.zh-CN.md') -Destination (Join-Path $stage 'README.zh-CN.md') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
+Copy-Item -LiteralPath (Join-Path $docDir 'THIRD-PARTY-NOTICES.txt') -Destination (Join-Path $stage 'THIRD-PARTY-NOTICES.txt') -Force
 Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
-"文档 OK：README.md / README.zh-CN.md / LICENSE / CHANGELOG.md"
+"文档 OK：README.md / README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt / CHANGELOG.md"
 
 # ── 4.2 启动器：exe 放包根，玩家解压后双击它进游戏（顺带接管鼠标键） ──────
 # 没编过就先编一份；版本资源与本次 tag 对齐，路径/开发件痕迹同样扫一遍。

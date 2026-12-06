@@ -4,6 +4,11 @@ name: build-launcher
 # 插件 dll 不在这里编：csproj 的引用全指向游戏目录（Assembly-CSharp.dll、UnityEngine.*），
 # 那些是游戏本体的私有程序集，不能进仓库，所以 dll 仍然由本机 deploy.ps1 编、pack.ps1 打包。
 #
+# 因此这里**不建 Release**：CI 只能产出启动器，拿它当发布包会缺 24 个插件 dll 与 BepInEx 运行时。
+# 完整包（插件 + BepInEx 5.4.23 + Doorstop + 启动器 + 文档）由本机
+#   scripts\pack.ps1 -Version <ver>
+# 生成，人工上传到对应 tag 的 Release。
+#
 # Ahk2Exe 与 AHK v2 base 的版本锁在 tools\ahk2exe.lock.json，下载与 sha256 校验都在
 # scripts\build-launcher.ps1 里，这里只负责缓存 out/ahk2exe（key 跟着 lock 文件走）。
 
@@ -13,13 +18,13 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   launcher:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: 取版本号
         id: ver
@@ -60,15 +65,8 @@ jobs:
           }
           "{0:N0} B，版本 {1}，无本机路径" -f (Get-Item $exe).Length, $vi.FileVersion
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: MMXR-Launcher-${{ steps.ver.outputs.version }}
           path: dist/MMXR Launcher.exe
           if-no-files-found: error
-
-      - name: 附到 Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/MMXR Launcher.exe
-          fail_on_unmatched_files: true

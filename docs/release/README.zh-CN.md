@@ -1,24 +1,26 @@
 # MMXR — 《重装机兵 Xeno：重生》插件包
 
 面向 **METAL MAX Xeno Reborn**（Steam 版，1.0.x）的 BepInEx 5 插件合集。
-15 个 dll、14 个插件。**不替换 `Assembly-CSharp.dll`**：所有改动都是运行时
+24 个 dll、23 个插件。**不替换 `Assembly-CSharp.dll`**：所有改动都是运行时
 Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll。
 
 ## 前置
 
 - Windows 64 位
 - Steam 版游戏
-- [BepInEx 5.4.x](https://github.com/BepInEx/BepInEx/releases)（x64 / Mono 版）装进游戏根目录
-  - 每个插件都声明了 BepInEx 5.4 依赖，6.x / IL2CPP 环境会被 BepInEx 直接拒绝加载，不会半死不活地跑。
+- **不需要单独装 BepInEx**：包里已经带了 BepInEx 5.4.23（x64 / Mono）和注入代理
+  - 启动器与插件都按 BepInEx 5.4 编译，6.x / IL2CPP 环境会被直接拒绝加载，不会半死不活地跑。
 
 ## 安装
 
-1. 先把 BepInEx 5.4.x 装进游戏目录，启动一次游戏，确认 `BepInEx\plugins` 已生成。
-2. 把本压缩包**解压到游戏根目录**，dll 落到
-   `...\Metal Max Xeno Reborn\BepInEx\plugins\`。
-3. 启动游戏。
+1. 把压缩包**解压到游戏根目录**（`...\Metal Max Xeno Reborn\`），覆盖同名文件。
+2. 双击包根的 `MMXR Launcher.exe`，或直接从 Steam 启动游戏。
 
-不需要改配置、不需要备份游戏文件。插件走 winhttp 代理注入，从 Steam 库点「开始游戏」也会生效。
+已经自己装过 BepInEx 的，只解压 `BepInEx\plugins\` 里的 dll 就行，别覆盖 `BepInEx\core` 和根目录的 `version.dll`。
+
+注入走根目录的 `version.dll`（UnityDoorstop 4.3.0）。如果之前用的是 `winhttp.dll` 那套旧装法，两条注入链不要同时留：删掉 `winhttp.dll`，只留 `version.dll`。
+
+不需要改配置、不需要备份游戏文件。从 Steam 库点「开始游戏」也会生效。
 
 ## 启动器（可选）
 

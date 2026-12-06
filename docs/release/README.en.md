@@ -1,7 +1,7 @@
 # MMXR — Metal Max Xeno Reborn mod pack
 
 A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x).
-15 DLLs, 14 plugins. **It never overwrites `Assembly-CSharp.dll`** — every
+24 DLLs, 23 plugins. **It never overwrites `Assembly-CSharp.dll`** — every
 change is a runtime Harmony patch, so the game files stay untouched and
 uninstalling is just deleting the DLLs.
 
@@ -11,19 +11,25 @@ Version in this package: see `CHANGELOG.md` / the release page.
 
 - Windows x64
 - METAL MAX Xeno Reborn on Steam
-- [BepInEx 5.4.x](https://github.com/BepInEx/BepInEx/releases) (x64, Mono build) installed in the game folder
+- **No separate BepInEx install needed** — BepInEx 5.4.23 (x64, Mono build) and its
+  injector are bundled
   - Not tested with BepInEx 6 / IL2CPP. Each plugin declares a BepInEx 5.4 dependency, and BepInEx will refuse to load them on an incompatible runtime.
 
 ## Install
 
-1. Install BepInEx 5.4.x into the game folder and run the game once so that
-   `BepInEx\plugins` exists.
-2. Extract this archive **into the game root** so the DLLs land in
-   `...\Metal Max Xeno Reborn\BepInEx\plugins\`.
-3. Start the game.
+1. Extract this archive **into the game root** (`...\Metal Max Xeno Reborn\`),
+   overwriting existing files.
+2. Double-click `MMXR Launcher.exe` in the package root, or start the game from Steam.
 
-Nothing else is required: no config editing, no game file backup. Injection goes
-through the winhttp proxy, so launching from the Steam library works too.
+If you already have BepInEx installed yourself, extract only the DLLs into
+`BepInEx\plugins\` — do not overwrite `BepInEx\core` or the root `version.dll`.
+
+Injection goes through `version.dll` (UnityDoorstop 4.3.0) in the game root. If
+you previously used the `winhttp.dll` setup, keep only one injection chain:
+delete `winhttp.dll`, keep `version.dll`.
+
+Nothing else is required: no config editing, no game file backup. Launching from
+the Steam library works too.
 
 ## Launcher (optional)
 

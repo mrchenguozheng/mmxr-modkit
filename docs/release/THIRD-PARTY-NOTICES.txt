@@ -1,0 +1,29 @@
+MMXR 发布包内含的第三方组件
+================================
+
+以下组件按各自许可证原样分发，未修改二进制、未改名、未静态链接。
+
+BepInEx 5.4.23（x64 / Mono）
+  作者        BepInEx 团队
+  项目地址    https://github.com/BepInEx/BepInEx
+  许可证      LGPL-2.1 — https://github.com/BepInEx/BepInEx/blob/master/LICENSE
+  包内位置    BepInEx\core\*.dll（BepInEx.dll、BepInEx.Preloader.dll、0Harmony.dll、
+              Mono.Cecil*.dll、MonoMod.*.dll 等）
+  用途        Unity Mono 游戏的插件加载器与 Harmony 补丁运行时
+
+UnityDoorstop 4.3.0
+  作者        NeighTools
+  项目地址    https://github.com/NeighTools/UnityDoorstop
+  许可证      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
+  包内位置    version.dll（注入代理）、doorstop_config.ini、.doorstop_version
+  用途        在游戏进程启动时加载 BepInEx 预加载器
+
+MMXR 插件本体
+  源码        https://github.com/mrchenguozheng/mmxr-modkit
+  包内位置    BepInEx\plugins\*.dll
+  说明        不包含游戏本体任何文件；插件全部是运行时 Harmony 补丁。
+
+关于 LGPL-2.1 的可替换性
+--------------------------------
+上述第三方组件都以独立文件、动态加载的方式分发。想换成自己编译的版本，
+直接覆盖 BepInEx\core 下的同名文件与游戏根目录的 version.dll 即可，MMXR 插件无需改动。
