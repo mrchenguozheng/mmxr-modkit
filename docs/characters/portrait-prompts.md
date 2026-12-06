@@ -4,7 +4,7 @@
 
 ## 数据来源
 
-- 模型：`Metal Max Xeno Reborn_Data\StreamingAssets\aa\Windows\StandaloneWindows64\defaultlocalgroup_assets_character_human_pcXXX_*.bundle`，每个角色 3~13 个 `SkinnedMeshRenderer`。用 UnityPy 直接导出 OBJ，不经过游戏内截图。
+- 模型：`Metal Max Xeno Reborn_Data\StreamingAssets\aa\Windows\StandaloneWindows64\defaultlocalgroup_assets_character_human_pcXXX_*.bundle`，每个角色 3–13 个 `SkinnedMeshRenderer`。用 UnityPy 直接导出 OBJ，不经过游戏内截图。
 - 官方立绘：同目录 `defaultlocalgroup_assets_portrait.bundle`，一个角色两套贴图：
   - `S_PC0xx_00.png`：Reborn 版，緒賀岳志画风。
   - `S_PC0xx_00_odanon.png`：Xeno 原版，織田non 画风。后缀就是画师名，这也证实了角色设计是織田non，3D 模型是开发组按设定做的。

@@ -71,7 +71,7 @@ driver == null                    → NO_DRIVER
 | 尾迹 | 无。`TrailRoute.cs` 已移出编译目录 |
 | 速度 | 玩家速度 + `clamp((flatDist-3)*1.2, -9, 12)`，上限 30，`>60 m` 抬 34；离玩家 10 m 内减半 |
 | 反应 | 只对起步生效，固定 1 s；玩家停车不延迟，立刻收油靠位 |
-| 转弯半径 | `14 × clamp(车长/7.4, 1, 1.35) × tan28.6°/tan(maxSteer)`，夹 10~40 m；弯道限速 `sqrt(5R)` |
+| 转弯半径 | `14 × clamp(车长/7.4, 1, 1.35) × tan28.6°/tan(maxSteer)`，夹 10–40 m；弯道限速 `sqrt(5R)` |
 | 到位圈 | `SettleDist = 4.5 m`，起步阈值 `ChaseDist = 8 m` |
 | 前探 | 中线 + 左右边线三条平行射线（偏 ±(车宽/2−0.6)）各 9 m，再打 ±30° 判哪侧空 |
 | 瞬移 | 只有摆位：接管首帧、连续两次卡住、掉队 150/120 m 持续 8 s |
@@ -87,13 +87,13 @@ driver == null                    → NO_DRIVER
 
 2. **`UpdateFollowState` 前缀**——非战斗时接管驱动：
    - `agent.updatePosition = false`、`agent.isStopped = true`、`ResetPath()`；`rigidbody.isKinematic = **false**`（保留物理，让速度、碰撞、`CurrentSpeed` 都成立）；
-   - 每帧只写 `rigidbody.velocity`。速度 = **玩家刚体水平速度 + 相对编队点的收敛项**：`extra = clamp((flatDist - 3) * 1.2, -9, 12)`，再 clamp 到 0~30 m/s。落后最多比玩家快 12 m/s、超前最多慢 9 m/s，避免"掉到 30 m 外就一路 30 m/s 冲过头"；
-   - **跟随有驾驶员反应延迟**：玩家起步（上一帧 < 1 且当前 > 3 m/s）后，每辆车**随机 1.5~4 s** 才给油；玩家急停（> 5 → < 1 m/s）随机 0.5~1.2 s 后收油。延迟只在离编队点 25 m 内有效——玩家跑远了它就不再愣着，否则 4 s 延迟会被甩到 70 m 外触发瞬移。反应期内按 14 m/s² 收油；正常加速 20 m/s²、减速 10 m/s² 限幅；
-   - **停车后找位有时限**：玩家停下后每辆车随机 2.5~4.5 s 的窗口，窗口内继续往编队位挪，到期无论到没到都熄火冻结（登记 `_settleAt = -1`，不会重新开窗反复小动），并丢掉这个够不着的点位，下次起步重挑；
+   - 每帧只写 `rigidbody.velocity`。速度 = **玩家刚体水平速度 + 相对编队点的收敛项**：`extra = clamp((flatDist - 3) * 1.2, -9, 12)`，再 clamp 到 0–30 m/s。落后最多比玩家快 12 m/s、超前最多慢 9 m/s，避免"掉到 30 m 外就一路 30 m/s 冲过头"；
+   - **跟随有驾驶员反应延迟**：玩家起步（上一帧 < 1 且当前 > 3 m/s）后，每辆车**随机 1.5–4 s** 才给油；玩家急停（> 5 → < 1 m/s）随机 0.5–1.2 s 后收油。延迟只在离编队点 25 m 内有效——玩家跑远了它就不再愣着，否则 4 s 延迟会被甩到 70 m 外触发瞬移。反应期内按 14 m/s² 收油；正常加速 20 m/s²、减速 10 m/s² 限幅；
+   - **停车后找位有时限**：玩家停下后每辆车随机 2.5–4.5 s 的窗口，窗口内继续往编队位挪，到期无论到没到都熄火冻结（登记 `_settleAt = -1`，不会重新开窗反复小动），并丢掉这个够不着的点位，下次起步重挑；
    - **碰撞是实的**：插件不调用任何 `Physics.IgnoreCollision`，队友车与玩家车、队友车彼此都按物理碰。不挤压靠选位下限（车身不重叠）与接管首帧摆位；
    - **转向按底盘类型分**（`VehicleBehavior.IsTakayku()` = `m_trailType == TrailType.Trail_C`）：
      - 蜘蛛脚（`Trail_C`）：车头 `MoveTowardsAngle`，低速 540°/s（可以原地转身、没有转弯半径），速度 > 6 m/s 后线性降到 150°/s（高速还在原地打转就成了陀螺）；
-     - 履带（`Trail_A/B`）：**转弯半径按这辆车自己的参数算**。读 `m_NormalMaxSteering`（最大转向角，弧度）与 `m_SteeringReactionRate`（响应速率），自行车模型 `R = L / tan(δ)`，基准车（28.6°）取 14 m，即 `turnRadius = clamp(14 * tan(0.5) / tan(maxSteer), 10, 40)`，角速度 `maxYawRate = speed / turnRadius * Rad2Deg * clamp(steerRate, 0.6, 2)`（12~150°/s 限幅，掉头 `|Δ|>100°` 放宽到 ≥100°/s）；
+     - 履带（`Trail_A/B`）：**转弯半径按这辆车自己的参数算**。读 `m_NormalMaxSteering`（最大转向角，弧度）与 `m_SteeringReactionRate`（响应速率），自行车模型 `R = L / tan(δ)`，基准车（28.6°）取 14 m，即 `turnRadius = clamp(14 * tan(0.5) / tan(maxSteer), 10, 40)`，角速度 `maxYawRate = speed / turnRadius * Rad2Deg * clamp(steerRate, 0.6, 2)`（12–150°/s 限幅，掉头 `|Δ|>100°` 放宽到 ≥100°/s）；
      - **方位偏差 > 55° 时位置直接沿目标方向走**，车头再慢慢摆过来（`flatDist > 4 m` 才启用）。否则车只肯沿车头走，玩家一拐弯它就绕弧跑到几十米外，接着被瞬移摆回来；
    - **倒车**：编队点落在车尾方向（`forward·dir < -0.55`）且距离 < 20 m 时，车头不动、速度朝车尾倒过去（上限 12 m/s）。蜘蛛脚不走这条，它原地转更快；
    - **离玩家太近时加斥力**：9 m 内按 `(9 - gap)/9 * 2.2` 往玩家外侧推方向，`gap < 6 m` 车速减半。碰撞已恢复，这一条负责别一头顶上去；
@@ -226,7 +226,7 @@ driver == null                    → NO_DRIVER
 
 ## 两代死路（都实测过）
 
-1. 沿用原版 `Movement.MoveTo` + `rigidbody.velocity = agent.nextPosition - transform.position`：非战斗下 `hasPath=True`、`dest` 正确、`agent.speed=40`，但车每秒只挪 0.3~0.6 m，`nextPosition` 恒等于 `transform.position`；改 `agent.updatePosition = true` 也一样。agent 推进链在非战斗下不可用。
+1. 沿用原版 `Movement.MoveTo` + `rigidbody.velocity = agent.nextPosition - transform.position`：非战斗下 `hasPath=True`、`dest` 正确、`agent.speed=40`，但车每秒只挪 0.3–0.6 m，`nextPosition` 恒等于 `transform.position`；改 `agent.updatePosition = true` 也一样。agent 推进链在非战斗下不可用。
 2. v1.3.0 的 kinematic + 直写 transform：车能跟到编队位（`dist` 12.2 → 2.6），但 `CurrentSpeed` 恒 0，履带不转、蜘蛛脚不动，视觉上是滑行。
 
 ## Harmony 字段注入的坑
@@ -240,16 +240,16 @@ driver == null                    → NO_DRIVER
 | 场景 | dist | gap | slot | playerSpeed | cur（km/h） | rb | beh |
 |---|---|---|---|---|---|---|---|
 | 读档后静止（v1.6.1） | 0.7 / 0.9 | 9.9 / 13.1 | 80/10 与 -80/13 | 0.0 | 0.01 | 0.00 | False |
-| 全速行进（v1.6.1） | 1~4 | 9.1~16.2 | ±80~±100 | 18.0 | 41~62 | 18~28 | True |
+| 全速行进（v1.6.1） | 1–4 | 9.1–16.2 | ±80~±100 | 18.0 | 41–62 | 18–28 | True |
 | 停车后到位（v1.6.1） | 0.9 / 1.3 | 10.7 / 16.6 | 80/10 与 100/16 | 0.0 | 0.03 | 0.01 | False |
 | 加速右转 7 s（v1.7.0） | 7.2 / 4.4 | 8.7 / 17.3 | 80/10 与 -80/13 | 18.1 | 35 / 39 | 15.8 / 17.3 | True |
 | 读档后静止（v1.8.0） | 0.3 / 2.5 | 9.8 / 12.5 | 110/10 与 -110/10 | 0.0 | 0.01 | 0.00 | False |
 | 直线行驶（v1.8.0） | 3.4 / 1.6 | 9.4 / 11.2 | 110/10 与 -110/10 | 13.9 | 32 / 27 | 14.4 / 12.3 | True |
-| 倒车（v1.8.0，`pFwd=-1`） | 3.0 / 3.1 | 10.6 / 13.1 | 110/10 与 -130/10 | 11.7~13.9 | 17 / 27 | 7.8 / 12.1 | True |
+| 倒车（v1.8.0，`pFwd=-1`） | 3.0 / 3.1 | 10.6 / 13.1 | 110/10 与 -130/10 | 11.7–13.9 | 17 / 27 | 7.8 / 12.1 | True |
 
 - 读档落地时两车在左后 110° / 右后 -110° 各 10 m，`beh=False` 履带与蜘蛛脚完全静止。
-- 行进时两车始终留在左右后方，`gap` 9~11 m，不会跑到正侧或正前；起步阶段各车随机愣 1.5~4 s，不会跟玩家同时弹出去。
-- 玩家停车后，两车在 2.5~4.5 s 窗口内继续找位，到期即使还差 6~7 m 也熄火冻结（实测 `cur≈0.01`、`beh=False`）。
+- 行进时两车始终留在左右后方，`gap` 9–11 m，不会跑到正侧或正前；起步阶段各车随机愣 1.5–4 s，不会跟玩家同时弹出去。
+- 玩家停车后，两车在 2.5–4.5 s 窗口内继续找位，到期即使还差 6–7 m 也熄火冻结（实测 `cur≈0.01`、`beh=False`）。
 - 倒车时（`pFwd=-1.00`）编队点从 110/-110 移到 110/-130，玩家正后整片让空，没有车压在倒车方向上。
 - 画面：`bridge\shots\v18a.jpg` / `v18e.jpg`（v1.8.0 行驶中与停车后，两车都在左后/右后）、`v17t8.jpg` / `v17t9.jpg`（v1.7.0）、`v161a.jpg`（v1.6.1 落地）。
 
@@ -266,7 +266,7 @@ driver == null                    → NO_DRIVER
 | Z05 Mishuku Base | 4 | 21 |
 | Z06 Shinagawa Coastline | 5 | 2 |
 | Z07 Shinagawa Wharf | 1 | 2 |
-| D01~D04 / OP / LI / UT01~UT03 | 1~21 | 0~4 |
+| D01–D04 / OP / LI / UT01–UT03 | 1–21 | 0–4 |
 | **IB Iron Base** | **0** | **0** |
 
 也就是没有「能开车跑起来还不遇怪」的现成地图：唯一 0 刷怪点的 IB 是室内基地，全场景只有 3 个 GameObject，摆不开编队。
@@ -303,7 +303,7 @@ driver == null                    → NO_DRIVER
 | `Overlay.Clear("key")` / `ClearAll()` | 删行 |
 | `Overlay.Visible` | 总开关（F7 改的就是它） |
 
-其他插件复用要引用 `LogView.dll`（`Private=false`）。中文字体走 `Font.CreateDynamicFontFromOSFont` 取系统雅黑，IMGUI 默认 Arial 会显示方块；字号按屏幕高度 1~2 倍缩放。
+其他插件复用要引用 `LogView.dll`（`Private=false`）。中文字体走 `Font.CreateDynamicFontFromOSFont` 取系统雅黑，IMGUI 默认 Arial 会显示方块；字号按屏幕高度 1–2 倍缩放。
 
 PartyVehicle 侧接了两类内容：
 - 常驻行：顶部版本号与警戒抑制状态；每辆车一行 `车 ID [状态] lane sz arc dist lat gap v`，状态字是 `卡住等待 / 放弃找位 / 行进 / 熄火`。
@@ -313,7 +313,7 @@ PartyVehicle 侧接了两类内容：
 
 原版上车没有距离函数，判定全靠触发体：角色身上的 `Mm24f.Interact.ActionDetector`（带 Collider 的触发盒）碰到车上的 `Mm24f.Interact.ActionTarget`，图标才出现，按 `Interact` 才走车的 FSM `INTERACT` 事件。
 
-原版非战斗时队友车是 HIDING：collider 全转 trigger，每帧把 `transform.position/rotation` 直接写成玩家坐标，所以检测盒永远与车重叠，不存在"够不着"。本插件把车改成 FOLLOW 后车有真实位置，停在玩家身后 15~18 m（`SlotBack` / `SlotGap`），角色的小盒够不到，才变成"得走到车边"。
+原版非战斗时队友车是 HIDING：collider 全转 trigger，每帧把 `transform.position/rotation` 直接写成玩家坐标，所以检测盒永远与车重叠，不存在"够不着"。本插件把车改成 FOLLOW 后车有真实位置，停在玩家身后 15–18 m（`SlotBack` / `SlotGap`），角色的小盒够不到，才变成"得走到车边"。
 
 `BoardingInteract.cs` 是 Harmony Prefix，挂在 `ActionDetector.Action` 上，只在按下 Interact 的那一帧起作用：
 
@@ -344,5 +344,5 @@ PartyVehicle 侧接了两类内容：
 - 抢前台：`tools\focus.ps1`（`AttachThreadInput` + `SetForegroundWindow`，直接 `SetForegroundWindow` 会返回 False）。豆包客户端会反复抢占前台，每次投键前都要重新抢一次。
 - 投键：`tools\hold.ps1` 用 PostMessage，**只对 Unity `Input` 层有效**（`bridge keys` 能看到 `held=[O]`），游戏读的是 Rewired，PostMessage 驱动不了车辆。
 - `tools\sendkey.ps1` 用 `SendInput` 走系统输入队列，**Rewired 能看到**：实测长按 O 8 s，日志 `playerSpeed=18.0`，车真的开起来了。这是唯一可靠的自动开车手段。小键盘镜头 `NumPad4` 同样有效。
-- 读档：标题画面 `bridge "cursor decide"` → 主菜单 Continue → `bridge "cursor decide"`，约 35~40 秒。
+- 读档：标题画面 `bridge "cursor decide"` → 主菜单 Continue → `bridge "cursor decide"`，约 35–40 秒。
 - 截图：窗口最大化后 2560×1406，用 `bridge -Json '{"commands":[{"cmd":"shot","name":"x","jpg":true}]}'` 出 jpg。

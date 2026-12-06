@@ -112,7 +112,7 @@ Metal Max Xeno Reborn\
 | 战车电台 `MMXR.VehicleRadio.dll` | 乘车时停掉地图 BGM、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 |
 | Master Overrides `MasterOverrides.dll` | 按 `BepInEx\config\mmxr_overrides.txt` 改写 MasterData 表，不重打包 |
 
-包内 `mmxr_overrides.txt` 的 204 条规则分三块：9 件迎击 SE 命中率 18\~65 → 45\~90、弹药归零、减重 ×0.6、耐久抬到 338~1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删掉文件即全部回原版。
+包内 `mmxr_overrides.txt` 的 204 条规则分三块：9 件迎击 SE 命中率 18–65 → 45–90、弹药归零、减重 ×0.6、耐久抬到 338–1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删掉文件即全部回原版。
 
 ### 界面与操作
 

@@ -31,7 +31,7 @@
 | 8 | VehicleWeapon | `DebugVehicleEquipmentMenu` | 车 + WEAPON0-4 / ENGINE1-2 / TRAIT_CHIP1 | 车载武器、双引擎、特性芯片逐槽替换 |
 | 9 | Skill | `DebugSkillMenu` | PC000 + 51 个技能 | 给 PC 逐个学技能（含「復仇之獄焰」「復仇之絕對零度」这类后期技能） |
 | 10 | Flag | `DebugFlagMenu` | フラグカウント / クエストフラグ / フラグ設定値パターン | 三种改法：flag 计数表直接改值；quest flag 进子层设 `ActiveQuest` / `ReleaseFlag` / `ClearFlag`；还有预设值模式 |
-| 11 | CharaFunc | `DebugCharaFuncMenu` | PC000 Lv7… + 乗車 / 経験値 100~1000000 / 1000000G / HP回復 | 单人功用：上下车、加经验（六档）、加钱、回满 HP |
+| 11 | CharaFunc | `DebugCharaFuncMenu` | PC000 Lv7… + 乗車 / 経験値 100–1000000 / 1000000G / HP回復 | 单人功用：上下车、加经验（六档）、加钱、回满 HP |
 | 12 | Scene | `DebugSceneMenu` | デバッグ / Zone / UT / ダンジョン / イベント | 按地图类型列出传送点，确认后 `MapJumpManager.Jump(点对象名, 显示文本)` 直接传送 |
 | 13 | Graphic | `DebugGraphicMenu` | AmbientOcclusion / Bloom / DepthOfField / MotionBlur / Antialiasing + Enabled 行 | 后处理开关（这份 volume profile 实际只有 4 个效果，AA 单独走 `RefreshAntiAliasingMode`） |
 | 14 | Camera | 无组件（场景绑 UnityEvent） | 三列：設定項目 `デバッグカメラ` / UI 一覧 `デバッグカメラモード・位置コントロール・回転コントロール・キャラを追従・キャラ入力を無効化` / 表示可否 `ON・OFF` | 调试相机的**配置面板**（选对象 → 选属性 → 置开关）。设计意图是脱离角色、手动定位转向、跟随角色、禁用角色输入；实测在常规存档地图里点它不驱动任何相机（见 `debug-menu-usage.md` 第 14 节） |
@@ -46,7 +46,7 @@
 顶层 39 行按列切开是：
 
 - **行为开关**：UI 表示 / 敵警戒モード / パーティメンバー AI / ダメージ無効化 / バトル待ち時間スキップ / エネミー行動 / エネミー初期 HP=1 / PC ターン無効化 / ダメージ計算のランダム幅を 0 固定
-- **伤害计算 UI 一览**：フィールドコマンド / 行動 1~6 回 / 警戒度メーター / 射線 / 行数
+- **伤害计算 UI 一览**：フィールドコマンド / 行動 1–6 回 / 警戒度メーター / 射線 / 行数
 - **表示可否**：一组 ON / OFF 单选
 
 注意：这些开关名在 `Assembly-CSharp` 里**搜不到任何消费字段**（`Invincible` / `FirstHp` / `BattleWaitSkip` 之类全无），逻辑只可能挂在预制体的 UnityEvent 上。实测点「ダメージ無効化」「Graphy」都没有任何可见反应，按「界面在、逻辑待定」看待，不要当可用作弊项。
@@ -75,7 +75,7 @@
 .\tools\bridge.ps1 "call Item.OnDecideGetAllHumanProtector"
 ```
 
-`debugact` 的行号是运行时序号，必须先 `debugrows` 看这一层有什么；面板打开约需 1.2~1.5 s 才能 `debugrows` 到内容。
+`debugact` 的行号是运行时序号，必须先 `debugrows` 看这一层有什么；面板打开约需 1.2–1.5 s 才能 `debugrows` 到内容。
 `call` 只能用于不依赖面板焦点的四级方法（详见 `debugmenu.md`）。
 
 ## 五、已知问题

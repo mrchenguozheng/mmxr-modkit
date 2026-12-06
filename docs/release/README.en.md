@@ -83,7 +83,7 @@ in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
   The package ships `mmxr_overrides.txt` (204 balance rules): 9 intercept SEs
-  get 45~90 accuracy (vanilla 18~65), zero ammo cost, 0.6× weight and 338~1350
+  get 45–90 accuracy (vanilla 18–65), zero ammo cost, 0.6× weight and 338–1350
   durability; 141 vehicle SEs get 0.55× weight; 18 enemy attacks that vanilla
   cannot intercept become interceptable. Delete the file to restore vanilla.
 - **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, plus a temporary suppression toggle.

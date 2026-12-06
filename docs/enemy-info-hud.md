@@ -47,7 +47,7 @@ HudAimTarget.Tick()         —— 唯一的目标选取处：8° 锥角 + 320 m
 - 取矩形：`NativeEnemyInfoPanel.TryGetPanelScreenRect()` 拿 `Information02`（可见的那块 560×588）的 `GetWorldCorners` → `RectTransformUtility.WorldToScreenPoint(null, …)`，转成 GUI 口径（左上原点、y 向下）。**根对象只有 524×63，不能用。**
 - 画：`HudPlugin.DrawPanelHpBar()`，每帧按面板矩形重算，跟着面板一起淡入淡出（`NativeEnemyInfoPanel.Alpha`）。
 - 几何：`barW = w*470/560`、`barH = h*42/588`、`barX` 居中、`barY = y + h*537/588`。
-- 空带实测：面板画布 531~585（耐性/状態栏下方、面板底边之上）；531 以上就压到「光束」那一行了。
+- 空带实测：面板画布 531–585（耐性/状態栏下方、面板底边之上）；531 以上就压到「光束」那一行了。
 - 样式：白条 + 暗红损失段 + 1px 暗外框，**不画血量数字**（数字会挤占光束行）。
 
 ## 选目标为什么有时一条都不出

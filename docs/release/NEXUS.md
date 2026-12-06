@@ -14,7 +14,7 @@
 [list]
 [*][b]BootSkip[/b] — skip the publisher logo and intro, title screen in ~9 s.
 *[b]Teammate vehicle follow[/b] — teammate-driven vehicles keep formation behind you instead of hiding in the terrain; walking members trail-follow.
-[*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable; the archive also ships [b]BepInEx\\config\\mmxr_overrides.txt[/b] with 204 balance rules (9 intercept SEs: 45~90 accuracy, zero ammo cost, 0.6× weight, raised durability; 141 vehicle SEs: 0.55× weight; 18 enemy attacks made interceptable). Delete the file for vanilla values.
+[*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable; the archive also ships [b]BepInEx\\config\\mmxr_overrides.txt[/b] with 204 balance rules (9 intercept SEs: 45–90 accuracy, zero ammo cost, 0.6× weight, raised durability; 141 vehicle SEs: 0.55× weight; 18 enemy attacks made interceptable). Delete the file for vanilla values.
 [*][b]Aggro[/b] — awareness ranges per enemy rank, plus a temporary suppression toggle.
 [*][b]HUD[/b] — enemy HP bars, minimap enemy/party icons, target distance tag, enemy-info cycle.
 [*][b]Loot[/b] — drop / craft / shop output has a chance to roll one tier higher (+1/+2/+3/+4 at 30/10/5/2%, capped at ★5).

@@ -29,7 +29,7 @@ ignore_disable_switch = true
 
 **代理名换成 `version.dll`**：doorstop 4.3 的 `src/windows/proxy/proxylist.txt` 同时含 version 的 18 个符号与 winhttp 的 64 个，同一份产物改名即可用。`version.dll` 由 exe 静态导入，加载序号 16，比 winhttp（28）更早，也早于 `gameoverlayrenderer64.dll`（36）和 `steamclient64.dll`（41）。原 `winhttp.dll` 已改名 `winhttp.dll.old` 停用。
 
-改完实测（Steam 直接启动）：`LogOutput.log` 67810 字节、4 个插件全加载、0~7 秒连拍无 KADOKAWA / 24frame 任何一帧、`title overlay created under TitleMain` 正常出现。
+改完实测（Steam 直接启动）：`LogOutput.log` 67810 字节、4 个插件全加载、0–7 秒连拍无 KADOKAWA / 24frame 任何一帧、`title overlay created under TitleMain` 正常出现。
 
 旧的绕法（设 `SteamAppId` / `SteamGameId` 后从真实路径 `Start-Process`）仍然可用，但已不必要。
 
