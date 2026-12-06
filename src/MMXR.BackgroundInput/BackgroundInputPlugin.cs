@@ -24,7 +24,7 @@ namespace MMXR.BackgroundInput
     ///   - 失焦时直接把 Rewired 的 Keyboard / Mouse 控制器 enabled 置 false，回前台还原原值。
     /// 实测：标题选单上切后台再连按 J 三次，画面不动；回前台按键照常。
     /// </summary>
-    [BepInPlugin(MxId.BackgroundInput, "MMXR 后台输入隔离", "1.21.8")]
+    [BepInPlugin(MxId.BackgroundInput, "MMXR 后台输入隔离", "1.21.9")]
     public class BackgroundInputPlugin : BaseUnityPlugin
     {
         internal static ConfigEntry<bool> Enabled;

@@ -1,3 +1,13 @@
+## 1.21.9
+
+### 队友战车跟随：步行上车判定放宽到 20 m，玩家开车时也保持 FOLLOW
+
+- 原版上车没有距离函数：角色身上的 `Mm24f.Interact.ActionDetector`（Collider 触发盒）碰到车上的 `ActionTarget` 才算够得着，按 Interact 再走车 FSM 的 `INTERACT` 事件。原版非战斗时队友车 HIDING，collider 全转 trigger 且每帧把位置写成玩家坐标，所以触发盒永远重叠；插件把车改成 FOLLOW 后车有真实位置、停在身后 15~18 m，才变成得走到车边。
+- 新增 `src\MMXR.VehicleFollow\BoardingReach.cs`：玩家步行时每 0.2 s 把 `BoardingReach` 半径（默认 20 m，进 `mmxr-tuning.json`）内最近的战车反射写进 `ActionDetector.Handling`；原版已选中道具/门/NPC 时不抢，`HIDING` 车跳过，超半径、上车、检测器重建即清掉。按 Interact 仍走 `ActionDetector.Action → ActionTarget.Action → FSM`，与走到车边触发同一条路径。
+- 撤掉 `DrivePatches` / `VehicleFollowPlugin` 里「玩家在车上回原版 HIDING」的两处判断：玩家开车时队友车继续 FOLLOW。
+- `BoardingReach` 是新增 tuning key，已存在的 `mmxr-tuning.json` 不会自动补，要调就在文件里手加 `"BoardingReach": 20`。
+- 未实机：本机游戏目录 `BepInEx` 缺失，本轮只做到编译（0 警告 0 错误）与 `guard` / `check-docs` 通过。
+
 ## 1.21.8
 
 > 2026-12-06 重写过一次仓库历史（剔除游戏本体反编译材料），此前条目里出现的构建指纹 sha 已不对应现有提交，只作当日记录；版本号与实测数据不受影响。

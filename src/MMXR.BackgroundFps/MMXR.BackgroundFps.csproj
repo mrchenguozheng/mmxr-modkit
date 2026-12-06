@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.BackgroundFps</AssemblyName>
-    <Version>1.21.8</Version>
+    <Version>1.21.9</Version>
     <RootNamespace>MMXR.BackgroundFps</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

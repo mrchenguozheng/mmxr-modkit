@@ -87,7 +87,7 @@ docs\                分析文档；docs\release\ 是发行文案
 1. `plugins.json` 加一行（`dir` / `assembly` / `deploy` / `kind` / `guid` / `display`）
 2. `MMXR.Shared\MxId.cs` 加 guid 常量，代码里只引用常量，不写字面量
 3. 建 `src\<目录>\<目录>.csproj`，`netstandard2.0`，引用 `BepInEx` / `0Harmony` / 需要的 Unity 模块，`ProjectReference` 指到 `MMXR.Shared`
-4. 写 `[BepInPlugin(MxId.X, "显示名", "1.21.8")]`，显示名与清单逐字一致
+4. 写 `[BepInPlugin(MxId.X, "显示名", "1.21.9")]`，显示名与清单逐字一致
 5. 补丁走 `MxPatches.PatchWhenReady` 账本；有用户可操作动作的 `MxHotkey.Register` / `RegisterCycle`，被动但可见的 `RegisterPassive`，纯补丁件只 `MxDeps.Provide`
 6. `python tools\mxxr.py guard` → `deploy` → `verify` → `python tools\mxxr.py gen-docs`
 

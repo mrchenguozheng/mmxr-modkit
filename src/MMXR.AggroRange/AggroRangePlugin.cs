@@ -15,7 +15,7 @@ namespace MMXR.AggroRange
     ///   2. 警戒抑制（NoAggroMode）：Ctrl+F10 抑制敌人警戒，只站岗不追不打，调试/潜行用。
     /// 前者原属 MMXR.Vehicle，后者原属 MMXR.Battle；两者改的都是敌人 AI，所以并到一处。
     /// </summary>
-    [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.21.8")]
+    [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.21.9")]
     public class AggroRangePlugin : BaseUnityPlugin
     {
         private Harmony _harmony;

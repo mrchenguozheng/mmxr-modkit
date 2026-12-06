@@ -1,6 +1,6 @@
 # MMXR Modkit
 
-《METAL MAX Xeno Reborn / 重装机兵 Xeno：重生》的 BepInEx 5 插件合集：**24 个插件、25 个 dll**（含共享库 `MMXR.Shared.dll`），当前版本 **1.21.8**。
+《METAL MAX Xeno Reborn / 重装机兵 Xeno：重生》的 BepInEx 5 插件合集：**24 个插件、25 个 dll**（含共享库 `MMXR.Shared.dll`），当前版本 **1.21.9**。
 
 所有改动都是运行时 Harmony 补丁：**不替换 `Assembly-CSharp.dll`，不动游戏目录里的任何原文件，不写存档**。卸载就是把 dll 删掉。
 
@@ -27,7 +27,7 @@
 日志在 `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`，里面应有一行：
 
 ```
-插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.8（构建 1.21.8+<sha>）
+插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.9（构建 1.21.9+<sha>）
 ```
 
 `BootSkip` 不引用共享库、要能单独发包，所以不计入这 23 个。进游戏按 **F1**，出现整屏插件一览就说明全部就绪。
