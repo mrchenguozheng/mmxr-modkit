@@ -41,11 +41,13 @@ SetKeyDelay(0, 0)
 DetectHiddenWindows(false)
 
 ; 托盘里留一个「退出」：脚本平时没有窗口，没这个只能去任务管理器杀
+; 标题项在最上、退出项在最下，Default 必须和 Add 时的名字逐字一致（v2 会校验，
+; 名字对不上直接抛 "Nonexistent menu item"）
 A_TrayMenu.Delete()
-A_TrayMenu.Add("退出 / Exit", (*) => ExitApp())
-A_TrayMenu.Add()
 A_TrayMenu.Add("MMXR 启动器 @MMXR_VERSION@", (*) => "")
-A_TrayMenu.Default := "退出"
+A_TrayMenu.Add()
+A_TrayMenu.Add("退出 / Exit", (*) => ExitApp())
+A_TrayMenu.Default := "退出 / Exit"
 
 ; 1) 没跑就从 Steam 拉起来
 ;    先看 Steam 在不在：在的话只是把游戏拉起来，60 秒够；

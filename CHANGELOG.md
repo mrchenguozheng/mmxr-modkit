@@ -47,6 +47,22 @@
 
 CI 只编 exe，不编 dll：所有 csproj 的引用都指向游戏目录（`Assembly-CSharp.dll`、`UnityEngine.*`），那些是游戏本体的私有程序集，不能进公开仓库。
 
+### 修：托盘默认项指向了不存在的菜单项
+
+`A_TrayMenu.Default := "退出"`，而实际 `Add` 的项名是 `"退出 / Exit"`。AHK v2 在赋值那一刻就校验项名，直接抛：
+
+```
+Error: Nonexistent menu item.
+Specifically: 退出
+```
+
+这行在脚本顶部，异常之后整段都没执行——拉起 Steam、注册鼠标转发热键、`SetTimer(WatchGame)` 全部没跑，启动器只剩一个空进程。
+
+- `Default` 改成与 `Add` 逐字一致的 `"退出 / Exit"`。
+- 顺手把顺序理顺：标题项在顶、分隔线居中、退出项在最底（原来是退出在最顶、标题在最底）。
+
+实测：用本机 AHK v2 运行时跑最小片段，旧写法在 `Default` 那行中断（写在它下面的 `FileAppend` 标记没输出），新写法正常走到结尾打出标记、退出码 0；`dist\MMXR Launcher.exe` 里已无旧写法字符串。
+
 实测：双击 `dist\MMXR Launcher.exe` → 6 秒内进程 `MMXR Launcher` 起来、20 秒内 `METAL MAX Xeno Reborn` 被 Steam 拉起（pid 22836）；exe 二进制扫 `C:\My` / `C:\Users` / `steamapps` / `DEV_` 全部为 False。
 
 ### 鼠标视角：左右单独一档灵敏度
