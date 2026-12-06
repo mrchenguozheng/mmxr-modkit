@@ -74,9 +74,23 @@ function Resolve-Pinned {
         Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
         throw "下载的 $Label 校验失败（期望 sha256 $($p.zipSha256)）"
     }
-    Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force
+    # 先解到临时目录，校验通过后只把需要的那一个 exe 搬进缓存：
+    # AHK 便携包解压出来十几个文件、十几 MB，而编译只用到 base 这一个二进制；
+    # 缓存目录要进 GitHub Actions（out\ahk2exe），没必要把整包和 zip 一起存。
+    $stage = Join-Path $cache "_stage_$Key"
+    if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+    Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
+    # 上游两个包的内部层级不一样，递归找同名的那个 exe，再按大小 + sha256 认人
+    $leaf = Split-Path $p.exeRelPath -Leaf
+    $staged = Get-ChildItem -LiteralPath $stage -Recurse -File -Filter $leaf -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $staged -or -not (Test-Pinned $staged.FullName $p.exeSize $p.exeSha256)) {
+        throw "$Label 解压后找不到校验通过的 $leaf（期望 sha256 $($p.exeSha256)）"
+    }
+    Copy-Item -LiteralPath $staged.FullName -Destination $exe -Force
+    Remove-Item -LiteralPath $stage -Recurse -Force
+    Remove-Item -LiteralPath $zip -Force
     if (-not (Test-Pinned $exe $p.exeSize $p.exeSha256)) {
-        throw "$Label 解压后校验失败：$exe（期望 sha256 $($p.exeSha256)）"
+        throw "$Label 落地后校验失败：$exe（期望 sha256 $($p.exeSha256)）"
     }
     return $exe
 }

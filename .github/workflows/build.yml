@@ -40,7 +40,16 @@ jobs:
           "版本：$v"
 
       # 只要 BepInEx\core 里的 BepInEx.dll / 0Harmony.dll 当编译引用，LGPL 允许随仓库/CI 分发
+      # 缓存命中就完全跳过下载与 GitHub API 调用；key 里带版本号，升 BepInEx 时换 key
+      - name: 缓存 BepInEx core
+        id: becache
+        uses: actions/cache@v6
+        with:
+          path: ext/bepinex
+          key: bepinex-5.4.23.2-core-v1
+
       - name: 取 BepInEx 运行时
+        if: steps.becache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -51,8 +60,13 @@ jobs:
           if (-not $asset) { throw "BepInEx $tag 找不到 win_x64 资产" }
           Invoke-WebRequest -Uri $asset.browser_download_url -OutFile bepinex.zip
           Expand-Archive bepinex.zip -DestinationPath ext\bepinex -Force
-          if (-not (Test-Path 'ext\bepinex\BepInEx\core\BepInEx.dll')) { throw '解压后没有 BepInEx\core\BepInEx.dll' }
-          "BepInEx core 就绪：$((Get-ChildItem 'ext\bepinex\BepInEx\core' -Filter *.dll).Count) 个 dll"
+          Remove-Item bepinex.zip -Force
+
+      - name: 校验 BepInEx 引用
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'ext\bepinex\BepInEx\core\BepInEx.dll')) { throw '没有 BepInEx\core\BepInEx.dll' }
+          "BepInEx core：$((Get-ChildItem 'ext\bepinex\BepInEx\core' -Filter *.dll).Count) 个 dll（缓存命中：${{ steps.becache.outputs.cache-hit }}）"
 
       - name: 编译全部插件（对着 refs\managed 的签名桩）
         shell: pwsh
@@ -110,16 +124,19 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
           "版本：$v"
 
-      # 改了 lock 文件就换 key，重新按新版本下载；没改则直接复用上一次的 exe
+      # 改了 lock 文件就换 key，重新按新版本下载；没改则直接复用上一次的 exe。
+      # 缓存里只有两个校验过的二进制（build-launcher.ps1 解压后只搬需要的那个 exe），不含整包与 zip。
       - name: 缓存 Ahk2Exe 与 AHK v2
-        uses: actions/cache@v4
+        id: ahkcache
+        uses: actions/cache@v6
         with:
           path: out/ahk2exe
-          key: ahk2exe-${{ hashFiles('tools/ahk2exe.lock.json') }}
+          key: ahk2exe-${{ runner.os }}-${{ hashFiles('tools/ahk2exe.lock.json') }}
 
       - name: 编译 MMXR Launcher.exe
         shell: pwsh
         run: |
+          "Ahk2Exe 缓存命中：${{ steps.ahkcache.outputs.cache-hit }}"
           .\scripts\build-launcher.ps1 -Version '${{ steps.ver.outputs.version }}'
 
       - name: 自检（版本资源、无本机路径）

@@ -12,6 +12,15 @@
 - `build-launcher.yml` → `build.yml`，新增 `plugins` job：下载 BepInEx 5.4.23.2 release 取 `BepInEx\core` 当引用，再循环 `plugins.json` 全量 `dotnet build`。仍然不建 Release。
 - 验证：27 个工程全部编译通过；另把 `GameDir` 指到不存在的路径、core 换成临时复制的副本，`MMXR.Shared / MMXR.Hud / AgentBridge / MMXR.Fov` 仍然编过，等价于 CI 的干净环境。
 
+### CI 缓存
+
+`launcher` job 本来就有 `out\ahk2exe` 的 cache，但存的是「AHK 便携包整个解压结果 + 下载的 zip」，十几 MB 只为了里面一个 base exe；新加的 `plugins` job 则每次现下 BepInEx。
+
+- `actions/cache@v4` → `@v6`：v5 / v6 才是 node24 运行时，v4 仍是 node20。
+- `build-launcher.ps1` 改成解压到临时目录，递归按文件名找到目标 exe、再用大小 + sha256 认人，只把这一个文件搬进 `out\ahk2exe`，临时目录与 zip 都删掉。缓存里最终只剩 `Ahk2Exe.exe`（995,328 B）与 `v2\AutoHotkey64.exe`（1,096,704 B），合计 2,092,032 B。
+- `plugins` job 新增 `ext\bepinex` 缓存（key `bepinex-5.4.23.2-core-v1`），命中时「取 BepInEx 运行时」整步跳过，连 GitHub API 调用都省；后面单加一步校验 `BepInEx\core\BepInEx.dll` 在位，避免缓存残缺时静默走空。
+- `.gitignore` 忽略 `ext/`。
+
 拍照模式按 H 之后，「已隐藏己方（人 4 · 车 2）」这条提示被挤在提示面板上沿，文字下半截被框边切掉。改成写进面板里，不再单开一条横幅。
 
 ### 根因
