@@ -36,9 +36,9 @@ docs\                分析文档；docs\release\ 是发行文案
 ## 构建与部署
 
 ```powershell
-.\scripts\deploy.ps1 -Version 1.21.10            # 正式件
-.\scripts\deploy.ps1 -Version 1.21.10 -Dev       # 多带 DEV_AgentBridge / DEV_DebugMenuLoader
-.\scripts\deploy.ps1 -Version 1.21.10 -DebugBuild # Debug 配置，MxLog.D 才输出
+.\scripts\deploy.ps1 -Version x.y.z            # 正式件；x.y.z 换成要部署的批次号
+.\scripts\deploy.ps1 -Version x.y.z -Dev       # 多带 DEV_AgentBridge / DEV_DebugMenuLoader
+.\scripts\deploy.ps1 -Version x.y.z -DebugBuild # Debug 配置，MxLog.D 才输出
 ```
 
 一次 `deploy` 做四件事：
@@ -57,7 +57,7 @@ docs\                分析文档；docs\release\ 是发行文案
 ## 验证
 
 ```powershell
-.\scripts\verify.ps1 -Version 1.21.10
+.\scripts\verify.ps1                 # 版本默认取 Directory.Build.props 的 <MxxrVersion>
 ```
 
 部署 → 启动游戏 → 断言 `Player.log` 与目录 → 截图，断言规则在 `tools\verify-rules.json`，人只看最后一行「通过 / 失败 N 条」。规则里也包含 `mxxr.py check-docs`，发行 README 的 dll 清单块与清单不同步同样算失败。
@@ -65,7 +65,7 @@ docs\                分析文档；docs\release\ 是发行文案
 ## 打包发布
 
 ```powershell
-.\scripts\pack.ps1 -Version 1.21.10
+.\scripts\pack.ps1 -Version x.y.z    # x.y.z 换成 HEAD 上已打 tag 的批次号
 ```
 
 包从部署目录出，不另拼一份 bin；自带运行时，玩家不需要装 BepInEx：
@@ -79,10 +79,10 @@ docs\                分析文档；docs\release\ 是发行文案
 正式发布走 tag，一条命令：
 
 ```powershell
-.\scripts\release.ps1 -Version 1.21.11
+.\scripts\release.ps1 -Version x.y.z
 ```
 
-依次做：改 `<MxxrVersion>` → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 `v1.21.11` → 推 main 与 tag。推 tag 后 `build.yml` 用 tag 出完整 zip 并建 **draft** Release（附件 `MMXR-<版本>.zip` 与 `.sha256`）；draft 玩家看不到，实机验证后在页面上点 publish 才算发布。`-NoPush` 只做到本地提交 + 打 tag，`-SkipBuild` 跳过本机编译。
+依次做：改 `<MxxrVersion>` → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 `vx.y.z` → 推 main 与 tag。推 tag 后 `build.yml` 用 tag 出完整 zip 并建 **draft** Release（附件 `MMXR-<版本>.zip` 与 `.sha256`）；draft 玩家看不到，实机验证后在页面上点 publish 才算发布。`-NoPush` 只做到本地提交 + 打 tag，`-SkipBuild` 跳过本机编译。`x.y.z` 必须是 `CHANGELOG.md` 里已经写好条目的版本，否则脚本第一步就停下。
 
 ## 清单驱动
 

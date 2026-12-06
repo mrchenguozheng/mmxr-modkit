@@ -41,28 +41,15 @@ DOCS = [
     ROOT / "docs" / "release" / "README.zh-CN.md",
     ROOT / "docs" / "release" / "README.en.md",
 ]
-# 这几处写死整包版本号，由 gen-docs 按 MxxrVersion 重写；CONTRIBUTING 的示例已改成
-# 引用 MxVersion.Value，不再带具体数字。
-VER_DOCS = [
+# 这几份是给玩家看的门面文档，不写批次号：版本由 tag 与包名（MMXR-<版本>.zip）
+# 表达，手写数字必然在下一次升版后过期。这里只做反向检查——出现当前
+# <MxxrVersion> 的字面值就 FAIL，防止有人再写回去。
+NO_VERSION_DOCS = [
     ROOT / "README.md",
     ROOT / "docs" / "release" / "README.zh-CN.md",
     ROOT / "docs" / "release" / "README.en.md",
+    ROOT / "CONTRIBUTING.md",
 ]
-VER_PATTERNS = [
-    (re.compile(r"当前版本 \*\*\d+\.\d+\.\d+\*\*"), "当前版本 **%s**"),
-    (re.compile(r"MMXR\.Shared \d+\.\d+\.\d+（构建 \d+\.\d+\.\d+\+<sha>）"),
-     "MMXR.Shared %s（构建 %s+<sha>）"),
-]
-
-
-def sync_versions(text, v):
-    """把文档里的整包版本串重写成 v；没有 <MxxrVersion> 时原样返回。"""
-    if not v:
-        return text
-    for rx, fmt in VER_PATTERNS:
-        repl = fmt % ((v, v) if fmt.count("%s") == 2 else (v,))
-        text = rx.sub(repl, text)
-    return text
 
 BEGIN = "<!-- dll-list:begin 由 plugins.json 生成，勿手改：python tools\\mxxr.py gen-docs -->"
 BEGIN_MARK = "<!-- dll-list:begin"
@@ -481,12 +468,12 @@ def check_docs(mf):
         if text[reg[0]:reg[1]].strip() != want_hk.strip():
             bad.append((p, "快捷键表与源码注册不一致"))
     v = global_version()
-    for p in VER_DOCS:
-        if not p.exists():
-            continue
-        text = p.read_text(encoding="utf-8")
-        if sync_versions(text, v) != text:
-            bad.append((p, "版本串不是 %s（跑 python tools\\mxxr.py gen-docs）" % v))
+    if v:
+        for p in NO_VERSION_DOCS:
+            if not p.exists():
+                continue
+            if v in p.read_text(encoding="utf-8"):
+                bad.append((p, "写死了当前批次号 %s：版本由 tag 与包名表达，文档里不写" % v))
     return bad
 
 
@@ -512,14 +499,6 @@ def gen_docs(mf):
         if new != text:
             p.write_text(new, encoding="utf-8")
             changed.append(p)
-    v = global_version()
-    for p in VER_DOCS:
-        text = p.read_text(encoding="utf-8")
-        new = sync_versions(text, v)
-        if new != text:
-            p.write_text(new, encoding="utf-8")
-            if p not in changed:
-                changed.append(p)
     return changed
 
 

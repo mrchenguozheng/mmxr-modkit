@@ -136,7 +136,7 @@ Check `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Playe
 The pack logs a build fingerprint line:
 
 ```
-插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.10（构建 1.21.10+<sha>）
+插件声明 完成：共 23 个插件，共享库 MMXR.Shared X.Y.Z（构建 X.Y.Z+<sha>）
 ```
 
 If that line is missing, BepInEx did not load the DLLs (wrong folder, wrong

@@ -283,20 +283,22 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 
 
 
+版本一律写批次号 `X.Y.Z`：正式件与共享库共用 `Directory.Build.props` 里的 `<MxxrVersion>` 同一个号，具体数字看那次发布，表里不钉死。
+
 | 插件名              | guid            | 版本     | 用途（同时也是实际内容）                  |
 | ---------------- | --------------- | ------ | ----------------------------- |
-| MMXR 队伍与战斗       | `mmxr.vehicle` | 1.17.3 | 队友跟随、警戒缩放、SE 连射与迎击            |
-| MMXR 警戒抑制        | `mmxr.battle` | 1.17.3 | 敌人警戒值冻结，方便潜行与测试               |
-| MMXR 信息界面        | `mmxr.hud` | 1.17.3 | 信息卡、距离、小地图与属性图标               |
-| MMXR 按键提示        | `mmxr.keyhints` | 1.17.3 | 键鼠可用按键提示面板                    |
-| MMXR 日志回看        | `mmxr.logview` | 1.17.3 | 日志缓存、F6 回看、接管 MMXR 日志         |
-| MMXR 车灯          | `mmxr.lights` | 1.20.5 | 战车车灯三档（关 / 更远 / 更亮）        |
-| MMXR 掉落品质        | `mmxr.loot` | 1.17.3 | 掉落、制造、商店强制最高星级                |
-| MMXR 宝箱光效        | `mmxr.chestglow` | 1.17.3 | 宝箱与资源点的光效提示                   |
-| MMXR 立绘          | `mmxr.portrait` | 1.17.3 | 立绘套装切换与贴图替换                   |
-| MMXR 奖杯          | `mmxr.achievements` | 1.17.3 | 补齐原版缺失的白金奖杯                   |
-| Master Overrides | `mmxr.masteroverrides` | 0.2.0  | 按配置改写 MasterData 表（战斗改造的数值前提） |
-| 共享库              | `mmxr.shared` | 1.17.3 | 快捷键、区域、日志、依赖与用途声明             |
+| MMXR 队伍与战斗       | `mmxr.vehicle` | X.Y.Z | 队友跟随、警戒缩放、SE 连射与迎击            |
+| MMXR 警戒抑制        | `mmxr.battle` | X.Y.Z | 敌人警戒值冻结，方便潜行与测试               |
+| MMXR 信息界面        | `mmxr.hud` | X.Y.Z | 信息卡、距离、小地图与属性图标               |
+| MMXR 按键提示        | `mmxr.keyhints` | X.Y.Z | 键鼠可用按键提示面板                    |
+| MMXR 日志回看        | `mmxr.logview` | X.Y.Z | 日志缓存、F6 回看、接管 MMXR 日志         |
+| MMXR 车灯          | `mmxr.lights` | X.Y.Z | 战车车灯三档（关 / 更远 / 更亮）        |
+| MMXR 掉落品质        | `mmxr.loot` | X.Y.Z | 掉落、制造、商店强制最高星级                |
+| MMXR 宝箱光效        | `mmxr.chestglow` | X.Y.Z | 宝箱与资源点的光效提示                   |
+| MMXR 立绘          | `mmxr.portrait` | X.Y.Z | 立绘套装切换与贴图替换                   |
+| MMXR 奖杯          | `mmxr.achievements` | X.Y.Z | 补齐原版缺失的白金奖杯                   |
+| Master Overrides | `mmxr.masteroverrides` | X.Y.Z  | 按配置改写 MasterData 表（战斗改造的数值前提） |
+| 共享库              | `mmxr.shared` | X.Y.Z | 快捷键、区域、日志、依赖与用途声明             |
 
 ## 9. 序列化形式（供 dump / 校验）
 
@@ -308,7 +310,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 {
   "plugin": "MMXR 信息界面",
   "guid": "mmxr.hud",
-  "version": "1.17.3",
+  "version": "X.Y.Z",
   "hotkeys": [
     { "id": "hud.info", "label": "信息显示", "default": "F3", "ctrl": false, "kind": "toggle", "state": true },
     

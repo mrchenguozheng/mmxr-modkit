@@ -1,6 +1,6 @@
 # 插件身份登记表
 
-GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希，guid 就是**有含义的短名**：`mmxr.` + 一个能读出用途的词（`mmxr.hud`、`mmxr.photomode`、`mmxr.fov`）。日志里的 `插件 已声明：MMXR 视野 1.21.0（mmxr.fov）`、配置文件名 `mmxr.fov.cfg`、依赖声明里的 guid，看到的就是这个名字本身，不用再对照一张哈希表。
+GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希，guid 就是**有含义的短名**：`mmxr.` + 一个能读出用途的词（`mmxr.hud`、`mmxr.photomode`、`mmxr.fov`）。日志里的 `插件 已声明：MMXR 视野 X.Y.Z（mmxr.fov）`、配置文件名 `mmxr.fov.cfg`、依赖声明里的 guid，看到的就是这个名字本身，不用再对照一张哈希表。
 
 规则：
 
