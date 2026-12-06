@@ -1,4 +1,7 @@
+using System;
+using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Cinemachine;
 using HarmonyLib;
 using Mm24f.Core;
@@ -55,6 +58,15 @@ namespace MMXR.FreeLook
             if (__instance == null)
             {
                 Release();
+                return;
+            }
+
+            // 失焦就不再接管：Unity 的 Mouse X 来自 Raw Input，窗口在后台照样每帧给增量，
+            // 不管的话切出去点别的窗口，视角会自己转掉；而 Cursor.lockState 又不会自己解除，
+            // 光标被钉在游戏窗口里、别的窗口点不到。先还光标，回来再锁。
+            if (!Win32.IsOwnForeground())
+            {
+                ReleaseOnBlur();
                 return;
             }
 
@@ -306,6 +318,53 @@ namespace MMXR.FreeLook
             Cursor.lockState = _savedLock;
             Cursor.visible = _savedVisible;
             _lockedByUs = false;
+        }
+
+        /// <summary>
+        /// 窗口失焦时的解锁：直接放开，不还原 _savedLock。
+        /// 游戏自己的光标状态可能在这期间变过，还原旧值容易把光标又锁回去。
+        /// </summary>
+        private static void ReleaseOnBlur()
+        {
+            if (!_lockedByUs)
+            {
+                return;
+            }
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            _lockedByUs = false;
+        }
+
+        /// <summary>
+        /// 前台判据：GetForegroundWindow 的 pid 是不是本进程。
+        /// 不能只看 Application.isFocused —— 本作开着 runInBackground，切到浏览器它照样报 true。
+        /// </summary>
+        private static class Win32
+        {
+            [DllImport("user32.dll")]
+            private static extern IntPtr GetForegroundWindow();
+
+            [DllImport("user32.dll")]
+            private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+
+            internal static bool IsOwnForeground()
+            {
+                try
+                {
+                    IntPtr fg = GetForegroundWindow();
+                    if (fg == IntPtr.Zero)
+                    {
+                        return false;
+                    }
+                    uint pid;
+                    GetWindowThreadProcessId(fg, out pid);
+                    return pid == (uint)Process.GetCurrentProcess().Id;
+                }
+                catch (Exception)
+                {
+                    return true;
+                }
+            }
         }
 
         /// <summary>插件卸载或场景切换时用，保证光标状态放回去。</summary>

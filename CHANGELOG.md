@@ -171,6 +171,34 @@ Prefix 先写、原版体后写，两个目标又不完全同源（原版 raycas
 
 **相关**：`DEV_AgentBridge` 的 `throttle <fps|off>` 是同一套开关的实验入口，用来在没有插件的情况下单独验证帧率与时钟的关系。
 
+### 切到别的窗口后，光标被锁、视角自己转
+
+玩家反馈：游戏不在前台时照样吃键鼠。实测确认的是鼠标那一半，并且有两个独立原因叠在一起。
+
+**根因**
+
+- FreeLook 在 FREELOOK 里 `Cursor.lockState = Locked`、`visible = false`，只有退出自由视角、卸载、或相机模式变了才 `Release()`。Alt+Tab 切窗口不在这几种里，锁就一直挂着：光标被隐藏、钉在窗口内，别的窗口点不到。
+- `Input.GetAxisRaw("Mouse X")` 来自 Raw Input，窗口在后台照样每帧给增量。`Postfix` 不看焦点，直接把增量叠进 `SetDeltaAngle` —— 于是后台动一下鼠标，切回来视角已经转掉一大截。
+
+实测（修复前）：切走后 `CursorInfo.showing=False`、`GetCursorPos` 固定在 (853,491)；Alt+Tab 到浏览器移 700 px，切回视角转了约 60°。
+
+**改法**
+
+- `MouseLookPatch.Postfix` 开头加前台判断，失焦直接返回、不消费这一帧的 Mouse X。
+- 前台判据用 `GetForegroundWindow()` 的 pid 比对本进程，不用 `Application.isFocused`：本作开着 `runInBackground`，那个值切到浏览器照样报 true（后台限帧插件已经踩过同一个坑）。
+- 新增 `ReleaseOnBlur()`：失焦时直接 `lockState = None`、`visible = true`；不还原 `_savedLock`，因为游戏自己的光标状态在这期间可能变过，还原旧值容易又锁回去。
+
+**实测**（修复后）
+
+| 场景 | 光标 | 视角 |
+|---|---|---|
+| 前台 | showing=False，位置固定 (853,491) | 移 400 px 转约 50° |
+| Alt+Tab 切走 | showing=True，可移动，pos 853 → 1706 | — |
+| 后台移 700 px | — | 完全不动 |
+| 切回 | 重新锁回 | 与切走前逐像素一致 |
+
+**键盘那一半不受影响**：失焦时 `keys` 读到 `anyKey=False`、`held=[]`；按住 W 2.5 秒，切回后坦克位置和朝向都没变。Unity 的 `Input.GetKey` 在窗口失焦时就停了，Rewired 也按默认忽略非前台输入。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。
