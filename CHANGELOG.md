@@ -1,3 +1,17 @@
+## 1.21.13
+
+### 修复：不走 Steam 启动时插件全都不加载
+
+- 症状：用启动器或直接双击 exe 启动，界面全是原版，`BepInEx\LogOutput.log` 不更新；而启动器的按键转发（F1 面板、鼠标视角那套热键）照常工作，容易误判成「插件只认 Steam」。
+- 原因：Doorstop 注入成功后会把 `DOORSTOP_DISABLE=TRUE` 写进进程环境，防止重复注入。启动器这类常驻宿主一旦继承过这个环境，再拉起游戏时 Doorstop 读到就直接禁用；而包里的 `doorstop_config.ini` 一直是 `ignore_disable_switch = false`，不覆盖这个开关。
+- 现在生成的配置改为 `ignore_disable_switch = true`，`pack.ps1` 校验该项为 true，回退即中止出包。
+- 同一台机器直接双击启动验证：24 个插件加载，插件声明 23 个。
+- `debug_enabled = false` 时 Doorstop 不写 `doorstop_*.log`，判断有没有注入要看 `BepInEx\LogOutput.log` 的时间戳。
+
+### 打包
+
+- 发布包不再包含 `CHANGELOG.md`，版本记录保留在仓库与 Release 页。
+
 ## 1.21.12
 
 ### 修复：F1 面板顶部的键位图在发布包里是空的
