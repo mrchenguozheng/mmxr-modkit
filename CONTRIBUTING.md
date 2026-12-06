@@ -74,7 +74,7 @@ docs\                分析文档；docs\release\ 是发行文案
 - `BepInEx\core` 的 12 个 dll
 - 重生成的相对路径 `doorstop_config.ini`（`ignore_disable_switch = true`，Steam 启动也能注入）
 
-出包前强校验：tag 精确指向 HEAD、`ProductVersion == 版本+sha`、包内无 `DEV_`、二进制双扫（ASCII / UTF-16）不含本机路径与 `bridge\cmd.txt`。产物是 `dist\MMXR-<版本>.zip` 与同名 `.sha256`。
+出包前强校验：tag 精确指向 HEAD、`ProductVersion == 版本+sha`、包内无 `DEV_`、二进制双扫（ASCII / UTF-16）不含本机路径与 `bridge\cmd.txt`。产物是 `dist\MMXR-Modkit-<版本>.zip` 与同名 `.sha256`。
 
 正式发布走 tag，一条命令：
 
@@ -82,7 +82,7 @@ docs\                分析文档；docs\release\ 是发行文案
 .\scripts\release.ps1 -Version x.y.z
 ```
 
-依次做：改 `<MxxrVersion>` → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 `vx.y.z` → 推 main 与 tag。推 tag 后 `build.yml` 用 tag 出完整 zip 并建 **draft** Release（附件 `MMXR-<版本>.zip` 与 `.sha256`）；draft 玩家看不到，实机验证后在页面上点 publish 才算发布。`-NoPush` 只做到本地提交 + 打 tag，`-SkipBuild` 跳过本机编译。`x.y.z` 必须是 `CHANGELOG.md` 里已经写好条目的版本，否则脚本第一步就停下。
+依次做：改 `<MxxrVersion>` → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 `vx.y.z` → 推 main 与 tag。推 tag 后 `build.yml` 用 tag 出完整 zip 并建 **draft** Release（附件 `MMXR-Modkit-<版本>.zip` 与 `.sha256`）；draft 玩家看不到，实机验证后在页面上点 publish 才算发布。`-NoPush` 只做到本地提交 + 打 tag，`-SkipBuild` 跳过本机编译。`x.y.z` 必须是 `CHANGELOG.md` 里已经写好条目的版本，否则脚本第一步就停下。
 
 ## 清单驱动
 

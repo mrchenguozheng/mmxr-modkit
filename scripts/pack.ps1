@@ -63,7 +63,7 @@ if (-not $SkipDeploy) {
 }
 
 # ── 2. 取件到 dist\MMXR-<ver>\BepInEx\plugins（只拷白名单） ───────────────
-$stage = Join-Path $dist "MMXR-$Version"
+$stage = Join-Path $dist "MMXR-Modkit-$Version"
 if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 $stagePlugins = Join-Path $stage 'BepInEx\plugins'
 New-Item -ItemType Directory -Path $stagePlugins -Force | Out-Null
@@ -214,15 +214,15 @@ if ($ovText.Contains('C:\Users') -or $ovText.Contains('steamapps')) { throw '平
 "配置 OK：BepInEx\config\mmxr_overrides.txt（204 条；命中9/弹9/减重9/耐久18/SE减重141/敌弹18）"
 
 # ── 5. 出 zip + 校验和 ────────────────────────────────────────────────────
-$zip = Join-Path $dist "MMXR-$Version.zip"
+$zip = Join-Path $dist "MMXR-Modkit-$Version.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
 $size = [math]::Round((Get-Item -LiteralPath $zip).Length / 1MB, 2)
-Set-Content -LiteralPath (Join-Path $dist "MMXR-$Version.sha256") -Value "$hash  MMXR-$Version.zip" -NoNewline
+Set-Content -LiteralPath (Join-Path $dist "MMXR-Modkit-$Version.sha256") -Value "$hash  MMXR-Modkit-$Version.zip" -NoNewline
 
 ""
-"发布包：dist\MMXR-$Version.zip（$size MB）"
+"发布包：dist\MMXR-Modkit-$Version.zip（$size MB）"
 "SHA256：$hash"
 "包内结构："
 Get-ChildItem -LiteralPath $stage -Name | ForEach-Object { "  $_" }
@@ -233,7 +233,7 @@ Get-ChildItem -LiteralPath $stage -Name | ForEach-Object { "  $_" }
 # 唯一一个能真正单飞的插件：csproj 不引 MMXR.Shared、源码不调 Mx API，
 # 装不装主包互不影响（同 guid 同文件，README 里写明二选一）。
 if ($Standalone) {
-    $bstage = Join-Path $dist "MMXR-BootSkip-$Version"
+    $bstage = Join-Path $dist "MMXR-Modkit-BootSkip-$Version"
     if (Test-Path -LiteralPath $bstage) { Remove-Item -LiteralPath $bstage -Recurse -Force }
     $bsPlugins = Join-Path $bstage 'BepInEx\plugins'
     New-Item -ItemType Directory -Path $bsPlugins -Force | Out-Null
@@ -264,14 +264,14 @@ if ($Standalone) {
     Copy-Item -LiteralPath (Join-Path $docDir 'BOOTSKIP-README.zh-CN.md') -Destination (Join-Path $bstage 'README.zh-CN.md') -Force
     Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $bstage 'LICENSE') -Force
 
-    $bzip = Join-Path $dist "MMXR-BootSkip-$Version.zip"
+    $bzip = Join-Path $dist "MMXR-Modkit-BootSkip-$Version.zip"
     if (Test-Path -LiteralPath $bzip) { Remove-Item -LiteralPath $bzip -Force }
     Compress-Archive -Path (Join-Path $bstage '*') -DestinationPath $bzip -CompressionLevel Optimal
     $bhash = (Get-FileHash -LiteralPath $bzip -Algorithm SHA256).Hash.ToLower()
-    Set-Content -LiteralPath (Join-Path $dist "MMXR-BootSkip-$Version.sha256") -Value "$bhash  MMXR-BootSkip-$Version.zip" -NoNewline
+    Set-Content -LiteralPath (Join-Path $dist "MMXR-Modkit-BootSkip-$Version.sha256") -Value "$bhash  MMXR-Modkit-BootSkip-$Version.zip" -NoNewline
 
     ""
-    "独立包：dist\MMXR-BootSkip-$Version.zip（$([math]::Round((Get-Item -LiteralPath $bzip).Length / 1KB, 1)) KB）"
+    "独立包：dist\MMXR-Modkit-BootSkip-$Version.zip（$([math]::Round((Get-Item -LiteralPath $bzip).Length / 1KB, 1)) KB）"
     "SHA256：$bhash"
     "包内：BepInEx\plugins\BootSkip.dll + README.md / README.zh-CN.md / LICENSE"
     "下一步：Nexus 单独开一个 mod 页（文案 docs\release\BOOTSKIP-NEXUS.md）。"

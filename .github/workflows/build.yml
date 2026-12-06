@@ -239,8 +239,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $v = '${{ steps.ver.outputs.version }}'
-          $zip = "dist\MMXR-$v.zip"
-          $sum = "dist\MMXR-$v.sha256"
+          $zip = "dist\MMXR-Modkit-$v.zip"
+          $sum = "dist\MMXR-Modkit-$v.sha256"
           foreach ($f in @($zip, $sum)) { if (-not (Test-Path -LiteralPath $f)) { throw "缺件：$f" } }
           & gh release view "v$v" *> $null
           if ($LASTEXITCODE -eq 0) {

@@ -41,7 +41,7 @@ DOCS = [
     ROOT / "docs" / "release" / "README.zh-CN.md",
     ROOT / "docs" / "release" / "README.en.md",
 ]
-# 这几份是给玩家看的门面文档，不写批次号：版本由 tag 与包名（MMXR-<版本>.zip）
+# 这几份是给玩家看的门面文档，不写批次号：版本由 tag 与包名（MMXR-Modkit-<版本>.zip）
 # 表达，手写数字必然在下一次升版后过期。这里只做反向检查——出现当前
 # <MxxrVersion> 的字面值就 FAIL，防止有人再写回去。
 NO_VERSION_DOCS = [
