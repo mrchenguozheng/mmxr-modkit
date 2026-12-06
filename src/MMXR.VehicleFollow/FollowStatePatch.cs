@@ -514,6 +514,18 @@ namespace MMXR.VehicleFollow
         private static float FollowBack = 16f;
 
         /// <summary>
+        /// 步行时按 Interact 能上车的最远距离（米，玩家与车中心距）。
+        /// 原版靠角色身上 ActionDetector 触发盒碰车的 ActionTarget，HIDING 时车贴人所以永远够得着；
+        /// 车改成 FOLLOW 停在身后后，这里直接把 20 m 内最近的战车塞给检测器。
+        /// </summary>
+        private static float BoardingReach = 20f;
+
+        internal static float BoardingReachMeters
+        {
+            get { return BoardingReach; }
+        }
+
+        /// <summary>
         /// 三档，实测口径见 CHANGELOG「静止贴坡姿态」：
         /// 0 = 双方都写：脚本 Slerp(10*dt) + 原版 Lerp(0.05) 每帧互拉（旧行为，横滚极差 2.09°）。
         /// 1 = 纯物理：Prefix 吞掉原版 UpdateFollowState，且脚本不写 rotation，姿态只由 WheelCollider 解。

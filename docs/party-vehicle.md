@@ -5,7 +5,7 @@
 - **距离口径**：跟随侧所有距离都按模型中心算——`CenterXZ()` 取 `Collider.bounds.center` 的 XZ 投影（按 `GetInstanceID()` 缓存碰撞体，缺碰撞体退回 `transform.position`）。涉及槽位距离、与玩家间距、斥力、摆位基准、队友车间距、诊断日志 `pPos/cPos`。车壳间距仍按"两车半长之和 + 1.5 m"，炮管穿模不管。
 - **参数热调**：23 项参数写在 `BepInEx\config\mmxr-tuning.json`，改完保存 1 s 内生效（`参数已更新（N 项）`），不重编译、不重载。首次运行自动生成模板。
 - **F9**：立刻按读档摆位重摆一次（`InitSide/InitBack`），复现"刚接管"。
-- **F10**：开关 CSV 遥测，0.2 s 一行到 `BepInEx\config\pv-telemetry.csv`（`gap/speed_rb/yaw/pitch/roll/playerSpeed`）。
+- **F10**：开关 CSV 遥测，0.2 s 一行到 `BepInEx\config\pv-telemetry.csv`（`gap/speed_rb/yaw/pitch/roll/playerSpeed`）。
 - **跟随方式（v1.11.57）**：`NativeFollow=1` 走原版 NavMesh 驾驶（`GroundedMovement` + `agent.steeringTarget` 方向 + 按夹角降速 + 到达滞回）；`NativeFollow=0` 回到自写驱动。**只跟随，不摆位**：`AllowRelocate=0`，跑丢不瞬移。玩家车旁 `<NativePlayerGuard` 时往外侧偏，不顶它。
 
 ## 现象
@@ -308,6 +308,25 @@ driver == null                    → NO_DRIVER
 PartyVehicle 侧接了两类内容：
 - 常驻行：顶部版本号与警戒抑制状态；每辆车一行 `车 ID [状态] lane sz arc dist lat gap v`，状态字是 `卡住等待 / 放弃找位 / 行进 / 熄火`。
 - 事件行：`PartyVehiclePlugin.Event(msg)` 既写 `LogOutput.log` 也上屏，用在接管驱动、强制脱离 HIDING、卡住熄火、卡住超时、F8 切换。
+
+## 步行上车判定（20 m 内可按 Interact 上车）
+
+原版上车没有距离函数，判定全靠触发体：角色身上的 `Mm24f.Interact.ActionDetector`（带 Collider 的触发盒）碰到车上的 `Mm24f.Interact.ActionTarget`，图标才出现，按 `Interact` 才走车的 FSM `INTERACT` 事件。
+
+原版非战斗时队友车是 HIDING：collider 全转 trigger，每帧把 `transform.position/rotation` 直接写成玩家坐标，所以检测盒永远与车重叠，不存在"够不着"。本插件把车改成 FOLLOW 后车有真实位置，停在玩家身后 15~18 m（`SlotBack` / `SlotGap`），角色的小盒够不到，才变成"得走到车边"。
+
+`BoardingReach.cs` 每 0.2 s 跑一次，半径取 `PatchUpdateFollowState.BoardingReachMeters`（默认 20 m）：
+
+| 条件 | 行为 |
+|---|---|
+| 玩家步行（brain 不是 `VehicleBrain`）且检测器当前没有目标 | 取半径内最近的战车，反射写 `ActionDetector.Handling` |
+| 原版检测盒已选中别的可交互物（道具/门/NPC） | 不抢，保持原版优先 |
+| 最近车处于 `HIDING` | 跳过（它本来就贴在玩家坐标上） |
+| 超半径、玩家上车、检测器重建 | 清掉注入的目标 |
+
+按 Interact 仍走 `ActionDetector.Action()` → 车的 `ActionTarget.Action()` → FSM `INTERACT`，与走到车边触发是同一条路径；不改状态机、不挪车。
+
+参数是新增 key，已存在的 `BepInEx\config\mmxr-tuning.json` 不会自动补，要调就在文件里手加 `"BoardingReach": 20` 再重启。
 
 ## 已知限制
 

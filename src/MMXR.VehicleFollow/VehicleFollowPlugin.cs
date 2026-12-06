@@ -74,6 +74,7 @@ namespace MMXR.VehicleFollow
 
         private void OnDestroy()
         {
+            BoardingReach.Reset();
             MxService.Release(MxService.WorldVehicles, "队伍跟随");
             VehicleScan.Reset();
             if (_harmony != null)
@@ -101,6 +102,9 @@ namespace MMXR.VehicleFollow
 
             // 参数热读：只改 BepInEx\config\mmxr-tuning.json 里的数值就生效，不用重编译
             PatchUpdateFollowState.TickTuning();
+
+            // 步行时把半径内最近的战车塞给原版 ActionDetector，Interact 仍走车 FSM 原路
+            BoardingReach.Tick();
 
 #if MMXR_DEVTOOLS
             if (MxHotkey.Pressed("party.diag"))
@@ -131,14 +135,8 @@ namespace MMXR.VehicleFollow
                 return;
             }
 
-            // 玩家在车上时保持原版 HIDING：车贴在玩家车上，换乘距离为 0。
-            // 这里不再强拉 FOLLOW，否则每 0.5 s 又把车排回玩家身后。
-            CharacterBrainBase playerBrain = gm.GetPlayerBrain(nullable: true);
-            if (playerBrain == null || playerBrain is VehicleBrain)
-            {
-                return;
-            }
-
+            // 玩家在车上也照样把队友车拉回 FOLLOW：不再回原版 HIDING，
+            // 换乘距离交给 BoardingReach（步行 20 m 内按 Interact 即可上车）。
             VehicleEntity playerVehicle = null;
             try
             {

@@ -100,7 +100,7 @@ Metal Max Xeno Reborn\
 
 | 插件 | 做什么 |
 |---|---|
-| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。停距等参数在 `mmxr-tuning.json` |
+| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。步行时 20 m 内按 Interact 即可上车。停距、上车半径等参数在 `mmxr-tuning.json` |
 | 战斗改造 `MMXR.Combat.dll` | 主动 SE 连射、队伍迎击互保。数值前提由 Master Overrides 提供（可选依赖），被动生效 |
 | 警戒 `MMXR.AggroRange.dll` | 敌人发现距离按等级与威胁缩放，曲线在 `mmxr-aggro.json`；可临时抑制敌人警戒 |
 | DLC 闸门 `MMXR.DlcGate.dll` | 按存档标记关掉 DLC 内容闸门，DLC 拥有标记不一致时也能读档 |

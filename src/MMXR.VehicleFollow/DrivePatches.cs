@@ -95,14 +95,6 @@ namespace MMXR.VehicleFollow
                     return true; // 战斗中原版 FOLLOW
                 }
 
-                // 玩家在车上：保持原版 HIDING。车贴玩家，换乘距离为 0，也不会排成一列挡视线。
-                // 只有玩家步行时才把车实体化跟随（下车后车从玩家车位置摆出来）。
-                CharacterBrainBase playerBrain = gm.GetPlayerBrain(nullable: true);
-                if (playerBrain is VehicleBrain)
-                {
-                    return true;
-                }
-
                 // 原版这里返回 HIDING（隐形）。改成 FOLLOW：车留在场上，可见。
                 __result = VehicleAiInput.State.FOLLOW;
                 return false;
