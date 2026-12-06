@@ -34,6 +34,10 @@ namespace MMXR.BackgroundInput
 
         private void Awake()
         {
+            MxDeps.RequireShared("MMXR 后台输入隔离", MxDeps.MinApiVersion);
+            MxDeps.Provide(MxId.BackgroundInput, "MMXR 后台输入隔离", Info.Metadata.Version.ToString(),
+                "切到别的窗口后不再响应键鼠");
+
             Enabled = Config.Bind("后台", "启用", true, "非前台时屏蔽 Rewired 键鼠，并让 UI 模块停止处理输入");
             LogOnce = Config.Bind("后台", "日志", true, "首次生效与前后台切换各记一条");
 
