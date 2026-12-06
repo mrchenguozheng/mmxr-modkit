@@ -131,6 +131,14 @@ namespace MMXR.VehicleFollow
                 return;
             }
 
+            // 玩家在车上时保持原版 HIDING：车贴在玩家车上，换乘距离为 0。
+            // 这里不再强拉 FOLLOW，否则每 0.5 s 又把车排回玩家身后。
+            CharacterBrainBase playerBrain = gm.GetPlayerBrain(nullable: true);
+            if (playerBrain == null || playerBrain is VehicleBrain)
+            {
+                return;
+            }
+
             VehicleEntity playerVehicle = null;
             try
             {
