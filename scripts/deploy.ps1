@@ -18,7 +18,6 @@ $manifest = Get-Content -LiteralPath (Join-Path $root 'plugins.json') -Raw -Enco
 $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { throw '找不到 python：清单守卫与文档同步都靠 tools\mxxr.py（装 Python 3 后重试）' }
 
-$pluginDirs = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } | ForEach-Object { $_.dir })
 # 升版只改一处：Directory.Build.props 的 <MxxrVersion>（正式件与 Shared 都继承它），
 # 再让 gen-version 按它重写 MxVersion.g.cs，源码里的 [BepInPlugin] 引用的就是这个常量。
 # 以前是这里循环改写 46 个文件的版本串，加一个插件就得同步一遍，已经废掉。
