@@ -17,7 +17,7 @@
 ## 三条命令
 
 ```powershell
-.\scripts\deploy.ps1 -Version <x.y.z>   # 统一改版本号 → guard → 编译 → 部署到游戏
+.\scripts\deploy.ps1 -Version <x.y.z>   # 改批次号（只动 Directory.Build.props）→ gen-version → guard → 编译 → 部署到游戏
 .\scripts\verify.ps1 -Version <x.y.z>   # 启动游戏，断言日志与目录，截图，最后一行给结论
 .\scripts\pack.ps1 -Version <x.y.z>     # 出发布包（自带 BepInEx 运行时与注入代理）
 ```
@@ -64,8 +64,8 @@ dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed
 ## 常见的坑
 
 - 加了工程没登记 `plugins.json` → G3 FAIL（发布包会漏件）
-- 改了代码没跑 `deploy -Version` → G7 版本不统一
-- 手改 csproj 的 `<Version>` → 下一次 `deploy` 会被统一改回
+- 改了源码里的版本字面量或 csproj 的 `<Version>` → G7 FAIL；版本只在 `Directory.Build.props` 的 `<MxxrVersion>` 改，再跑 `python tools\mxxr.py gen-version`
+- 忘了跑 `gen-version` / `gen-docs` → G7 或 G8 FAIL（生成文件与文档版本串没跟上）
 - 新增 Unity 模块引用没重建桩 → CI 编不过，跑 `.\tools\gen-stubs.ps1`
 - 把 `refs\managed` 的桩打进包或部署到游戏 → 必须避免，桩只用于编译
 - PowerShell 没有 heredoc：提交信息先 `Write` 到文件，再 `git commit -F <file>`
@@ -73,7 +73,7 @@ dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed
 
 ## 提交
 
-- 一个可验证的改动一提交；插件行为 + 版本号 + `CHANGELOG.md` 一起
+- 一个可验证的改动一提交；插件行为 + `CHANGELOG.md` 一起。版本号不跟着功能提交走，只在发版时由 `release.ps1` 统一改
 - 提交信息：第一行 `<模块>：<做了什么>`，正文列要点
 - 推送前确认分支与 tag 状态；不要自行 force push 或改写已有 tag
 

@@ -216,7 +216,7 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 
 用途是第四参，一句话说清这个插件干什么：F1 一览在每个分组标题下用灰字打出来给玩家看，启动日志也拼在 `插件 已声明` 行尾（`… （mmxr.hud） — 信息卡、距离、小地图与属性图标`）。重复 `Provide` 不写用途时沿用上一次的，不会被抹掉。
 
-版本取 `Info.Metadata.Version`（即 `[BepInPlugin]` 第三段），不手写常量；`deploy.ps1` 会把 10 个 MMXR 插件源码的 `[BepInPlugin]` 版本串和各自 csproj 的 `<Version>` 一起钉成本次发布号（Master Overrides 例外，仍按自身 0.2.0 发布），所以声明出来的版本一定等于实际投放的 dll 版本。静默插件（掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides）同样 `Provide`，它们在启动日志里和 UI 插件一样有名字与版本。
+版本取 `Info.Metadata.Version`（即 `[BepInPlugin]` 第三段）。源码里写 `MxVersion.Value`，常量由 `Directory.Build.props` 的 `<MxxrVersion>` 生成，正式件与 Shared 的 csproj 都继承同一个批次号，所以声明出来的版本一定等于实际投放的 dll 版本。静默插件（掉落品质 / 宝箱光效 / 立绘 / 奖杯 / Master Overrides）同样 `Provide`，它们在启动日志里和 UI 插件一样有名字与版本。
 
 **核对时机与结果**：`MxHotkeyHost.Start` 里（所有插件的 `Awake` 都跑完之后）调一次 `VerifyAll`；`Provide` 晚到会触发重跑。每条逐行打日志：
 
@@ -344,4 +344,4 @@ MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), 
 
 7. 每个插件都要在 `Awake` 里声明自己对共享库的最低版本；不允许引用彼此的 dll 却不声明。依赖只在启动时核对一次（晚到的 `Provide` 触发重跑），不卸载、不降级，缺依赖必须留下 Error 日志与一条回看面板日志。
 
-8. 每个插件都必须 `Provide` 自己的 guid、插件名与版本，版本取 `Info.Metadata.Version`（`[BepInPlugin]` 第三段），不得手写版本常量；`deploy.ps1` 统一把 10 个插件源码的 `[BepInPlugin]` 版本与各自 csproj 的 `<Version>` 钉成同一次发布号（不含 Master Overrides），声明版本 ≡ 投放版本。
+8. 每个插件都必须 `Provide` 自己的 guid、插件名与版本，版本取 `Info.Metadata.Version`（`[BepInPlugin]` 第三段）。源码里写 `MxVersion.Value`，它来自 `Directory.Build.props` 的 `<MxxrVersion>`，正式件与 Shared 共用同一个批次号，声明版本 ≡ 投放版本。

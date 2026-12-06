@@ -36,14 +36,14 @@ docs\                分析文档；docs\release\ 是发行文案
 ## 构建与部署
 
 ```powershell
-.\scripts\deploy.ps1 -Version 1.21.9            # 正式件
-.\scripts\deploy.ps1 -Version 1.21.9 -Dev       # 多带 DEV_AgentBridge / DEV_DebugMenuLoader
-.\scripts\deploy.ps1 -Version 1.21.9 -DebugBuild # Debug 配置，MxLog.D 才输出
+.\scripts\deploy.ps1 -Version 1.21.10            # 正式件
+.\scripts\deploy.ps1 -Version 1.21.10 -Dev       # 多带 DEV_AgentBridge / DEV_DebugMenuLoader
+.\scripts\deploy.ps1 -Version 1.21.10 -DebugBuild # Debug 配置，MxLog.D 才输出
 ```
 
 一次 `deploy` 做四件事：
 
-1. 把 `plugins.json` 里所有正式件的 `[BepInPlugin]` 版本串和 csproj 的 `<Version>` 统一改成本次版本号
+1. 把 `Directory.Build.props` 的 `<MxxrVersion>` 改成本次版本号，再跑 `gen-version` 重写 `MxVersion.g.cs`（正式件与 Shared 都继承这个批次号，`[BepInPlugin]` 引用常量，不再逐个改文件）
 2. 跑 `python tools\mxxr.py guard`，不过就停
 3. 按清单顺序 `dotnet build`，打上 `InformationalVersion=<版本>+<短 sha>`
 4. 拷 dll 到游戏的 `BepInEx\plugins`，清掉无前缀的旧名，未加 `-Dev` 时只提示开发件版本漂移、不覆盖
@@ -57,7 +57,7 @@ docs\                分析文档；docs\release\ 是发行文案
 ## 验证
 
 ```powershell
-.\scripts\verify.ps1 -Version 1.21.9
+.\scripts\verify.ps1 -Version 1.21.10
 ```
 
 部署 → 启动游戏 → 断言 `Player.log` 与目录 → 截图，断言规则在 `tools\verify-rules.json`，人只看最后一行「通过 / 失败 N 条」。规则里也包含 `mxxr.py check-docs`，发行 README 的 dll 清单块与清单不同步同样算失败。
@@ -65,7 +65,7 @@ docs\                分析文档；docs\release\ 是发行文案
 ## 打包发布
 
 ```powershell
-.\scripts\pack.ps1 -Version 1.21.9
+.\scripts\pack.ps1 -Version 1.21.10
 ```
 
 包从部署目录出，不另拼一份 bin；自带运行时，玩家不需要装 BepInEx：
@@ -76,7 +76,13 @@ docs\                分析文档；docs\release\ 是发行文案
 
 出包前强校验：tag 精确指向 HEAD、`ProductVersion == 版本+sha`、包内无 `DEV_`、二进制双扫（ASCII / UTF-16）不含本机路径与 `bridge\cmd.txt`。产物是 `dist\MMXR-<版本>.zip` 与同名 `.sha256`。
 
-正式发布只走 GitHub Release；发布包人工上传，CI 不建 Release。发 `vX.Y.Z` tag 会触发 `build.yml` 做在线编译 + 启动器构建，产物只是 artifact。
+正式发布走 tag，一条命令：
+
+```powershell
+.\scripts\release.ps1 -Version 1.21.11
+```
+
+依次做：改 `<MxxrVersion>` → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 `v1.21.11` → 推 main 与 tag。推 tag 后 `build.yml` 用 tag 出完整 zip 并建 **draft** Release（附件 `MMXR-<版本>.zip` 与 `.sha256`）；draft 玩家看不到，实机验证后在页面上点 publish 才算发布。`-NoPush` 只做到本地提交 + 打 tag，`-SkipBuild` 跳过本机编译。
 
 ## 清单驱动
 
@@ -87,7 +93,7 @@ docs\                分析文档；docs\release\ 是发行文案
 1. `plugins.json` 加一行（`dir` / `assembly` / `deploy` / `kind` / `guid` / `display`）
 2. `MMXR.Shared\MxId.cs` 加 guid 常量，代码里只引用常量，不写字面量
 3. 建 `src\<目录>\<目录>.csproj`，`netstandard2.0`，引用 `BepInEx` / `0Harmony` / 需要的 Unity 模块，`ProjectReference` 指到 `MMXR.Shared`
-4. 写 `[BepInPlugin(MxId.X, "显示名", "1.21.10")]`，显示名与清单逐字一致
+4. 写 `[BepInPlugin(MxId.X, "显示名", MxVersion.Value)]`，显示名与清单逐字一致；版本不写死，统一走批次号
 5. 补丁走 `MxPatches.PatchWhenReady` 账本；有用户可操作动作的 `MxHotkey.Register` / `RegisterCycle`，被动但可见的 `RegisterPassive`，纯补丁件只 `MxDeps.Provide`
 6. `python tools\mxxr.py guard` → `deploy` → `verify` → `python tools\mxxr.py gen-docs`
 
@@ -98,12 +104,12 @@ docs\                分析文档；docs\release\ 是发行文案
 | 组 | 内容 |
 |---|---|
 | G1 | 清单自洽：`dir` / `deploy` / `guid` 不重复，目录与 csproj 存在，`assembly` = 目录名 + `.dll`，`DEV_` 前缀与 `kind` 对应，第一行是共享库 |
-| G2 | 源码 `[BepInPlugin]` 的 guid / 显示名与清单逐字一致，版本串是 `x.y.z`，共享库不许有插件身份 |
+| G2 | 源码 `[BepInPlugin]` 的 guid / 显示名与清单逐字一致，版本参数必须是 `MxVersion.Value`，共享库不许有插件身份 |
 | G3 | `src\` 下每个工程都登记了（漏登记 = 发布包漏件） |
 | G4 | 有 `[HarmonyPatch]` 的插件必须走 `MxPatches`（`ledger_exempt` 可豁免，如 BootSkip） |
 | G5 | 调了 `PatchAll` 却没有补丁类（空转） |
 | G6 | 插件里不许出现自建重试与计时（`MxPatches.Retry` / `Stopwatch` / `_nextRetry`） |
-| G7 | 正式件与共享库版本统一（跑一次 `deploy.ps1 -Version` 即对齐） |
+| G7 | 批次号单一事实源：`Directory.Build.props` 的 `<MxxrVersion>`；正式件与 Shared 的 csproj 不许再写 `<Version>`，`[BepInPlugin]` 全走 `MxVersion.Value`，生成常量必须与 props 一致 |
 | G8 | 两份发行 README 的 dll 清单块与清单同步 |
 
 ## CI
@@ -146,5 +152,5 @@ CI 缓存两处：`ext/bepinex`（key 固定带 BepInEx 版本，命中时连 AP
 ## 提交约定
 
 - 一个可验证的改动一提交：插件行为变更 + 版本号 + `CHANGELOG.md` 条目一起提交，文档滞后不单独开提交
-- 版本号由 `deploy.ps1 -Version` 统一改写，不手改单个 csproj
+- 版本号只改 `Directory.Build.props` 的 `<MxxrVersion>`，再 `gen-version`；不手改单个 csproj 或源码里的特性
 - 提交前至少跑一遍 `python tools\mxxr.py guard`；改到 `docs\release` 的 dll 块要 `gen-docs`

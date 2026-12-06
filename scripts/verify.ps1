@@ -18,11 +18,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
-# 不写死默认版本：取共享库 csproj 当前的 <Version>（deploy 每次会把全工程版本统一改写）
+# 不写死默认版本：取 Directory.Build.props 的 <MxxrVersion>（正式件与 Shared 都继承它）
 if (-not $Version) {
-    $v = [regex]::Match((Get-Content -LiteralPath "$root\src\MMXR.Shared\MMXR.Shared.csproj" -Raw), '<Version>([^<]+)</Version>')
-    if (-not $v.Success) { throw '读不到 MMXR.Shared.csproj 的 <Version>' }
-    $Version = $v.Groups[1].Value
+    $v = [regex]::Match((Get-Content -LiteralPath "$root\Directory.Build.props" -Raw), '<MxxrVersion[^>]*>([^<]+)</MxxrVersion>')
+    if (-not $v.Success) { throw '读不到 Directory.Build.props 的 <MxxrVersion>' }
+    $Version = $v.Groups[1].Value.Trim()
 }
 $game = 'C:\My\steamapps\common\Metal Max Xeno Reborn'
 $dst = "$game\BepInEx\plugins"

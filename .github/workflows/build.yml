@@ -34,8 +34,8 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
-          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          $v = (Select-Xml -Path 'Directory.Build.props' -XPath '//MxxrVersion').Node.InnerText.Trim()
+          if (-not $v) { throw 'Directory.Build.props 里没有 <MxxrVersion>' }
           $sha = (& git rev-parse --short HEAD).Trim()
           "version=$v" >> $env:GITHUB_OUTPUT
           "sha=$sha" >> $env:GITHUB_OUTPUT
@@ -121,8 +121,8 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
-          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          $v = (Select-Xml -Path 'Directory.Build.props' -XPath '//MxxrVersion').Node.InnerText.Trim()
+          if (-not $v) { throw 'Directory.Build.props 里没有 <MxxrVersion>' }
           $sha = (& git rev-parse --short HEAD).Trim()
           "version=$v" >> $env:GITHUB_OUTPUT
           "sha=$sha" >> $env:GITHUB_OUTPUT
@@ -183,11 +183,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
-          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          $v = (Select-Xml -Path 'Directory.Build.props' -XPath '//MxxrVersion').Node.InnerText.Trim()
+          if (-not $v) { throw 'Directory.Build.props 里没有 <MxxrVersion>' }
           $sha = (& git rev-parse --short HEAD).Trim()
           $tag = $env:GITHUB_REF -replace '^refs/tags/', ''
-          if ($tag -ne "v$v") { throw "tag 是 $tag，csproj 版本是 $v，对不上" }
+          if ($tag -ne "v$v") { throw "tag 是 $tag，Directory.Build.props 的 MxxrVersion 是 $v，对不上" }
           "version=$v" >> $env:GITHUB_OUTPUT
           "sha=$sha" >> $env:GITHUB_OUTPUT
           "版本 $v，commit $sha，tag $tag"

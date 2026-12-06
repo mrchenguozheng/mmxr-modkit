@@ -19,31 +19,17 @@ $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { throw '找不到 python：清单守卫与文档同步都靠 tools\mxxr.py（装 Python 3 后重试）' }
 
 $pluginDirs = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } | ForEach-Object { $_.dir })
-# 所有插件一起升版：源码里的 [BepInPlugin] 版本串 + 各自 csproj 的 <Version> 统一钉成本次发布号。
-# 这样 MxDeps.Provide 声明出来的版本号必然等于实际投放的 dll 版本，不会出现「插件说 1.0.0、实际 1.16.70」。
-# 开发件各自带版本号，不参与统一升版。
-foreach ($d in $pluginDirs) {
-    $dir = "$root\src\$d"
-    foreach ($cs in (Get-ChildItem -LiteralPath $dir -Filter '*.cs' -File)) {
-        $raw = Get-Content -LiteralPath $cs.FullName -Raw
-        $raw = [regex]::Replace($raw, '(\[BepInPlugin\([^,]+, "[^"]+", ")\d+\.\d+\.\d+("\)\])', "`${1}$Version`${2}")
-        Set-Content -LiteralPath $cs.FullName -Value $raw -NoNewline
-    }
-    $pj = "$dir\$d.csproj"
-    if (Test-Path -LiteralPath $pj) {
-        $pjRaw = Get-Content -LiteralPath $pj -Raw
-        $pjRaw = [regex]::Replace($pjRaw, '<Version>[^<]+</Version>', "<Version>$Version</Version>")
-        Set-Content -LiteralPath $pj -Value $pjRaw -NoNewline
-    }
+# 升版只改一处：Directory.Build.props 的 <MxxrVersion>（正式件与 Shared 都继承它），
+# 再让 gen-version 按它重写 MxVersion.g.cs，源码里的 [BepInPlugin] 引用的就是这个常量。
+# 以前是这里循环改写 46 个文件的版本串，加一个插件就得同步一遍，已经废掉。
+$props = Join-Path $root 'Directory.Build.props'
+$propsRaw = Get-Content -LiteralPath $props -Raw
+$propsNew = [regex]::Replace($propsRaw, '(<MxxrVersion[^>]*>)[^<]+(</MxxrVersion>)', "`${1}$Version`${2}")
+if ($propsNew -ne $propsRaw) {
+    Set-Content -LiteralPath $props -Value $propsNew -NoNewline
 }
-
-# 插件启动日志里的版本号一律取 Info.Metadata.Version，不再往源码里写死字面量（这里无需改源码）
-
-# 共享库：它的程序集版本就是依赖声明里 "mmxr.shared" 的版本，必须跟着一起升
-$sharedProj = "$root\src\MMXR.Shared\MMXR.Shared.csproj"
-$sharedRaw = Get-Content -LiteralPath $sharedProj -Raw
-$sharedRaw = [regex]::Replace($sharedRaw, '<Version>[^<]+</Version>', "<Version>$Version</Version>")
-Set-Content -LiteralPath $sharedProj -Value $sharedRaw -NoNewline
+& $py.Source (Join-Path $root 'tools\mxxr.py') gen-version
+if ($LASTEXITCODE -ne 0) { throw 'gen-version 失败：MxVersion.g.cs 没生成' }
 
 # 逐个编译：共享库必须最先（plugins.json 里它就是第一行）
 $parts = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } |

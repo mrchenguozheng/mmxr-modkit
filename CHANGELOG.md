@@ -1,3 +1,15 @@
+## 1.21.11
+
+### 构建：批次号收敛到 Directory.Build.props 一处
+
+- 24 个正式件与 `MMXR.Shared` 的 csproj 不再写 `<Version>`，统一继承根 `Directory.Build.props` 的 `<MxxrVersion>`；开发件（AgentBridge / DebugMenuLoader）仍各自带 `<Version>`，不参与批次号。
+- `[BepInPlugin]` 第三参改成 `MxVersion.Value`，常量由 `python tools\mxxr.py gen-version` 从 `<MxxrVersion>` 生成：`MMXR.Shared` 一份 `public`，`BootSkip` 一份 `internal`（它不引用 Shared）。
+- 升版从"改 46 个文件"变成"改 1 个数字"：`deploy.ps1 -Version` 只改 props，再跑 `gen-version`。
+- `gen-docs` 现在也重写 README 与两份发行说明里的版本串，`check-docs` 一并校验；CONTRIBUTING 的模板改成 `MxVersion.Value`，不再带具体数字。
+- 守卫 G7 换成"批次号单一事实源"：csproj 再写 `<Version>`、特性不写 `MxVersion.Value`、生成常量与 props 不一致，都 FAIL。
+- 新增 `scripts\release.ps1 -Version X`：改批次号 → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 tag → 推送，一条命令发版；`-NoPush` / `-SkipBuild` 可分段。
+- `build.yml` 三处取版本改成读 `Directory.Build.props` 的 `<MxxrVersion>`。
+
 ## 1.21.10
 
 ### 队友战车跟随：上车兜底改成按 Interact 那一帧临时注入

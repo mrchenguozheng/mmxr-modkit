@@ -96,7 +96,7 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
    - G3 工程登记：`src\` 下有 csproj 却没在清单里 → 失败（漏登记就是发布包漏件）。
    - G4/G5 补丁账本：有 `[HarmonyPatch]` 的插件必须走 `MxPatches`；调了 `PatchAll` 但目录里没有补丁类 → 失败。唯一豁免是 BootSkip（要能单 dll 独立发包，清单里 `ledger_exempt` 写明理由）。
    - G6 重试单点：插件里出现 `MxPatches.Retry(` / `Stopwatch.` / `_nextRetry` → 失败。重试与节流只允许在 Shared 里，`Retry` 本身是 `private`，插件根本调不到。
-   - G7 版本统一：共享库与全部正式件的 csproj `<Version>` 必须相同。
+   - G7 批次号单一事实源：`Directory.Build.props` 的 `<MxxrVersion>`，正式件与 Shared 不再各写 `<Version>`。
    - G8 发行文档：两份发行 README 的 dll 清单块（`<!-- dll-list:begin -->` 标记内）必须与清单生成结果逐字一致，否则提示跑 `python tools\mxxr.py gen-docs`。
 
 磁盘清单、文档清单、构建清单三处从此同源：改插件只改 `plugins.json` 一处。

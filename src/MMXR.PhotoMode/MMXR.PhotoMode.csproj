@@ -2,7 +2,6 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>MMXR.PhotoMode</AssemblyName>
-    <Version>1.21.10</Version>
     <RootNamespace>MMXR.PhotoMode</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

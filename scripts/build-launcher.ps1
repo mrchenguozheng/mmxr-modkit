@@ -29,10 +29,10 @@ $srcAhk = Join-Path $root 'scripts\MMXR-Launcher.ahk'
 $ico = Join-Path $root 'assets\launcher\MMXR-Launcher.ico'
 
 if (-not $Version) {
-    $csproj = Join-Path $root 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj'
-    $Version = ([xml](Get-Content -LiteralPath $csproj -Raw)).Project.PropertyGroup.Version
+    $props = Join-Path $root 'Directory.Build.props'
+    $Version = (Select-Xml -Path $props -XPath '//MxxrVersion').Node.InnerText.Trim()
 }
-if (-not $Version) { throw '取不到版本号：传 -Version，或检查 csproj 里的 <Version>' }
+if (-not $Version) { throw '取不到版本号：传 -Version，或检查 Directory.Build.props 的 <MxxrVersion>' }
 
 # ── 依赖：Ahk2Exe 与 AHK v2 base，版本从 tools\ahk2exe.lock.json 来 ──────────
 $lockPath = Join-Path $root 'tools\ahk2exe.lock.json'

@@ -52,7 +52,7 @@ pwsh -File .\build-launcher.ps1 -DeployToGame        # 顺带丢进游戏根目�
 
 | 参数 | 默认值 |
 |---|---|
-| `-Version` | `src\MMXR.PhotoMode\MMXR.PhotoMode.csproj` 的 `<Version>` |
+| `-Version` | `Directory.Build.props` 的 `<MxxrVersion>`（批次号） |
 | `-Ahk2Exe` | 本机 AHK 安装目录的 `Compiler\Ahk2Exe.exe`；版本不符 `tools\ahk2exe.lock.json` 就跳过，改查 `out\ahk2exe` 缓存、再按 lock 下载 |
 | `-Base` | 本机 `v2\AutoHotkey64.exe`；同上，没有或版本不符就按 lock 下 AHK v2 到 `out\ahk2exe` |
 | `-OutDir` | `dist` |

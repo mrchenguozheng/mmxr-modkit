@@ -5,10 +5,18 @@
       BepInExCore   —— BepInEx\core（BepInEx.dll、0Harmony.dll）
       GameManaged   —— METAL MAX Xeno Reborn_Data\Managed（Assembly-CSharp 与各 Unity 模块）
 
-    版本指纹不在这里拼：deploy.ps1 会给每个 dotnet build 传 -p:InformationalVersion=1.18.x+<git sha>，
-    插件启动日志把它打出来。单独手编时没有这个参数，dll 里就没有指纹，一眼能看出是手编的。
+    版本号单一事实源就是下面的 MxxrVersion：
+      正式件与 Shared 的 csproj 一律不写 <Version>，统一继承这里的值；
+      开发件（AgentBridge / DebugMenuLoader）在各自 csproj 里显式写 <Version>，不会继承。
+      源码里的 [BepInPlugin] 用 MMXR.Shared 的 MxVersion.Value 常量，由
+      python tools\mxxr.py gen-version 从 MxxrVersion 生成，升版只改这一处。
+
+    构建指纹（+<短 sha>）由调用方传 -p:InformationalVersion=<版本>+<sha>（deploy / CI），
+    单独手编没有这个参数，dll 里就没有指纹，一眼能看出是手编的。
   -->
   <PropertyGroup>
+    <MxxrVersion Condition="'$(MxxrVersion)' == ''">1.21.10</MxxrVersion>
+    <Version Condition="'$(Version)' == ''">$(MxxrVersion)</Version>
     <GameDir Condition="'$(GameDir)' == ''">C:\My\steamapps\common\Metal Max Xeno Reborn</GameDir>
     <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
     <GameManaged>$(GameDir)\METAL MAX Xeno Reborn_Data\Managed</GameManaged>

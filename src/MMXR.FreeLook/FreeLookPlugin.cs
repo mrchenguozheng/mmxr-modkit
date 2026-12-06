@@ -20,7 +20,7 @@ namespace MMXR.FreeLook
     /// 想看实际转了多少：把 "MouseLookLog" 设 1，每秒打一行位移与角度。
     /// 这个开关只在 Debug 构建里存在（deploy.ps1 -DebugBuild），Release 构建整段不编译。
     /// </summary>
-    [BepInPlugin(MxId.FreeLook, "MMXR 鼠标视角", "1.21.10")]
+    [BepInPlugin(MxId.FreeLook, "MMXR 鼠标视角", MxVersion.Value)]
     public class FreeLookPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;
