@@ -244,10 +244,11 @@ jobs:
           foreach ($f in @($zip, $sum)) { if (-not (Test-Path -LiteralPath $f)) { throw "缺件：$f" } }
           & gh release view "v$v" *> $null
           if ($LASTEXITCODE -eq 0) {
+            & gh release edit "v$v" --title "MMXR Modkit $v"
             & gh release upload "v$v" $zip $sum --clobber
           }
           else {
-            & gh release create "v$v" $zip $sum --draft --title "MMXR $v" --generate-notes
+            & gh release create "v$v" $zip $sum --draft --title "MMXR Modkit $v" --generate-notes
           }
           if ($LASTEXITCODE -ne 0) { throw 'Release 上传失败' }
           "draft Release：v$v，附件 $([IO.Path]::GetFileName($zip)) / $([IO.Path]::GetFileName($sum))"
