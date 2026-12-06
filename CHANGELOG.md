@@ -2,6 +2,14 @@
 
 > 2026-12-06 重写过一次仓库历史（剔除游戏本体反编译材料），此前条目里出现的构建指纹 sha 已不对应现有提交，只作当日记录；版本号与实测数据不受影响。
 
+### 仓库文档：README 面向玩家，开发内容移到 CONTRIBUTING
+
+- 根 `README.md` 重写：安装三步与生效确认、包内结构与每个顶层文件的作用、24 个插件按玩法 / 界面 / 画面 / 启动修复四组列清单、快捷键总表、配置文件表、兼容性、排查。原「已定决策 1–17」「已完成」「下一步队列」不再留在玩家页。
+- 快捷键按代码实际注册重写（F1 一览、F2/F3 信息界面、F4 车灯、F5 拍照、F6 视野、F7/F8 电台、Ctrl+F8/Ctrl+F9 日志、Ctrl+F10 警戒），发行文案里「F5 小地图 / F6 日志 / F8 警戒 / F9 诊断 / F11 车灯」那一版已过时；`F11`/`F12` 只在 `MMXR_DEVTOOLS` 构建注册，正式包没有。
+- 新建 `CONTRIBUTING.md`：环境与布局、`deploy` / `verify` / `pack` 三条链路、`plugins.json` 清单驱动与守卫 G1–G8 的逐项含义、新增与下线插件的步骤、CI 两个 job 与缓存、签名桩的重建时机与两条纪律、设计约束、提交约定。
+- 根目录补 `LICENSE`（此前只存在于 `docs\release\`，GitHub 仓库页识别不到 MIT）。
+- `scripts\README.md` 里 `build-launcher.yml` 与「滚动下载 ahk-v2.zip」的描述同步成 `build.yml` + `tools\ahk2exe.lock.json`。
+
 ### CI 在线编译插件：refs\managed 签名桩
 
 此前 CI 只能编启动器——23 个插件的 csproj 引用游戏目录里的 `Assembly-CSharp.dll` 与 Unity 模块，那是原厂私有程序集，进不了公开仓库。现在把「编译期只需要签名」这件事做出来了。

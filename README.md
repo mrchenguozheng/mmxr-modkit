@@ -1,95 +1,200 @@
-# Metal Max Xeno Reborn Modding
+# MMXR Modkit
 
-Steam 版《METAL MAX Xeno Reborn / 重装机兵 Xeno Reborn》的逆向、数据编辑与 mod 工作区。
+《METAL MAX Xeno Reborn / 重装机兵 Xeno：重生》的 BepInEx 5 插件合集：**24 个插件、25 个 dll**（含共享库 `MMXR.Shared.dll`），当前版本 **1.21.8**。
 
-本仓库只放自己写的插件源码、脚本与分析笔记，**不含游戏本体文件、模型贴图与反编译实现代码**；插件需自备正版游戏才能运行。游戏名称、商标与素材版权归 KADOKAWA GAMES / Clouded Leopard Entertainment / 24Frame 所有。
+所有改动都是运行时 Harmony 补丁：**不替换 `Assembly-CSharp.dll`，不动游戏目录里的任何原文件，不写存档**。卸载就是把 dll 删掉。
 
-## 环境事实
+英文说明见 [docs/release/README.en.md](docs/release/README.en.md)（发布包里是 `README.md`）。
 
-| 项目 | 值 |
+## 安装
+
+### 前置
+
+- Windows 64 位，Steam 版游戏（1.0.x）
+- **不需要单独装 BepInEx**：包里自带 BepInEx 5.4.23.2（x64 / Mono 运行时）和注入代理 `version.dll`
+- 环境必须是 BepInEx 5。6.x 或 IL2CPP 版会在启动时被直接拒绝，不会半加载地跑
+
+### 三步
+
+1. 完全退出游戏，包括托盘里的 `MMXR Launcher`。
+2. 把压缩包解压到**游戏根目录**，覆盖同名文件。路径形如 `...\steamapps\common\Metal Max Xeno Reborn\`（Steam 库里右键游戏 → 管理 → 浏览本地文件）。
+3. 从 Steam 启动游戏，或双击包根的 `MMXR Launcher.exe`。
+
+不用改配置、不用备份游戏文件；从 Steam 点「开始游戏」一样会注入。
+
+### 确认生效
+
+日志在 `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`，里面应有一行：
+
+```
+插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.8（构建 1.21.8+<sha>）
+```
+
+`BootSkip` 不引用共享库、要能单独发包，所以不计入这 23 个。进游戏按 **F1**，出现整屏插件一览就说明全部就绪。
+
+### 已经装过 BepInEx
+
+只解压 `BepInEx\plugins\` 里的 dll，**不要**覆盖 `BepInEx\core` 和根目录的 `version.dll`。
+
+### 之前用 winhttp 装法的
+
+两条注入链不能同时留：删掉 `winhttp.dll`，只留 `version.dll`。
+
+### 启动器（可选）
+
+`MMXR Launcher.exe` 用 `steam://rungameid/1637230` 拉起游戏，然后常驻托盘，把游戏没绑的鼠标键转发成键盘：
+
+| 鼠标 | 转发成 | 作用 |
+|---|---|---|
+| 中键 | I | 指令菜单 |
+| 左键 | 空格 | 互动 / 确认 |
+| 右键 | H | 取消 |
+| 滚轮上 / 下 | ↑ / ↓ | 菜单与列表上下 |
+| 按住 W / S | 同时按住 O / P | 开车加速 / 刹车（走路仍是 W/S） |
+
+只在游戏窗口位于前台时转发，切出去不会往游戏里塞键。退出游戏后它留在托盘，下次启动自动接着转发，托盘菜单里有「退出」。不想多一个常驻进程就删掉这个 exe，插件照常工作。
+
+### 卸载
+
+- 只卸插件：删掉 `BepInEx\plugins\` 里下列 25 个文件。
+- 整包卸掉：删 `BepInEx\`、根目录的 `version.dll`、`.doorstop_version`、`doorstop_config.ini`、`MMXR Launcher.exe`。
+
+`BepInEx\config` 里的配置可以留着，插件不在就没人读。
+
+```
+MMXR.Shared.dll           MMXR.VehicleFollow.dll    MMXR.Combat.dll
+MMXR.AggroRange.dll       MMXR.DlcGate.dll          MMXR.Hud.dll
+MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MMXR.TurretFollow.dll
+MMXR.PhotoMode.dll        MMXR.ChestGlow.dll        MMXR.Portrait.dll
+MMXR.Achievements.dll     MasterOverrides.dll       BootSkip.dll
+KeyHints.dll              LogView.dll               MMXR.LanguageFix.dll
+MMXR.FreeLook.dll         MMXR.TitleBgm.dll         MMXR.TitleCamera.dll
+MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll
+MMXR.VehicleRadio.dll
+```
+
+## 包里有什么
+
+```
+Metal Max Xeno Reborn\
+├─ version.dll                 UnityDoorstop 4.3.0 注入代理
+├─ .doorstop_version           Doorstop 版本标记，缺了代理拒绝工作
+├─ doorstop_config.ini         指向 BepInEx\core；ignore_disable_switch = true
+├─ MMXR Launcher.exe           可选启动器（AHK 编译，自带运行时）
+├─ README.md / README.zh-CN.md 英文 / 中文说明
+├─ CHANGELOG.md                版本记录
+├─ LICENSE / THIRD-PARTY-NOTICES.txt
+└─ BepInEx\
+   ├─ core\                    BepInEx 5.4.23.2 x64 运行时（12 个 dll）
+   ├─ plugins\                 24 个插件 + MMXR.Shared.dll
+   └─ config\mmxr_overrides.txt  包内唯一自带内容的配置（204 条平衡规则）
+```
+
+## 插件
+
+24 个正式件。`MMXR.Shared.dll` 是共享库（F1 面板、快捷键、日志、服务注册表都在这），不单独算插件。
+
+### 玩法与伙伴
+
+| 插件 | 做什么 | 键 |
+|---|---|---|
+| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。停距等参数在 `mmxr-tuning.json` | — |
+| 战斗改造 `MMXR.Combat.dll` | 主动 SE 连射、队伍迎击互保。数值前提由 Master Overrides 提供（可选依赖），被动生效 | — |
+| 警戒 `MMXR.AggroRange.dll` | 敌人发现距离按等级与威胁缩放，曲线在 `mmxr-aggro.json` | Ctrl+F10 抑制 |
+| DLC 闸门 `MMXR.DlcGate.dll` | 按存档标记关掉 DLC 内容闸门，DLC 拥有标记不一致时也能读档 | — |
+| 产出星级 `MMXR.RarityBoost.dll` | 掉落 / 制造 / 商店产出按概率抬星：+1/+2/+3/+4 依次 30% / 10% / 5% / 2%，单件封顶 ★5 | — |
+| 宝箱光效 `MMXR.ChestGlow.dll` | 只给离玩家最近的道具箱挂原版发光预制体（`FX_MAP_Treasure_Scrap_01`），资源点不处理 | — |
+| 炮塔跟随 `MMXR.TurretFollow.dll` | 自由视角下主炮底座跟随相机水平朝向，机枪随底座机械联动，不做独立旋转 | — |
+| 战车电台 `MMXR.VehicleRadio.dll` | 乘车时停掉地图 BGM、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 | F7 切歌 / F8 开关 |
+| Master Overrides `MasterOverrides.dll` | 按 `BepInEx\config\mmxr_overrides.txt` 改写 MasterData 表，不重打包 | — |
+
+包内 `mmxr_overrides.txt` 的 204 条规则分三块：9 件迎击 SE 命中率 18~65 → 45~90、弹药归零、减重 ×0.6、耐久抬到 338~1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删掉文件即全部回原版。
+
+### 界面与操作
+
+| 插件 | 做什么 | 键 |
+|---|---|---|
+| 信息界面 `MMXR.Hud.dll` | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标 | F2 / F3 |
+| 按键提示 `KeyHints.dll` | 当前情境的原版键位图，并进 F1 面板顶部一起显示 | — |
+| 日志回看 `LogView.dll` | 只收 MMXR 自己的日志，缓存有硬上限，可回看与导出文本 | Ctrl+F8 / Ctrl+F9 |
+| 拍照模式 `MMXR.PhotoMode.dll` | 暂停游戏、接管主相机、轨道机位、隐藏 UI，存原生分辨率 PNG | F5 |
+| 鼠标视角 `MMXR.FreeLook.dll` | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），灵敏度在 `mmxr-tuning.json` | — |
+| 视野 `MMXR.Fov.dll` | 第三人称相机 FOV 两档（舒适 / 原版），运动模糊强制关 | F6 |
+
+拍照模式内的操作：鼠标转向、滚轮变焦、WASD 平移机位、Space / Ctrl 升降、`[` `]`（或 PgUp / PgDn）调游戏时间、R 复位机位、H 隐藏己方（人 + 车）、F9 拍一张。
+
+### 画面与氛围
+
+| 插件 | 做什么 | 键 |
+|---|---|---|
+| 车灯 `MMXR.Headlamp.dll` | 车灯三档照射距离（关 / 更远 / 更亮），另挂一套独立灯，不受昼夜开关影响 | F4 |
+| 立绘 `MMXR.Portrait.dll` | 新档视觉模式置成織田 non，游戏内设置项照旧可改；老存档按自己的值显示 | — |
+| 标题转台 `MMXR.TitleCamera.dll` | 标题画面让战车与角色整体缓慢自转，相机不动。参数在 `mmxr-tuning.json` 的 `TitleCam*` | — |
+| 标题曲 `MMXR.TitleBgm.dll` | 只记录标题场景自己发出的 Wwise 事件名，不改任何行为（探针） | — |
+
+### 启动、后台与修复
+
+| 插件 | 做什么 | 键 |
+|---|---|---|
+| 开机跳过 `BootSkip.dll` | 跳过厂商 Logo / 片头，约 9 秒进标题。纯补丁，可单 dll 独立安装 | — |
+| 语言修复 `MMXR.LanguageFix.dll` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 里已保存的语言 | — |
+| 成就 `MMXR.Achievements.dll` | 补上原版永远收不到的第 43 条成就（`ACH_METAL_TO_THE_MAX`），Steam 不再卡 42/43 | — |
+| 后台限帧 `MMXR.BackgroundFps.dll` | 窗口失焦 / 最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 | — |
+| 后台输入隔离 `MMXR.BackgroundInput.dll` | 非前台时不给 Rewired 输入模块喂输入，避免切窗口后标题选单被键盘点掉 | — |
+
+## 快捷键
+
+| 键 | 作用 | 插件 |
+|---|---|---|
+| F1 | 插件一览（开 / 关；内容多时 F1 翻页） | MMXR.Shared |
+| F2 | 单位信息：不显示 → 仅距离 → 全部 | 信息界面 |
+| F3 | 小地图：原版 → 实心 → 隐藏 | 信息界面 |
+| F4 | 车灯：关 → 更远 → 更亮 | 车灯 |
+| F5 | 拍照模式开 / 关 | 拍照模式 |
+| F6 | 视野：舒适 / 原版 | 视野 |
+| F7 | 电台切歌 | 战车电台 |
+| F8 | 电台开 / 关 | 战车电台 |
+| Ctrl+F8 | 回看最近日志 | 日志回看 |
+| Ctrl+F9 | 导出日志 | 日志回看 |
+| Ctrl+F10 | 警戒抑制（敌人不再主动发现你） | 警戒 |
+| F9 | 拍一张（仅在拍照模式内） | 拍照模式 |
+
+一键一义，两组同键靠 Ctrl 区分。全部可改：每个插件在 `BepInEx\config\mmxr.<短名>.cfg` 里存自己的键位（如 `mmxr.hud.cfg`、`mmxr.radio.cfg`），F1 面板显示当前生效的那一组。
+
+`mmxr_keys.txt` / `mmxr_keys_defaults.txt` 是**游戏原生键位**（Rewired 自定义键位与默认快照），和上面这张表无关。
+
+## 配置
+
+全部在 `BepInEx\config\`，按需生成、带默认值，删掉哪个就重置哪部分。
+
+| 文件 | 管什么 |
 |---|---|
-| 商店 / AppID | Steam `1637230` |
-| 发售 | 欧美 2022-06-10，日版 2020-09-10 |
-| 开发 / 发行 | 24Frame + 角川游戏 / PQube（欧美）、Clouded Leopard（日） |
-| 引擎 | Unity `2019.3.10f1`，Mono 运行时（非 IL2CPP） |
-| 主程序 | `METAL MAX Xeno Reborn.exe`，PE machine `0x8664`（x64） |
-| 游戏实际路径 | `C:\My\steamapps\common\Metal Max Xeno Reborn` |
-| Steam 侧映射 | `C:\Program Files (x86)\Steam\steamapps` → `C:\My\steamapps`（Junction，单层） |
-| 体积 | 7,462,814,574 字节 / 5615 文件（与 Steam `SizeOnDisk` 完全一致） |
-| 存档 | `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\save_data0..10` |
-| 反作弊 | 无 EAC / BattlEye；`Plugins\x86_64\steam_api64.dll` 为标准 Steamworks |
+| `mmxr_overrides.txt` | MasterData 改写规则，包内唯一自带内容的配置，204 条平衡规则 |
+| `mmxr-tuning.json` | 全局手感与界面数字：`MouseLook*`、`FovComfortMul`、`TitleCam*`、`NativeStopDist`、F1 面板行高与缩进 |
+| `mmxr-aggro.json` | 警戒视距曲线 |
+| `mmxr-se.json` | SE 连射 |
+| `mmxr-intercept.json` | 队伍迎击 |
+| `mmxr.<短名>.cfg` | 各插件自己的 BepInEx 配置：开关、键位、数值 |
 
-## 目录约定
+## 兼容性
 
-```
-docs/            分析文档与导出的程序集清单
-  assembly-types.txt      类型清单（命名空间 / 类名 / 方法数 / 字段数）
-  assembly-members.txt    全量方法名与字段名（本地取证，不入库）
-  technical-overview.md   引擎、资源、存档、本地化结构说明
-  masterdata-tables.txt   MasterData 数据表清单
-  save-format.md          存档容器与内层字段（已破解，含可改清单）
-scripts/         可复现的分析脚本（每个脚本必须能独立重跑）
-  export-metadata.ps1     程序集元数据导出
-  save_tool.py            存档解包 / 回写（unpack / pack）
-  clean-doorstop-logs.ps1 清理 doorstop_*.log（部署时随插件一起投放）
-src/             BepInEx 插件源码
-refs/managed/    游戏程序集的签名桩（只含类型与成员签名，供 CI 编译，不可运行）
-assets/          解包出的表、文本、贴图等工作素材
-out/             构建产物与中间输出
-```
+- **不改存档**：只读不写；无联网、无遥测（CSV 遥测只存在于开发构建）
+- 与只替换贴图 / 模型的资源型 mod 共存
+- **与替换 `Assembly-CSharp.dll` 的 mod 冲突**：那类做法整文件覆盖托管程序集，正好改掉本包要打补丁的方法，同装大概率补丁失配或行为翻倍。两种方式只选一种
 
-## 版本管理
+## 出问题
 
-仓库从 2026-12-02 起用 git 管理（`main` 分支，本地库，无远端）。
+1. 日志里没有那行「插件声明 完成」→ dll 没被加载：核对解压位置、BepInEx 版本、`BepInEx\plugins` 里有没有旧的重复 guid
+2. F1 没反应 → 同上；另外确认没同时留着 `winhttp.dll`
+3. 改了键不生效 → `mmxr.<短名>.cfg` 里该键被别的插件占了，日志会打「快捷键冲突 … 已改派」
+4. 日志里出现 `HarmonyException` / `IL Compile Error` → 某个补丁与该游戏版本的方法体不匹配，该条跳过，其余照常生效，记下补丁名反馈即可
 
-- **入库的**：`src/`（插件源码与 csproj，不含 `bin/`、`obj/`）、`scripts/`、`docs/`、`tools/` 里的脚本与 `items.tsv`、根目录的 `README.md`、`CHANGELOG.md`、`启动带MOD.*`。
-- **不入库的**：`out/`（反编译、解包、探测脚本、旧 dll 备份，全部可重生成）、`bridge/shots|dumps|out.txt`（运行期截图与 dump）、`keys/`（存档 AES 密钥）、`assets/saves/`（用户存档）、`tools/UnityDoorstop/` 与 `*.exe`、`*.bak`；以及游戏本体的反编译材料（`bridge/decomp_all/`、`bridge/gamemanager.cs` 等单文件、`docs/assembly-members.txt`）——版权归原厂，只作本地取证。
-- **子目录约定**：一次性探测脚本统一放 `out\_scratch\`（不在 `out\` 根散落）、旧 dll 与配置备份放 `out\_backup\`；反编译材料的本地副本留在仓库外的 `..\_mmxr-local-only\`，`.gitignore` 已拦住原路径；`bridge\shots` 是 CHANGELOG 的证据链，不清理；`bridge\dumps` 属可重生成的中间物，需要时用 `bridge dump` 重跑。
-- 行尾：`.gitattributes` 声明 `* text=auto`，仓库内存 LF，工作区检出 CRLF（`core.autocrlf=true`）。
-- 提交粒度按「一个可验证的改动」走：插件行为变更 + 部署版本号 + `CHANGELOG` 条目一起提交，文档滞后不单独开提交。
+反馈问题时附上那行构建指纹和 `Player.log` 前 30 行。
 
-## 已定决策
+## 从源码构建
 
-1. **不做简体中文补丁。** 用户可读繁体中文，游戏已有 `CHN` 槽位（`Mm24f.Master.Language` 仅有 `JPN / ENG / CHN / KOR`）。本地化相关改动仅限必要修正，不新增第五个语言值。
-2. **loader 用 BepInEx 5.4.23.2（Windows x64）**，已装。注入代理用自编的 `version.dll`（doorstop 4.3.0 源码编译），`doorstop_config.ini` 里 `ignore_disable_switch = true`，Steam 客户端直接启动也能注入。
-3. **不动 `C:\Program Files (x86)\Steam\steamapps` 这个 Junction。** 拆链接只能用 `cmd /c rmdir`，禁止递归删除，否则会连带清空 `C:\My\steamapps` 里的 93.88 GB 数据。
-4. 所有工具一律使用真实路径 `C:\My\steamapps\common\...`，不走 Program Files 那条链接路径。
-5. **代理是自编的带日志 doorstop，会往游戏根目录写 `doorstop_<hex>.log`，每次启动一份、不轮转不留上限。** 频繁重启（尤其启动中途被杀、重复拉起）会让数量快速上涨——四天攒到 952 份、约 1.8 MB，多数停在 `Hooks installed`。这些只是注入记录，删掉不影响加载。维护脚本 `scripts\clean-doorstop-logs.ps1` 会随部署投放到 `BepInEx\plugins\`，默认删 1 天前、保留最新 20 份；细节见 `docs/bepinex-notes.md`。
+开发环境、构建与部署脚本、CI、发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。插件身份与 guid 登记表在 [docs/plugin-center-registry.md](docs/plugin-center-registry.md)，版本历史在 [CHANGELOG.md](CHANGELOG.md)。
 
-6. **插件 guid 是身份，不是描述：`mmxr.` + 8 位十六进制（哈希源名的 SHA-256 前 4 字节）。** 显示名、用途、代号都可以随功能改，guid 不改、不复用；功能拆分给新插件分配新哈希。代码一律引用 `MMXR.Shared\MxId.cs` 的常量，登记表在 `docs\plugin-center-registry.md`。F1 一览按「中文功能名 / 灰字用途 / 键位」显示，插件必须 `Provide` 用途，被动插件用 `RegisterPassive` 声明。
-7. **F1 一览的外观走主题表。** 颜色、缩进、行高集中在 `src\MMXR.Shared\MxTheme.cs`；行高、三档缩进、最小标签宽、右侧留白、标题高可通过 `mmxr-tuning.json` 的 `PanelRowH` / `PanelGroupX` / `PanelPurposeX` / `PanelEntryX` / `PanelMinLabel` / `PanelRightPad` / `PanelHeaderH` 热改，下一次重建布局即生效（颜色是常量，`MxTuning` 只解析数字键）。文字宽度走 `src\MMXR.Shared\MxText.cs` 的字符宽度缓存（每字符量一次、之后累加），裁字先用累加值定位再用真实测量确认，最坏 2–3 次 `CalcSize`。
+## 许可
 
-8. **F1 一览不滚动，改成预排页 + F1 翻页。** 内容在 `MxHotkeyHost.BuildLayout` 里按“屏幕高度能放几行”算页数、按等分位置吸附到最近的组名行切开（不把同一个插件劈到两页），结果缓存进 `_pageStarts`；`DrawPanel` 每帧只画当前页，面板高度随本页行数变化。F1 语义：收起 → 显示第 1 页；非末页 → 下一页；末页 → 收起。滚轮、滚动条、缓动全部移除，不再有滚动相关调参项。
-
-
-9. **跨插件共用的数据走 `MxService`，不进 Shared 的代码层。** 共享库只放接口与注册表（`Provide / Demand / Release / Active`），真正取数的仍是普通插件（当前是 `MMXR 信息界面` 提供的 `hud.enemy.targets`）；`Shared` 不引用 `Assembly-CSharp`，这条不能破，否则全部插件一起绑死到游戏版本。有消费者才跑、归零即停，状态在 F1 的"MMXR 服务"区块里显性化。反过来，纯 Harmony 补丁件（如成就）只声明依赖与 guid，不进 F1 一览。
-
-10. **`MxService` 的数据槽契约。** 快照是 `object`（`Publish` 放、`Fetch` 取、消费方 cast），共享库不认游戏类型；快照里是活组件引用，只用一轮，整份每秒换新，跨场景靠下一轮覆盖，不留长时间引用；消费者可以在提供方之前 `Demand`（先记 `_pending`、`Provide` 时补账）。目前两项服务：`hud.enemy.targets`（3 个消费者）、`world.vehicles`（2 个消费者，跨插件）。
-
-11. **开发件与正式投放分家：`deploy.ps1` 默认只投正式件（`MMXR.Shared` + 全部 core 插件，清单见 `plugins.json`），`-Dev` 才多带 `DEV_AgentBridge / DEV_DebugMenuLoader`。** 开发件强制 `DEV_` 前缀，文件名与 `[BepInPlugin]` 显示名同一串：目录里一眼分得清，日志里 `grep DEV_` 拿全套；核心件不许带这个前缀，部署守卫会拦。两个开发件各自带版本号、不跟 1.18.x 版本钉走；不带 `-Dev` 时脚本只检查目录里有没有旧二进制并提示版本漂移，不覆盖，同时无条件清掉无前缀旧名（否则会和 `DEV_` 版重复加载）。**BootSkip 是正式件不是开发件**：开机跳 Logo 对所有人都是纯收益，以 `BootSkip.dll`（显示名 `MMXR 开机跳过`）随包发放；`DEV_BootSkip` 已退役，留着就是两个实例打同一补丁。理由：开发件是给自己验证用的——bridge 是唯一输入通道（`127.0.0.1:7391`），DebugMenuLoader 是 bridge 的 `debugmenu` 反射目标——别人拿到包里不该有这些。顺带定了纯补丁口径：不留 `Update`、不轮询场景、不每帧反射；BootSkip 只在 `CompanyLogo.Start` 前缀里做三件事（`_end = true`、关宿主、`return false`），实测标题时间 9 秒级，旧版 Logo 轮询版是 56–66 秒。
-
-12. **构建路径与工程边界都在 `Directory.Build.props` + `deploy.ps1` 里，代码不再自带绝对路径。** 三条硬约束：① 游戏路径只写一处（`GameDir`），改一次全工程生效；② `MMXR.Shared` 不许引用 `Assembly-CSharp`、不许 `using Mm24f`——否则全部插件一起绑死游戏版本；③ 同一个 `HarmonyPatch` 目标不许出现在两个可投放插件里，否则两份前缀叠加、行为取决于 Harmony 顺序。后两条由 `deploy.ps1` 在编译前 `throw`，不是注释纪律。验收交给 `scripts\verify.ps1`（部署 → 启动 → 断言日志与目录 → 截图），人只看最后一行「通过 / 失败 N 条」。
-
-13. **源码树即投放清单，归档件单独放。** `src\` 下每个目录要么在 `deploy.ps1` 的 `$parts`/`$devParts` 里，要么在 `src\_parked\`。长期不投放的工程（旧合并树、试验面板、一次性验证）不留在 `src\` 根下——`MMXR.Vehicle` 这种旧合并树最危险：它和四个在用插件打同一批方法，一旦有人把它加回清单就是静默双补丁。
-14. **公开发布只走 Nexus + GitHub Release，包由 `pack.ps1` 从已验证的部署目录出。** 发布包 = `verify.ps1` 验过的那 18 个 dll，不另拼一份 bin；强校验 tag 精确指向 HEAD、`ProductVersion == 版本+sha`、包内无 `DEV_`、二进制无双扫到本机路径。Thunderstore 不上：该游戏没有 BepInExPack 依赖包，得先自己发一个，收益与成本不匹配。文案与图标在 `docs\release\`，`NEXUS.md` 里的短描述按 255 字符上限写。
-15. **游戏动作读 Rewired，不读 `UnityEngine.Input`。** 当前 build 的 Unity `InputManager` 只有 512 个默认/手柄轴，没有 `Turret Rotate R/L`、`Vehicle Accel`、`Aim ZoomIn` 这类动作名；`VehicleBehavior.RotateTurret` 里的 `Input.GetButton` 是死路径。新插件读动作走 `ReInput.players.GetPlayer(0).GetButton("Turret Rotate R/L")`，才能跟随游戏内改键和手柄；`Input.GetKey(KeyCode.L/K)` 只能做临时验证或兜底。详见 `docs\input-pitfalls.md`。
-16. **临时诊断走 `MxLog.D`，不写进 Release。** `MxLog.D` 标了 `[Conditional("DEBUG")]`，Release 编译时调用点整条消失，所以排查完不必回头删代码；需要看诊断时 `.\scripts\deploy.ps1 -Version X -DebugBuild` 投 Debug 配置，日志里带 `[dbg]` 前缀。诊断方法本身（如 `NativeKeyBar.Diag`）也标同样的特性，免得 Release 里留一个空调用。注意 `[Conditional]` 只裁调用点，参数表达式照旧要能编译。
-17. **CI 靠 `refs\managed` 的签名桩编插件，游戏本体不上传。** `plugins.json` 的 27 个工程里有 23 个在编译期直接引用 `Assembly-CSharp.dll`，其余引用 Unity 模块，这些都是原厂私有程序集。`tools\StubGen` 把它们剥成只含签名的引用程序集（方法体统一 `ldnull; throw`，私有成员删掉，20 个文件共 2.63 MB），入库后 CI 用 `-p:GameManaged=refs\managed -p:BepInExCore=<下载的 BepInEx core>` 就能全量编译，不需要游戏安装。两点纪律：桩**只在游戏本体更新或新增 Unity 模块引用时**用 `tools\gen-stubs.ps1` 重建（清单与 SHA256 落在 `refs\MANIFEST.txt`）；桩只能当编译期引用，绝不进发布包、绝不部署到游戏目录。BepInEx 与 Harmony 不在桩里，CI 直接下载官方 release（LGPL 允许）。
-
-## 已完成
-
-- **存档加密完全破解**：AES-128-CBC（无填充）+ 两层 gzip/base64，密钥与 IV 取自 `Mm24f.Library.Crypt` 的编译期常量。解包 → 回写闭环已验证，内层 JSON 与原档逐字符一致。详见 `docs/save-format.md`，工具 `scripts/save_tool.py`。
-- **Steam 启动注入已打通**：长期「从 Steam 客户端启动时 BepInEx 完全不初始化」的根因是 doorstop 读到环境变量 `DOORSTOP_DISABLE` 后自行禁用，`ignore_disable_switch = true` 解决。代理从 `winhttp.dll` 换成自编 `version.dll`。详见 `docs/bepinex-notes.md`。
-- **Agent 可直接看和操作游戏**：`AgentBridge` 插件在进程内开命令通道，主通道是 TCP `127.0.0.1:7391`（文本行或 JSON 两种模式，schema v1 见 `docs\bridge-protocol.md`），文件通道 `bridge\cmd.txt` → `bridge\out.txt` 保留做兼容。支持截图、EventSystem 点击、`MenuCursor` 驱动、UI 层级 dump。外部模拟键鼠被 UIPI 拦死，这是唯一可行路径。详见 `docs/agent-bridge.md`。
-- **「Continue 卡在 Now Loading」根因已定位：坏存档，不是插件。** 2026-11-28 16:24:03 那份自动存档（`save_data9`）的 header 地点是 `DEBUG`，读它会让游戏进入无效地点，随后 `Player.log` 出现 8 条 `Failed to create agent ... not close enough to the NavMesh`，紧接着 95 条 `float.NaN has been passed into WaitForSeconds which will result in an infinite wait time`。NaN 进 `WaitForSeconds` 就是无限等待，画面永远停在 `Now Loading …`。同一会话里走 `New Game`（NaN 0，正常进图）和 `Load` 选 14:06 Tokyo Desert（NaN 0，正常进图）都不复现；把这份档移走后 `Continue` 立刻正常。那份 DEBUG 档备份在 `out\save_data9.debug.bak`，不要再放回存档目录。
-- **`save_data10` 不是坏档，是系统设置槽（重要更正）。** 它固定约 420 字节，解包后是一份 `_config_*` 配置 JSON：`_config_language` / `_config_resolution` / `_config_screenMode` / 三条音量 / 亮度 / `_config_swapDecideAndCancel` / `_selectMaxDifficulty`。语言和分辨率档位就存在这里，分辨率/全屏模式的另一份在注册表 `HKCU\Software\KADOKAWA GAMES\METAL MAX Xeno Reborn` 的 `Screenmanager Resolution Width_h182942802` / `Height_h2627697771` / `Fullscreen mode_h3630240806`。之前把它当「空壳」移走是误判，移走后游戏读不到配置就回落默认值——这是「设置改完下次启动又变回去」的成因之一；另一个成因是用 `Stop-Process` 强杀，跳过了退出时的写盘。
-- **「每次启动界面变英文」根因已定位并修复。** 原版 `TitleController.SetRomTypeLanguage()` 在 `FULL` 区域按 `_newInDefaultConstructor` 强制 `ChangeLanguageType("ENG")`；该标志是 `[NonSerialized]`，每次 `JsonUtility.FromJson` 都会被私有构造置回 `true`，所以存档里的 `CHN` 每次启动都被覆盖。`MMXR.LanguageFix` 只在 `save_data10` 已存在时、于原方法执行前清掉该标志，保留玩家已保存的语言；首次启动无系统设置槽时保持原版。实测标题菜单恢复为繁体中文。
-- **PartyVehicle 插件（`src\MMXR.Vehicle`，2026-11-29，v1.8.0）**：原版 `VehicleAiInput.GetTransition()` 把「有司机、司机不是领队」的车在非战斗时送进 `HIDING`（渐隐 + 关物理 + 关 AI + 每帧贴到玩家身上），所以只有开打才看得到队友的车。插件把这个分支改成 `FOLLOW`，非战斗时接管驱动，且**用刚体速度推进而不是直写 transform**——`VehicleBehavior.CurrentSpeed` 读的就是 `rigidbody.velocity`，履带滚动和蜘蛛脚 walk/idle 全靠它，直写 transform 会让车"滑行"（v1.3 的实测问题）。v1.6.x：碰撞完全恢复（不再 `IgnoreCollision`，不挤压靠选位下限 + 接管首帧摆位）、转向按底盘分（`Trail_C` 蜘蛛脚原地转身，`Trail_A` 履带弧线）、编队点按玩家运动方向过滤（前进不占车头前、倒车不占车尾后、优先正侧方 10~19 m）、目标点在车尾 20 m 内时直接倒车、停稳后车头对齐玩家朝向。v1.7.0：转弯半径按每辆车的 `m_NormalMaxSteering` / `m_SteeringReactionRate` 算（实测 PLT 40.1° → 半径 10 m），"掉队即刷"改成离点 > 45 m 持续 3 s（镜头内放宽到 60 m），玩家急转时位置直接贴向目标、车头慢摆。v1.8.0：起步跟随随机延迟 1.5~4 s，行驶时只占左后/右后（±110/±130/±150，评分偏 120°），停车后找位限 2.5~4.5 s 到期就地冻结，倒车时 `|a|<100°` 整片让出。静止时清速度并关掉 `VehicleBehavior.enabled`，履带与脚完全冻结。进战斗前把 `NavMeshAgent` 内部位置 `Warp` 对齐再交还原版。玩家自己的车按 `leader.GetVehicle()` 显式锁在 `MANUAL`。详见 `docs/party-vehicle.md`。
-
-## 下一步队列
-
-1. 实机验证：把 `assets\saves\save_data0.new` 放进存档目录启动游戏，确认能读档
-2. 挖 `Mm24f.DebugMenu` 的正式版入口（19 个调试菜单类都在，缺的是开关）
-3. 定位 `MasterData` 所在的 Addressables bundle，建立表的解包与回包流程
-4. `Assembly-CSharp.dll` 静态补丁路线（Mono.Cecil）作为「完全不依赖代理」的备选
-5. 第一个功能插件：`GameManager` 层的 QoL（文字速度、队伍上限、跳过动画）
+代码 MIT，见 `LICENSE`。包内不含任何游戏资源；本项目为玩家自制，与 KADOKAWA Games、PQube 无关，METAL MAX 及相关商标归其各自所有者。

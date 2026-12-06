@@ -53,13 +53,13 @@ pwsh -File .\build-launcher.ps1 -DeployToGame        # 顺带丢进游戏根目�
 | 参数 | 默认值 |
 |---|---|
 | `-Version` | `src\MMXR.PhotoMode\MMXR.PhotoMode.csproj` 的 `<Version>` |
-| `-Ahk2Exe` | 本机 AHK 安装目录的 `Compiler\Ahk2Exe.exe`；没有就下到 `out\ahk2exe` |
-| `-Base` | 本机 `v2\AutoHotkey64.exe`；没有就下 `ahk-v2.zip` 到 `out\ahk2exe\v2` |
+| `-Ahk2Exe` | 本机 AHK 安装目录的 `Compiler\Ahk2Exe.exe`；版本不符 `tools\ahk2exe.lock.json` 就跳过，改查 `out\ahk2exe` 缓存、再按 lock 下载 |
+| `-Base` | 本机 `v2\AutoHotkey64.exe`；同上，没有或版本不符就按 lock 下 AHK v2 到 `out\ahk2exe` |
 | `-OutDir` | `dist` |
 
 脚本里的 `;@Ahk2Exe-SetVersion` / `SetMainIcon` 指令负责 exe 的版本资源与图标（图标源 `assets\launcher\MMXR-Launcher.ico`，由 `docs\release\icon.png` 转出）。
 `pack.ps1` 会校验 exe 的 `FileVersion` 是否等于 `<Version>.0`，并把 exe 放进发布包根目录。
-GitHub Actions 的 `.github/workflows/build-launcher.yml` 跑的是同一份脚本。
+GitHub Actions 的 `.github/workflows/build.yml`（`launcher` job）跑的是同一份脚本。
 
 ## 约定
 
