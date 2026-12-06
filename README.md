@@ -201,7 +201,7 @@ Metal Max Xeno Reborn\
 
 ## 从源码构建
 
-开发环境、构建与部署脚本、CI、发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。插件身份与 guid 登记表在 [docs/plugin-center-registry.md](docs/plugin-center-registry.md)，版本历史在 [CHANGELOG.md](CHANGELOG.md)。
+开发环境、构建与部署脚本、CI、发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)；用 AI 编码代理改这个仓库的，看 [AGENTS.md](AGENTS.md)。插件身份与 guid 登记表在 [docs/plugin-center-registry.md](docs/plugin-center-registry.md)，版本历史在 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 

@@ -1,6 +1,6 @@
 # CONTRIBUTING
 
-改代码、构建、发版看这一份。玩家安装与功能说明在 [README.md](README.md)。
+改代码、构建、发版看这一份。玩家安装与功能说明在 [README.md](README.md)；用编码代理改仓库的，先让它读 [AGENTS.md](AGENTS.md)。
 
 ## 环境
 

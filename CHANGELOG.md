@@ -9,6 +9,7 @@
 - 新建 `CONTRIBUTING.md`：环境与布局、`deploy` / `verify` / `pack` 三条链路、`plugins.json` 清单驱动与守卫 G1–G8 的逐项含义、新增与下线插件的步骤、CI 两个 job 与缓存、签名桩的重建时机与两条纪律、设计约束、提交约定。
 - 根目录补 `LICENSE`（此前只存在于 `docs\release\`，GitHub 仓库页识别不到 MIT）。
 - `scripts\README.md` 里 `build-launcher.yml` 与「滚动下载 ahk-v2.zip」的描述同步成 `build.yml` + `tools\ahk2exe.lock.json`。
+- 新增 `AGENTS.md`：给编码代理的先决条件、三条命令、清单与补丁账本等硬约束、生成块与键位单一事实源、常见坑与不做的事。
 
 ### 键位口径统一：表格由源码注册生成
 
