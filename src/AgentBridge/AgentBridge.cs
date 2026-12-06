@@ -1136,6 +1136,17 @@ namespace MMXR.AgentBridge
                     RKeys();
                     return;
 
+                // Rewired 的「失焦时忽略输入」开关：读当前值；rewired 1 / rewired 0 直接改。
+                // 用来判定"切到别的窗口后标题菜单还吃键"是不是这条路。
+                case "rewired":
+                    RewiredCfg(rest);
+                    return;
+
+                // 直接掐 Rewired 的键盘/鼠标控制器：rinput off / rinput on
+                case "rinput":
+                    RInput(rest);
+                    return;
+
                 case "jkeys":
                     JKeys();
                     return;
@@ -1300,6 +1311,98 @@ namespace MMXR.AgentBridge
 
         private int _fpsFrame = -1;
         private float _fpsTime;
+
+        /// <summary>
+        /// Rewired 的「失焦时忽略输入」。走反射拿 ReInput.configuration，
+        /// 因为 AgentBridge 不引用 Rewired 的程序集。
+        /// rewired / rewired 1 / rewired 0
+        /// </summary>
+        private void RewiredCfg(string arg)
+        {
+            var t = FindType("Rewired.ReInput");
+            if (t == null) { Fail("NOT_FOUND", "Rewired.ReInput missing"); return; }
+            var cfgProp = t.GetProperty("configuration", BindingFlags.Public | BindingFlags.Static);
+            object cfg = cfgProp == null ? null : cfgProp.GetValue(null);
+            if (cfg == null) { Fail("NOT_FOUND", "ReInput.configuration missing"); return; }
+            var p = cfg.GetType().GetProperty("ignoreInputWhenAppNotInFocus", BindingFlags.Public | BindingFlags.Instance);
+            if (p == null) { Fail("NOT_FOUND", "ignoreInputWhenAppNotInFocus missing"); return; }
+
+            string a = (arg ?? "").Trim();
+            if (a == "1" || a == "0")
+            {
+                p.SetValue(cfg, a == "1", null);
+            }
+            Say("rewired ignoreInputWhenAppNotInFocus=" + p.GetValue(cfg, null));
+        }
+
+        /// <summary>
+        /// 直接开关 Rewired 的键盘/鼠标控制器：rinput / rinput off / rinput on。
+        /// ignoreInputWhenAppNotInFocus 内部也是看 Application.isFocused，而它在本作恒为 true，
+        /// 所以只能从 Controller.enabled 这一层掐。
+        /// </summary>
+        private void RInput(string arg)
+        {
+            var t = FindType("Rewired.ReInput");
+            if (t == null) { Fail("NOT_FOUND", "Rewired.ReInput missing"); return; }
+            var ctrlsProp = t.GetProperty("controllers", BindingFlags.Public | BindingFlags.Static);
+            object ctrls = ctrlsProp == null ? null : ctrlsProp.GetValue(null);
+            if (ctrls == null) { Fail("NOT_FOUND", "ReInput.controllers missing"); return; }
+            object kb = GetPropValue(ctrls, "Keyboard");
+            object mouse = GetPropValue(ctrls, "Mouse");
+
+            string a = (arg ?? "").Trim().ToLowerInvariant();
+            if (a == "off" || a == "on")
+            {
+                bool v = a == "on";
+                SetEnabled(kb, v);
+                SetEnabled(mouse, v);
+            }
+            Say("rinput keyboard.enabled=" + GetEnabled(kb) + " mouse.enabled=" + GetEnabled(mouse));
+        }
+
+        private static object GetPropValue(object o, string name)
+        {
+            if (o == null) { return null; }
+            try
+            {
+                for (var t = o.GetType(); t != null && t != typeof(object); t = t.BaseType)
+                {
+                    var p = t.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
+                    if (p != null) { return p.GetValue(o, null); }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        private static string GetEnabled(object controller)
+        {
+            if (controller == null) { return "null"; }
+            try
+            {
+                for (var t = controller.GetType(); t != null && t != typeof(object); t = t.BaseType)
+                {
+                    var p = t.GetProperty("enabled", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+                    if (p != null) { return p.GetValue(controller, null).ToString(); }
+                }
+            }
+            catch { }
+            return "?";
+        }
+
+        private static void SetEnabled(object controller, bool value)
+        {
+            if (controller == null) { return; }
+            try
+            {
+                for (var t = controller.GetType(); t != null && t != typeof(object); t = t.BaseType)
+                {
+                    var p = t.GetProperty("enabled", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+                    if (p != null && p.CanWrite) { p.SetValue(controller, value, null); return; }
+                }
+            }
+            catch { }
+        }
 
         /// <summary>临时限帧：throttle 20 / throttle off。vSync 非 0 时 targetFrameRate 会被 Unity 忽略。</summary>
         private void Throttle(string arg)

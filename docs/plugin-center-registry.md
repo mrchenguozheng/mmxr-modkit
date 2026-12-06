@@ -40,6 +40,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 | `mmxr.debugmenu` | DEV_DebugMenuLoader | 加载原版调试菜单（由 `DEV_AgentBridge` 反射调用） | 开发工具，不进一览 |
 | `mmxr.fov` | MMXR 视野 | 第三人称相机 FOV 两档（舒适 / 原版，F6，键位条第 6 格），运动模糊强制关（`mmxr-tuning.json` 的 `FovComfortMul`） | 现行 |
 | `mmxr.bgfps` | MMXR 后台限帧 | 窗口失焦/最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 | 现行 |
+| `mmxr.bginput` | MMXR 后台输入隔离 | 非前台时不给 `RewiredStandaloneInputModule` 喂输入，避免切窗口后标题选单被键盘点掉 | 现行 |
 | `mmxr.freelook` | MMXR 鼠标视角 | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），`mmxr-tuning.json` 的 `MouseLook` / `MouseLookSens` 调参 | 现行 |
 | `mmxr.radio` | MMXR 战车电台 | 乘车时停掉 `BGM_Maps`、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 BGM | 现行 |
 | `mmxr.titlecamera` | MMXR 标题转台 | 标题画面让战车与角色整体缓慢自转、相机不动，`mmxr-tuning.json` 的 `TitleCam` / `TitleCamDegPerSec` / `TitleCamPivotY` | 现行 |

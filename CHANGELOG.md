@@ -197,7 +197,32 @@ Prefix 先写、原版体后写，两个目标又不完全同源（原版 raycas
 | 后台移 700 px | — | 完全不动 |
 | 切回 | 重新锁回 | 与切走前逐像素一致 |
 
-**键盘那一半不受影响**：失焦时 `keys` 读到 `anyKey=False`、`held=[]`；按住 W 2.5 秒，切回后坦克位置和朝向都没变。Unity 的 `Input.GetKey` 在窗口失焦时就停了，Rewired 也按默认忽略非前台输入。
+**键盘那一半当时判错了，用户实测推翻**：我第一次的判据是 `bridge "keys"`——失焦时 `anyKey=False`、`held=[]`，于是写成「键盘不受影响」。玩家给出的反例很直接：在浏览器里打字按到 J，停在 `PRESS ANY BUTTON` 的画面被按了两次 J，直接进了标题选单。复现成立（前台是别的进程，注入 J 两次即进选单），而同一时刻 `keys` 依旧报 `anyKey=False`。
+
+原因是两个输入层不是一回事：Unity 旧 `Input.GetKey` 只认本窗口消息，失焦就停，`keys` 报 false 没错；但 **Rewired 的键盘走 Raw Input，是全局的，与窗口焦点无关**。「Unity 那层停了」不等于「游戏没收到键」。
+
+### 失焦时掐掉 Rewired 键鼠（`mmxr.bginput`）
+
+**为什么现成的两个开关都挡不住**
+
+- `ReInput.configuration.ignoreInputWhenAppNotInFocus` 实测本来就是 True，但它内部同样看 `Application.isFocused`，而本作这个值恒 true（连最小化都 true），所以形同虚设。
+- `RewiredStandaloneInputModule.m_HasFocus` 只在 `OnApplicationFocus` 回调里更新，也一直是 true；`Process()` 第 649 行那个 `!m_HasFocus && ShouldIgnoreEventsOnNoFocus()` 永远不成立。
+- 第一版插件只覆盖 `m_HasFocus`，实测无效：日志里没有任何一次命中，`Process()` 根本没被调用——标题菜单不走 EventSystem，读的是 `Input.GetButtonDown("Decide")` 之类。
+
+**改法**
+
+- 新增插件 `MMXR.BackgroundInput`（`mmxr.bginput`，配置「后台/启用」「后台/日志」）。
+- 每帧用 `GetForegroundWindow()` 的 pid 判真实前台（不用 `Application.isFocused`）；状态一变就把 `ReInput.controllers.Keyboard.enabled` 与 `Mouse.enabled` 置 false，回前台还原失焦前读到的原值，不硬写 true。
+- 反射取 `Rewired.ReInput` 的控制器，插件不引用 Rewired 程序集；解析失败按 1 秒重试。
+- `m_HasFocus` 那层保留作兜底，UI 模块真被调用时也能挡住。
+
+**实测**（前台 pid 与游戏 pid 分开核对）
+
+| 场景 | 动作 | 结果 |
+|---|---|---|
+| 前台 | 按 J | 进标题选单，正常 |
+| Alt+Tab 切走（前台为别的进程） | 连按 J 三次 | 仍停在选单，未载入；日志出现「转到后台，已屏蔽 Rewired 键鼠」 |
+| 切回前台 | 按 ↓ | 高亮从「继续游戏」移到「载入游戏」，恢复有效 |
 
 ## 1.21.7
 

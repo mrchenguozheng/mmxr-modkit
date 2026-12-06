@@ -99,5 +99,8 @@ namespace MMXR.Shared
 
         /// <summary>窗口失焦时压帧率，回前台还原；逻辑按真实时间积分，不受影响。</summary>
         public const string BackgroundFps = "mmxr.bgfps";
+
+        /// <summary>窗口失焦时不让 UI 模块再处理输入，避免切窗口后标题选单被键盘点掉。</summary>
+        public const string BackgroundInput = "mmxr.bginput";
     }
 }
