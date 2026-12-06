@@ -22,7 +22,7 @@ Persistent
 ;      - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
 ;      - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
 ;      - W/S 额外按下一份 O/P，开车时不用换手
-; 游戏退出时不跟着退：先停转发、问一句要不要退出脚本；留着的话游戏再起来自动接上。
+; 游戏退出时不跟着退：先停转发，问一句「退出脚本 / 重新启动游戏 / 留在托盘」。
 ; ──────────────────────────────────────────────────────────────────────────
 
 ; 游戏进程名（任务管理器里看到的那个）
@@ -36,6 +36,9 @@ APPID    := "1637230"
 Paused := false
 ; 已经问过「要不要退出」没有：问过就不再问，只等游戏重新起来
 Asked := false
+; 点了「重新启动游戏」之后：等 Steam 把进程拉起来，最多等 3 分钟
+Restarting := false
+RestartDeadline := 0
 
 SetKeyDelay(0, 0)
 DetectHiddenWindows(false)
@@ -133,14 +136,25 @@ ReleaseHeld() {
     Send("{o up}{p up}")
 }
 
-; 5) 每秒看一次游戏进程：没了就停转发、问要不要退出；回来就自动接上
+; 5) 每秒看一次游戏进程：没了就停转发、问下一步；回来就自动接上
 SetTimer(WatchGame, 1000)
 
 WatchGame() {
-    global GAME_EXE, Paused, Asked
+    global GAME_EXE, Paused, Asked, Restarting, RestartDeadline
     if (ProcessExist(GAME_EXE)) {
+        Restarting := false
         if (Paused)
             ResumeForwarding()
+        return
+    }
+
+    ; 在等 Steam 把游戏拉起来：不重复弹框，超时就收手
+    if (Restarting) {
+        if (A_TickCount > RestartDeadline) {
+            Restarting := false
+            Asked := true
+            TrayTip("等重启超时，游戏没有起来。脚本继续留在托盘里。", "MMXR 启动器", 2)
+        }
         return
     }
 
@@ -152,16 +166,36 @@ WatchGame() {
     Paused := true
     ReleaseHeld()
 
-    res := MsgBox("游戏已退出。`n`n"
-        . "转发已暂停，脚本还留在托盘里（现在按鼠标键不会往游戏里发东西）。`n"
-        . "选「否」就保持暂停：下次游戏启动会自动接着转发，不会再弹这个框。`n`n"
-        . "要现在退出脚本吗？", "MMXR 启动器", "YesNo Icon?")
+    res := MsgBox("游戏已退出，转发已暂停。`n`n"
+        . "「是」  退出脚本（要再玩就重新双击启动器）。`n"
+        . "「否」  重新启动游戏（走 Steam，最多等 3 分钟）。`n"
+        . "「取消」留在托盘：下次游戏启动时自动接着转发，不再弹这个框。", "MMXR 启动器", "YesNoCancel Icon?")
 
-    if (res = "Yes")
+    if (res = "Yes") {
         ExitApp()
-
-    ; 留着：继续盯着进程，游戏再起来就恢复
+    }
+    if (res = "No") {
+        RestartGame()
+        return
+    }
     TrayTip("转发已暂停。游戏重新启动后会自动恢复。", "MMXR 启动器", 1)
+}
+
+; 通过 Steam 重新拉起游戏；不在这里阻塞等待，交给 WatchGame 每秒轮询
+RestartGame() {
+    global APPID, Paused, Asked, Restarting, RestartDeadline
+    Paused := true
+    try {
+        Run("steam://rungameid/" APPID)
+    } catch as e {
+        Asked := true
+        MsgBox("重新启动游戏失败：" e.Message "`n`n"
+            . "脚本留在托盘里，可以手动从 Steam 启动。", "MMXR 启动器", "Icon!")
+        return
+    }
+    Restarting := true
+    RestartDeadline := A_TickCount + 180000
+    TrayTip("正在通过 Steam 重新启动游戏…", "MMXR 启动器", 1)
 }
 
 ResumeForwarding() {

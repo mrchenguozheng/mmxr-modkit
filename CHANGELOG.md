@@ -11,6 +11,11 @@
 - 新增 `scripts\release.ps1 -Version X`：改批次号 → `gen-version` → `gen-docs` → `guard` → 本机全量编译 → 提交 → 打 tag → 推送，一条命令发版；`-NoPush` / `-SkipBuild` 可分段。
 - `build.yml` 三处取版本改成读 `Directory.Build.props` 的 `<MxxrVersion>`。
 
+### 启动器：退出时可重新启动游戏
+
+- 游戏退出时原来问「要现在退出脚本吗？」（是/否），改成三选：退出脚本、重新启动游戏（走 Steam，最多等 3 分钟）、留在托盘等下次启动自动接上。
+- 重启不阻塞脚本：只发 `steam://rungameid/1637230`，由每秒的进程检查在游戏起来时恢复转发；3 分钟没起来就提示超时，脚本留在托盘。
+
 ## 1.21.10
 
 ### 队友战车跟随：上车兜底改成按 Interact 那一帧临时注入

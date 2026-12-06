@@ -45,10 +45,12 @@ never had:
 | Wheel up/down | ↑ / ↓ | Menu and list navigation |
 | Hold W / S | also holds O / P | Vehicle accel / brake (walking stays W/S) |
 
-It only forwards while the game window is in the foreground, stays in the tray
-after the game exits, and resumes forwarding on the next launch (tray menu has
-"退出" / Exit). Starting from Steam works exactly the same, just without these
-mouse mappings — delete the exe if you'd rather not keep a background process.
+It only forwards while the game window is in the foreground. When the game exits
+it pauses forwarding and asks once what to do: quit the launcher, restart the game
+through Steam, or keep it in the tray and let the next launch reconnect. The tray
+menu also has "退出" / Exit. Starting from Steam works exactly the same, just
+without these mouse mappings — delete the exe if you'd rather not keep a
+background process.
 
 ## Uninstall
 
