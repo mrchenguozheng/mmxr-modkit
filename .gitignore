@@ -38,6 +38,8 @@ desktop.ini
 
 # ---- 自绘插画（只在本地保留，不进仓库）----
 /docs/characters/preview/
+# 从游戏模型渲染出来的角色参考图，同样只留本地
+/docs/characters/refs/
 
 # ---- 游戏本体反编译材料（版权归原厂，只作本地取证，不入库）----
 # 本地副本在 ..\_mmxr-local-only\
