@@ -46,7 +46,7 @@ MMXR.Hud.dll              MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MM
 MMXR.PhotoMode.dll        MMXR.ChestGlow.dll        MMXR.Portrait.dll         MMXR.Achievements.dll
 MasterOverrides.dll       BootSkip.dll              KeyHints.dll              LogView.dll
 MMXR.LanguageFix.dll      MMXR.FreeLook.dll         MMXR.TitleBgm.dll         MMXR.TitleCamera.dll
-MMXR.Fov.dll              MMXR.VehicleRadio.dll
+MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.VehicleRadio.dll
 ```
 <!-- dll-list:end -->
 

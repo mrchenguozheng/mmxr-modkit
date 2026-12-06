@@ -150,6 +150,27 @@ Prefix 先写、原版体后写，两个目标又不完全同源（原版 raycas
 
 `NATIVE` 周期日志顺手补了五个现场字段：`kin`（isKinematic）、`v`（刚体水平速度）、`av`（agent 速度）、`dNP`（agent.nextPosition 与 transform 的水平差）、`rot`/`w`（欧拉角与角速度）。
 
+### 新增：MMXR 后台限帧（`mmxr.bgfps`）
+
+窗口失焦或最小化时把帧率压到配置值（默认 20，下限 10），回到前台原样还原；游戏时钟、物理、AI 不受影响。
+
+**为什么可以只降渲染帧率**：`Mm24f.Core.TimeManager` 不用 `Time.deltaTime`，它每帧读 `Time.realtimeSinceStartup` 差分，`Mathf.Clamp(delta, 0, Time.maximumDeltaTime)` 之后喂 `SystemTime` / `InGameTime`。帧率只决定每帧步长，总积分速率恒等于真实时间——直到步长撞上 `maximumDeltaTime = 0.1`，也就是帧率低于 10。10 fps 时一帧正好要补 5 次 `FixedUpdate`（`0.1 / 0.02`），是物理补偿上限；5 fps 要补 10 次但只补 5 次，时钟与物理一起慢一半。配置下限因此硬夹在 10。
+
+**判断「后台」踩到的坑**：本作开着 `runInBackground`，`Application.isFocused` 在这台机器上几乎恒为 true——最小化报 true，Alt+Tab 到浏览器也报 true，只有启动加载那几秒为 false。可靠判据是 `GetForegroundWindow()` 的进程 id 是否本进程，外加 `IsIconic` 补最小化；`isFocused` 只留作补充。防抖 0.4 s（连续两次才限帧），回前台立即还原。
+
+**实测**（第 36 天，20 s 窗口）：
+
+| 状态 | targetFrameRate / vSync | 实测 fps | 20 s 内游戏时间 | 速率 |
+|---|---|---|---|---|
+| 前台 | -1 / 1 | 46 | 32 分钟 | 1.58 分/秒 |
+| Alt+Tab 到浏览器 | 20 / 0 | 19.9 | 32 分钟 | 1.58 分/秒 |
+| 最小化 | 20 / 0 | 19.9 | 32 分钟 | 1.58 分/秒 |
+| 回前台 | -1 / 1 | 38~60 | — | — |
+
+基准 1 天 = 15 分钟真实 = 1.60 游戏分/真实秒，前后台差在 `time` 的分钟取整噪声内。
+
+**相关**：`DEV_AgentBridge` 的 `throttle <fps|off>` 是同一套开关的实验入口，用来在没有插件的情况下单独验证帧率与时钟的关系。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。

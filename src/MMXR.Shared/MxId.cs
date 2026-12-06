@@ -96,5 +96,8 @@ namespace MMXR.Shared
 
         /// <summary>视野两档（舒适/原版）与强制关运动模糊。</summary>
         public const string Fov = "mmxr.fov";
+
+        /// <summary>窗口失焦时压帧率，回前台还原；逻辑按真实时间积分，不受影响。</summary>
+        public const string BackgroundFps = "mmxr.bgfps";
     }
 }

@@ -29,6 +29,7 @@
     {"dir": "MMXR.TitleBgm",    "assembly": "MMXR.TitleBgm.dll",    "deploy": "MMXR.TitleBgm.dll",    "kind": "core", "guid": "mmxr.titlebgm",        "display": "MMXR 标题曲"},
     {"dir": "MMXR.TitleCamera",  "assembly": "MMXR.TitleCamera.dll","deploy": "MMXR.TitleCamera.dll", "kind": "core", "guid": "mmxr.titlecamera",     "display": "MMXR 标题转台"},
     {"dir": "MMXR.Fov",         "assembly": "MMXR.Fov.dll",         "deploy": "MMXR.Fov.dll",         "kind": "core", "guid": "mmxr.fov",             "display": "MMXR 视野"},
+    {"dir": "MMXR.BackgroundFps","assembly": "MMXR.BackgroundFps.dll","deploy": "MMXR.BackgroundFps.dll","kind": "core","guid": "mmxr.bgfps",         "display": "MMXR 后台限帧"},
     {"dir": "MMXR.VehicleRadio","assembly": "MMXR.VehicleRadio.dll","deploy": "MMXR.VehicleRadio.dll","kind": "core", "guid": "mmxr.radio",           "display": "MMXR 战车电台"},
     {"dir": "AgentBridge",      "assembly": "AgentBridge.dll",      "deploy": "DEV_AgentBridge.dll",  "kind": "dev",  "guid": "mmxr.agentbridge",     "display": "DEV_AgentBridge"},
     {"dir": "DebugMenuLoader",  "assembly": "DebugMenuLoader.dll",  "deploy": "DEV_DebugMenuLoader.dll","kind": "dev","guid": "mmxr.debugmenu",       "display": "DEV_DebugMenuLoader"}
