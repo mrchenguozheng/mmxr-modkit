@@ -41,6 +41,7 @@ out/             构建产物与中间输出
 
 - **入库的**：`src/`（插件源码与 csproj，不含 `bin/`、`obj/`）、`scripts/`、`docs/`、`tools/` 里的脚本与 `items.tsv`、根目录的 `README.md`、`CHANGELOG.md`、`启动带MOD.*`。
 - **不入库的**：`out/`（反编译、解包、探测脚本、旧 dll 备份，全部可重生成）、`bridge/shots|dumps|out.txt`（运行期截图与 dump）、`keys/`（存档 AES 密钥）、`assets/saves/`（用户存档）、`tools/UnityDoorstop/` 与 `*.exe`、`*.bak`。
+- **子目录约定**：一次性探测脚本统一放 `out\_scratch\`（不在 `out\` 根散落）、旧 dll 与配置备份放 `out\_backup\`；`bridge\decomp_all\` 是唯一入库的反编译文本（纯文本、两千余个小文件），`bridge\shots` 是 CHANGELOG 的证据链，不清理；`bridge\dumps` 属可重生成的中间物，需要时用 `bridge dump` 重跑。
 - 行尾：`.gitattributes` 声明 `* text=auto`，仓库内存 LF，工作区检出 CRLF（`core.autocrlf=true`）。
 - 提交粒度按「一个可验证的改动」走：插件行为变更 + 部署版本号 + `CHANGELOG` 条目一起提交，文档滞后不单独开提交。
 
