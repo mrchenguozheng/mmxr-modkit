@@ -1120,6 +1120,13 @@ namespace MMXR.AgentBridge
                     Bindings();
                     return;
 
+                // 帧率与"后台是否被限"诊断：连续两次调用之差得实际 fps，
+                // 同时吐出 targetFrameRate / vSync / runInBackground / isFocused，
+                // 用来区分"游戏代码限帧"和"引擎/系统后台节流"
+                case "frame":
+                    FrameStats();
+                    return;
+
                 case "rkeys":
                     RKeys();
                     return;
@@ -1284,6 +1291,46 @@ namespace MMXR.AgentBridge
             }
             catch { }
             return "?";
+        }
+
+        private int _fpsFrame = -1;
+        private float _fpsTime;
+
+        /// <summary>两次调用之差算实际 fps；其余字段回答"后台到底被谁限了"。</summary>
+        private void FrameStats()
+        {
+            var sb = new StringBuilder();
+            int fc = Time.frameCount;
+            float rt = Time.realtimeSinceStartup;
+            if (_fpsFrame >= 0)
+            {
+                int df = fc - _fpsFrame;
+                float dt = rt - _fpsTime;
+                if (dt > 0.2f)
+                {
+                    sb.Append("fps=").Append((df / dt).ToString("F1"))
+                      .Append(" frames=").Append(df)
+                      .Append(" dt=").Append(dt.ToString("F2"));
+                }
+                else
+                {
+                    sb.Append("fps=(间距太短，隔 1 秒再调一次)");
+                }
+            }
+            else
+            {
+                sb.Append("fps=(首次采样)");
+            }
+            _fpsFrame = fc;
+            _fpsTime = rt;
+            sb.Append(" frameCount=").Append(fc);
+            sb.Append(" targetFrameRate=").Append(Application.targetFrameRate);
+            sb.Append(" vSync=").Append(QualitySettings.vSyncCount);
+            sb.Append(" runInBackground=").Append(Application.runInBackground);
+            sb.Append(" focused=").Append(Application.isFocused);
+            sb.Append(" timeScale=").Append(Time.timeScale.ToString("F2"));
+            sb.Append(" maxDelta=").Append(Time.maximumDeltaTime.ToString("F3"));
+            Say(sb.ToString());
         }
 
         private void Bindings()
