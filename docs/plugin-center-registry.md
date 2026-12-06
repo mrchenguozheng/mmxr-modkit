@@ -14,19 +14,21 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 
 5. 代码里不写 guid 字面量，一律引用 `MMXR.Shared.MxId` 里的常量；新插件先在 `MxId` 里加常量，再回本表登记。短名只用小写字母、数字，不带点号与连字符。
 
+本表只写身份与功能范围，**不写键位与档位名**：键位以源码里的 `MxHotkey.Register*` 为唯一事实源，汇总表由 `python tools\mxxr.py gen-docs` 生成到根 README 与发行说明。
+
 | guid（= 短名） | 显示名 | 范围 | 状态 |
 | --- | --- | --- | --- |
-| `mmxr.shared` | MMXR 插件中心 | 全屏一页的快捷键一览（F1 开/关）；其它快捷键仅在 F1 打开时响应 | 现行 |
-| `mmxr.party` | MMXR 队友战车跟随 | 队友战车编队跟随（步行队员交还原版跟随）、F9 诊断（F10 CSV 遥测仅开发构建，原 `vehicle` 的主体） | 现行 |
+| `mmxr.shared` | MMXR 插件中心 | 全屏的快捷键一览与插件状态（F1 开 / 关，内容多时翻页）；维护类快捷键只在面板打开时响应 | 现行 |
+| `mmxr.party` | MMXR 队友战车跟随 | 队友战车编队跟随（步行队员交还原版跟随）；跟随诊断与 CSV 遥测仅开发构建（原 `vehicle` 的主体） | 现行 |
 | `mmxr.combat` | MMXR 战斗改造 | 主动 SE 连射、迎击互保；数值靠 Master Overrides（可选依赖），被动生效 | 现行 |
-| `mmxr.aggro` | MMXR 警戒 | 警戒视距按等级与威胁缩放、F8 冻结警戒值、`mmxr-aggro.json` 调参（并入原 `noaggro`） | 现行 |
+| `mmxr.aggro` | MMXR 警戒 | 警戒视距按等级与威胁缩放、可临时抑制警戒、`mmxr-aggro.json` 调参（并入原 `noaggro`） | 现行 |
 | `mmxr.dlc` | MMXR DLC 闸门 | 按存档标记关闭 DLC 内容闸门，被动生效 | 现行 |
 | `mmxr.vehicle` | MMXR 队伍与战斗 | （1.18.0 起拆成 party / combat / aggro / dlc） | 已停用 |
 | `mmxr.battle` | MMXR 警戒抑制 | （1.18.0 起并入 aggro） | 已停用 |
 | `mmxr.hud` | MMXR 信息界面 | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标 | 现行 |
-| `mmxr.keyhints` | MMXR 按键提示 | 按住 F2 显示当前情境的原版键位；MMXR 插件键见 F1 | 现行 |
-| `mmxr.logview` | MMXR 日志回看 | 只收 MMXR 自己的日志、缓存硬上限、F6 回看与导出 | 现行 |
-| `mmxr.lights` | MMXR 车灯 | 战车车灯三档照射距离（关 / 更远 / 更亮，F11），独立灯，不受昼夜影响 | 现行 |
+| `mmxr.keyhints` | MMXR 按键提示 | 当前情境的原版键位图并进 F1 面板顶部；MMXR 插件键也在 F1 | 现行 |
+| `mmxr.logview` | MMXR 日志回看 | 只收 MMXR 自己的日志、缓存硬上限、回看与导出 | 现行 |
+| `mmxr.lights` | MMXR 车灯 | 战车车灯三档照射距离（原版 / 更远 / 远光），独立灯，不受昼夜影响 | 现行 |
 | `mmxr.loot` | MMXR 产出星级 | 掉落 / 制造 / 商店产出按概率抬星（默认 30/10/5/2 %，封顶 ★5） | 现行 |
 | `mmxr.turret` | MMXR 炮塔跟随 | 玩家战车自由视角下主炮底座跟随相机水平朝向；机枪随底座机械联动，不做独立旋转 | 现行 |
 | `mmxr.photomode` | MMXR 拍照模式 | 独立拍照模式：暂停、接管主相机、轨道机位、隐藏游戏 UI、原生分辨率 PNG | 现行 |
@@ -38,7 +40,7 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 | `mmxr.agentbridge` | DEV_AgentBridge | 进程内命令通道（截图、点击、状态、UI dump） | 开发工具，不进一览 |
 | `mmxr.bootskip` | MMXR 开机跳过 | 跳过厂商启动画面（正式件，`BootSkip.dll`） | 纯补丁，不进一览 |
 | `mmxr.debugmenu` | DEV_DebugMenuLoader | 加载原版调试菜单（由 `DEV_AgentBridge` 反射调用） | 开发工具，不进一览 |
-| `mmxr.fov` | MMXR 视野 | 第三人称相机 FOV 两档（舒适 / 原版，F6，键位条第 6 格），运动模糊强制关（`mmxr-tuning.json` 的 `FovComfortMul`） | 现行 |
+| `mmxr.fov` | MMXR 视野 | 第三人称相机 FOV 两档（舒适 / 原版），运动模糊强制关（`mmxr-tuning.json` 的 `FovComfortMul`） | 现行 |
 | `mmxr.bgfps` | MMXR 后台限帧 | 窗口失焦/最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 | 现行 |
 | `mmxr.bginput` | MMXR 后台输入隔离 | 非前台时不给 `RewiredStandaloneInputModule` 喂输入，避免切窗口后标题选单被键盘点掉 | 现行 |
 | `mmxr.freelook` | MMXR 鼠标视角 | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），`mmxr-tuning.json` 的 `MouseLook` / `MouseLookSens` 调参 | 现行 |
@@ -51,9 +53,9 @@ GUID 是 BepInEx 的插件身份，不是功能描述；这套东西不用哈希
 例如把「队伍与战斗」拆成四块，各自取新短名并登记（示意，实际以 `MxId` 里新增的常量为准）：
 
 | 新代号            | 显示名         | 从原插件带走的东西                                              |
-| `party`  | MMXR 队伍跟随   | FollowStatePatch、DrivePatches、F9（F10 仅开发构建）       |
+| `party`  | MMXR 队伍跟随   | FollowStatePatch、DrivePatches、诊断与遥测（仅开发构建）       |
 | `combat` | MMXR 战斗改造   | SeVolley、TeamIntercept（Require `MxId.MasterOverrides`） |
-| `aggro`  | MMXR 警戒     | AggroRange + 现 `noaggro` 的 F8 冻结                        |
+| `aggro`  | MMXR 警戒     | AggroRange + 现 `noaggro` 的警戒冻结                        |
 | `dlc`    | MMXR DLC 闸门 | DlcSaveGate                                            |
 
 **已执行（1.18.0）**：`mmxr.vehicle` 整体退役、标“已停用”保留，短名不复用；原 `mmxr.battle`（`noaggro`）并入 `aggro` 同样退役。

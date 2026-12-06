@@ -10,6 +10,15 @@
 - 根目录补 `LICENSE`（此前只存在于 `docs\release\`，GitHub 仓库页识别不到 MIT）。
 - `scripts\README.md` 里 `build-launcher.yml` 与「滚动下载 ahk-v2.zip」的描述同步成 `build.yml` + `tools\ahk2exe.lock.json`。
 
+### 键位口径统一：表格由源码注册生成
+
+- 车灯三档写错过一路：代码是「原版 / 更远 / 远光」，根 README 与发行文案写成「关 / 更远 / 更亮」，键号还停在旧版 F11（实际 F4）。同类错位还有 F5 小地图、F6 日志、F8 警戒、F9 诊断 —— 发行中英文与 NEXUS 用的都是 1.18 前后的旧表。
+- `tools\mxxr.py` 新增热键提取：从 `MxHotkey.Register / RegisterCycle` 读插件名、动作名、键、Ctrl、档位数组（含 `string[] ModeNames` 这类常量）、`#if MMXR_DEVTOOLS` 区间（F11 / F12 不进正式表）与 `SetAlways` 分层（没标的标「仅 F1 面板打开时」）。`gen-docs` 同时重写 dll 块与 `<!-- hotkey-table -->` 块，`check-docs` 与守卫 G8 一并校验。
+- 根 README 与发行中文说明的按键表改成生成块；插件表删掉「键」列，键位只在这一处说。英文说明与 NEXUS 不再列键位，改成「F1 面板看当前绑定」，默认表指到中文说明。
+- `docs\plugin-center-registry.md` 加口径说明：本表不写键位与档位名。
+- 源码注释里的旧键位一起改（Headlamp F7→F4、PhotoMode F7/F12→F5/F9、Aggro F8→Ctrl+F10、LogView F6→Ctrl+F8、VehicleFollow F9/F10→Ctrl+F11/Ctrl+F12、Hud 小地图 F5→F3）；F1 面板上两个词改成「回看最近日志」「拍一张」。
+- 发行文案的数量与指纹示例同步：24 插件 / 25 dll，日志行示例 23 个声明 / 1.21.8。
+
 ### CI 在线编译插件：refs\managed 签名桩
 
 此前 CI 只能编启动器——23 个插件的 csproj 引用游戏目录里的 `Assembly-CSharp.dll` 与 Unity 模块，那是原厂私有程序集，进不了公开仓库。现在把「编译期只需要签名」这件事做出来了。

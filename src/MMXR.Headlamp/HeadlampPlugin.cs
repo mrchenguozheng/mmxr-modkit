@@ -9,7 +9,7 @@ namespace MMXR.Vehicle
 {
     /// <summary>
     /// 车灯插件：不再碰原版那两盏 Spot，在玩家车的 __LIGHT_00 / __LIGHT_01 上另挂一套自己的灯。
-    /// F7 循环三档（原版 / 更远 / 远光），跟昼夜无关，白天也亮。倍数走 mmxr-tuning.json 的
+    /// F4 循环三档（原版 / 更远 / 远光），跟昼夜无关，白天也亮。倍数走 mmxr-tuning.json 的
     /// VehLampFarRangeMul / VehLampFarIntensityMul / VehLampBrightRangeMul / VehLampBrightIntensityMul。
     /// </summary>
     [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.21.8")]

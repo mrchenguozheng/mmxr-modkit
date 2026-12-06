@@ -13,7 +13,7 @@ namespace MMXR.Vehicle
     /// 原版小地图是靠 CanvasGroup.alpha 做 0↔1 淡入淡出，而且进战斗/开菜单时会主动淡出；
     /// 「实心」档就把父链上那个写死 0.5 的组顶到 1，图面始终不透明；
     /// 「隐藏」档把控制器自己的显隐组按到 0，比原版的淡出更彻底（读图、战斗、菜单都不出现）。
-    /// 快键 F5 循环；默认值走 mmxr-tuning.json 的 MiniMapMode（旧键 MiniMapSolid 仍认）。
+    /// 快键 F3 循环；默认值走 mmxr-tuning.json 的 MiniMapMode（旧键 MiniMapSolid 仍认）。
     /// </summary>
     [HarmonyPatch(typeof(MiniMapController), "Update")]
     internal static class PatchMiniMapSolid

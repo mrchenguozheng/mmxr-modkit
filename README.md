@@ -94,72 +94,80 @@ Metal Max Xeno Reborn\
 
 24 个正式件。`MMXR.Shared.dll` 是共享库（F1 面板、快捷键、日志、服务注册表都在这），不单独算插件。
 
+按键不写在各插件行里——全部集中在下面的[快捷键表](#快捷键)，那张表由源码里的注册调用生成。
+
 ### 玩法与伙伴
 
-| 插件 | 做什么 | 键 |
-|---|---|---|
-| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。停距等参数在 `mmxr-tuning.json` | — |
-| 战斗改造 `MMXR.Combat.dll` | 主动 SE 连射、队伍迎击互保。数值前提由 Master Overrides 提供（可选依赖），被动生效 | — |
-| 警戒 `MMXR.AggroRange.dll` | 敌人发现距离按等级与威胁缩放，曲线在 `mmxr-aggro.json` | Ctrl+F10 抑制 |
-| DLC 闸门 `MMXR.DlcGate.dll` | 按存档标记关掉 DLC 内容闸门，DLC 拥有标记不一致时也能读档 | — |
-| 产出星级 `MMXR.RarityBoost.dll` | 掉落 / 制造 / 商店产出按概率抬星：+1/+2/+3/+4 依次 30% / 10% / 5% / 2%，单件封顶 ★5 | — |
-| 宝箱光效 `MMXR.ChestGlow.dll` | 只给离玩家最近的道具箱挂原版发光预制体（`FX_MAP_Treasure_Scrap_01`），资源点不处理 | — |
-| 炮塔跟随 `MMXR.TurretFollow.dll` | 自由视角下主炮底座跟随相机水平朝向，机枪随底座机械联动，不做独立旋转 | — |
-| 战车电台 `MMXR.VehicleRadio.dll` | 乘车时停掉地图 BGM、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 | F7 切歌 / F8 开关 |
-| Master Overrides `MasterOverrides.dll` | 按 `BepInEx\config\mmxr_overrides.txt` 改写 MasterData 表，不重打包 | — |
+| 插件 | 做什么 |
+|---|---|
+| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。停距等参数在 `mmxr-tuning.json` |
+| 战斗改造 `MMXR.Combat.dll` | 主动 SE 连射、队伍迎击互保。数值前提由 Master Overrides 提供（可选依赖），被动生效 |
+| 警戒 `MMXR.AggroRange.dll` | 敌人发现距离按等级与威胁缩放，曲线在 `mmxr-aggro.json`；可临时抑制敌人警戒 |
+| DLC 闸门 `MMXR.DlcGate.dll` | 按存档标记关掉 DLC 内容闸门，DLC 拥有标记不一致时也能读档 |
+| 产出星级 `MMXR.RarityBoost.dll` | 掉落 / 制造 / 商店产出按概率抬星：+1/+2/+3/+4 依次 30% / 10% / 5% / 2%，单件封顶 ★5 |
+| 宝箱光效 `MMXR.ChestGlow.dll` | 只给离玩家最近的道具箱挂原版发光预制体（`FX_MAP_Treasure_Scrap_01`），资源点不处理 |
+| 炮塔跟随 `MMXR.TurretFollow.dll` | 自由视角下主炮底座跟随相机水平朝向，机枪随底座机械联动，不做独立旋转 |
+| 战车电台 `MMXR.VehicleRadio.dll` | 乘车时停掉地图 BGM、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 |
+| Master Overrides `MasterOverrides.dll` | 按 `BepInEx\config\mmxr_overrides.txt` 改写 MasterData 表，不重打包 |
 
 包内 `mmxr_overrides.txt` 的 204 条规则分三块：9 件迎击 SE 命中率 18~65 → 45~90、弹药归零、减重 ×0.6、耐久抬到 338~1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删掉文件即全部回原版。
 
 ### 界面与操作
 
-| 插件 | 做什么 | 键 |
-|---|---|---|
-| 信息界面 `MMXR.Hud.dll` | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标 | F2 / F3 |
-| 按键提示 `KeyHints.dll` | 当前情境的原版键位图，并进 F1 面板顶部一起显示 | — |
-| 日志回看 `LogView.dll` | 只收 MMXR 自己的日志，缓存有硬上限，可回看与导出文本 | Ctrl+F8 / Ctrl+F9 |
-| 拍照模式 `MMXR.PhotoMode.dll` | 暂停游戏、接管主相机、轨道机位、隐藏 UI，存原生分辨率 PNG | F5 |
-| 鼠标视角 `MMXR.FreeLook.dll` | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），灵敏度在 `mmxr-tuning.json` | — |
-| 视野 `MMXR.Fov.dll` | 第三人称相机 FOV 两档（舒适 / 原版），运动模糊强制关 | F6 |
+| 插件 | 做什么 |
+|---|---|
+| 信息界面 `MMXR.Hud.dll` | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标 |
+| 按键提示 `KeyHints.dll` | 当前情境的原版键位图，并进 F1 面板顶部一起显示 |
+| 日志回看 `LogView.dll` | 只收 MMXR 自己的日志，缓存有硬上限，可回看与导出文本 |
+| 拍照模式 `MMXR.PhotoMode.dll` | 暂停游戏、接管主相机、轨道机位、隐藏 UI，存原生分辨率 PNG |
+| 鼠标视角 `MMXR.FreeLook.dll` | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），灵敏度在 `mmxr-tuning.json` |
+| 视野 `MMXR.Fov.dll` | 第三人称相机 FOV 两档（舒适 / 原版），运动模糊强制关 |
 
-拍照模式内的操作：鼠标转向、滚轮变焦、WASD 平移机位、Space / Ctrl 升降、`[` `]`（或 PgUp / PgDn）调游戏时间、R 复位机位、H 隐藏己方（人 + 车）、F9 拍一张。
+拍照模式内的操作：鼠标转向、滚轮变焦、WASD 平移机位、Space / Ctrl 升降、R 复位机位、H 隐藏己方（人 + 车）；快门与时间轴是注册键，见下表。
 
 ### 画面与氛围
 
-| 插件 | 做什么 | 键 |
-|---|---|---|
-| 车灯 `MMXR.Headlamp.dll` | 车灯三档照射距离（关 / 更远 / 更亮），另挂一套独立灯，不受昼夜开关影响 | F4 |
-| 立绘 `MMXR.Portrait.dll` | 新档视觉模式置成織田 non，游戏内设置项照旧可改；老存档按自己的值显示 | — |
-| 标题转台 `MMXR.TitleCamera.dll` | 标题画面让战车与角色整体缓慢自转，相机不动。参数在 `mmxr-tuning.json` 的 `TitleCam*` | — |
-| 标题曲 `MMXR.TitleBgm.dll` | 只记录标题场景自己发出的 Wwise 事件名，不改任何行为（探针） | — |
+| 插件 | 做什么 |
+|---|---|
+| 车灯 `MMXR.Headlamp.dll` | 三档照射距离（原版 / 更远 / 远光），另挂一套独立灯，不受昼夜开关影响 |
+| 立绘 `MMXR.Portrait.dll` | 新档视觉模式置成織田 non，游戏内设置项照旧可改；老存档按自己的值显示 |
+| 标题转台 `MMXR.TitleCamera.dll` | 标题画面让战车与角色整体缓慢自转，相机不动。参数在 `mmxr-tuning.json` 的 `TitleCam*` |
+| 标题曲 `MMXR.TitleBgm.dll` | 只记录标题场景自己发出的 Wwise 事件名，不改任何行为（探针） |
 
 ### 启动、后台与修复
 
-| 插件 | 做什么 | 键 |
-|---|---|---|
-| 开机跳过 `BootSkip.dll` | 跳过厂商 Logo / 片头，约 9 秒进标题。纯补丁，可单 dll 独立安装 | — |
-| 语言修复 `MMXR.LanguageFix.dll` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 里已保存的语言 | — |
-| 成就 `MMXR.Achievements.dll` | 补上原版永远收不到的第 43 条成就（`ACH_METAL_TO_THE_MAX`），Steam 不再卡 42/43 | — |
-| 后台限帧 `MMXR.BackgroundFps.dll` | 窗口失焦 / 最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 | — |
-| 后台输入隔离 `MMXR.BackgroundInput.dll` | 非前台时不给 Rewired 输入模块喂输入，避免切窗口后标题选单被键盘点掉 | — |
+| 插件 | 做什么 |
+|---|---|
+| 开机跳过 `BootSkip.dll` | 跳过厂商 Logo / 片头，约 9 秒进标题。纯补丁，可单 dll 独立安装 |
+| 语言修复 `MMXR.LanguageFix.dll` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 里已保存的语言 |
+| 成就 `MMXR.Achievements.dll` | 补上原版永远收不到的第 43 条成就（`ACH_METAL_TO_THE_MAX`），Steam 不再卡 42/43 |
+| 后台限帧 `MMXR.BackgroundFps.dll` | 窗口失焦 / 最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 |
+| 后台输入隔离 `MMXR.BackgroundInput.dll` | 非前台时不给 Rewired 输入模块喂输入，避免切窗口后标题选单被键盘点掉 |
 
 ## 快捷键
 
-| 键 | 作用 | 插件 |
-|---|---|---|
-| F1 | 插件一览（开 / 关；内容多时 F1 翻页） | MMXR.Shared |
-| F2 | 单位信息：不显示 → 仅距离 → 全部 | 信息界面 |
-| F3 | 小地图：原版 → 实心 → 隐藏 | 信息界面 |
-| F4 | 车灯：关 → 更远 → 更亮 | 车灯 |
-| F5 | 拍照模式开 / 关 | 拍照模式 |
-| F6 | 视野：舒适 / 原版 | 视野 |
-| F7 | 电台切歌 | 战车电台 |
-| F8 | 电台开 / 关 | 战车电台 |
-| Ctrl+F8 | 回看最近日志 | 日志回看 |
-| Ctrl+F9 | 导出日志 | 日志回看 |
-| Ctrl+F10 | 警戒抑制（敌人不再主动发现你） | 警戒 |
-| F9 | 拍一张（仅在拍照模式内） | 拍照模式 |
+这张表按源码里 `MxHotkey.Register*` 的注册生成，不手写；标「仅 F1 面板打开时」的两条属于维护类，平时按不到，防游戏里误触。
 
-一键一义，两组同键靠 Ctrl 区分。全部可改：每个插件在 `BepInEx\config\mmxr.<短名>.cfg` 里存自己的键位（如 `mmxr.hud.cfg`、`mmxr.radio.cfg`），F1 面板显示当前生效的那一组。
+<!-- hotkey-table:begin 由 src 的 MxHotkey.Register* 生成，勿手改：python tools\mxxr.py gen-docs -->
+| 键 | 作用 | 插件 |
+| --- | --- | --- |
+| F1 | 插件一览（开 / 关；内容多时翻页） | MMXR 插件中心 |
+| F2 | 敌人信息：不显示 / 仅距离 / 全部 | MMXR 信息界面 |
+| F3 | 小地图：原版 / 实心 / 隐藏 | MMXR 信息界面 |
+| F4 | 车灯：原版 / 更远 / 远光 | MMXR 车灯 |
+| F5 | 拍照模式 | MMXR 拍照模式 |
+| F6 | 视野：舒适 / 原版 | MMXR 视野 |
+| F7 | 电台切歌 | MMXR 战车电台 |
+| F8 | 电台开关 | MMXR 战车电台 |
+| Ctrl+F8 | 回看最近日志（仅 F1 面板打开时） | MMXR 日志回看 |
+| F9 | 拍一张 | MMXR 拍照模式 |
+| Ctrl+F9 | 导出日志（仅 F1 面板打开时） | MMXR 日志回看 |
+| Ctrl+F10 | 警戒抑制 | MMXR 警戒 |
+| PageUp | 时间后退 | MMXR 拍照模式 |
+| PageDown | 时间前进 | MMXR 拍照模式 |
+<!-- hotkey-table:end -->
+
+全部可改：每个插件在 `BepInEx\config\mmxr.<短名>.cfg` 里存自己的键位（如 `mmxr.hud.cfg`、`mmxr.radio.cfg`），F1 面板显示当前生效的那一组。
 
 `mmxr_keys.txt` / `mmxr_keys_defaults.txt` 是**游戏原生键位**（Rewired 自定义键位与默认快照），和上面这张表无关。
 

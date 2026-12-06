@@ -156,7 +156,7 @@ namespace MMXR.VehicleFollow
             return t.position;
         }
 
-        /// <summary>F9：立刻按读档摆位重摆一次，不用重进存档就能复现"刚接管"场景。</summary>
+        /// <summary>Ctrl+F11：立刻按读档摆位重摆一次，不用重进存档就能复现"刚接管"场景。</summary>
         private static float _logNowUntil;
 
         internal static void ForceLog()
@@ -164,7 +164,7 @@ namespace MMXR.VehicleFollow
             _logNowUntil = Time.unscaledTime + 0.3f;
         }
 
-        /// <summary>F10：把跟随状态写成 CSV，事后看曲线，不用盯着实时日志。只在开发构建（-Dev）里存在。</summary>
+        /// <summary>Ctrl+F12：把跟随状态写成 CSV，事后看曲线，不用盯着实时日志。只在开发构建（-Dev）里存在。</summary>
 #if MMXR_TELEMETRY
         private static bool _telemetry;
         private static float _nextTelemetry;

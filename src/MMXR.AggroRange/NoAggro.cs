@@ -7,7 +7,7 @@ using UnityEngine;
 namespace MMXR.AggroRange
 {
     /// <summary>
-    /// 测试辅助：F8 切换「敌人永不动怒」。
+    /// 测试辅助：Ctrl+F10 切换「敌人永不动怒」。
     ///
     /// 原理：敌人的警戒值是 <c>EnemyAiController._cautionLevel</c>，
     /// 只有 <c>UpdateCausionLevel()</c> 会把它往上推；推到 100 就进 BATTLE，

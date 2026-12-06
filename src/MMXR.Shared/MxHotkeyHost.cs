@@ -29,9 +29,9 @@ namespace MMXR.Shared
         {
             // 面板默认收起，这里同步它的开关色
             MxHotkey.SetState("center.panel", _visible);
-            // 先把 MMXR 各插件的 BepInEx 日志灌进日志缓存（F6 回看里能直接看到全部，不用翻 .log）
+            // 先把 MMXR 各插件的 BepInEx 日志灌进日志缓存（Ctrl+F8 回看里能直接看到全部，不用翻 .log）
             MxDiag.AttachLogListener();
-            MxLog.I("调试历史 已接管 MMXR 日志（含 BepInEx 行，F6 可回看）");
+            MxLog.I("调试历史 已接管 MMXR 日志（含 BepInEx 行，Ctrl+F8 可回看）");
             // 所有插件的 Awake 都已经跑完，这里统一核对依赖声明
             MxDeps.VerifyAll();
             // 所有消费者声明都到位了，这里统一算服务引用计数：谁在提供、谁在消费、启用还是跳过
@@ -47,7 +47,7 @@ namespace MMXR.Shared
             MxPatches.Tick();
 
             MxHotkey.PanelOpen = _visible;
-            // 拍照模式会把键全部冻住（它自己直接读 Input）；日志回看只压面板，键照常轮询，否则 F6 关不掉自己
+            // 拍照模式会把键全部冻住（它自己直接读 Input）；日志回看只压面板，键照常轮询，否则 Ctrl+F8 关不掉自己
             if (MxHotkey.KeysFrozen)
             {
                 return;

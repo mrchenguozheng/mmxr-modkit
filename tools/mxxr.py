@@ -38,6 +38,16 @@ BEGIN = "<!-- dll-list:begin 由 plugins.json 生成，勿手改：python tools\
 BEGIN_MARK = "<!-- dll-list:begin"
 END = "<!-- dll-list:end -->"
 
+# 快捷键表：唯一事实源是源码里的 MxHotkey.Register / RegisterCycle 调用（F1 由 Shared 的
+# AssignFree 注册，不在调用点里，作为常量写在这里）。英文发行说明不放表，只指到中文表。
+HOTKEY_DOCS = [
+    ROOT / "README.md",
+    ROOT / "docs" / "release" / "README.zh-CN.md",
+]
+HK_BEGIN = "<!-- hotkey-table:begin 由 src 的 MxHotkey.Register* 生成，勿手改：python tools\\mxxr.py gen-docs -->"
+HK_BEGIN_MARK = "<!-- hotkey-table:begin"
+HK_END = "<!-- hotkey-table:end -->"
+
 
 # ── 基础读取 ────────────────────────────────────────────────────────────────
 def load_manifest():
@@ -139,6 +149,240 @@ def doc_region(text):
     return body_start, body_end
 
 
+# ── 快捷键表块 ──────────────────────────────────────────────────────────────
+def strip_comments(text):
+    """去掉 C# 注释但保留换行，行号不变（注释里提到 MxHotkey.Register 时不误抓）。"""
+    out = []
+    i = 0
+    n = len(text)
+    in_str = False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            i += 1
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                if text[i] == "\n":
+                    out.append("\n")
+                i += 1
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def split_args(s):
+    """按顶层逗号切开实参，忽略字符串与括号里的逗号。"""
+    parts = []
+    cur = []
+    depth = 0
+    in_str = False
+    esc = False
+    for c in s:
+        if in_str:
+            cur.append(c)
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            continue
+        if c == '"':
+            in_str = True
+            cur.append(c)
+            continue
+        if c in "([{":
+            depth += 1
+            cur.append(c)
+            continue
+        if c in ")]}":
+            depth -= 1
+            cur.append(c)
+            continue
+        if c == "," and depth == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+            continue
+        cur.append(c)
+    tail = "".join(cur).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+CALL_RE = re.compile(r"MxHotkey\.(Register|RegisterCycle)\s*\(")
+
+
+def hotkey_calls(text):
+    """返回 [(kind, args, 起始行号)]。"""
+    out = []
+    for m in CALL_RE.finditer(text):
+        i = m.end() - 1
+        depth = 0
+        in_str = False
+        esc = False
+        j = i
+        while j < len(text):
+            c = text[j]
+            if in_str:
+                if esc:
+                    esc = False
+                elif c == "\\":
+                    esc = True
+                elif c == '"':
+                    in_str = False
+            else:
+                if c == '"':
+                    in_str = True
+                elif c == "(":
+                    depth += 1
+                elif c == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+            j += 1
+        line = text.count("\n", 0, m.start()) + 1
+        out.append((m.group(1), split_args(text[i + 1:j]), line))
+    return out
+
+
+def dev_ranges(text):
+    """#if MMXR_DEVTOOLS 的行区间；正式包里这些注册不存在。"""
+    ranges = []
+    start = None
+    depth = 0
+    for ln, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if s.startswith("#if") and "MMXR_DEVTOOLS" in s:
+            if depth == 0:
+                start = ln
+            depth += 1
+        elif s.startswith("#endif") and depth > 0:
+            depth -= 1
+            if depth == 0 and start:
+                ranges.append((start, ln))
+                start = None
+    return ranges
+
+
+def cs_string(arg):
+    m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', arg.strip())
+    return m.group(1) if m else None
+
+
+# F1 由 MxHotkey.AssignFree(e, KeyCode.F1, false) 注册，不在 Register 调用点里。
+F1_ENTRY = {
+    "key": "F1",
+    "ctrl": False,
+    "label": "插件一览（开 / 关；内容多时翻页）",
+    "states": [],
+    "plugin": "MMXR 插件中心",
+    "id": "center.panel",
+    "always": True,
+}
+
+
+def collect_hotkeys():
+    items = [dict(F1_ENTRY)]
+    for d in sorted(SRC.iterdir()):
+        if not d.is_dir() or d.name == "_parked":
+            continue
+        for f in sorted(d.rglob("*.cs")):
+            text = strip_comments(f.read_text(encoding="utf-8", errors="replace"))
+            devs = dev_ranges(text)
+            # RegisterCycle 的档位名常通过常量数组传入，先收本文件的 string[] 定义。
+            arrays = {m.group(1): re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(2))
+                      for m in re.finditer(r"string\[\]\s+(\w+)\s*=\s*\{([^}]*)\}", text)}
+            # 分层权限：没标 SetAlways 的键只在 F1 面板打开时响应（MxHotkeyHost 里判定）。
+            always = {m.group(1).strip()
+                      for m in re.finditer(r"MxHotkey\.SetAlways\(\s*([^,]+?)\s*,\s*true\s*\)", text)}
+            for kind, args, line in hotkey_calls(text):
+                if any(a <= line <= b for a, b in devs):
+                    continue
+                if kind == "RegisterCycle":
+                    if len(args) < 5:
+                        continue
+                    plugin = cs_string(args[0])
+                    label = cs_string(args[2])
+                    states = re.findall(r'"((?:[^"\\]|\\.)*)"', args[3])
+                    if not states and args[3].strip() in arrays:
+                        states = arrays[args[3].strip()]
+                    keyarg = args[4]
+                    ctrlarg = args[5] if len(args) > 5 else "false"
+                else:
+                    if len(args) < 4:
+                        continue
+                    plugin = cs_string(args[0])
+                    label = cs_string(args[2])
+                    states = []
+                    keyarg = args[3]
+                    ctrlarg = args[4] if len(args) > 4 else "false"
+                km = re.search(r"KeyCode\.(\w+)", keyarg)
+                if not (plugin and label and km):
+                    continue
+                items.append({
+                    "key": km.group(1),
+                    "ctrl": ctrlarg.strip() == "true",
+                    "label": label,
+                    "states": states,
+                    "plugin": plugin,
+                    "id": args[1].strip(),
+                    "always": args[1].strip() in always,
+                })
+    return items
+
+
+def _hk_sort(e):
+    m = re.match(r"F(\d+)$", e["key"])
+    if m:
+        return (0, int(m.group(1)), 1 if e["ctrl"] else 0, e["plugin"])
+    return (1, 999, 1 if e["ctrl"] else 0, e["plugin"])
+
+
+def hotkey_block():
+    rows = ["| 键 | 作用 | 插件 |", "| --- | --- | --- |"]
+    for e in sorted(collect_hotkeys(), key=_hk_sort):
+        name = ("Ctrl+" if e["ctrl"] else "") + e["key"]
+        act = e["label"]
+        if e["states"]:
+            act += "：" + " / ".join(e["states"])
+        if not e["always"]:
+            act += "（仅 F1 面板打开时）"
+        rows.append("| %s | %s | %s |" % (name, act, e["plugin"]))
+    return "\n".join(rows)
+
+
+def hotkey_region(text):
+    i = text.find(HK_BEGIN_MARK)
+    j = text.find(HK_END)
+    if i < 0 or j < 0 or j < i:
+        return None
+    line_end = text.find("\n", i)
+    if line_end < 0 or line_end > j:
+        return None
+    return line_end + 1, j
+
+
 def check_docs(mf):
     """返回 [(path, 问题)]，空表示一致。"""
     bad = []
@@ -155,11 +399,24 @@ def check_docs(mf):
         have = text[reg[0]:reg[1]].strip("\n")
         if have.strip() != want.strip():
             bad.append((p, "dll 清单与 plugins.json 不一致"))
+    want_hk = hotkey_block()
+    for p in HOTKEY_DOCS:
+        if not p.exists():
+            bad.append((p, "文件不存在"))
+            continue
+        text = p.read_text(encoding="utf-8")
+        reg = hotkey_region(text)
+        if reg is None:
+            bad.append((p, "缺快捷键表标记块（%s / %s）" % (HK_BEGIN, HK_END)))
+            continue
+        if text[reg[0]:reg[1]].strip() != want_hk.strip():
+            bad.append((p, "快捷键表与源码注册不一致"))
     return bad
 
 
 def gen_docs(mf):
     want = dll_block(mf)
+    want_hk = hotkey_block()
     changed = []
     for p in DOCS:
         text = p.read_text(encoding="utf-8")
@@ -167,6 +424,15 @@ def gen_docs(mf):
         if reg is None:
             raise SystemExit("失败：%s 里找不到 dll 清单标记块，先手工加上两行标记" % p)
         new = text[:reg[0]] + want + "\n" + text[reg[1]:]
+        if new != text:
+            p.write_text(new, encoding="utf-8")
+            changed.append(p)
+    for p in HOTKEY_DOCS:
+        text = p.read_text(encoding="utf-8")
+        reg = hotkey_region(text)
+        if reg is None:
+            raise SystemExit("失败：%s 里找不到快捷键表标记块，先手工加上两行标记" % p)
+        new = text[:reg[0]] + want_hk + "\n" + text[reg[1]:]
         if new != text:
             p.write_text(new, encoding="utf-8")
             changed.append(p)

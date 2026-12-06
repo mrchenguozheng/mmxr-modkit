@@ -32,7 +32,7 @@ namespace MMXR.Shared
     /// 插件中心提供的日志接口：任何插件往这里写，不需要引用显示端的 dll。
     ///
     /// 数据层只做三件事：固定容量的循环覆盖缓存、记录每条自己的推荐显示秒数（整数、1..8 夹紧）、
-    /// 记录收到时刻。什么时候隐藏、显示几行、怎么排版，全部由显示端（F7 调试面板）自己按 Seconds/Age 决定；
+    /// 记录收到时刻。什么时候隐藏、显示几行、怎么排版，全部由显示端（日志回看）自己按 Seconds/Age 决定；
     /// 数据层不按时间删条目，只在容量满了挤掉最旧的，所以显示端关着的时候历史也不会丢。
     ///
     /// 约定：只在 Unity 主线程调用（Update / OnGUI / 协程里）。
@@ -75,7 +75,7 @@ namespace MMXR.Shared
         private static bool _sinkBusy;
 
         /// <summary>
-        /// 把 BepInEx 日志里所有 MMXR 来源的行也灌进日志缓存，F6 回看就能看到全部，
+        /// 把 BepInEx 日志里所有 MMXR 来源的行也灌进日志缓存，Ctrl+F8 回看就能看到全部，
         /// 不用再去翻 Player.log。重复的（调用点已显式 MxDiag.Log 过同一句）按 0.6 秒窗口去重。
         /// </summary>
         internal static void AttachLogListener()

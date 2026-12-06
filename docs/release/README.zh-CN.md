@@ -56,35 +56,45 @@ MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll  MM
 
 ## 按键
 
-| 键 | 作用 |
-|---|---|
-| F1 | 全屏插件一览 / 状态面板（再按一次收起） |
-| F2 | 当前情境下的按键提示 |
-| F3 | 单位信息切换：不显示 → 仅距离 → 距离 + 血量 |
-| F5 | 小地图实心底色 |
-| F6 | 调试历史（缓存日志，最新在最下方） |
-| F8 | 警戒抑制开关（敌人不再主动发现你） |
-| F9 | 队友战车跟随诊断 |
+这张表按源码里 `MxHotkey.Register*` 的注册生成。标「仅 F1 面板打开时」的两条属于维护类快捷键，平时按不到。
 
-其余快捷键（F3/F5/F6/F8/F9）只在 F1 一览打开时响应，收起后一律不触发。键位可在 `BepInEx\config\mmxr_keys.txt` 里改，`mmxr_keys_defaults.txt` 是默认表；
-两个文件都删掉即恢复默认。
+<!-- hotkey-table:begin 由 src 的 MxHotkey.Register* 生成，勿手改：python tools\mxxr.py gen-docs -->
+| 键 | 作用 | 插件 |
+| --- | --- | --- |
+| F1 | 插件一览（开 / 关；内容多时翻页） | MMXR 插件中心 |
+| F2 | 敌人信息：不显示 / 仅距离 / 全部 | MMXR 信息界面 |
+| F3 | 小地图：原版 / 实心 / 隐藏 | MMXR 信息界面 |
+| F4 | 车灯：原版 / 更远 / 远光 | MMXR 车灯 |
+| F5 | 拍照模式 | MMXR 拍照模式 |
+| F6 | 视野：舒适 / 原版 | MMXR 视野 |
+| F7 | 电台切歌 | MMXR 战车电台 |
+| F8 | 电台开关 | MMXR 战车电台 |
+| Ctrl+F8 | 回看最近日志（仅 F1 面板打开时） | MMXR 日志回看 |
+| F9 | 拍一张 | MMXR 拍照模式 |
+| Ctrl+F9 | 导出日志（仅 F1 面板打开时） | MMXR 日志回看 |
+| Ctrl+F10 | 警戒抑制 | MMXR 警戒 |
+| PageUp | 时间后退 | MMXR 拍照模式 |
+| PageDown | 时间前进 | MMXR 拍照模式 |
+<!-- hotkey-table:end -->
+
+键位可在 `BepInEx\config\mmxr.<短名>.cfg` 里改（例如 `mmxr.hud.cfg`），F1 面板显示当前生效的一组；删掉对应文件即恢复默认。
 
 ## 功能
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
-- **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。默认停距 4.5 m（`mmxr-tuning.json` 的 `NativeStopDist`，原版 3）。F9 跟随诊断。
+- **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。默认停距 4.5 m（`mmxr-tuning.json` 的 `NativeStopDist`，原版 3）。
 - **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。包内自带 `mmxr_overrides.txt`（204 条平衡规则）：9 件迎击 SE 命中率 18~65 → 45~90、弹药归零、减重 ×0.6、耐久抬到 338~1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删文件即全部回原版。
-- **警戒（MMXR.AggroRange）**：按等级调敌人发现距离，F8 冻结警戒。
-- **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、单位信息切换。
+- **警戒（MMXR.AggroRange）**：按等级调敌人发现距离，可临时抑制敌人警戒。
+- **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、敌人信息三档切换。
 - **产出星级（MMXR.RarityBoost）**：掉落 / 制造 / 商店的产出按概率抬星：+1/+2/+3/+4 依次 30%/10%/5%/2%，单件最多到 ★5，概率可在 mmxr-tuning.json 改。
 - **宝箱光效（MMXR.ChestGlow）**：只给离玩家最近的道具箱挂原版发光效果（实例化 `FX_MAP_Treasure_Scrap_01` 预制体），资源点不处理，不改原资源文件。
-- **车灯（MMXR.Headlamp）**：战车车灯三档（关 / 更远 / 更亮），F11 循环；另挂一套独立的灯，跟原版昼夜开关无关，白天也亮。
+- **车灯（MMXR.Headlamp）**：战车车灯三档（原版 / 更远 / 远光）；另挂一套独立的灯，跟原版昼夜开关无关，白天也亮。
 - **立绘（MMXR.Portrait）**：新档默认用原版（織田 non）立绘套，游戏内视觉模式设置项照旧可改；老存档按自己的值显示。不动任何 bundle。
 - **成就（MMXR.Achievements）**：补上原版永远收不到的第 43 条成就（Steam 一直卡在 42/43）。只补这一条，不碰其他成就、不改存档其他字段。
 - **DLC 闸门（MMXR.DlcGate）**：DLC 拥有标记不一致时仍能读档。
 - **Master Overrides**：用 `BepInEx\config\mmxr_overrides.txt` 改 MasterData 表，一行一条规则，不用重打包。
-- **按键提示（KeyHints）**：按住 F2 显示当前情境的原版键位；MMXR 各插件的快捷键见 F1。
-- **日志回看（LogView）**：F6 回看 MMXR 自己的日志，缓存有硬上限，可导出文本。
+- **按键提示（KeyHints）**：当前情境的原版键位图并进 F1 面板顶部；MMXR 各插件的快捷键也在 F1。
+- **日志回看（LogView）**：回看 MMXR 自己的日志，缓存有硬上限，可导出文本。
 
 ## 配置文件（`BepInEx\config`）
 
@@ -114,7 +124,7 @@ MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll  MM
 本包会打一行构建指纹：
 
 ```
-插件声明 完成：共 13 个插件，共享库 MMXR.Shared 1.19.0（构建 1.19.0+<sha>）
+插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.8（构建 1.21.8+<sha>）
 ```
 
 没有这一行说明 dll 没被加载（目录放错、BepInEx 版本不对、或旧版残留造成 GUID 冲突）。

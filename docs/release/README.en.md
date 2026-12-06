@@ -70,38 +70,29 @@ the plugins are gone.
 
 ## Hotkeys
 
-| Key | Action |
-|---|---|
-| F1 | Full-screen plugin list / status panel (press again to close) |
-| F2 (hold) | Original-game keys for the current situation |
-| F3 | Unit info cycle: off → distance only → distance + HP |
-| F5 | Solid minimap backing |
-| F6 | Debug history (cached log lines, newest at the bottom) |
-| F8 | Aggro suppression toggle (enemies stop noticing you) |
-| F9 | Party-follow diagnostics |
-
-All keys are rebindable in `BepInEx\config\mmxr_keys.txt`; `mmxr_keys_defaults.txt`
-holds the defaults. Delete both files to restore defaults.
+Press **F1** in game: the panel lists every MMXR hotkey with its current binding,
+and marks the ones that only respond while the panel is open. The default table is
+in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.cfg`.
 
 ## What it does
 
 - **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
 - **Teammate vehicle follow (`MMXR.VehicleFollow`)** — teammate-driven vehicles keep following you in formation
   instead of hiding in the terrain once combat ends; walking party members trail-follow. Default stop distance is
-  4.5 m (`NativeStopDist` in `mmxr-tuning.json`, vanilla 3). F9 diagnostics.
+  4.5 m (`NativeStopDist` in `mmxr-tuning.json`, vanilla 3).
 - **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
   intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
   The package ships `mmxr_overrides.txt` (204 balance rules): 9 intercept SEs
   get 45~90 accuracy (vanilla 18~65), zero ammo cost, 0.6× weight and 338~1350
   durability; 141 vehicle SEs get 0.55× weight; 18 enemy attacks that vanilla
   cannot intercept become interceptable. Delete the file to restore vanilla.
-- **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, F8 to freeze.
+- **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, plus a temporary suppression toggle.
 - **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
-  distance tag, unit info cycle.
-- **Loot (`MMXR.RarityBoost`)** — drop / craft / shop rarity forced to the highest tier.
+  distance tag, enemy info cycle.
+- **Loot (`MMXR.RarityBoost`)** — drop / craft / shop output has a chance to roll one tier higher (+1/+2/+3/+4 at 30/10/5/2%, capped at ★5).
 - **Treasure (`MMXR.ChestGlow`)** — replaces / adds the chest glow: instantiates the vanilla
   `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest only (resource nodes untouched).
-- **Lights (`MMXR.Headlamp`)** — vehicle and humanoid spotlight range/brightness.
+- **Lights (`MMXR.Headlamp`)** — three headlamp ranges (vanilla / farther / high beam), independent of the day-night switch.
 - **Portrait (`MMXR.Portrait`)** — new games start on the original (Oda Non) portrait set;
   the in-game visual-mode setting still works and older saves keep their own value.
   No game bundle is touched.
@@ -110,8 +101,8 @@ holds the defaults. Delete both files to restore defaults.
 - **DLC gate (`MMXR.DlcGate`)** — lets a save load when DLC ownership flags differ.
 - **Master Overrides** — tweak MasterData tables from
   `BepInEx\config\mmxr_overrides.txt` (one rule per line), no repacking.
-- **KeyHints** — hold F2 for the original-game keys for the current situation; MMXR hotkeys are listed on F1.
-- **LogView** — F6 history of MMXR's own log only, with a hard cache cap and text export.
+- **KeyHints** — the original-game key sheet for the current situation, drawn inside the F1 panel.
+- **LogView** — history of MMXR's own log only, with a hard cache cap and text export.
 
 ## Config files (`BepInEx\config`)
 
@@ -145,7 +136,7 @@ Check `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Playe
 The pack logs a build fingerprint line:
 
 ```
-插件声明 完成：共 13 个插件，共享库 MMXR.Shared 1.19.0（构建 1.19.0+<sha>）
+插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.8（构建 1.21.8+<sha>）
 ```
 
 If that line is missing, BepInEx did not load the DLLs (wrong folder, wrong

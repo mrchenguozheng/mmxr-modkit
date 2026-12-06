@@ -18,13 +18,13 @@ namespace MMXR.PhotoMode
     /// 拍照模式：独立插件，不改战斗逻辑，不碰存档。
     ///
     /// MVP：
-    ///   - F7 进入/退出，F12 保存原生分辨率 PNG
+    ///   - F5 进入/退出，F9 保存原生分辨率 PNG
     ///   - 进入时接管 CamController 主相机、暂停 SystemTime、隐藏游戏 Canvas
     ///   - 轨道机位：移动鼠标旋转（光标已锁），滚轮缩放，围绕当前跟随角色的 __CAMERA
     ///   - 退出时按进入前的快照反向恢复相机、CinemachineBrain、FreeCamera、时间、UI、光标
     ///
     /// 输入说明：
-    ///   F7/F12 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
+    ///   F5/F9 是插件自己的界面键，不读游戏动作；轨道鼠标用 Input.GetAxisRaw("Mouse X/Y")，
     ///   不是 Vehicle/Character 的游戏动作。游戏动作本身仍按工程规则走 Rewired。
     /// </summary>
     [BepInPlugin(MxId.PhotoMode, "MMXR 拍照模式", "1.21.8")]
@@ -167,7 +167,7 @@ namespace MMXR.PhotoMode
             // 这里只做登记与 F1 一览显示。运行时不走 MxHotkey.Pressed：拍照模式必须能在 F1 收起时直接开。
             _toggleKey = MxHotkey.Register("MMXR 拍照模式", ToggleId, "拍照模式", KeyCode.F5, false,
                 "F5 进入/退出；移动鼠标旋转，滚轮缩放", 20);
-            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍照", KeyCode.F9, false,
+            _shotKey = MxHotkey.Register("MMXR 拍照模式", ShotId, "拍一张", KeyCode.F9, false,
                 "F9 保存原生分辨率 PNG 到 BepInEx\\photos", 20);
             // 介入层：本插件自己读 Input，本来就不受面板开关约束；标上 Always 只为让面板把它算作常驻键
             MxHotkey.SetAlways(ToggleId, true);
@@ -1413,7 +1413,7 @@ namespace MMXR.PhotoMode
             yield return null;
             yield return new WaitForEndOfFrame();
 
-            // 等渲染期间用户可能已经 F7 退出；这时不要再用已恢复的相机拍一张
+            // 等渲染期间用户可能已经 F5 退出；这时不要再用已恢复的相机拍一张
             if (!_active)
             {
                 _shotRunning = false;

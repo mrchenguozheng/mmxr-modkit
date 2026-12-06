@@ -19,7 +19,7 @@ namespace MMXR.VehicleFollow
     ///   - VehicleAiInput.GetTransition：非战斗返回 FOLLOW 而不是 HIDING（DrivePatches）
     ///   - VehicleAiInput.UpdateFollowState：接管驱动、编队、掉队恢复（FollowStatePatch）
     ///   - 步行队员：不挂 HumanAiInput.UpdateFollowState，原版跟随照常工作
-    ///   - F9 跟随诊断 / F10 CSV 遥测（仅 -Dev 构建）
+    ///   - Ctrl+F11 跟随诊断 / Ctrl+F12 CSV 遥测（仅 -Dev 构建）
     ///
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
     /// DLC 存档闸门（MMXR DLC 闸门）。

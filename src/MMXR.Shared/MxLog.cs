@@ -102,7 +102,7 @@ namespace MMXR.Shared
             return _values.TryGetValue(key, out v) ? v : fallback;
         }
 
-        /// <summary>运行时覆盖某个键（例如 F6 切换小地图实心），不落盘，下次改文件仍以文件为准。</summary>
+        /// <summary>运行时覆盖某个键（例如 F3 切换小地图实心），不落盘，下次改文件仍以文件为准。</summary>
         public static void SetOverride(string key, float value)
         {
             Reload();

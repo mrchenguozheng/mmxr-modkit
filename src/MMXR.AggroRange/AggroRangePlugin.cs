@@ -12,7 +12,7 @@ namespace MMXR.AggroRange
     /// 警戒的两件事合在一个插件里：
     ///   1. 视距缩放（AggroRange）：主角越强、双方威胁差越大，小怪看见你的距离越短；
     ///      参数热读 mmxr-aggro.json。
-    ///   2. 警戒抑制（NoAggroMode）：F8 冻结敌人警戒值，只站岗不追不打，调试/潜行用。
+    ///   2. 警戒抑制（NoAggroMode）：Ctrl+F10 抑制敌人警戒，只站岗不追不打，调试/潜行用。
     /// 前者原属 MMXR.Vehicle，后者原属 MMXR.Battle；两者改的都是敌人 AI，所以并到一处。
     /// </summary>
     [BepInPlugin(MxId.AggroRange, "MMXR 警戒", "1.21.8")]
@@ -29,7 +29,7 @@ namespace MMXR.AggroRange
             MxHotkey.UseConfig("MMXR 警戒", Config);
             MxDeps.RequireShared("MMXR 警戒", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.AggroRange, "MMXR 警戒", Info.Metadata.Version.ToString(),
-                "警戒视距按等级与威胁缩放；F8 冻结警戒值");
+                "警戒视距按等级与威胁缩放；Ctrl+F10 抑制警戒");
 
             Core.Log = Logger;
             if (Core.Log == null)
