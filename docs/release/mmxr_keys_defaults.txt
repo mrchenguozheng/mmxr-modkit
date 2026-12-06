@@ -1,0 +1,69 @@
+# 游戏默认键位快照 —— 首次运行自动生成，请勿手改
+# 每行一个绑定： action=<id> name=<Action> key=<KeyCode> pole=<Positive|Negative>
+action=3 name=Move Vertical key=UpArrow pole=Positive mod=None
+action=3 name=Move Vertical key=DownArrow pole=Negative mod=None
+action=2 name=Move Horizontal key=LeftArrow pole=Negative mod=None
+action=2 name=Move Horizontal key=RightArrow pole=Positive mod=None
+action=3 name=Move Vertical key=W pole=Positive mod=None
+action=3 name=Move Vertical key=S pole=Negative mod=None
+action=2 name=Move Horizontal key=A pole=Negative mod=None
+action=2 name=Move Horizontal key=D pole=Positive mod=None
+action=1 name=Camera Vertical key=UpArrow pole=Positive mod=LeftShift, RightShift
+action=49 name=Aim Vertical key=UpArrow pole=Positive mod=LeftShift, RightShift
+action=1 name=Camera Vertical key=DownArrow pole=Negative mod=LeftShift, RightShift
+action=49 name=Aim Vertical key=DownArrow pole=Negative mod=LeftShift, RightShift
+action=0 name=Camera Horizontal key=LeftArrow pole=Positive mod=LeftShift, RightShift
+action=48 name=Aim Horizontal key=LeftArrow pole=Positive mod=LeftShift, RightShift
+action=0 name=Camera Horizontal key=RightArrow pole=Negative mod=LeftShift, RightShift
+action=48 name=Aim Horizontal key=RightArrow pole=Negative mod=LeftShift, RightShift
+action=1 name=Camera Vertical key=Keypad8 pole=Positive mod=None
+action=1 name=Camera Vertical key=Keypad2 pole=Negative mod=None
+action=0 name=Camera Horizontal key=Keypad4 pole=Positive mod=None
+action=0 name=Camera Horizontal key=Keypad6 pole=Negative mod=None
+action=9 name=Cursor Up key=UpArrow pole=Positive mod=None
+action=10 name=Cursor Down key=DownArrow pole=Positive mod=None
+action=11 name=Cursor Left key=LeftArrow pole=Positive mod=None
+action=12 name=Cursor Right key=RightArrow pole=Positive mod=None
+action=9 name=Cursor Up key=W pole=Positive mod=None
+action=10 name=Cursor Down key=S pole=Positive mod=None
+action=11 name=Cursor Left key=A pole=Positive mod=None
+action=12 name=Cursor Right key=D pole=Positive mod=None
+action=28 name=Interact key=Space pole=Positive mod=None
+action=28 name=Interact key=J pole=Positive mod=None
+action=62 name=Keyboard Decide key=Space pole=Positive mod=None
+action=20 name=Decide key=J pole=Positive mod=None
+action=63 name=Keyboard Cancel key=Escape pole=Positive mod=None
+action=21 name=Cancel key=H pole=Positive mod=None
+action=47 name=OnDebug key=End pole=Positive mod=None
+action=54 name=Runaway key=H pole=Positive mod=None
+action=54 name=Runaway key=End pole=Positive mod=None
+action=36 name=DebugLog key=C pole=Positive mod=None
+action=35 name=DebugMenu key=V pole=Positive mod=None
+action=53 name=OpenSystemMenu key=C pole=Positive mod=None
+action=52 name=OpenMainMenu key=V pole=Positive mod=None
+action=44 name=CharaChange key=U pole=Positive mod=None
+action=18 name=Function1 key=U pole=Positive mod=None
+action=38 name=ActionMenu key=I pole=Positive mod=None
+action=19 name=Function2 key=I pole=Positive mod=None
+action=14 name=MainTab Next key=K pole=Positive mod=None
+action=14 name=MainTab Next key=Keypad1 pole=Positive mod=None
+action=13 name=MainTab Prev key=L pole=Positive mod=None
+action=13 name=MainTab Prev key=Keypad3 pole=Positive mod=None
+action=57 name=Aim ZoomOut key=K pole=Positive mod=None
+action=57 name=Aim ZoomOut key=Keypad1 pole=Positive mod=None
+action=56 name=Aim ZoomIn key=L pole=Positive mod=None
+action=56 name=Aim ZoomIn key=Keypad3 pole=Positive mod=None
+action=42 name=Turret Rotate L key=K pole=Positive mod=None
+action=42 name=Turret Rotate L key=Keypad1 pole=Positive mod=None
+action=41 name=Turret Rotate R key=L pole=Positive mod=None
+action=41 name=Turret Rotate R key=Keypad3 pole=Positive mod=None
+action=22 name=Vehicle Accel key=O pole=Positive mod=None
+action=22 name=Vehicle Accel key=Keypad7 pole=Positive mod=None
+action=23 name=Vehicle Brake key=P pole=Positive mod=None
+action=23 name=Vehicle Brake key=Keypad9 pole=Positive mod=None
+action=5 name=Walk key=P pole=Positive mod=None
+action=5 name=Walk key=Keypad9 pole=Positive mod=None
+action=55 name=ActionMenuInformation key=O pole=Positive mod=None
+action=55 name=ActionMenuInformation key=Keypad9 pole=Positive mod=None
+action=60 name=RideMenu key=E pole=Positive mod=None
+action=61 name=Camera Recenter key=R pole=Positive mod=None

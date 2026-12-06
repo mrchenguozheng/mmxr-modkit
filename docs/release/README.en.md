@@ -121,9 +121,13 @@ in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.
 `mmxr_overrides.txt`, `mmxr-tuning.json`, `mmxr-aggro.json`, `mmxr-se.json`,
 `mmxr-intercept.json`, `mmxr_keys.txt`, `mmxr_keys_defaults.txt`. All are
 created on demand with sane defaults; delete a file to reset that part.
-`mmxr_overrides.txt` is the only one shipped with content (204 balance rules:
-intercept accuracy / infinite ammo / weight / durability + 141 SE weight cuts +
-18 interceptable enemy attacks); delete it to restore vanilla values.
+`mmxr_overrides.txt` and `mmxr_keys_defaults.txt` are the two shipped with
+content. The first holds 204 balance rules (intercept accuracy / infinite ammo /
+weight / durability + 141 SE weight cuts + 18 interceptable enemy attacks);
+delete it to restore vanilla values. The second is the vanilla key-binding
+snapshot — the key sheet at the top of the F1 panel reads only this file, so
+without it that block does not render at all (it is not regenerated on the next
+launch; just unzip that one file again from the archive).
 
 ## Compatibility
 

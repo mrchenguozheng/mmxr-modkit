@@ -23,6 +23,12 @@
 - 退出后的「重新启动游戏」走同一套顺序，不再只认 Steam。
 - 为别的发布渠道的安装位置考虑：解压到游戏根目录就有可用的主程序，没装 Steam 客户端也能被拉起来。
 
+### 修复：F1 面板顶部的键位图在发布包里是空的
+
+- 原因：`KeyHints` 只认 `BepInEx\config\mmxr_keys_defaults.txt`，读不到就整块不画；而写这份快照的代码只在开发件 `AgentBridge` 里，发布包从来没带过文件，玩家按 F1 只能看到表格。
+- 包内现在自带一份 69 条的原版键位快照（`BepInEx\config\mmxr_keys_defaults.txt`），`pack.ps1` 校验行数、几条关键绑定（`Move Vertical` / `Interact` / `Turret Rotate L/R`）以及不含本机路径。
+- 该文件只在启动时读一次，删掉后不会自己重建，需从包里重新解压一份。
+
 ## 1.21.10
 
 ### 队友战车跟随：上车兜底改成按 Interact 那一帧临时注入

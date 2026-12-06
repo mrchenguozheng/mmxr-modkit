@@ -220,6 +220,21 @@ for ($i = 0; $i -lt $ovExpect.Count; $i++) {
 if ($ovText.Contains('C:\Users') -or $ovText.Contains('steamapps')) { throw '平衡覆盖文件里出现本机路径' }
 "配置 OK：BepInEx\config\mmxr_overrides.txt（204 条；命中9/弹9/减重9/耐久18/SE减重141/敌弹18）"
 
+# 4.4 原版键位快照 ← F1 面板顶部那块按键图的数据源
+#     KeyHints 只认 BepInEx\config\mmxr_keys_defaults.txt，文件不在就整块不画。
+#     这份快照原来只由开发件 AgentBridge 生成，发布包里没人写，玩家按 F1 看到的是空面板。
+$keysSrc = Join-Path $docDir 'mmxr_keys_defaults.txt'
+if (-not (Test-Path -LiteralPath $keysSrc)) { throw "缺默认键位快照：$keysSrc（进游戏让 AgentBridge 生成一份再拷过来）" }
+Copy-Item -LiteralPath $keysSrc -Destination (Join-Path $stageConfig 'mmxr_keys_defaults.txt') -Force
+$keysText = Get-Content -LiteralPath (Join-Path $stageConfig 'mmxr_keys_defaults.txt') -Raw
+$keysRows = @($keysText -split "`n" | Where-Object { $_.Trim() -ne '' -and -not $_.Trim().StartsWith('#') })
+if ($keysRows.Count -lt 60) { throw "默认键位快照行数不对：$($keysRows.Count) 条，至少应有 60 条" }
+foreach ($need in @('name=Move Vertical key=W', 'name=Interact', 'name=Turret Rotate L')) {
+    if (-not $keysText.Contains($need)) { throw "默认键位快照缺关键绑定：$need" }
+}
+if ($keysText.Contains('C:\Users') -or $keysText.Contains('steamapps')) { throw '默认键位快照里出现本机路径' }
+"配置 OK：BepInEx\config\mmxr_keys_defaults.txt（$($keysRows.Count) 条绑定，F1 面板键位图用）"
+
 # ── 5. 出 zip + 校验和 ────────────────────────────────────────────────────
 $zip = Join-Path $dist "MMXR-Modkit-$Version.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }

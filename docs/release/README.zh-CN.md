@@ -104,9 +104,10 @@ MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll  MM
 
 `mmxr_overrides.txt`、`mmxr-tuning.json`、`mmxr-aggro.json`、`mmxr-se.json`、
 `mmxr-intercept.json`、`mmxr_keys.txt`、`mmxr_keys_defaults.txt`。都是按需生成、
-带默认值；删掉哪个就重置哪部分。其中 `mmxr_overrides.txt` 是包内唯一自带内容的
-一个（204 条平衡规则：迎击命中率 / 无限弹 / 减重 / 耐久 + 141 件 SE 减重 + 18 种敌弹可迎击），
-删掉即回到原版数值。
+带默认值；删掉哪个就重置哪部分。其中 `mmxr_overrides.txt` 和 `mmxr_keys_defaults.txt`
+是包内自带内容的两份：前者 204 条平衡规则（迎击命中率 / 无限弹 / 减重 / 耐久 + 141 件 SE 减重 + 18 种敌弹可迎击），
+删掉即回到原版数值；后者是原版键位快照，F1 面板顶部那块按键图只认这个文件，
+删掉后那一块就不显示（不会自己长回来，从包里重新解压一份即可）。
 
 ## 兼容性
 
