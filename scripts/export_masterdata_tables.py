@@ -8,8 +8,9 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 
-MD = r"C:\My\Modding Projects\Metal Max Xeno Reborn Modding\out\masterdata"
-OUT = r"C:\Users\mrche\Doubao\chats\2026-11-28\new-chat\MMXR-装备数据总表.xlsx"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MD = os.path.join(ROOT, "out", "masterdata")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "MMXR-装备数据总表.xlsx")
 
 VEH_TYPE = {"CANNON": "主炮", "MACHINE_GUN": "机枪", "SE": "特殊装备SE"}
 VEH_CUSTOM = {
@@ -347,7 +348,9 @@ def main():
     rows.sort(key=lambda r: (r[8] != "是", -r[1]))
     write_sheet(wb, "敌方攻击动作", hdr, rows, {"ID": 34, "特效ID": 28})
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    out_dir = os.path.dirname(OUT)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     wb.save(OUT)
     print("OK", OUT)
     print("sheets:", ", ".join(ws.title for ws in wb.worksheets))

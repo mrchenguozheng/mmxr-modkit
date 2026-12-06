@@ -3,7 +3,7 @@
 对象是零售版自带的 `DebugMenu` 体系：**19 个调试面板 + 若干散落在场景里的调试组件 + 一套 legacy 输入入口**。
 零售版默认没有任何入口能打开它们，这份清单是把它们整理出来，说明各自能干什么、哪些还活着。
 
-数据来源：`bridge\decomp_all\Mm24f.DebugMenu\*`（方法名/逻辑）+ 游戏内 `debugrows` 实抓的顶层行文本（`bridge\dumps\debugrows_all.txt`）。
+数据来源：`Mm24f.DebugMenu` 程序集的反编译材料（方法名/逻辑，本地取证，不入库）+ 游戏内 `debugrows` 实抓的顶层行文本（`bridge\dumps\debugrows_all.txt`）。
 
 ## 一、入口层：三条路，只有一条通
 

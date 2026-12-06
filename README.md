@@ -2,6 +2,8 @@
 
 Steam 版《METAL MAX Xeno Reborn / 重装机兵 Xeno Reborn》的逆向、数据编辑与 mod 工作区。
 
+本仓库只放自己写的插件源码、脚本与分析笔记，**不含游戏本体文件、模型贴图与反编译实现代码**；插件需自备正版游戏才能运行。游戏名称、商标与素材版权归 KADOKAWA GAMES / Clouded Leopard Entertainment / 24Frame 所有。
+
 ## 环境事实
 
 | 项目 | 值 |
@@ -22,7 +24,7 @@ Steam 版《METAL MAX Xeno Reborn / 重装机兵 Xeno Reborn》的逆向、数�
 ```
 docs/            分析文档与导出的程序集清单
   assembly-types.txt      类型清单（命名空间 / 类名 / 方法数 / 字段数）
-  assembly-members.txt    全量方法名与字段名
+  assembly-members.txt    全量方法名与字段名（本地取证，不入库）
   technical-overview.md   引擎、资源、存档、本地化结构说明
   masterdata-tables.txt   MasterData 数据表清单
   save-format.md          存档容器与内层字段（已破解，含可改清单）
@@ -40,8 +42,8 @@ out/             构建产物与中间输出
 仓库从 2026-12-02 起用 git 管理（`main` 分支，本地库，无远端）。
 
 - **入库的**：`src/`（插件源码与 csproj，不含 `bin/`、`obj/`）、`scripts/`、`docs/`、`tools/` 里的脚本与 `items.tsv`、根目录的 `README.md`、`CHANGELOG.md`、`启动带MOD.*`。
-- **不入库的**：`out/`（反编译、解包、探测脚本、旧 dll 备份，全部可重生成）、`bridge/shots|dumps|out.txt`（运行期截图与 dump）、`keys/`（存档 AES 密钥）、`assets/saves/`（用户存档）、`tools/UnityDoorstop/` 与 `*.exe`、`*.bak`。
-- **子目录约定**：一次性探测脚本统一放 `out\_scratch\`（不在 `out\` 根散落）、旧 dll 与配置备份放 `out\_backup\`；`bridge\decomp_all\` 是唯一入库的反编译文本（纯文本、两千余个小文件），`bridge\shots` 是 CHANGELOG 的证据链，不清理；`bridge\dumps` 属可重生成的中间物，需要时用 `bridge dump` 重跑。
+- **不入库的**：`out/`（反编译、解包、探测脚本、旧 dll 备份，全部可重生成）、`bridge/shots|dumps|out.txt`（运行期截图与 dump）、`keys/`（存档 AES 密钥）、`assets/saves/`（用户存档）、`tools/UnityDoorstop/` 与 `*.exe`、`*.bak`；以及游戏本体的反编译材料（`bridge/decomp_all/`、`bridge/gamemanager.cs` 等单文件、`docs/assembly-members.txt`）——版权归原厂，只作本地取证。
+- **子目录约定**：一次性探测脚本统一放 `out\_scratch\`（不在 `out\` 根散落）、旧 dll 与配置备份放 `out\_backup\`；反编译材料的本地副本留在仓库外的 `..\_mmxr-local-only\`，`.gitignore` 已拦住原路径；`bridge\shots` 是 CHANGELOG 的证据链，不清理；`bridge\dumps` 属可重生成的中间物，需要时用 `bridge dump` 重跑。
 - 行尾：`.gitattributes` 声明 `* text=auto`，仓库内存 LF，工作区检出 CRLF（`core.autocrlf=true`）。
 - 提交粒度按「一个可验证的改动」走：插件行为变更 + 部署版本号 + `CHANGELOG` 条目一起提交，文档滞后不单独开提交。
 
