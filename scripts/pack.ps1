@@ -80,6 +80,9 @@ foreach ($n in $parts) {
 # 只取 dll，core 里的 .xml 文档不带；doorstop_config.ini 另行生成——
 # 本机那份的 target_assembly 写死了 Steam 绝对路径、还开着 debug_enabled，
 # 直接拷出去，别人装到别的盘就是启动即崩。
+# ignore_disable_switch 必须是 true：注入成功后 Doorstop 会往进程环境写
+# DOORSTOP_DISABLE=TRUE，凡是继承过这个环境的宿主（启动器、资源管理器、
+# 某些 shell）再拉起游戏就会被整条禁用，表现为「插件全灭但 AHK 转发还在」。
 $proxy = @('version.dll', 'winhttp.dll') | Where-Object { Test-Path -LiteralPath (Join-Path $rt $_) } | Select-Object -First 1
 if (-not $proxy) { throw "运行时根没有注入代理（version.dll / winhttp.dll）：$rt" }
 Copy-Item -LiteralPath (Join-Path $rt $proxy) -Destination (Join-Path $stage $proxy) -Force
@@ -97,7 +100,7 @@ $ini = @'
 enabled = true
 target_assembly=BepInEx\core\BepInEx.Preloader.dll
 redirect_output_log = false
-ignore_disable_switch = false
+ignore_disable_switch = true
 
 [UnityMono]
 dll_search_path_override =
@@ -110,6 +113,7 @@ $iniText = Get-Content -LiteralPath (Join-Path $stage 'doorstop_config.ini') -Ra
 if ($iniText.Contains('C:\') -or $iniText.Contains('steamapps')) { throw 'doorstop_config.ini 里出现本机绝对路径' }
 if ($iniText -notmatch 'target_assembly=BepInEx\\core\\BepInEx\.Preloader\.dll') { throw 'doorstop_config.ini 的 target_assembly 不是相对路径' }
 if ($iniText -match 'debug_enabled = true') { throw 'doorstop_config.ini 还开着 debug_enabled' }
+if ($iniText -notmatch 'ignore_disable_switch = true') { throw 'doorstop_config.ini 的 ignore_disable_switch 不是 true，会被 DOORSTOP_DISABLE 整条禁用注入' }
 "运行时 OK：$proxy + .doorstop_version + core $($coreDlls.Count) 个 dll + 干净的 doorstop_config.ini"
 
 # ── 3. 校验（任一失败即中止，不产出 zip） ────────────────────────────────
