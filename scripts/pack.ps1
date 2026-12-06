@@ -183,6 +183,13 @@ foreach ($p in $forbidden) {
 Copy-Item -LiteralPath $launcher -Destination (Join-Path $stage 'MMXR Launcher.exe') -Force
 "启动器 OK：MMXR Launcher.exe（$([math]::Round((Get-Item -LiteralPath $launcher).Length / 1KB)) KB，$($lvi.FileVersion)）"
 
+# 4.3 同时带未编译的 .ahk：装了 AHK v2 的人可以直接跑（AHK 编译产物常被当壳，exe 被拦时这个是退路），
+#     也能自己核对/改键位。版本占位同样替换。
+$ahkSrc = Join-Path $root 'scripts\MMXR-Launcher.ahk'
+$ahkText = (Get-Content -LiteralPath $ahkSrc -Raw) -replace '@MMXR_VERSION@', $Version
+Set-Content -LiteralPath (Join-Path $stage 'MMXR-Launcher.ahk') -Value $ahkText -Encoding UTF8
+"启动器源码 OK：MMXR-Launcher.ahk（AHK v2，未编译，$Version）"
+
 # 4.1 平衡覆盖 ← 随包带一份默认配置（MasterOverrides 启动时读 BepInEx\config\mmxr_overrides.txt）
 $stageConfig = Join-Path $stage 'BepInEx\config'
 New-Item -ItemType Directory -Path $stageConfig -Force | Out-Null

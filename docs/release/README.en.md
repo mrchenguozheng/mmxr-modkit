@@ -52,6 +52,11 @@ menu also has "退出" / Exit. Starting from Steam works exactly the same, just
 without these mouse mappings — delete the exe if you'd rather not keep a
 background process.
 
+The archive root also has an uncompiled **`MMXR-Launcher.ahk`** (AutoHotkey v2
+script). If you have AutoHotkey installed, double-click that instead — it is a
+fallback when antivirus blocks the exe, and it is easy to remap. Use one or the
+other, not both.
+
 ## Uninstall
 
 Delete the files listed below from `BepInEx\plugins\`:
