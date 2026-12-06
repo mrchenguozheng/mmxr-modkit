@@ -74,7 +74,6 @@ namespace MMXR.VehicleFollow
 
         private void OnDestroy()
         {
-            BoardingReach.Reset();
             MxService.Release(MxService.WorldVehicles, "队伍跟随");
             VehicleScan.Reset();
             if (_harmony != null)
@@ -102,9 +101,6 @@ namespace MMXR.VehicleFollow
 
             // 参数热读：只改 BepInEx\config\mmxr-tuning.json 里的数值就生效，不用重编译
             PatchUpdateFollowState.TickTuning();
-
-            // 步行时把半径内最近的战车塞给原版 ActionDetector，Interact 仍走车 FSM 原路
-            BoardingReach.Tick();
 
 #if MMXR_DEVTOOLS
             if (MxHotkey.Pressed("party.diag"))

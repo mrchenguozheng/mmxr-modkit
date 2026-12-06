@@ -309,22 +309,23 @@ PartyVehicle 侧接了两类内容：
 - 常驻行：顶部版本号与警戒抑制状态；每辆车一行 `车 ID [状态] lane sz arc dist lat gap v`，状态字是 `卡住等待 / 放弃找位 / 行进 / 熄火`。
 - 事件行：`PartyVehiclePlugin.Event(msg)` 既写 `LogOutput.log` 也上屏，用在接管驱动、强制脱离 HIDING、卡住熄火、卡住超时、F8 切换。
 
-## 步行上车判定（20 m 内可按 Interact 上车）
+## 步行上车判定（按 Interact 时 20 m 内兜底）
 
 原版上车没有距离函数，判定全靠触发体：角色身上的 `Mm24f.Interact.ActionDetector`（带 Collider 的触发盒）碰到车上的 `Mm24f.Interact.ActionTarget`，图标才出现，按 `Interact` 才走车的 FSM `INTERACT` 事件。
 
 原版非战斗时队友车是 HIDING：collider 全转 trigger，每帧把 `transform.position/rotation` 直接写成玩家坐标，所以检测盒永远与车重叠，不存在"够不着"。本插件把车改成 FOLLOW 后车有真实位置，停在玩家身后 15~18 m（`SlotBack` / `SlotGap`），角色的小盒够不到，才变成"得走到车边"。
 
-`BoardingReach.cs` 每 0.2 s 跑一次，半径取 `PatchUpdateFollowState.BoardingReachMeters`（默认 20 m）：
+`BoardingInteract.cs` 是 Harmony Prefix，挂在 `ActionDetector.Action` 上，只在按下 Interact 的那一帧起作用：
 
 | 条件 | 行为 |
 |---|---|
-| 玩家步行（brain 不是 `VehicleBrain`）且检测器当前没有目标 | 取半径内最近的战车，反射写 `ActionDetector.Handling` |
-| 原版检测盒已选中别的可交互物（道具/门/NPC） | 不抢，保持原版优先 |
-| 最近车处于 `HIDING` | 跳过（它本来就贴在玩家坐标上） |
-| 超半径、玩家上车、检测器重建 | 清掉注入的目标 |
+| 检测器当前已有目标（车边、道具、门、NPC） | 原版优先，不注入 |
+| 检测器没有目标、玩家步行、检测器属于玩家 | 取半径内最近的战车，写进私有字段 `_handling`，同帧由原版 `Action()` 消费 |
+| 玩家在车上、车处于 `HIDING`、检测器不是玩家的 | 跳过 |
 
-按 Interact 仍走 `ActionDetector.Action()` → 车的 `ActionTarget.Action()` → FSM `INTERACT`，与走到车边触发是同一条路径；不改状态机、不挪车。
+半径取 `PatchUpdateFollowState.BoardingReachMeters`（默认 20 m）。注入只活一帧，`Action()` 结束时原版把 `Handling` 清空；不像常驻注入那样一直占着检测器、把半径内的道具/门/NPC 压掉。
+
+按 Interact 仍走 `ActionDetector.Action()` → 车的 `ActionTarget.Action()` → FSM `INTERACT`，与走到车边触发是同一条路径；不改状态机、不挪车。交互图标仍只在原版触发盒够得到时显示。
 
 参数是新增 key，已存在的 `BepInEx\config\mmxr-tuning.json` 不会自动补，要调就在文件里手加 `"BoardingReach": 20` 再重启。
 
