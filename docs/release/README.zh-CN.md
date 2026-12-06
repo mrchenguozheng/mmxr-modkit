@@ -124,7 +124,7 @@ MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll  MM
 本包会打一行构建指纹：
 
 ```
-插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.9（构建 1.21.9+<sha>）
+插件声明 完成：共 23 个插件，共享库 MMXR.Shared 1.21.10（构建 1.21.10+<sha>）
 ```
 
 没有这一行说明 dll 没被加载（目录放错、BepInEx 版本不对、或旧版残留造成 GUID 冲突）。

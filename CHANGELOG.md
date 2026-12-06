@@ -1,4 +1,15 @@
+## 1.21.10
+
+### 队友战车跟随：上车兜底改成按 Interact 那一帧临时注入
+
+- 1.21.9 的常驻注入（每 0.2 s 写 `ActionDetector.Handling`）会把检测器一直占住：原版 `OnTriggerEnter` 只在当前没有可交互目标时才接受新目标，半径内的道具、门、NPC 全被压掉，玩家捡不了东西也开不了门。
+- 改成 Harmony Prefix 挂 `ActionDetector.Action`：只在玩家按 Interact、检测器没有目标、检测器属于步行玩家时，把 `BoardingReach`（默认 20 m）内最近的战车写进私有字段 `_handling`；同帧由原版 `Action()` 消费，结束时原版清空。玩家在车上、`HIDING` 车、非玩家检测器跳过。
+- 文件：删除 `BoardingReach.cs`，新增 `BoardingInteract.cs`；`VehicleFollowPlugin` 不再调 Tick / Reset。
+- 未实机：游戏目录 `BepInEx` 缺失，本轮只做到编译（0 警告 0 错误）与 `guard` / `check-docs` 通过。
+
 ## 1.21.9
+
+> 未发布：tag 已删除，对应 draft 作废；这一版的上车判定实现已被 1.21.10 替换。
 
 ### 队友战车跟随：步行上车判定放宽到 20 m，玩家开车时也保持 FOLLOW
 

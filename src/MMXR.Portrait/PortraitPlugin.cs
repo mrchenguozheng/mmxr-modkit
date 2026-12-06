@@ -13,7 +13,7 @@ namespace MMXR.Portrait
     /// 套件替换（portraits 目录 + skin.ini 的贴图覆盖）已从本插件剥离，代码与工具归档在
     /// src\_parked\portrait-replace\，等重新排期后再接回来。不动任何 bundle，删 dll 即恢复。
     /// </summary>
-    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.21.9")]
+    [BepInPlugin(MxId.Portrait, "MMXR 立绘", "1.21.10")]
     public class PortraitPlugin : BaseUnityPlugin
     {
         internal static Harmony Harmony;

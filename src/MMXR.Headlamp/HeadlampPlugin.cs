@@ -12,7 +12,7 @@ namespace MMXR.Vehicle
     /// F4 循环三档（原版 / 更远 / 远光），跟昼夜无关，白天也亮。倍数走 mmxr-tuning.json 的
     /// VehLampFarRangeMul / VehLampFarIntensityMul / VehLampBrightRangeMul / VehLampBrightIntensityMul。
     /// </summary>
-    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.21.9")]
+    [BepInPlugin(MxId.Headlamp, "MMXR 车灯", "1.21.10")]
     public class HeadlampPlugin : BaseUnityPlugin
     {
         private const string ModeId = "headlamp.mode";

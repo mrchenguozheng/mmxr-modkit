@@ -26,7 +26,7 @@ namespace MMXR.BackgroundFps
     /// 实测（第 36 天夜间场景，20 s 窗口）：前台 60 fps → 1.60 游戏分/真实秒；
     /// 后台最小化 20 fps → 1.58；前台 10 fps → 1.57；5 fps → 0.78。
     /// </summary>
-    [BepInPlugin(MxId.BackgroundFps, "MMXR 后台限帧", "1.21.9")]
+    [BepInPlugin(MxId.BackgroundFps, "MMXR 后台限帧", "1.21.10")]
     public class BackgroundFpsPlugin : BaseUnityPlugin
     {
         internal static BackgroundFpsPlugin Instance;
