@@ -1,22 +1,31 @@
-# 发布包打包：只从"已验证的部署目录"取件，不重新拼一份自己的 bin 产物。
+# 发布包打包：本机模式下只从"已验证的部署目录"取件，不重新拼一份自己的 bin 产物。
 # 这样「发布包 = verify.ps1 验过的那批 dll」，不会出现包里的二进制和自检过的不是同一份。
 #
-# 前置：HEAD 必须已经打了 tag v<Version>，且工作区干净。
-# 用法：
-#   git tag -a v1.19.0 -m "..."      # 先打 tag
-#   .\scripts\pack.ps1 -Version 1.19.0            # 停游戏 → 部署（含三道守卫）→ 取件 → 校验 → 出 zip
-#   .\scripts\pack.ps1 -Version 1.19.0 -SkipDeploy  # 用当前 plugins 目录已有的件（已自行 verify 过）
+# 本机（默认）：HEAD 必须已经打了 tag v<Version>，且工作区干净。
+#   git tag -a v1.19.0 -m "..."
+#   .\scripts\pack.ps1 -Version 1.19.0                # 停游戏 → 部署（含三道守卫）→ 取件 → 校验 → 出 zip
+#   .\scripts\pack.ps1 -Version 1.19.0 -SkipDeploy    # 用当前 plugins 目录已有的件（已自行 verify 过）
+#
+# CI（没有游戏安装）：dll 取编译产物，运行时取解压好的 BepInEx 官方包，tag 与工作区检查交给 workflow。
+#   .\scripts\pack.ps1 -Version 1.19.0 -SkipDeploy -PluginsSource dist\plugins `
+#       -RuntimeRoot ext\bepinex -SourceCommit <短 sha>
 param(
     [Parameter(Mandatory = $true)][string]$Version,
     [switch]$SkipDeploy,
+    # CI 用：没有游戏安装，dll 直接取编译产物，运行时取解压好的 BepInEx 官方包
+    [string]$PluginsSource,
+    [string]$RuntimeRoot,
+    # CI 用：以该 commit 作构建指纹基准，tag 与工作区检查交给 workflow
+    [string]$SourceCommit,
     # 另外出一个独立包：只含 BootSkip.dll（不背 MMXR.Shared），给"只要跳 Logo"的人用
     [switch]$Standalone
 )
 
 $ErrorActionPreference = 'Stop'
-$root = 'C:\My\Modding Projects\Metal Max Xeno Reborn Modding'
+$root = Split-Path -Parent $PSScriptRoot
 $game = 'C:\My\steamapps\common\Metal Max Xeno Reborn'
-$plugins = Join-Path $game 'BepInEx\plugins'
+$plugins = if ($PluginsSource) { (Resolve-Path -LiteralPath $PluginsSource).Path } else { Join-Path $game 'BepInEx\plugins' }
+$rt = if ($RuntimeRoot) { (Resolve-Path -LiteralPath $RuntimeRoot).Path } else { $game }
 $dist = Join-Path $root 'dist'
 $docDir = Join-Path $root 'docs\release'
 
@@ -26,19 +35,26 @@ $manifest = Get-Content -LiteralPath (Join-Path $root 'plugins.json') -Raw -Enco
 $parts = @($manifest.plugins | Where-Object { $_.kind -ne 'dev' } | ForEach-Object { $_.deploy })
 
 # ── 0. 发布前提：tag 与工作区状态 ───────────────────────────────────────────
-$sha = (& git -C $root rev-parse --short HEAD).Trim()
-$tag = (& git -C $root describe --tags --exact-match HEAD 2>$null)
-if (-not $tag) {
-    throw "HEAD（$sha）没有精确 tag。先 git tag -a v$Version -m `"MMXR $Version`"，否则发布包无法回溯到源码。"
+if ($SourceCommit) {
+    # CI：commit 由 workflow 的 tag 事件保证，指纹用同一个短 sha
+    $sha = $SourceCommit.Trim()
+    "发布前提 OK：CI 构建，指纹基准 $sha（tag 与工作区由 workflow 校验）"
 }
-if ($tag.Trim() -ne "v$Version") {
-    throw "tag 不匹配：HEAD 上是 $($tag.Trim())，本次要打 $Version。"
+else {
+    $sha = (& git -C $root rev-parse --short HEAD).Trim()
+    $tag = (& git -C $root describe --tags --exact-match HEAD 2>$null)
+    if (-not $tag) {
+        throw "HEAD（$sha）没有精确 tag。先 git tag -a v$Version -m `"MMXR $Version`"，否则发布包无法回溯到源码。"
+    }
+    if ($tag.Trim() -ne "v$Version") {
+        throw "tag 不匹配：HEAD 上是 $($tag.Trim())，本次要打 $Version。"
+    }
+    $dirty = (& git -C $root status --porcelain)
+    if ($dirty) {
+        throw ("工作区有未提交改动，发布包会和 tag 对不上：`n" + (($dirty | Select-Object -First 8) -join "`n"))
+    }
+    "发布前提 OK：tag $($tag.Trim())，HEAD $sha，工作区干净"
 }
-$dirty = (& git -C $root status --porcelain)
-if ($dirty) {
-    throw ("工作区有未提交改动，发布包会和 tag 对不上：`n" + (($dirty | Select-Object -First 8) -join "`n"))
-}
-"发布前提 OK：tag $($tag.Trim())，HEAD $sha，工作区干净"
 
 # ── 1. 部署（部署脚本自带三道守卫 + 构建指纹），或直接使用已验证的现有件 ──
 if (-not $SkipDeploy) {
@@ -64,13 +80,12 @@ foreach ($n in $parts) {
 # 只取 dll，core 里的 .xml 文档不带；doorstop_config.ini 另行生成——
 # 本机那份的 target_assembly 写死了 Steam 绝对路径、还开着 debug_enabled，
 # 直接拷出去，别人装到别的盘就是启动即崩。
-$proxy = 'version.dll'
-$proxySrc = Join-Path $game $proxy
-if (-not (Test-Path -LiteralPath $proxySrc)) { throw "游戏根没有注入代理 $proxy，没法带运行时" }
-Copy-Item -LiteralPath $proxySrc -Destination (Join-Path $stage $proxy) -Force
+$proxy = @('version.dll', 'winhttp.dll') | Where-Object { Test-Path -LiteralPath (Join-Path $rt $_) } | Select-Object -First 1
+if (-not $proxy) { throw "运行时根没有注入代理（version.dll / winhttp.dll）：$rt" }
+Copy-Item -LiteralPath (Join-Path $rt $proxy) -Destination (Join-Path $stage $proxy) -Force
 Set-Content -LiteralPath (Join-Path $stage '.doorstop_version') -Value '4.3.0' -NoNewline -Encoding ASCII
 
-$coreSrc = Join-Path $game 'BepInEx\core'
+$coreSrc = Join-Path $rt 'BepInEx\core'
 $coreDst = Join-Path $stage 'BepInEx\core'
 New-Item -ItemType Directory -Path $coreDst -Force | Out-Null
 $coreDlls = @(Get-ChildItem -LiteralPath $coreSrc -Filter '*.dll' -File)

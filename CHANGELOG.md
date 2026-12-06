@@ -39,6 +39,17 @@
 - `plugins` job 新增 `ext\bepinex` 缓存（key `bepinex-5.4.23.2-core-v1`），命中时「取 BepInEx 运行时」整步跳过，连 GitHub API 调用都省；后面单加一步校验 `BepInEx\core\BepInEx.dll` 在位，避免缓存残缺时静默走空。
 - `.gitignore` 忽略 `ext/`。
 
+### 发布流程：tag 触发 CI 出包，挂 draft Release
+
+之前 Release 页只有 GitHub 自动生成的 source code 包，里面没有任何可加载的 dll；CI 的两个 artifact 只存在 run 里、90 天过期、匿名访客下载不到。
+
+- `scripts\pack.ps1` 参数化：`-PluginsSource`（dll 来源，默认游戏部署目录）、`-RuntimeRoot`（运行时来源，默认游戏根）、`-SourceCommit`（指纹基准，给了就跳过 tag 与工作区检查）。本机不带这几个参数时行为与原来一致。
+- 运行时根里 `version.dll` 与 `winhttp.dll` 二选一：本机沿用 `version.dll`，CI 用 BepInEx 官方包里的 `winhttp.dll`。
+- `build.yml` 新增 `package` job：`needs: [plugins, launcher]`，只在 tag 推送时跑，`permissions: contents: write`，跑 `pack.ps1` 组完整 zip，再用 `gh release create --draft` 把 zip 与 sha256 挂上去。draft 玩家看不到，实机验证后手动 publish。
+- 编译指纹从 `+ci` 改成 `+<短 sha>`，与 `pack.ps1` 的校验对齐；新增「tag 与 csproj 版本一致性」检查。
+- `upload-artifact` v5 → v6、`download-artifact` 用 v7：两者的 v5 / v6 仍是 node20，v6 / v7 才是 node24。
+- 本地实测（用现有部署 dll、以 CI 参数跑）：25 个 dll、core 12 个 dll、winhttp.dll、1.46 MB，zip 结构与本机包一致。
+
 拍照模式按 H 之后，「已隐藏己方（人 4 · 车 2）」这条提示被挤在提示面板上沿，文字下半截被框边切掉。改成写进面板里，不再单开一条横幅。
 
 ### 根因

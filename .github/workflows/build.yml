@@ -30,14 +30,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: 取版本号
+      - name: 取版本号与 commit
         id: ver
         shell: pwsh
         run: |
           $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
           if (-not $v) { throw 'csproj 里没有 <Version>' }
+          $sha = (& git rev-parse --short HEAD).Trim()
           "version=$v" >> $env:GITHUB_OUTPUT
-          "版本：$v"
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+          "版本：$v  commit：$sha"
 
       # 只要 BepInEx\core 里的 BepInEx.dll / 0Harmony.dll 当编译引用，LGPL 允许随仓库/CI 分发
       # 缓存命中就完全跳过下载与 GitHub API 调用；key 里带版本号，升 BepInEx 时换 key
@@ -79,7 +81,7 @@ jobs:
           foreach ($p in $manifest.plugins) {
             $pj = "src\$($p.dir)\$($p.dir).csproj"
             if (-not (Test-Path $pj)) { throw "缺工程：$pj" }
-            $log = & dotnet build $pj -c Release -v minimal --nologo "-p:GameManaged=$refs" "-p:BepInExCore=$core" "-p:InformationalVersion=${{ steps.ver.outputs.version }}+ci" 2>&1
+            $log = & dotnet build $pj -c Release -v minimal --nologo "-p:GameManaged=$refs" "-p:BepInExCore=$core" "-p:InformationalVersion=${{ steps.ver.outputs.version }}+${{ steps.ver.outputs.sha }}" 2>&1
             if ($LASTEXITCODE -ne 0) {
               "### $($p.dir)"
               $log | Select-Object -Last 12 | Out-Host
@@ -115,14 +117,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: 取版本号
+      - name: 取版本号与 commit
         id: ver
         shell: pwsh
         run: |
           $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
           if (-not $v) { throw 'csproj 里没有 <Version>' }
+          $sha = (& git rev-parse --short HEAD).Trim()
           "version=$v" >> $env:GITHUB_OUTPUT
-          "版本：$v"
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+          "版本：$v  commit：$sha"
 
       # 改了 lock 文件就换 key，重新按新版本下载；没改则直接复用上一次的 exe。
       # 缓存里只有两个校验过的二进制（build-launcher.ps1 解压后只搬需要的那个 exe），不含整包与 zip。
@@ -162,3 +166,88 @@ jobs:
           name: MMXR-Launcher-${{ steps.ver.outputs.version }}
           path: dist/MMXR Launcher.exe
           if-no-files-found: error
+
+  # 只有 tag 触发才出发布包：跑 pack.ps1 组完整 zip（自带运行时），建 draft Release 挂上去。
+  # draft 玩家看不到，实机验证后在页面上点 publish 才算发布。
+  package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [plugins, launcher]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 校验 tag 与版本
+        id: ver
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
+          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          $sha = (& git rev-parse --short HEAD).Trim()
+          $tag = $env:GITHUB_REF -replace '^refs/tags/', ''
+          if ($tag -ne "v$v") { throw "tag 是 $tag，csproj 版本是 $v，对不上" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+          "版本 $v，commit $sha，tag $tag"
+
+      - name: 取编译产物
+        uses: actions/download-artifact@v7
+        with:
+          name: MMXR-Plugins-${{ steps.ver.outputs.version }}
+          path: dist/plugins
+
+      - name: 取启动器
+        uses: actions/download-artifact@v7
+        with:
+          name: MMXR-Launcher-${{ steps.ver.outputs.version }}
+          path: dist
+
+      # 与 plugins job 的 core 缓存分开：这里要的是完整包，含 winhttp.dll 与 .doorstop_version
+      - name: 缓存 BepInEx 运行时
+        id: becache
+        uses: actions/cache@v6
+        with:
+          path: ext/bepinex
+          key: bepinex-5.4.23.2-full-v1
+
+      - name: 取 BepInEx 运行时
+        if: steps.becache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v5.4.23.2'
+          $hdr = @{ 'User-Agent' = 'mmxr-modkit-ci' }
+          $rel = Invoke-RestMethod -Headers $hdr -Uri "https://api.github.com/repos/BepInEx/BepInEx/releases/tags/$tag"
+          $asset = $rel.assets | Where-Object { $_.name -like '*win_x64*.zip' } | Select-Object -First 1
+          if (-not $asset) { throw "BepInEx $tag 找不到 win_x64 资产" }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile bepinex.zip
+          Expand-Archive bepinex.zip -DestinationPath ext\bepinex -Force
+          Remove-Item bepinex.zip -Force
+
+      - name: 打包
+        shell: pwsh
+        run: |
+          .\scripts\pack.ps1 -Version '${{ steps.ver.outputs.version }}' -SkipDeploy `
+            -PluginsSource 'dist\plugins' -RuntimeRoot 'ext\bepinex' -SourceCommit '${{ steps.ver.outputs.sha }}'
+
+      - name: 建 draft Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = '${{ steps.ver.outputs.version }}'
+          $zip = "dist\MMXR-$v.zip"
+          $sum = "dist\MMXR-$v.sha256"
+          foreach ($f in @($zip, $sum)) { if (-not (Test-Path -LiteralPath $f)) { throw "缺件：$f" } }
+          & gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            & gh release upload "v$v" $zip $sum --clobber
+          }
+          else {
+            & gh release create "v$v" $zip $sum --draft --title "MMXR $v" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Release 上传失败' }
+          "draft Release：v$v，附件 $([IO.Path]::GetFileName($zip)) / $([IO.Path]::GetFileName($sum))"
