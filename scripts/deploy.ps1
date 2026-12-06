@@ -17,6 +17,11 @@ $dst = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins'
 $manifest = Get-Content -LiteralPath (Join-Path $root 'plugins.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { throw '找不到 python：清单守卫与文档同步都靠 tools\mxxr.py（装 Python 3 后重试）' }
+# python 可能是 PATH 里的 Application，也可能被别名/包装包成 Alias——Alias 没有 .Source，
+# 用它拼命令会得到空串，直接报 "expression after '&' ... not valid"。统一取可执行路径。
+$pyExe = if ($py.CommandType -eq 'Application') { $py.Path }
+         elseif ($py.CommandType -eq 'Alias' -and (Test-Path -LiteralPath $py.Definition)) { $py.Definition }
+         else { 'python' }
 
 # 升版只改一处：Directory.Build.props 的 <MxxrVersion>（正式件与 Shared 都继承它），
 # 再让 gen-version 按它重写 MxVersion.g.cs，源码里的 [BepInPlugin] 引用的就是这个常量。
@@ -27,7 +32,7 @@ $propsNew = [regex]::Replace($propsRaw, '(<MxxrVersion[^>]*>)[^<]+(</MxxrVersion
 if ($propsNew -ne $propsRaw) {
     Set-Content -LiteralPath $props -Value $propsNew -NoNewline
 }
-& $py.Source (Join-Path $root 'tools\mxxr.py') gen-version
+& $pyExe (Join-Path $root 'tools\mxxr.py') gen-version
 if ($LASTEXITCODE -ne 0) { throw 'gen-version 失败：MxVersion.g.cs 没生成' }
 
 # 逐个编译：共享库必须最先（plugins.json 里它就是第一行）
@@ -77,6 +82,7 @@ foreach ($p in $parts) {
 
 # ── 守卫②：共享库不许认识游戏程序集 ──────────────────────────────────────
 # MMXR.Shared 一旦引用 Assembly-CSharp，14 个插件就一起绑死到游戏版本。
+$sharedProj = Join-Path $srcOf 'MMXR.Shared\MMXR.Shared.csproj'
 if ((Get-Content -LiteralPath $sharedProj -Raw) -match '<Reference Include="Assembly-CSharp"') {
     throw '共享库越界：MMXR.Shared.csproj 引用了 Assembly-CSharp，会拖死全部插件'
 }
@@ -94,9 +100,19 @@ $guardCode = $LASTEXITCODE
 $guardOut | ForEach-Object { "$_" }
 if ($guardCode -ne 0) { throw "守卫未通过（见上，改完用 python tools\mxxr.py guard 复跑）" }
 
+# BepInEx 引用：游戏目录的 BepInEx\core 可能没装全（只投放插件时就是这样），退到仓库里的 ext\bepinex
+$gameRoot = Split-Path -Parent (Split-Path -Parent $dst)
+$bepCore = Join-Path $gameRoot 'BepInEx\core'
+if (-not (Test-Path -LiteralPath (Join-Path $bepCore 'BepInEx.dll'))) {
+    $bepCore = Join-Path $root 'ext\bepinex\BepInEx\core'
+}
+if (-not (Test-Path -LiteralPath (Join-Path $bepCore 'BepInEx.dll'))) {
+    throw "找不到 BepInEx.dll：游戏目录 BepInEx\core 与 ext\bepinex\BepInEx\core 都没有"
+}
+
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-    $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
+    $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" "-p:BepInExCore=$bepCore" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
     if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
         $log | Select-Object -Last 8 | Out-Host
         throw "编译失败：$($p.Dir)"
