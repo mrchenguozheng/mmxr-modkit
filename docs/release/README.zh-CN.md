@@ -1,7 +1,7 @@
 # MMXR — 《重装机兵 Xeno：重生》插件包
 
 面向 **METAL MAX Xeno Reborn**（Steam 版，1.0.x）的 BepInEx 5 插件合集。
-24 个 dll、23 个插件。**不替换 `Assembly-CSharp.dll`**：所有改动都是运行时
+24 个插件、25 个 dll（含共享库 `MMXR.Shared.dll`）。**不替换 `Assembly-CSharp.dll`**：所有改动都是运行时
 Harmony 补丁，游戏本体文件一个字节都不动，卸载就是删 dll。
 
 ## 前置

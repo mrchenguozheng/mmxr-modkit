@@ -226,6 +226,17 @@ Prefix 先写、原版体后写，两个目标又不完全同源（原版 raycas
 | Alt+Tab 切走（前台为别的进程） | 连按 J 三次 | 仍停在选单，未载入；日志出现「转到后台，已屏蔽 Rewired 键鼠」 |
 | 切回前台 | 按 ↓ | 高亮从「继续游戏」移到「载入游戏」，恢复有效 |
 
+### 发布包自带 BepInEx 运行时
+
+原来的包只有 24 个插件 dll，玩家还得自己去 GitHub 下 BepInEx 5.4.x、解压、先启动一次生成 `BepInEx\plugins`，装错了版本（6.x / IL2CPP）还要从头排查。现在 `pack.ps1` 把运行时一起打进 zip：
+
+- 游戏根的 `version.dll`（UnityDoorstop 4.3.0 注入代理）与 `.doorstop_version`。
+- `BepInEx\core` 下 12 个 dll（BepInEx 5.4.23 + HarmonyX + MonoMod + Mono.Cecil），`.xml` 文档不带。
+- `doorstop_config.ini` **重新生成**，不拷本机那份：本机 `target_assembly` 写的是 `C:\Program Files (x86)\Steam\...` 的绝对路径，还开着 `debug_enabled = true`，原样发出去别人装到别的盘就是起不来。新配置用相对路径 `BepInEx\core\BepInEx.Preloader.dll`，debug 关掉。
+- 新增 `THIRD-PARTY-NOTICES.txt`：写明 BepInEx 5.4.23 与 UnityDoorstop 4.3.0 是 LGPL-2.1、各自的项目地址，以及「覆盖同名文件即可替换」的可替换性说明。
+
+包体 1.46 MB，SHA256 见 release 页。安装步骤从「先装 BepInEx 再解压」缩成「解压到游戏根目录」一步；已经自己装过 BepInEx 的，只覆盖 `BepInEx\plugins` 即可。旧装法用 `winhttp.dll` 注入的，要删掉它只留 `version.dll`，两条注入链不要同时存在。
+
 ## 1.21.7
 
 队友战车贴到自己车旁边还在动。改成 1~2 个车位以内直接停住。

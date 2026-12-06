@@ -1,7 +1,7 @@
 # MMXR — Metal Max Xeno Reborn mod pack
 
 A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x).
-24 DLLs, 23 plugins. **It never overwrites `Assembly-CSharp.dll`** — every
+24 plugins, 25 DLLs (including the shared `MMXR.Shared.dll`). **It never overwrites `Assembly-CSharp.dll`** — every
 change is a runtime Harmony patch, so the game files stay untouched and
 uninstalling is just deleting the DLLs.
 
