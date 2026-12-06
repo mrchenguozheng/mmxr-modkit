@@ -38,3 +38,12 @@ desktop.ini
 
 # ---- 自绘插画（只在本地保留，不进仓库）----
 /docs/characters/preview/
+
+# ---- 游戏本体反编译材料（版权归原厂，只作本地取证，不入库）----
+# 本地副本在 ..\_mmxr-local-only\
+/bridge/decomp_all/
+/bridge/gamemanager.cs
+/bridge/mastermanager.cs
+/bridge/shopitem.cs
+/bridge/shopmenu.cs
+/docs/assembly-members.txt
