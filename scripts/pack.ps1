@@ -160,8 +160,7 @@ Copy-Item -LiteralPath (Join-Path $docDir 'README.en.md') -Destination (Join-Pat
 Copy-Item -LiteralPath (Join-Path $docDir 'README.zh-CN.md') -Destination (Join-Path $stage 'README.zh-CN.md') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'THIRD-PARTY-NOTICES.txt') -Destination (Join-Path $stage 'THIRD-PARTY-NOTICES.txt') -Force
-Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
-"文档 OK：README.md / README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt / CHANGELOG.md"
+"文档 OK：README.md / README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt"
 
 # ── 4.2 启动器：exe 放包根，玩家解压后双击它进游戏（顺带接管鼠标键） ──────
 # 没编过就先编一份；版本资源与本次 tag 对齐，路径/开发件痕迹同样扫一遍。

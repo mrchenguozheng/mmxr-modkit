@@ -5,7 +5,7 @@ A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x).
 change is a runtime Harmony patch, so the game files stay untouched and
 uninstalling is just deleting the DLLs.
 
-Version in this package: see `CHANGELOG.md` / the release page.
+Version in this package: see the release page.
 
 ## Requirements
 
