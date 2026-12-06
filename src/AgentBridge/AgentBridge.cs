@@ -1123,6 +1123,11 @@ namespace MMXR.AgentBridge
                 // 帧率与"后台是否被限"诊断：连续两次调用之差得实际 fps，
                 // 同时吐出 targetFrameRate / vSync / runInBackground / isFocused，
                 // 用来区分"游戏代码限帧"和"引擎/系统后台节流"
+                // 临时限帧开关（vSync 必须一起关，否则 targetFrameRate 被忽略）
+                case "throttle":
+                    Throttle(rest);
+                    return;
+
                 case "frame":
                     FrameStats();
                     return;
@@ -1295,6 +1300,28 @@ namespace MMXR.AgentBridge
 
         private int _fpsFrame = -1;
         private float _fpsTime;
+
+        /// <summary>临时限帧：throttle 20 / throttle off。vSync 非 0 时 targetFrameRate 会被 Unity 忽略。</summary>
+        private void Throttle(string arg)
+        {
+            string a = (arg ?? "").Trim().ToLowerInvariant();
+            if (a.Length == 0 || a == "off" || a == "0")
+            {
+                QualitySettings.vSyncCount = 1;
+                Application.targetFrameRate = -1;
+                Say("throttle off  vSync=" + QualitySettings.vSyncCount + " targetFrameRate=" + Application.targetFrameRate);
+                return;
+            }
+            int fps;
+            if (!int.TryParse(a, out fps) || fps < 5 || fps > 240)
+            {
+                Fail("BAD_ARGS", "throttle <fps 5~240 | off>");
+                return;
+            }
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = fps;
+            Say("throttle " + fps + "  vSync=" + QualitySettings.vSyncCount + " targetFrameRate=" + Application.targetFrameRate);
+        }
 
         /// <summary>两次调用之差算实际 fps；其余字段回答"后台到底被谁限了"。</summary>
         private void FrameStats()
