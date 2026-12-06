@@ -2,6 +2,16 @@
 
 > 2026-12-06 重写过一次仓库历史（剔除游戏本体反编译材料），此前条目里出现的构建指纹 sha 已不对应现有提交，只作当日记录；版本号与实测数据不受影响。
 
+### CI 在线编译插件：refs\managed 签名桩
+
+此前 CI 只能编启动器——23 个插件的 csproj 引用游戏目录里的 `Assembly-CSharp.dll` 与 Unity 模块，那是原厂私有程序集，进不了公开仓库。现在把「编译期只需要签名」这件事做出来了。
+
+- `tools\StubGen`（Mono.Cecil 0.11.6）：读原 dll，把每个方法体换成 `ldnull; throw`，删掉私有字段与私有方法，保留属性/事件的全部访问器。20 个程序集从 6,228,480 B 剥到 2,762,240 B（43.8%），其中 `Assembly-CSharp.dll` 3,400,192 → 1,432,064 B。
+- `tools\gen-stubs.ps1`：按 csproj 的 `$(GameManaged)` 引用自动收集清单、一键重建，并把源文件与桩的 SHA256 写进 `refs\MANIFEST.txt`。
+- 两处 Cecil 踩坑记下来了：① 属性的访问器一旦从 `Methods` 移除，`PropertyDefinition.GetMethod` 懒解析拿不到、整条属性写回时消失（`TMP_FontAsset.characterTable` 丢了导致 14 个工程全红）；② `Unity.Postprocessing.Runtime.dll` 的自定义特性构造会让 Cecil 写回抛「declared in another module」，改用 `--strip-attributes`。
+- `build-launcher.yml` → `build.yml`，新增 `plugins` job：下载 BepInEx 5.4.23.2 release 取 `BepInEx\core` 当引用，再循环 `plugins.json` 全量 `dotnet build`。仍然不建 Release。
+- 验证：27 个工程全部编译通过；另把 `GameDir` 指到不存在的路径、core 换成临时复制的副本，`MMXR.Shared / MMXR.Hud / AgentBridge / MMXR.Fov` 仍然编过，等价于 CI 的干净环境。
+
 拍照模式按 H 之后，「已隐藏己方（人 4 · 车 2）」这条提示被挤在提示面板上沿，文字下半截被框边切掉。改成写进面板里，不再单开一条横幅。
 
 ### 根因

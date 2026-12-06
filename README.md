@@ -33,6 +33,7 @@ scripts/         可复现的分析脚本（每个脚本必须能独立重跑）
   save_tool.py            存档解包 / 回写（unpack / pack）
   clean-doorstop-logs.ps1 清理 doorstop_*.log（部署时随插件一起投放）
 src/             BepInEx 插件源码
+refs/managed/    游戏程序集的签名桩（只含类型与成员签名，供 CI 编译，不可运行）
 assets/          解包出的表、文本、贴图等工作素材
 out/             构建产物与中间输出
 ```
@@ -73,6 +74,7 @@ out/             构建产物与中间输出
 14. **公开发布只走 Nexus + GitHub Release，包由 `pack.ps1` 从已验证的部署目录出。** 发布包 = `verify.ps1` 验过的那 18 个 dll，不另拼一份 bin；强校验 tag 精确指向 HEAD、`ProductVersion == 版本+sha`、包内无 `DEV_`、二进制无双扫到本机路径。Thunderstore 不上：该游戏没有 BepInExPack 依赖包，得先自己发一个，收益与成本不匹配。文案与图标在 `docs\release\`，`NEXUS.md` 里的短描述按 255 字符上限写。
 15. **游戏动作读 Rewired，不读 `UnityEngine.Input`。** 当前 build 的 Unity `InputManager` 只有 512 个默认/手柄轴，没有 `Turret Rotate R/L`、`Vehicle Accel`、`Aim ZoomIn` 这类动作名；`VehicleBehavior.RotateTurret` 里的 `Input.GetButton` 是死路径。新插件读动作走 `ReInput.players.GetPlayer(0).GetButton("Turret Rotate R/L")`，才能跟随游戏内改键和手柄；`Input.GetKey(KeyCode.L/K)` 只能做临时验证或兜底。详见 `docs\input-pitfalls.md`。
 16. **临时诊断走 `MxLog.D`，不写进 Release。** `MxLog.D` 标了 `[Conditional("DEBUG")]`，Release 编译时调用点整条消失，所以排查完不必回头删代码；需要看诊断时 `.\scripts\deploy.ps1 -Version X -DebugBuild` 投 Debug 配置，日志里带 `[dbg]` 前缀。诊断方法本身（如 `NativeKeyBar.Diag`）也标同样的特性，免得 Release 里留一个空调用。注意 `[Conditional]` 只裁调用点，参数表达式照旧要能编译。
+17. **CI 靠 `refs\managed` 的签名桩编插件，游戏本体不上传。** `plugins.json` 的 27 个工程里有 23 个在编译期直接引用 `Assembly-CSharp.dll`，其余引用 Unity 模块，这些都是原厂私有程序集。`tools\StubGen` 把它们剥成只含签名的引用程序集（方法体统一 `ldnull; throw`，私有成员删掉，20 个文件共 2.63 MB），入库后 CI 用 `-p:GameManaged=refs\managed -p:BepInExCore=<下载的 BepInEx core>` 就能全量编译，不需要游戏安装。两点纪律：桩**只在游戏本体更新或新增 Unity 模块引用时**用 `tools\gen-stubs.ps1` 重建（清单与 SHA256 落在 `refs\MANIFEST.txt`）；桩只能当编译期引用，绝不进发布包、绝不部署到游戏目录。BepInEx 与 Harmony 不在桩里，CI 直接下载官方 release（LGPL 允许）。
 
 ## 已完成
 

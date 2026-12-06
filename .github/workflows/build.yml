@@ -1,0 +1,147 @@
+name: build
+
+# 两个 job：
+#   plugins  —— 用仓库里的 refs\managed（签名桩）编译全部 27 个工程，验证「代码没编译坏」
+#   launcher —— 编玩家侧的 MMXR Launcher.exe（AHK → 自带运行时的单文件）
+#
+# 关于签名桩：refs\managed 下是 Assembly-CSharp 与各 Unity 模块的「只含签名」副本，
+# 由 tools\StubGen 从本地游戏安装剥掉方法体后生成，不含任何 IL 实现、运行时不可用。
+# 原厂 dll 不进仓库，CI 也不再需要游戏本体。
+#
+# 这里**不建 Release**：CI 出的插件 dll 没有经过实机验证（要启动游戏跑一遍），
+# 正式发布包（插件 + BepInEx 5.4.23 + Doorstop + 启动器 + 文档）仍由本机
+#   scripts\pack.ps1 -Version <ver>
+# 生成并人工上传到对应 tag 的 Release。
+#
+# Ahk2Exe 与 AHK v2 base 的版本锁在 tools\ahk2exe.lock.json，下载与 sha256 校验都在
+# scripts\build-launcher.ps1 里，这里只负责缓存 out/ahk2exe（key 跟着 lock 文件走）。
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  plugins:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 取版本号
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
+          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "版本：$v"
+
+      # 只要 BepInEx\core 里的 BepInEx.dll / 0Harmony.dll 当编译引用，LGPL 允许随仓库/CI 分发
+      - name: 取 BepInEx 运行时
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v5.4.23.2'
+          $hdr = @{ 'User-Agent' = 'mmxr-modkit-ci' }
+          $rel = Invoke-RestMethod -Headers $hdr -Uri "https://api.github.com/repos/BepInEx/BepInEx/releases/tags/$tag"
+          $asset = $rel.assets | Where-Object { $_.name -like '*win_x64*.zip' } | Select-Object -First 1
+          if (-not $asset) { throw "BepInEx $tag 找不到 win_x64 资产" }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile bepinex.zip
+          Expand-Archive bepinex.zip -DestinationPath ext\bepinex -Force
+          if (-not (Test-Path 'ext\bepinex\BepInEx\core\BepInEx.dll')) { throw '解压后没有 BepInEx\core\BepInEx.dll' }
+          "BepInEx core 就绪：$((Get-ChildItem 'ext\bepinex\BepInEx\core' -Filter *.dll).Count) 个 dll"
+
+      - name: 编译全部插件（对着 refs\managed 的签名桩）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $refs = (Resolve-Path 'refs\managed').Path
+          $core = (Resolve-Path 'ext\bepinex\BepInEx\core').Path
+          $manifest = Get-Content 'plugins.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+          $fail = @()
+          foreach ($p in $manifest.plugins) {
+            $pj = "src\$($p.dir)\$($p.dir).csproj"
+            if (-not (Test-Path $pj)) { throw "缺工程：$pj" }
+            $log = & dotnet build $pj -c Release -v minimal --nologo "-p:GameManaged=$refs" "-p:BepInExCore=$core" "-p:InformationalVersion=${{ steps.ver.outputs.version }}+ci" 2>&1
+            if ($LASTEXITCODE -ne 0) {
+              "### $($p.dir)"
+              $log | Select-Object -Last 12 | Out-Host
+              $fail += $p.dir
+            }
+          }
+          if ($fail.Count -gt 0) { throw "编译失败 $($fail.Count) 个：$($fail -join '、')" }
+          "全部 $($manifest.plugins.Count) 个工程编译通过"
+
+      - name: 收集 dll
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path dist\plugins | Out-Null
+          $manifest = Get-Content 'plugins.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+          $missing = @()
+          foreach ($p in $manifest.plugins) {
+            $dll = "src\$($p.dir)\bin\Release\$($p.assembly)"
+            if (-not (Test-Path $dll)) { $missing += $p.assembly; continue }
+            Copy-Item $dll -Destination "dist\plugins\$($p.assembly)" -Force
+          }
+          if ($missing.Count -gt 0) { throw "缺 dll：$($missing -join '、')" }
+          "{0} 个 dll" -f (Get-ChildItem dist\plugins -Filter *.dll).Count
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MMXR-Plugins-${{ steps.ver.outputs.version }}
+          path: dist/plugins
+          if-no-files-found: error
+
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 取版本号
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content 'src\MMXR.PhotoMode\MMXR.PhotoMode.csproj' -Raw)).Project.PropertyGroup.Version
+          if (-not $v) { throw 'csproj 里没有 <Version>' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "版本：$v"
+
+      # 改了 lock 文件就换 key，重新按新版本下载；没改则直接复用上一次的 exe
+      - name: 缓存 Ahk2Exe 与 AHK v2
+        uses: actions/cache@v4
+        with:
+          path: out/ahk2exe
+          key: ahk2exe-${{ hashFiles('tools/ahk2exe.lock.json') }}
+
+      - name: 编译 MMXR Launcher.exe
+        shell: pwsh
+        run: |
+          .\scripts\build-launcher.ps1 -Version '${{ steps.ver.outputs.version }}'
+
+      - name: 自检（版本资源、无本机路径）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'dist\MMXR Launcher.exe'
+          if (-not (Test-Path $exe)) { throw '没编出 exe' }
+          $vi = (Get-Item $exe).VersionInfo
+          if ($vi.FileVersion -ne '${{ steps.ver.outputs.version }}.0') {
+            throw "版本资源不对：$($vi.FileVersion)，期望 ${{ steps.ver.outputs.version }}.0"
+          }
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path $exe))
+          $ascii = [Text.Encoding]::ASCII.GetString($bytes)
+          $utf16 = [Text.Encoding]::Unicode.GetString($bytes)
+          foreach ($p in @('C:\Users\', 'steamapps', 'bridge\cmd.txt', 'DEV_')) {
+            if ($ascii.Contains($p) -or $utf16.Contains($p)) { throw "exe 里含「$p」" }
+          }
+          "{0:N0} B，版本 {1}，无本机路径" -f (Get-Item $exe).Length, $vi.FileVersion
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MMXR-Launcher-${{ steps.ver.outputs.version }}
+          path: dist/MMXR Launcher.exe
+          if-no-files-found: error

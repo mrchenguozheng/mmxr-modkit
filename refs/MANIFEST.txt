@@ -1,0 +1,27 @@
+# refs\managed 内容清单（由 tools\gen-stubs.ps1 生成，勿手改）
+# 生成时间: 2026-12-06 18:23:28
+# 生成工具: tools\StubGen（Mono.Cecil 0.11.6）
+# 源目录: C:\My\steamapps\common\Metal Max Xeno Reborn\METAL MAX Xeno Reborn_Data\Managed
+# 桩内容: 仅类型/成员签名；方法体全部替换为 ldnull; throw；私有成员已删
+# 用途: 公开仓库与 CI 的编译期引用，不可运行
+
+Assembly-CSharp.dll                      src=f47b569e0b8d548b48430abdd0bf4fdde1165d451cab5a994de898fe1429c6a7    3400192  stub=cc5d4ed03dc98811bc4aca699751ff71534f0069473ccb762dce5e7080b52af7   1432064
+Cinemachine.dll                          src=58123a3270658b3b335b1e4321495aa06512da9327ee50d3e016e62b84c927ad     194560  stub=f596eddd051f8face15d340c2ffd43c0cff05d4d8cdd9e77d8fdf83ba17d1818     87040
+Unity.Addressables.dll                   src=38da4ff5c0c37975a0b22ccfbe6224217b089fcf2f3c11ff00c8913a3d653289      71168  stub=62a63891a9d8f458388bc964bc8df94cbccebad680a7cce25708e398a8937872     26112
+Unity.Postprocessing.Runtime.dll         src=9f049af16334c8bf8f05db7921d9d41e06d29a3a6c8ac6ea7b95669fcd577633     146432  stub=d6b70dae250c8dcd3f64509780aafbb609234aab39943a9eb7011b0a51c7ebf2     32768
+Unity.ResourceManager.dll                src=d556b5bad50a82d9247cd2fb49a7842cd2d93d811c674e1081707a6554dd20b4      73728  stub=73f169c6deee5c40d20ae757a24f6006f8e54ca028f912bf88913bebdd37068b     29184
+Unity.TextMeshPro.dll                    src=9c633a84a2bfdf21acad8f94ab7d551672553a242ba397887a034eeeac417f35     331776  stub=364a09c496efcf3d21dd8325de3bf9776e99a794f14c2fc5973e58b563913e1d     77312
+UnityEngine.AIModule.dll                 src=56b4b067badf18a3e1c438adc7d8988e91df872204546d5de6664a760204a0d3      44544  stub=407934e7589d31c3e85a15daee8905f7f6fb93b396a4a96b2edaf00a7ae8b7f1     27648
+UnityEngine.AnimationModule.dll          src=755210a00063bfac7d1aecc1386366899ddec520b7a59333a35d56e5e5b06937     145408  stub=94f212a84c212b4a9c949aeeead40bc0eabe464c00cf86e7f68ba6363137a7a7     68096
+UnityEngine.CoreModule.dll               src=8e4f5835201edb4216509cddeb2db8682af7c86f094b45e86286dc67f1a50b73    1002496  stub=a0623d84ac4ae0cf4c60673e6e4ffb41aa6c4681b7d31a36456b00d509dcc4f6    523264
+UnityEngine.dll                          src=0a7d75b5d66b38694393ee610733c389c2d41178f5a1e724f2f6ac40bbf2e338      84480  stub=a90087e1eea4686b9e85c3519abff313dbcf9aefc51436a78a4f6bd420b9d5d8     83968
+UnityEngine.ImageConversionModule.dll    src=a968ae7aff38cd7b6fa4b7426d080fa7dc95d2897f43641df13d2ff21fc98c66      10752  stub=427231bdec10bec9c1dfb7311c6510e464c105b98192f2c05dd7e1a93d64a6eb     10752
+UnityEngine.IMGUIModule.dll              src=d18a2be4cd616a815949e1553b7b12a8f8fc9046dfb58da0d1cfeb8bc9694279     156160  stub=d9c9ffab6531111bb8294d0cc07d5f786d29bd765100ddb708ac0314d4d9e9d7     55296
+UnityEngine.InputLegacyModule.dll        src=565c72e9a82dec16f45f43c97176dc6f8470d38adcec78fd146d696420483b49      25600  stub=9671ff9834cf1804989859a6005bffab4e5428a6c3ded488a11a18935301430f     15872
+UnityEngine.ParticleSystemModule.dll     src=7b91bf10085d2b7d20e3eef5ff2a995ef709bb82b0aba68fcfc6c01b629042b8     134656  stub=89e7d6ed22b2cc1214673d65ce5f8ecf56b26ba3055defe153eed6d11bd3cb5b     73216
+UnityEngine.PhysicsModule.dll            src=cf946cd516449fe482cdc7eabf307ce75ede68338281922f6833ad5cf2efe68a      87040  stub=985b90c43ae7be665181a5164fada74592197fee1644453615212d71c12da0d5     52224
+UnityEngine.ScreenCaptureModule.dll      src=ffd92ffabdac34bf7e1c91d865bde30d7c76a8521c91425eae3eaa5bcab6d38b       9728  stub=ce12e35da964105857b8b397ad200a743b1507b3af7c8e0d581669fd4e9580d3      9216
+UnityEngine.TextCoreModule.dll           src=61d078536778405b93efa52fb91695d6ddfa0f20634a15c7c83f02416e27990b     181248  stub=d5566955cfa7719034cd6bd5988f9b9a8d2591efb90ef7d741442748f0b1e4a4     43520
+UnityEngine.TextRenderingModule.dll      src=a92759e1f33d8146a64764218b39b5511b0467b8da6a64da745cc1a856d5a0c8      27648  stub=1910d644c26d2ae7cbe7077eb2ce1111a414710956a555b4859213d1d402ba58     18944
+UnityEngine.UI.dll                       src=9d02c21f1606733882d81c299d4a9ebb859da83684d95840d9f00eeb253bcbdf     224768  stub=30e40d72093f8391695a23d3eae38025ad6de90048783bc7a2a32c7534f5b3a3     78336
+UnityEngine.UIModule.dll                 src=4878da3b2e3615c65599c6b0d9353eeac6dce798c14e4dd9f73825c246a1aeaa      22528  stub=b301baa0b04dbea7a1251b071e532b6da25c2c8b474dd251060eda21d997efe3     17408
