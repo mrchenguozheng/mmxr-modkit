@@ -52,6 +52,11 @@ menu also has "退出" / Exit. Starting from Steam works exactly the same, just
 without these mouse mappings — delete the exe if you'd rather not keep a
 background process.
 
+Launching does not hard-require Steam: if the Steam client is running it goes
+through Steam (achievements, DLC checks and updates behave normally); if not, it
+runs the game exe in the same folder and only falls back to `steam://` if that
+does not come up.
+
 The archive root also has an uncompiled **`MMXR-Launcher.ahk`** (AutoHotkey v2
 script). If you have AutoHotkey installed, double-click that instead — it is a
 fallback when antivirus blocks the exe, and it is easy to remap. Use one or the

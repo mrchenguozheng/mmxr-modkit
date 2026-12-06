@@ -17,7 +17,9 @@ Persistent
 ; MMXR Launcher.exe（scripts\build-launcher.ps1 或 GitHub Actions 编）。
 ;
 ; 两件事：
-;   1) 启动器：游戏没跑就 Run("steam://rungameid/1637230")，Steam 没开也一起等
+;   1) 启动器：游戏没跑就拉起来。Steam 客户端在跑就走 steam://（成就 / DLC / 更新照常）；
+;      Steam 没开就先直接跑同目录的游戏主程序（不是 Steam 渠道的机器上没有客户端），
+;      起不来再回退 steam://
 ;   2) 输入桥：插件接管相机（自由视角 / 炮镜），这个脚本接管鼠标那几个游戏没绑定的键
 ;      - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
 ;      - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
@@ -52,35 +54,69 @@ A_TrayMenu.Add()
 A_TrayMenu.Add("退出 / Exit", (*) => ExitApp())
 A_TrayMenu.Default := "退出 / Exit"
 
-; 1) 没跑就从 Steam 拉起来
+; 0) 先把游戏主程序认出来：同目录里名字含 Xeno…Reborn 的那个 exe
+;    别的渠道包出来可能改了文件名，进程检测和窗口匹配都跟着用实际名字
+localExe := FindGameExe()
+if (localExe != "") {
+    SplitPath(localExe, &localName, &gameDir)
+    GAME_EXE := localName
+}
+
+; 1) 没跑就拉起来
+;    Steam 在跑 → 走 URI，成就 / DLC / 更新都正常
+;    Steam 没开 → 先直接跑同目录的游戏主程序；Steam 版 exe 会自己把客户端带起来，
+;                起不来（或等超时）再回退 steam://
 ;    先看 Steam 在不在：在的话只是把游戏拉起来，60 秒够；
 ;    没在的话 steam:// 要先启动 Steam、等登录态、可能还要处理更新，给 180 秒
 if (!ProcessExist(GAME_EXE)) {
     steamUp := ProcessExist(STEAM_EXE) ? true : false
-    maxWaitMs := steamUp ? 60000 : 180000
+    useLocal := (!steamUp) && (localExe != "")
+    totalStart := A_TickCount
 
-    try {
-        Run("steam://rungameid/" APPID)
-    } catch as e {
-        MsgBox("拉起 Steam 失败：" e.Message "`n`n"
-            . "可能是 Steam 没装、或 steam:// 协议处理被别的软件抢了。`n"
-            . "脚本退出。", "MMXR 启动器", "Icon!")
-        ExitApp()
+    if (useLocal) {
+        try {
+            Run('"' localExe '"', gameDir)
+        } catch as e {
+            MsgBox("直接启动游戏主程序失败：" e.Message "`n`n"
+                . "文件：" localExe, "MMXR 启动器", "Icon!")
+            ExitApp()
+        }
+    } else {
+        try {
+            Run("steam://rungameid/" APPID)
+        } catch as e {
+            MsgBox("拉起 Steam 失败：" e.Message "`n`n"
+                . "可能是 Steam 没装、或 steam:// 协议处理被别的软件抢了。`n"
+                . "脚本退出。", "MMXR 启动器", "Icon!")
+            ExitApp()
+        }
     }
 
     ; 2) 每 2 秒看一次，等到上限为止
+    maxWaitMs := steamUp ? 60000 : 180000
     startTick := A_TickCount
     while (!ProcessExist(GAME_EXE) && (A_TickCount - startTick < maxWaitMs)) {
         Sleep(2000)
     }
 
+    ; 2.5) 本地 exe 没起来：回退 steam://（Steam DRM 版在客户端没跑时就是这样）
+    if (useLocal && !ProcessExist(GAME_EXE)) {
+        try {
+            Run("steam://rungameid/" APPID)
+            startTick := A_TickCount
+            while (!ProcessExist(GAME_EXE) && (A_TickCount - startTick < 180000)) {
+                Sleep(2000)
+            }
+        }
+    }
+
     ; 3) 等到上限还没起来就收工，说清楚当时 Steam 是什么状态
     if (!ProcessExist(GAME_EXE)) {
-        waited := Round((A_TickCount - startTick) / 1000)
+        waited := Round((A_TickCount - totalStart) / 1000)
         MsgBox("等了 " waited " 秒也没等到 " GAME_EXE "`n`n"
             . (steamUp
                 ? "Steam 当时已经在跑，多半是游戏更新中、或启动项被别的覆盖层挡了。`n"
-                : "Steam 当时没开，可能还停在登录页、或者在处理更新。`n")
+                : "Steam 没开，直接跑游戏主程序也没起来：可能还在更新，或者这台的版本必须走 Steam 启动。`n")
             . "脚本退出。", "MMXR 启动器", "Icon!")
         ExitApp()
     }
@@ -168,7 +204,7 @@ WatchGame() {
 
     res := MsgBox("游戏已退出，转发已暂停。`n`n"
         . "「是」  退出脚本（要再玩就重新双击启动器）。`n"
-        . "「否」  重新启动游戏（走 Steam，最多等 3 分钟）。`n"
+        . "「否」  重新启动游戏（Steam 没开就直接跑游戏主程序，最多等 3 分钟）。`n"
         . "「取消」留在托盘：下次游戏启动时自动接着转发，不再弹这个框。", "MMXR 启动器", "YesNoCancel Icon?")
 
     if (res = "Yes") {
@@ -181,10 +217,24 @@ WatchGame() {
     TrayTip("转发已暂停。游戏重新启动后会自动恢复。", "MMXR 启动器", 1)
 }
 
-; 通过 Steam 重新拉起游戏；不在这里阻塞等待，交给 WatchGame 每秒轮询
+; 重新拉起游戏：Steam 在跑就走 URI；Steam 没开就先直接跑同目录的主程序
+; 不在这里阻塞等待，交给 WatchGame 每秒轮询
 RestartGame() {
     global APPID, Paused, Asked, Restarting, RestartDeadline
     Paused := true
+
+    localExe := FindGameExe()
+    if (!ProcessExist(STEAM_EXE) && localExe != "") {
+        try {
+            SplitPath(localExe, , &gameDir)
+            Run('"' localExe '"', gameDir)
+            Restarting := true
+            RestartDeadline := A_TickCount + 180000
+            TrayTip("正在直接启动游戏主程序…", "MMXR 启动器", 1)
+            return
+        }
+    }
+
     try {
         Run("steam://rungameid/" APPID)
     } catch as e {
@@ -203,5 +253,17 @@ ResumeForwarding() {
     Paused := false
     Asked := false
     TrayTip("检测到游戏启动，转发已恢复。", "MMXR 启动器", 1)
+}
+
+; 同目录里找游戏主程序：名字里同时有 xeno 和 reborn（大小写不敏感）
+; 找不到返回空串，调用方回退到 Steam。排除启动器自己
+FindGameExe() {
+    loop files, A_ScriptDir "\*.exe" {
+        if (A_LoopFileFullPath = A_ScriptFullPath)
+            continue
+        if (RegExMatch(A_LoopFileName, "i)xeno.*reborn"))
+            return A_LoopFileFullPath
+    }
+    return ""
 }
 
