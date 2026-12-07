@@ -239,8 +239,19 @@ namespace MMXR.Combat
             yield return rash;
         }
 
-        /// <summary>战斗结束时把队伍所有车的主动 SE 弹补满。</summary>
-        internal static void ReloadAll()
+        /// <summary>按开关决定要不要回弹，why 只用来区分日志来源。</summary>
+        internal static void ReloadIfEnabled(string why)
+        {
+            Tick();
+            if (BattleReload < 0.5f)
+            {
+                return;
+            }
+            ReloadAll(why);
+        }
+
+        /// <summary>把队伍所有车的主动 SE 弹补满。下车后 _ridingVehicleId 为空，用最后乘坐的车兜底。</summary>
+        internal static void ReloadAll(string why)
         {
             GameManager gm = Singleton<GameManager>.Instance;
             if (gm == null)
@@ -258,6 +269,10 @@ namespace MMXR.Combat
                         continue;
                     }
                     VehicleEntity ve = member.GetVehicle();
+                    if (ve == null)
+                    {
+                        ve = member.GetLastVehicle();
+                    }
                     if (ve == null)
                     {
                         continue;
@@ -295,10 +310,10 @@ namespace MMXR.Combat
             }
             catch (Exception e)
             {
-                Core.Log.LogWarning("战后回弹失败: " + e.Message);
+                Core.Log.LogWarning("SE 回弹失败(" + why + "): " + e.Message);
                 return;
             }
-            Core.Log.LogInfo("战后回弹 车=" + vehicles + " 件=" + count);
+            Core.Log.LogInfo("SE 回弹(" + why + ") 车=" + vehicles + " 件=" + count);
         }
     }
 
@@ -383,31 +398,56 @@ namespace MMXR.Combat
         }
     }
 
-    /// <summary>战斗结束（IsInWar 由 true 转 false）时回满主动 SE 弹。</summary>
-    [HarmonyPatch(typeof(BattleManager), "CheckBattleStateUpdate")]
-    internal static class PatchSeBattleReload
+    /// <summary>三个时机的公共入口，异常只记一次日志，不往战斗流程里抛。</summary>
+    internal static class BattleReloadHooks
     {
-        private static bool _wasInWar;
-
-        private static void Postfix()
+        internal static void Run(string why)
         {
             try
             {
-                bool now = BattleManager.IsInWar;
-                if (_wasInWar && !now)
-                {
-                    SeVolley.Tick();
-                    if (SeVolley.BattleReload >= 0.5f)
-                    {
-                        SeVolley.ReloadAll();
-                    }
-                }
-                _wasInWar = now;
+                SeVolley.ReloadIfEnabled(why);
             }
             catch (Exception e)
             {
-                Core.Log.LogWarning("战后回弹补丁异常: " + e.Message);
+                Core.Log.LogWarning("SE 回弹(" + why + ")补丁异常: " + e.Message);
             }
+        }
+    }
+
+    /// <summary>
+    /// 战斗开始：IsInWar 置 true 之后唯一的入场回调。CleanUp 会把监听器全清掉再重新挂，
+    /// OnBattleIn 这个方法本身永远在列表里，所以补在这里不会因为切场景丢。
+    /// 这一帧玩家刚用车上武器或车体触发战斗，_ridingVehicleId 一定有值。
+    /// </summary>
+    [HarmonyPatch(typeof(BattleManager), "OnBattleIn")]
+    internal static class PatchBattleIn
+    {
+        private static void Postfix()
+        {
+            BattleReloadHooks.Run("战斗开始");
+        }
+    }
+
+    /// <summary>战斗结束：敌方清空、IsInWar 归 false 时走这里。</summary>
+    [HarmonyPatch(typeof(BattleManager), "OnBattleOut")]
+    internal static class PatchBattleOut
+    {
+        private static void Postfix()
+        {
+            BattleReloadHooks.Run("战斗结束");
+        }
+    }
+
+    /// <summary>
+    /// 强制清理：地图跳转、切场景、回据点时 CleanUp 把 IsInWar 硬设 false，
+    /// 既不经过 CheckBattleStateUpdate 也不发 OnBattleOut，只能单独补一次。
+    /// </summary>
+    [HarmonyPatch(typeof(BattleManager), "CleanUp")]
+    internal static class PatchBattleCleanUp
+    {
+        private static void Postfix()
+        {
+            BattleReloadHooks.Run("强制清理");
         }
     }
 }
