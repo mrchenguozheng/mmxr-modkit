@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
+using Mm24f.Battle;
 using Mm24f.Character;
 using Mm24f.Core;
 using Mm24f.Library;
@@ -34,6 +35,7 @@ namespace MMXR.AggroRange
     {
         private static readonly FieldInfo BrainF = AccessTools.Field(typeof(EnemyAiController), "_brain");
         private static readonly FieldInfo EntityF = AccessTools.Field(typeof(EnemyAiController), "_entity");
+        private static readonly FieldInfo BattleBrainF = AccessTools.Field(typeof(EnemyAiController), "_battleBrain");
 
         // 玩家侧：每秒重扫一次
         private static int _plLv = 1;
@@ -60,6 +62,18 @@ namespace MMXR.AggroRange
             EnemyBrain brain = BrainF != null ? BrainF.GetValue(__instance) as EnemyBrain : null;
             EnemyEntity ent = EntityF != null ? EntityF.GetValue(__instance) as EnemyEntity : null;
             if (brain == null || ent == null || player == null)
+            {
+                return true;
+            }
+
+            // 已经在战斗里的敌人不再缩视距。
+            // UpdateBattleState 靠 IsInEyesightDistance 判断「还看不看得见玩家」，视距一缩，
+            // 主炮远程命中的目标当场判成看不见，_blinded 跑满 SightlessKeepTime（1~2 秒）就
+            // SetTarget(null) 退战。打起来之后一律走原版比较，警戒阶段的缩放照旧。
+            // 注意这里只恢复原版视距，不做「记住被谁从多远打过」那类兜底：那种记忆会让怪
+            // 一路追到记忆过期（比如桥上的死亡快递），比原版脱战更难缠。
+            BattleBrainBase battleBrain = BattleBrainF != null ? BattleBrainF.GetValue(__instance) as BattleBrainBase : null;
+            if (battleBrain != null && battleBrain.IsInBattle())
             {
                 return true;
             }
