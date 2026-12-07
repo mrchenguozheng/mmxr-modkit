@@ -1,11 +1,12 @@
 ## 1.21.15
 
-### 改动：敌人信息面板从屏幕左下挪到左上
+### 改动：敌人信息面板固定贴屏幕左上角，不再跟原版瞄准面板走
 
-战斗里跟着敌人显示的那块信息面板，位置一直拿原生瞄准面板的矩形当基准算。原生那块本身挂在屏幕左下，再叠一个 `NativeEnemyPanelOffsetY = -250` 的偏移，就落到左下角最外，离底边只剩几十像素，和底部的指令按钮行挤在一起。
+那块面板的位置原来拿原生瞄准面板的矩形当基准，再叠一个像素偏移。原生那块挂在屏幕左下，偏移又往下推 250，结果贴着屏幕左下发，和底部指令按钮行挤在一起；而且基准本身是绝对像素，换分辨率会跟着漂。
 
-- 偏移默认值改成 `+400`：1920×1080 下左边缘距屏幕左边约 21 px、上边缘距顶部约 70 px，落在左上角。
-- 微调不用改代码：`BepInEx\config\mmxr-tuning.json` 里 `NativeEnemyPanelOffsetX` / `NativeEnemyPanelOffsetY`，Release 版改完重启游戏生效。
+- 改成锚在画布左上角（anchor 0,1），边距按参考分辨率 1920×1080 写。CanvasScaler 走 ScaleWithScreenSize，换任何分辨率都按同一比例缩放。
+- 对齐基准取 `Information02`（560×588，真正可见的那块），不是根对象那个 524×63——子节点是溢出画的，按根矩形算会偏。
+- 边距可调：`BepInEx\config\mmxr-tuning.json` 的 `NativeEnemyPanelMarginX`（默认 24）/ `NativeEnemyPanelMarginY`（默认 30），Release 版改完重启游戏生效。旧键 `NativeEnemyPanelOffsetX/Y` 不再使用。
 
 ## 1.21.14
 

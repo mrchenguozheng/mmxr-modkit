@@ -416,33 +416,10 @@ namespace MMXR.Vehicle
             RectTransform rect = clone.GetComponent<RectTransform>();
             if (rect != null)
             {
-                RectTransform activeRect = _aimingPanel == null ? null : _aimingPanel.GetComponent<RectTransform>();
-                RectTransform templateRect = source.GetComponent<RectTransform>();
-                RectTransform basis = activeRect != null ? activeRect : templateRect;
-                if (basis != null)
-                {
-                    rect.anchorMin = basis.anchorMin;
-                    rect.anchorMax = basis.anchorMax;
-                    rect.pivot = basis.pivot;
-                    rect.anchoredPosition = basis.anchoredPosition + new Vector2(
-                        MxTuning.Get("NativeEnemyPanelOffsetX", 0f),
-                        // 基准取瞄准面板，那家伙的原生位置在屏幕左下；+400 把它提到左上角
-                        // （1920x1080 下左边缘约 21px、上边缘约 70px）。原来 -250 是往下推到左下更靠外。
-                        MxTuning.Get("NativeEnemyPanelOffsetY", 400f));
-                    rect.sizeDelta = basis.sizeDelta;
-                }
-                else
-                {
-                    rect.anchorMin = new Vector2(0f, 1f);
-                    rect.anchorMax = new Vector2(0f, 1f);
-                    rect.pivot = new Vector2(0f, 1f);
-                    rect.anchoredPosition = new Vector2(
-                        MxTuning.Get("NativeEnemyPanelX", 24f),
-                        MxTuning.Get("NativeEnemyPanelY", -450f));
-                }
                 float scale = MxTuning.Get("NativeEnemyPanelScale", 1f);
                 rect.localScale = new Vector3(scale, scale, 1f);
                 rect.localRotation = Quaternion.identity;
+                PlaceTopLeft(rect, clone.transform, scale);
             }
 
             HideButtonText();
@@ -451,6 +428,41 @@ namespace MMXR.Vehicle
             HidePath(clone.transform, "Information02/GuideButton");
             HidePath(clone.transform, "Information02/Text_Close");
             clone.SetActive(false);
+        }
+
+        /// <summary>
+        /// 固定贴屏幕左上角。CanvasScaler 走 ScaleWithScreenSize（参考 1920×1080），画布坐标全在
+        /// 参考分辨率空间里，所以这里只写参考像素边距，换任何分辨率都按同一比例缩放，不会出现
+        /// 「1920 下正确、2560 下跑出屏幕」。
+        /// 对齐基准取 Information02（560×588，真正可见的那块）：根对象只有 524×63，子节点是溢出画的，
+        /// 拿根矩形对齐会算偏。
+        /// </summary>
+        private static void PlaceTopLeft(RectTransform rect, Transform root, float scale)
+        {
+            float marginX = MxTuning.Get("NativeEnemyPanelMarginX", 24f);
+            float marginY = MxTuning.Get("NativeEnemyPanelMarginY", 30f);
+
+            RectTransform content = root.Find("Information02") as RectTransform;
+            Vector2 offset = Vector2.zero;
+            Vector2 size = new Vector2(560f, 588f);
+            if (content != null)
+            {
+                offset = content.anchoredPosition;
+                size = content.sizeDelta;
+                if (size.x < 1f || size.y < 1f)
+                {
+                    size = content.rect.size;
+                }
+            }
+            offset *= scale;
+            size *= scale;
+
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(
+                marginX + size.x * 0.5f - offset.x,
+                -marginY - size.y * 0.5f - offset.y);
         }
 
         private static void HidePath(Transform root, string path)
