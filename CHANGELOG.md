@@ -1,3 +1,12 @@
+## 1.21.14
+
+### 修复：主动 SE 的战后回弹会整场漏掉
+
+- 原来的挂点是 `BattleManager.CheckBattleStateUpdate` 的 Postfix，用 `_wasInWar` 做边沿判断。`CleanUp`（地图跳转、切场景、回据点）会把 `IsInWar` 硬设 false，但它既不经过 `CheckBattleStateUpdate` 也不发 `OnBattleOut`，`_wasInWar` 就停在 true；下一场战斗开始被判成「本来就在战斗」，整场不补。
+- 改挂三个明确时机：`OnBattleIn`（战斗开始）、`OnBattleOut`（战斗结束）、`CleanUp`（强制清理）。战斗开始那一帧玩家刚用车载武器或车体触发战斗，`_ridingVehicleId` 一定有值，这是最不容易漏的一侧。
+- 取车改成 `GetVehicle() ?? GetLastVehicle()`，战斗结束那帧已经下车也能补到最后乘坐的那辆。
+- 日志改成 `SE 回弹(战斗开始/战斗结束/强制清理) 车=X 件=Y`，三个时机至少出现一个；件数对不上就是那辆车没被算进队伍。
+
 ## 1.21.13
 
 ### 修复：不走 Steam 启动时插件全都不加载
