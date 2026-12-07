@@ -426,7 +426,9 @@ namespace MMXR.Vehicle
                     rect.pivot = basis.pivot;
                     rect.anchoredPosition = basis.anchoredPosition + new Vector2(
                         MxTuning.Get("NativeEnemyPanelOffsetX", 0f),
-                        MxTuning.Get("NativeEnemyPanelOffsetY", -250f));
+                        // 基准取瞄准面板，那家伙的原生位置在屏幕左下；+400 把它提到左上角
+                        // （1920x1080 下左边缘约 21px、上边缘约 70px）。原来 -250 是往下推到左下更靠外。
+                        MxTuning.Get("NativeEnemyPanelOffsetY", 400f));
                     rect.sizeDelta = basis.sizeDelta;
                 }
                 else
