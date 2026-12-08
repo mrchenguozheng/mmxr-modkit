@@ -569,7 +569,7 @@ namespace MMXR.Vehicle
                 _mark.text = "迎";
                 _mark.alignment = TextAlignmentOptions.Center;
                 _mark.enableAutoSizing = false;
-                _mark.fontSize = 48f;
+                _mark.fontSize = 21f;
                 _mark.color = new Color(1f, 0.62f, 0.15f, 1f);
                 go.SetActive(false);
             }
