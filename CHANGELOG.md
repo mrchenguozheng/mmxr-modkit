@@ -1,3 +1,15 @@
+## 1.21.22
+
+### 拦截范围补齐：16 条漏网的实体弹一律拒拦
+
+1.21.20 只登记了 `大弾` 桶里的 121 条，漏了另一批：`enemyAct.json` 里 `_interceptable=0`、`_bulletType` 不是 `大弾`、分支链没有覆盖到，于是按「未登记 → `Normal`」原样放行。逐条核对 `battleEffect.json` 的 BULLET 资产后，这类共有 16 条真正有飞行弹体的招式，其中 4 条是 8~10 连发的齐射。
+
+新增 `EXTRA_DENY` 名单，16 条全部归入 `LargeShellExtra` 拒拦：`EZ007_00_GRENADE`、`EZ057_00_MISSILE`、`EZ106_00_SCRAP` 与 `A/B/C` 三变体、`EZ143_00_MISSILE`、`EZ155_00_DESCENT`、`EZ166_00_FUSILLADE_MISSILE`、`EZ243_00_MISSILE`、`EZ315_00_ASROCK`、`EZ315_00_GYORAI`、`EZ542_00_BLADE`、`EZ551_00_METEOBOMB`、`EZ705_00_MISSILE`、`EZ829_00_SUISIDE`。原 `NONBODY_ALLOW` 名单（`EZ551_00_METEOBOMB`、`EZ705_00_MISSILE` 放行）随之删除，这两条走拒拦。
+
+账目：332 = `LargeShell` 3 + `LargeShellExtra` 137 + `NoBody` 105 + `Beam` 43 + `SmallBullet` 31 + `NonAttack` 11 + `Variant` 2。校验器同步 `EXTRA_DENY`，0 漏登记 / 0 归类不一致 / 0 多余 / 0 重复。
+
+运行时能拦的 effectId 回到 30 条：原版 `_interceptable=1` 的 31 条里，有实体弹体的 30 条全部可拦；第 31 条 `EZ166_00_MISSILE_SMOKE` 是无弹体的尾烟减益光环，不产生拦截机会。至此与原版范围一致，剩下的唯一增强是三车接力（`TeamGuard=1`、`MaxHelpers=2`）。
+
 ## 1.21.21
 
 ### 大破不再能迎击，回到原版

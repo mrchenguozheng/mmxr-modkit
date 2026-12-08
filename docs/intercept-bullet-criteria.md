@@ -119,12 +119,12 @@ EZ551_00_METEOBOMB, EZ705_00_MISSILE           # 2 条
 
 ## 当前账目
 
-316 条入表，462 个 effect_id 其余 146 条按 Normal 放行（其中 27 条是原版允许集里的导弹）：
+332 条入表，462 个 effect_id 其余 130 条按 Normal 放行（其中 27 条是原版允许集里的导弹）：
 
 | 判据 | 条数 |
 |---|---|
 | `LargeShell` | 3（原版 `_interceptable=1` 的实体炮弹：`EZ295_00_NAPALM`、`EZ523_00_CANNON`、`EZ813_00_GRENADE`），全队互保 |
-| `LargeShellExtra` | 121（实体炮弹但原版没标可迎击），拒拦 |
+| `LargeShellExtra` | 137（实体炮弹与实体飞行弹但原版没标可迎击），拒拦 |
 | `NoBody` | 105 |
 | `Beam` | 43 |
 | `SmallBullet` | 31 |
@@ -134,7 +134,9 @@ EZ551_00_METEOBOMB, EZ705_00_MISSILE           # 2 条
 
 复核：0 漏登记、0 归类不一致、0 多余、0 重复。
 
-**运行时真正能拦的 effectId = 32 条**：原版允许集 30 条（27 导弹 + 3 实体炮弹）+ `NONBODY_ALLOW` 2 条（`EZ551_00_METEOBOMB`、`EZ705_00_MISSILE`）。其余一律不标可迎击。
+**运行时真正能拦的 effectId = 30 条**：原版 `_interceptable=1` 的 31 条里，有实体飞行弹体的 30 条全部可拦（27 导弹 + 3 实体炮弹）；第 31 条 `EZ166_00_MISSILE_SMOKE` 是零伤害、无弹体的尾烟减益光环，不产生拦截机会。`NONBODY_ALLOW` 的 2 条放行已于 1.21.22 撤销，不再有任何额外放行。
+
+`LargeShellExtra` 的 137 条不必再细究——其中 121 条来自 `大弾` 桶（71 条专用弹体炮击、46 条无特效定义的日文键名占位、4 条 `FX_Bullet_Hit_Immediately` 瞬中占位），另 16 条是 `EXTRA_DENY` 名单里分支链漏网的实体飞行弹（含 4 条 8~10 连发齐射）。它们即便标成可拦，运行时也大多没有拦截机会；现在是明确拒拦。
 
 `LargeShellExtra` 的 121 条不必再细究——其中 71 条是专用弹体资源的炮击（`大弾`+`PHYSICAL`+`fireCount=1`），46 条在 `battleEffect` 里没有特效定义（日文键名占位行），4 条是 `FX_Bullet_Hit_Immediately` 瞬中占位（L0 本来就会挡掉）。这 121 条即便标成可拦，运行时也大多没有拦截机会；现在是明确拒拦。
 
@@ -152,13 +154,14 @@ EZ551_00_METEOBOMB, EZ705_00_MISSILE           # 2 条
 8. **拦截范围一度超出原版。** 早前版本把实体大弾一律放行，71 条普通炮击（`CANNON`/`BOMB`，`大弾`+`PHYSICAL`+单发）从"不可拦"变成"93.6% 可拦"，叠加三车接力后招式池期望约为原版 5 倍。2026-12-09 按用户决定退回：只有 `_interceptable=1` 的 31 条可拦，新增 `LargeShellExtra` 判据承接那 121 条。
 9. **大破仍能迎击已撤销。** 曾用 `BrokenInterceptAllow`（`IsShotPossible` 的 Postfix 放行 3 s）+ `BrokenFactor=0.5` 让 `LARGE_BROKEN` 的车继续掷骰。用户判断 SE 大破等于 SP 归零、车马上就废，没有保留意义。整段删除，`TryOne` 回到「`!IsShotPossible()` 就跳过」。
 10. **互保保留，且不判距离。** 2026-12-09 拍板：队友补位（`TeamGuard=1`、`MaxHelpers=2`）保留，不做射程/距离校验。依据是原版本身不判距离：`VehicleBattleBrain.OnFired`（390–416）只看 `RangeShapeType == INTERCEPT`、`IsShotPossible()` 和「`ceil(Accuracy × chip) >= Random.Range(0,100)`」，从不读 SE 的 `_rangeDistance`（120~180）；`FX_BulletBehaviourBase.Initialize`（83–86）只对弹体锁定的 `target` 调一次 `OnFired`，原版没有队友响应路径。原版唯一与距离有关的是 `VehicleBrain.InterceptCoroutine`（551、561–562）的 `thresholdMagnitude = initialMagnitude * 0.6`——等弹体飞近到出发距离的 60% 才 `EmitIntercepter`，是发射时机的保障，不是参战资格筛选。互保直接调原版 `Intercept`，该门槛原样继承（`initialMagnitude` 改用接手车位置计算）。因此相对原版的偏离只有「参与掷骰的车从 1 台变成最多 3 台」这一处，距离维度没有新增规则，也不该再补射程校验。
+11. **16 条实体弹漏网，1.21.22 补齐拒拦。** 1.21.20 只登记了 `大弾` 桶里的 121 条，另一批 `_interceptable=0`、`_bulletType` 不是 `大弾` 的招式落在分支链之外，被当作「未登记 → `Normal`」放行。逐条核对 BULLET 资产后确认其中 16 条有实体飞行弹体（7 条ミサイル、2 条非実体弾、6 条打撃、1 条斬撃），4 条还是 8~10 连发齐射。新增 `EXTRA_DENY` 名单全部归 `LargeShellExtra` 拒拦，同时删除 `NONBODY_ALLOW`（`EZ551_00_METEOBOMB`、`EZ705_00_MISSILE` 的放行）。运行时允许集从 46 条回到 30 条。此前「运行时 32 条」的说法只数了 `NONBODY_ALLOW` 两条，漏了这 16 条，是错的。
 
 ---
 
 ## 仍未验证的部分
 
 - L0 只覆盖 13/462，其余靠字段与名字。
-- `LargeShellExtra` 121 条里名字普通的仍有可能是特效载体，没有逐条开打验证；但它们现在是拒拦，错了也不会放大强度。
+- `LargeShellExtra` 137 条里名字普通的仍有可能是特效载体，没有逐条开打验证；但它们现在是拒拦，错了也不会放大强度。
 - `火炎剣`（bt=大弾）名字含「火炎」被归 `NoBody`，结果是「不拦」，但它是斩击，理由偏。
 - `EZ001_00_BOMBING`（Ｂ５２アホウドリ新規攻撃用急降下）靠 L1 保护保留为可拦，名字像俯冲动作，存疑。
 - `_rangeDistance` 全 100、`_rangeShapeType` 558/580 为 `SINGLE`，两个字段零区分力，不能当判据。

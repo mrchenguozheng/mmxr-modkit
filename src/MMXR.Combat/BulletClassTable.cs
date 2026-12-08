@@ -25,7 +25,7 @@ namespace MMXR.Combat
     ///   Variant     同招变体共用一个 effect_id 2 条 —— 弹型字段随变体分裂
     ///   Ambiguous   弾型自相打架且不属已知变体 0 条 —— 保守排除
     ///   LargeShell  弾型「大弾」、《原版标了可迎击》的实体炮弹 3 条 —— 照常全队互保
-    ///   LargeShellExtra  弾型「大弾」且是实体炮弹、《原版没标可迎击》121 条 —— 拒拦
+    ///   LargeShellExtra  弾型「大弾」且是实体炮弹、《原版没标可迎击》137 条 —— 拒拦
     ///
     /// 拦截范围按原版口径：只有 enemyAct 里 _interceptable=1 的招式可被迎击，其余实体炮弹不拦。
     /// 反向（=0）此前不作排除依据（那会等于照抄白名单），但 2026-12-09 用户决定整体退回原版范围。
@@ -264,11 +264,20 @@ namespace MMXR.Combat
             { "ENEMY_FX_BEAM", Reason.LargeShellExtra }, // 大砲小
             { "EZ007_00_CANNON2", Reason.LargeShellExtra }, // 仏滅戦車戦車主砲２連
             { "EZ007_00_CANNON3", Reason.LargeShellExtra }, // 仏滅戦車大砲三連
+            { "EZ007_00_GRENADE", Reason.LargeShellExtra }, // 仏滅戦車グレネード
             { "EZ051_00_CANNON", Reason.LargeShellExtra }, // カバガン砲撃
             { "EZ057_00_CANNON", Reason.LargeShellExtra }, // ガンタワー砲撃
+            { "EZ057_00_MISSILE", Reason.LargeShellExtra }, // ガンタワーミサイル発射
             { "EZ067_00_CANNON", Reason.LargeShellExtra }, // キャノンホッパー砲撃
+            { "EZ106A_00_SCRAP", Reason.LargeShellExtra }, // スクラヴードゥー頭ゴミ吐き
+            { "EZ106B_00_SCRAP", Reason.LargeShellExtra }, // スクラヴードゥー右腕ゴミ吐き
+            { "EZ106C_00_SCRAP", Reason.LargeShellExtra }, // スクラヴードゥー左腕ゴミ吐き
+            { "EZ106_00_SCRAP", Reason.LargeShellExtra }, // スクラヴードゥーガラクタを飛ばす
             { "EZ117_00_CANNON", Reason.LargeShellExtra }, // スローウォーカー砲撃
             { "EZ131_00_CANNON", Reason.LargeShellExtra }, // なんたいキャノン砲撃
+            { "EZ143_00_MISSILE", Reason.LargeShellExtra }, // ていさつＵＦＯミサイル
+            { "EZ155_00_DESCENT", Reason.LargeShellExtra }, // パトロールバチ新規攻撃用急降下
+            { "EZ166_00_FUSILLADE_MISSILE", Reason.LargeShellExtra }, // デストレーラー乱射・ミサイル
             { "EZ180_00_BOMB", Reason.LargeShellExtra }, // ボムポポたんぽぽ爆弾
             { "EZ187_00_CANNON", Reason.LargeShellExtra }, // ムカデロン大砲発射
             { "EZ191_00_CANNON", Reason.LargeShellExtra }, // はちのすキャノン大砲手前上
@@ -278,8 +287,11 @@ namespace MMXR.Combat
             { "EZ191_00_CANNON_4", Reason.LargeShellExtra }, // はちのすキャノン大砲奥下
             { "EZ192_00_ESCAPE", Reason.LargeShellExtra }, // エッジパック逃げる
             { "EZ243_00_CANNON", Reason.LargeShellExtra }, // ＡＴスナイパー砲撃
+            { "EZ243_00_MISSILE", Reason.LargeShellExtra }, // ＡＴスナイパーミサイル
             { "EZ295_00_ESCAPE", Reason.LargeShellExtra }, // 礫王ワニゲバ逃げる
+            { "EZ315_00_ASROCK", Reason.LargeShellExtra }, // アホドナルドハープーン
             { "EZ315_00_CANNON", Reason.LargeShellExtra }, // アホドナルド側面大砲
+            { "EZ315_00_GYORAI", Reason.LargeShellExtra }, // アホドナルド魚雷
             { "EZ329_00_BIGCANNON２", Reason.LargeShellExtra }, // 軍艦サウルス2連砲
             { "EZ329_00_FUSILLADE", Reason.LargeShellExtra }, // 軍艦サウルス全体砲弾攻撃
             { "EZ329_00_FUSILLADE_CANNON", Reason.LargeShellExtra }, // 軍艦サウルス全体砲弾攻撃・キャノン
@@ -305,8 +317,10 @@ namespace MMXR.Combat
             { "EZ535_00_R_CANNON", Reason.LargeShellExtra }, // 甲羅ドーラ右砲
             { "EZ539_00_CANNON", Reason.LargeShellExtra }, // ゲヘナウォーカー大砲
             { "EZ539_00_FUSILLADE", Reason.LargeShellExtra }, // ゲヘナウォーカー全門発射
+            { "EZ542_00_BLADE", Reason.LargeShellExtra }, // マングロネル刃散布
             { "EZ542_00_GRENADE", Reason.LargeShellExtra }, // マングロネル実の榴弾
             { "EZ542_00_THROW", Reason.LargeShellExtra }, // マングロネル投擲
+            { "EZ551_00_METEOBOMB", Reason.LargeShellExtra }, // 流星カミカゼメテオボム
             { "EZ551_00_TYPHOON_BULLET", Reason.LargeShellExtra }, // 流星カミカゼタイフーン・弾
             { "EZ702_00_FORM2_CANNON", Reason.LargeShellExtra }, // カタストロプス（第２形態）小型砲台発射
             { "EZ702_00_FORM2_CANNON2", Reason.LargeShellExtra }, // カタストロプス（第２形態）小型砲台Ａ群発射
@@ -326,6 +340,7 @@ namespace MMXR.Combat
             { "EZ704_00_CANNON_R", Reason.LargeShellExtra }, // 補給基地ボス（本体）右下砲台
             { "EZ704_00_HEADCANNON", Reason.LargeShellExtra }, // 補給基地ボス（本体）砲撃
             { "EZ705_00_CANNON", Reason.LargeShellExtra }, // Z5砲台ボスL砲台
+            { "EZ705_00_MISSILE", Reason.LargeShellExtra }, // Z5砲台ボスLミサイル
             { "EZ706_00_CANNON", Reason.LargeShellExtra }, // Z5砲台ボスS砲台
             { "EZ708_00_CANNON", Reason.LargeShellExtra }, // マン・ザッパーグレネード
             { "EZ709_00_CANNON", Reason.LargeShellExtra }, // ジャック・ザッパーグレネード
@@ -335,6 +350,7 @@ namespace MMXR.Combat
             { "EZ812_00_CANNON", Reason.LargeShellExtra }, // ロンメルゴースト砲撃
             { "EZ812_00_FUSILLADE", Reason.LargeShellExtra }, // ロンメルゴーストキャノンラッシュ
             { "EZ812_00_FUSILLADE_CANNON", Reason.LargeShellExtra }, // ロンメルゴーストキャノンラッシュ・砲撃
+            { "EZ829_00_SUISIDE", Reason.LargeShellExtra }, // ダイコンデロガもぐって逃走
             { "EZ841_00_CANNON", Reason.LargeShellExtra }, // パトロールタンク砲撃
             { "アメーバ殴り", Reason.LargeShellExtra }, // アメーバ殴り
             { "ガス中(カラバリ)", Reason.LargeShellExtra }, // 花粉触手
