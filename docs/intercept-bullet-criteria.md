@@ -51,6 +51,8 @@
 
 **为什么现在把 `=0` 当排除依据**：早前试过"反向不成立"——认为 `=0` 里还有真炮弹，拿它排除等于照抄白名单。实测该做法会把 71 条 `大弾`+`PHYSICAL`+单发的普通炮击（`EZ051/067/117/131/191/243/315/507/539/841_00_CANNON`、`EZ180_00_BOMB`、`EZ191_00_CANNONRUSH` 等，正是杂兵的主要输出）全部变成可拦，单发 93.6%、且是 3 台车接力，招式池期望约为原版的 5 倍，炮击型敌人的远程输出直接失去作用。所以 2026-12-09 决定退回原版范围，`_interceptable=0` 就是排除依据。
 
+**大破不能迎击**：`IsShotPossible()` 在 `LARGE_BROKEN` 时返回 false，与原版一致。早前给大破车开 3 s 放行窗口、命中率再乘 0.5 的做法（`BrokenFactor`、`BrokenInterceptAllow`、`PatchBrokenShotPossible`）整段删除——SE 大破意味着 SP 归零，撑不了多久就得下车，没有讨论必要。
+
 ---
 
 ## L2 弹型字段
@@ -148,6 +150,7 @@ EZ551_00_METEOBOMB, EZ705_00_MISSILE           # 2 条
 6. **步战通道曾漏大弾。** `HumanBattleBrain.OnFired` 只认 `Interceptable`，带 `BF_GEIGEKI_PG`（愛国者）时会对大弾掷骰代拦。当时加过 `SelfOnly` 早退；2026-12-09 大弾改为全队互保后，该早退不再触发，步战恢复对实体弹代拦，与新口径一致。
 7. **车通道掐断安全。** `VehicleBattleBrain.OnFired` 反编译确认整段只有迎击逻辑。
 8. **拦截范围一度超出原版。** 早前版本把实体大弾一律放行，71 条普通炮击（`CANNON`/`BOMB`，`大弾`+`PHYSICAL`+单发）从"不可拦"变成"93.6% 可拦"，叠加三车接力后招式池期望约为原版 5 倍。2026-12-09 按用户决定退回：只有 `_interceptable=1` 的 31 条可拦，新增 `LargeShellExtra` 判据承接那 121 条。
+9. **大破仍能迎击已撤销。** 曾用 `BrokenInterceptAllow`（`IsShotPossible` 的 Postfix 放行 3 s）+ `BrokenFactor=0.5` 让 `LARGE_BROKEN` 的车继续掷骰。用户判断 SE 大破等于 SP 归零、车马上就废，没有保留意义。整段删除，`TryOne` 回到「`!IsShotPossible()` 就跳过」。
 
 ---
 
