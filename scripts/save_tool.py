@@ -22,7 +22,10 @@ from Crypto.Cipher import AES
 
 KEY = b"P7muUfeBOrjSqSA5"
 IV = b"ECEVrxP1Onld8Tsw"
-HEAD = b"\xe3\xfd\x07"
+# 文件内容 = gzip( [7bit 字符串字节长度][b"[ENCRYPTED]"][Base64(AES-128-CBC 密文)] )
+# 开头那几个字节不是文件魔数，而是 .NET BinaryWriter.Write(string)/ReadString()
+# 用的 7bit 长度前缀（CommonSaveLoad.WriteFile 正是 binaryWriter.Write(json)）。
+# 它必须等于其后面字符串的字节数，长度变了就必须重算，否则 ReadString() 读不完整。
 MARK = b"[ENCRYPTED]"
 END = b"[END]"
 
@@ -70,6 +73,16 @@ def unpack(path: str, tag: str, work_dir: str) -> dict:
 
 def b64_len(n: int) -> int:
     return 4 * ((n + 2) // 3)
+
+
+def write7(n: int) -> bytes:
+    """与 .NET BinaryWriter.Write7BitEncodedInt 完全一致。"""
+    out = []
+    while n >= 0x80:
+        out.append((n & 0x7F) | 0x80)
+        n >>= 7
+    out.append(n)
+    return bytes(out)
 
 
 def gzip_with_extra(comp: bytes, extra: bytes) -> bytes:
@@ -129,7 +142,8 @@ def pack(tag: str, work_dir: str) -> str:
         raise RuntimeError(f"外壳长度 {len(plain)} 未对齐，逻辑有误")
 
     cipher = base64.b64encode(aes_cbc().encrypt(plain))
-    payload = HEAD + MARK + cipher
+    body = MARK + cipher
+    payload = write7(len(body)) + body
 
     out_path = os.path.join(work_dir, f"{tag}.new")
     with open(out_path, "wb") as f:

@@ -25,12 +25,16 @@ namespace MMXR.Combat
     [HarmonyPatch(typeof(FX_BulletBehaviourBase), nameof(FX_BulletBehaviourBase.Initialize))]
     internal static class PatchEnemyBulletInterceptable
     {
+#if DEBUG
         private static int _logLeft = 10;
+#endif
 
         private static void Prefix(FX_BulletBehaviourBase __instance, ReferenceHelper target,
             ReferenceHelper owner, bool noHit, ref bool interceptable)
         {
+#if DEBUG
             Probe(__instance, target, owner, interceptable);
+#endif
             try
             {
                 TeamIntercept.Tick();
@@ -52,17 +56,33 @@ namespace MMXR.Combat
                 {
                     return;
                 }
+                // 弹型口径：小弾与 BEAM 属性一律不拦（大弾另行限制为只许自己被瞄的车拦）
+                string effectId = TeamIntercept.EffectIdOf(__instance);
+                if (BulletClassTable.Of(effectId) == BulletKind.Deny)
+                {
+#if DEBUG
+                    if (TeamIntercept.Probe >= 0.5f)
+                    {
+                        Core.Log.LogInfo("不拦 " + BulletClassTable.ReasonOf(effectId) + " " + effectId +
+                                         " " + __instance.gameObject.name);
+                    }
+#endif
+                    return;
+                }
                 if (target == null || !IsPartyTarget(target.BattleBrain))
                 {
                     return;
                 }
                 interceptable = true;
+#if DEBUG
                 if (_logLeft > 0)
                 {
                     _logLeft--;
                     Core.Log.LogInfo("敌方实弹标为可迎击 " + __instance.GetType().Name +
-                                                     " ← " + Describe(owner));
+                                                     " ← " + Describe(owner) + " effectId=" + effectId +
+                                                     " 判据=" + BulletClassTable.ReasonOf(effectId));
                 }
+#endif
             }
             catch (Exception e)
             {
@@ -105,6 +125,7 @@ namespace MMXR.Combat
             return "?";
         }
 
+#if DEBUG
         // ---- 弹型探针（Probe=1 时把每发敌弹的弹型写进 BepInEx\mmxr-bullet-probe.log）----
         // 目的：确认 Initialize 的 Prefix 阶段能不能拿到「发射这一发的战技」，即
         //   EnemyBattleBrain.GetLastAct() 的 ItemId / EffectId / BulletType
@@ -241,6 +262,7 @@ namespace MMXR.Combat
             {
             }
         }
+#endif
     }
 
     /// <summary>
@@ -251,7 +273,9 @@ namespace MMXR.Combat
     [HarmonyPatch(typeof(FX_BulletBehaviourBase), nameof(FX_BulletBehaviourBase.Intercepted))]
     internal static class PatchBulletIntercepted
     {
+#if DEBUG
         private static int _hitLogLeft = 200;
+#endif
 
         private static bool Prefix(FX_BulletBehaviourBase __instance)
         {
@@ -261,6 +285,7 @@ namespace MMXR.Combat
                 {
                     return true;
                 }
+#if DEBUG
                 if (_hitLogLeft > 0)
                 {
                     _hitLogLeft--;
@@ -276,6 +301,7 @@ namespace MMXR.Combat
                     Core.Log.LogInfo("拦截弹命中 " + __instance.GetType().Name + " go=" + n +
                                      " t=" + Time.realtimeSinceStartup.ToString("F2"));
                 }
+#endif
                 if (__instance.GetComponent<InterceptKilled>() == null)
                 {
                     __instance.gameObject.AddComponent<InterceptKilled>();
@@ -374,8 +400,10 @@ namespace MMXR.Combat
                 {
                     return; // 已经判过，别重复
                 }
+#if DEBUG
                 Core.Log.LogInfo("激光兜底拦截 命中敌弹 " + victim.gameObject.name +
                                  " t=" + Time.realtimeSinceStartup.ToString("F2"));
+#endif
                 victim.Intercepted();
             }
             catch (Exception e)
@@ -385,6 +413,7 @@ namespace MMXR.Combat
         }
     }
 
+#if DEBUG
     /// <summary>
     /// 观测：激光弹体到底有没有走进 Hit()。
     /// miss=0 说明撞上了原版那条「有非 miss 伤害语句」的出口，miss=1 说明走的是
@@ -415,7 +444,9 @@ namespace MMXR.Combat
             }
         }
     }
+#endif
 
+#if DEBUG
     /// <summary>
     /// 观测用：记录拦截协程有没有真的跑起来。
     /// 原版 VehicleBrain.InterceptCoroutine 先等特效加载，再等敌弹飞到「距车 ≤ 初始距离 × 0.6」
@@ -454,4 +485,5 @@ namespace MMXR.Combat
             }
         }
     }
+#endif
 }
