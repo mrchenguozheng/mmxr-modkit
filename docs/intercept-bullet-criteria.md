@@ -9,7 +9,7 @@
 | 入口 | 位置 | 作用 |
 |---|---|---|
 | 标可迎击 | `EnemyBulletIntercept.PatchEnemyBulletInterceptable.Prefix` | 这发弹进不进迎击系统 |
-| 车被瞄准 | `TeamIntercept.PatchVehicleOnFired.Prefix` | 哪几台车有资格掷骰 |
+| 车被瞄准 | `TeamIntercept.PatchVehicleOnFired.Prefix` | 哪几台车有资格掷骰（队友补位最多 `MaxHelpers` 台，不判距离/射程） |
 | 人/狗被瞄准 | `TeamIntercept.PatchHumanOnFired.Prefix` | 步战「愛国者」代拦；`SelfOnly` 已无条目，不再单独掐大弾 |
 
 ---
@@ -151,6 +151,7 @@ EZ551_00_METEOBOMB, EZ705_00_MISSILE           # 2 条
 7. **车通道掐断安全。** `VehicleBattleBrain.OnFired` 反编译确认整段只有迎击逻辑。
 8. **拦截范围一度超出原版。** 早前版本把实体大弾一律放行，71 条普通炮击（`CANNON`/`BOMB`，`大弾`+`PHYSICAL`+单发）从"不可拦"变成"93.6% 可拦"，叠加三车接力后招式池期望约为原版 5 倍。2026-12-09 按用户决定退回：只有 `_interceptable=1` 的 31 条可拦，新增 `LargeShellExtra` 判据承接那 121 条。
 9. **大破仍能迎击已撤销。** 曾用 `BrokenInterceptAllow`（`IsShotPossible` 的 Postfix 放行 3 s）+ `BrokenFactor=0.5` 让 `LARGE_BROKEN` 的车继续掷骰。用户判断 SE 大破等于 SP 归零、车马上就废，没有保留意义。整段删除，`TryOne` 回到「`!IsShotPossible()` 就跳过」。
+10. **互保保留，且不判距离。** 2026-12-09 拍板：队友补位（`TeamGuard=1`、`MaxHelpers=2`）保留，不做射程/距离校验。依据是原版本身不判距离：`VehicleBattleBrain.OnFired`（390–416）只看 `RangeShapeType == INTERCEPT`、`IsShotPossible()` 和「`ceil(Accuracy × chip) >= Random.Range(0,100)`」，从不读 SE 的 `_rangeDistance`（120~180）；`FX_BulletBehaviourBase.Initialize`（83–86）只对弹体锁定的 `target` 调一次 `OnFired`，原版没有队友响应路径。原版唯一与距离有关的是 `VehicleBrain.InterceptCoroutine`（551、561–562）的 `thresholdMagnitude = initialMagnitude * 0.6`——等弹体飞近到出发距离的 60% 才 `EmitIntercepter`，是发射时机的保障，不是参战资格筛选。互保直接调原版 `Intercept`，该门槛原样继承（`initialMagnitude` 改用接手车位置计算）。因此相对原版的偏离只有「参与掷骰的车从 1 台变成最多 3 台」这一处，距离维度没有新增规则，也不该再补射程校验。
 
 ---
 
