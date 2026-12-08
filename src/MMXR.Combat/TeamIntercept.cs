@@ -32,9 +32,9 @@ namespace MMXR.Combat
         internal static float TeamGuard = 1f;    // 1 = 队友车补位；0 = 只有被瞄准的车自己拦
         internal static float MaxHelpers = 2f;  // 最多几台队友车参与本次判定（不含自己）
         internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
-        internal static float EnemyBulletIntercept = 1f;     // 1 = 敌人的实体弹一律标成可迎击
-        internal static float EnemyBulletInterceptBeam = 0f; // 1 = 敌人的光束弹也算可迎击
-        internal static float Probe = 0f;                    // 1 = 把每发敌弹的弹型写进 mmxr-bullet-probe.log
+#if DEBUG
+        internal static float Probe = 0f;       // 1 = 打印迎击候选诊断（仅 Debug 版）
+#endif
 
         private static string _path;
 #if DEBUG
@@ -43,7 +43,6 @@ namespace MMXR.Combat
 #else
         private static bool _loaded;
 #endif
-        private static int _logLeft = 200;
 
         internal static void Tick()
         {
@@ -72,11 +71,11 @@ namespace MMXR.Combat
                 {
 #if DEBUG
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"EnemyBulletIntercept\": 1,\n  \"EnemyBulletInterceptBeam\": 0,\n  \"Probe\": 0\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"Probe\": 0\n}\n");
 #else
-                    // 发布版不生成弹型探针项，Probe 恒为 0
+                    // 发布版不生成诊断项，Probe 恒为 0
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"EnemyBulletIntercept\": 1,\n  \"EnemyBulletInterceptBeam\": 0\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1\n}\n");
 #endif
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
@@ -96,14 +95,11 @@ namespace MMXR.Combat
                 TeamGuard = ReadFloat(text, "TeamGuard", TeamGuard);
                 MaxHelpers = ReadFloat(text, "MaxHelpers", MaxHelpers);
                 Popup = ReadFloat(text, "Popup", Popup);
-                EnemyBulletIntercept = ReadFloat(text, "EnemyBulletIntercept", EnemyBulletIntercept);
-                EnemyBulletInterceptBeam = ReadFloat(text, "EnemyBulletInterceptBeam", EnemyBulletInterceptBeam);
 #if DEBUG
                 Probe = ReadFloat(text, "Probe", Probe);
 #endif
                 Core.Log.LogInfo("迎击参数已更新 TeamGuard=" + TeamGuard +
-                                               " MaxHelpers=" + MaxHelpers +
-                                               " 敌方实弹可迎击=" + EnemyBulletIntercept);
+                                               " MaxHelpers=" + MaxHelpers);
             }
             catch (Exception e)
             {
@@ -124,22 +120,6 @@ namespace MMXR.Combat
                 return fallback;
             }
             return v;
-        }
-
-        /// <summary>敌弹 GameObject 名形如 «EZ507_00_CANNON:FX_EZ507_00_Cannon_Bullet_00(Clone)»，冒号前就是 effect_id。</summary>
-        internal static string EffectIdOf(FX_BulletBehaviourBase bullet)
-        {
-            if (bullet == null || bullet.gameObject == null)
-            {
-                return null;
-            }
-            string n = bullet.gameObject.name;
-            if (string.IsNullOrEmpty(n))
-            {
-                return null;
-            }
-            int cut = n.IndexOf(':');
-            return cut > 0 ? n.Substring(0, cut) : n;
         }
 
         /// <summary>被瞄准的一方是不是玩家队伍：车辆看司机是否在队伍里，人类看 partyIndex。</summary>
@@ -191,11 +171,13 @@ namespace MMXR.Combat
             }
 
             List<VehicleBattleBrain> candidates = Candidates(selfBrain, bullet);
+#if DEBUG
             if (Probe >= 0.5f)
             {
                 Core.Log.LogInfo("迎击候选 目标=" + (selfBrain != null ? selfBrain.gameObject.name : "null") +
                                  " 候选=" + candidates.Count + " " + bullet.gameObject.name);
             }
+#endif
             for (int i = 0; i < candidates.Count; i++)
             {
                 VehicleBattleBrain brain = candidates[i];
@@ -223,11 +205,8 @@ namespace MMXR.Combat
                     list.Add(self);
                 }
             }
-            // 大弾：只许被瞄准的那台车自己拦，队友车不补位
-            if (BulletClassTable.Of(EffectIdOf(bullet)) == BulletKind.SelfOnly)
-            {
-                return list;
-            }
+            // 大弾（原版可迎击的炮击）与小弾口径现在都按原版 Interceptable 判定，
+            // 不再区分弹型，队友车一律可以补位。
             if (TeamGuard < 0.5f)
             {
                 return list;
@@ -382,11 +361,6 @@ namespace MMXR.Combat
                 brain.GetBrain().Intercept(bullet, w);
                 bullet.gameObject.AddComponent<InterceptClaimed>();
                 Show(bullet.transform.position);
-                if (_logLeft > 0)
-                {
-                    _logLeft--;
-                    Core.Log.LogInfo("迎击 " + ve.EntityId + " 命中率=" + chance + " 掷出=" + roll);
-                }
                 return true;
             }
             return false;
@@ -410,10 +384,7 @@ namespace MMXR.Combat
             }
             catch (Exception e)
             {
-                if (_logLeft > 0)
-                {
-                    Core.Log.LogWarning("迎击飘字失败: " + e.Message);
-                }
+                Core.Log.LogWarning("迎击飘字失败: " + e.Message);
             }
         }
     }
@@ -470,16 +441,6 @@ namespace MMXR.Combat
                 if (__instance == null || !TeamIntercept.IsPartyHuman(__instance.GetEntity()))
                 {
                     return true;
-                }
-                // 大弾只许被瞄准的那台车自己拦。步战「愛国者」是独立通道，只认 Interceptable，
-                // 不认弹型，必须在这里掐掉，否则大弾会被步战 buff 代拦。
-                if (BulletClassTable.Of(TeamIntercept.EffectIdOf(bullet)) == BulletKind.SelfOnly)
-                {
-                    if (TeamIntercept.Probe >= 0.5f)
-                    {
-                        Core.Log.LogInfo("步战不代拦大弾 " + bullet.gameObject.name);
-                    }
-                    return false;
                 }
                 if (TeamIntercept.Handle(null, bullet))
                 {

@@ -1,3 +1,15 @@
+## 1.21.23
+
+### 删掉整套弹型表：拦截范围改由原版字段决定
+
+`PatchEnemyBulletInterceptable`（`EnemyBulletIntercept.cs`）在 `FX_BulletBehaviourBase.Initialize` 的 Prefix 里把原版未标可迎击的实体弹强行改成 true，再由 `BulletClassTable`（332 条）判 `Deny` 兜回来。范围收回原版后这两头已经互为空转，而且表外还有漏网：`FX_Bullet_Hit_Immediately` 这类瞬中弹体不是 `FX_ImmediateHitBulletBehaviour`，Prefix 挡不住，于是「咬、撞击、俯冲、斩击」被标成可迎击。
+
+核对 130 条表外 effectId：28 条是原版可迎击导弹（原版字段本来就是 true，Prefix 对它们直接 return），102 条是 `FX_Bullet_Hit_Immediately` / `FX_EZ106_00_ShakeBody_Bullet_Dummy` 瞬中占位，真正有飞行段的实体弹 0 条。
+
+删除：`EnemyBulletIntercept.cs`（含弹型探针）、`BulletClassTable.cs`（332 条表与生成器口径）、`docs/intercept-bullet-criteria.md`，以及 `TeamIntercept` 里的 `EffectIdOf`、`Candidates` 与 `PatchHumanOnFired` 两处 `SelfOnly` 判断（表中 `SelfOnly` 本就 0 条）、配置项 `EnemyBulletIntercept` / `EnemyBulletInterceptBeam`、`_logLeft` 常驻迎击日志、仅 Debug 的迎击候选诊断（`Probe`）。
+
+现在范围只认原版 `FX_BulletBehaviourBase.Interceptable`：30 条实体弹可拦，普通炮击、机铳、咬、撞击、斩击、光束全部恢复拦不住。唯一增强仍是三车接力（`TeamGuard=1`、`MaxHelpers=2`）。Combat dll 37,888 B → 19,968 B，Debug 44,544 B → 22,016 B。
+
 ## 1.21.22
 
 ### 拦截范围补齐：16 条漏网的实体弹一律拒拦

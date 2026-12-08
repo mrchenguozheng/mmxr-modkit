@@ -1,6 +1,6 @@
 # 迎击（Intercept）机制
 
-适用 1.21.16 起的代码状态。数据表在 `out\masterdata\`，弹速表 `out\bullet-speed.csv`。
+适用 1.21.23 起的代码状态。数据表在 `out\masterdata\`，弹速表 `out\bullet-speed.csv`。
 
 ## 一句话
 
@@ -60,7 +60,7 @@
 
 ## 原版可迎击面
 
-`enemyAct.json` 580 条只有 **35 条** `_interceptable = true`，全是导弹/火箭/榴弹/凝固汽油；炮击里唯一例外是「ガンタウロス砲撃」两条。末速 100~155 m/s（`ヨージンボーググレネード` 100 最慢，`カタストロプス第４形態ミサイルポッドアーム` 155 最快）。
+`enemyAct.json` 580 条里 `_interceptable = true` 的有 **31 条**，全是导弹/火箭/榴弹/凝固汽油；炮击里唯一例外是「ガンタウロス砲撃」等 3 条实体炮弹。31 条中 30 条有实体飞行弹体，第 31 条 `EZ166_00_MISSILE_SMOKE` 是无弹体的零伤害尾烟。末速 100~155 m/s（`ヨージンボーググレネード` 100 最慢，`カタストロプス第４形態ミサイルポッドアーム` 155 最快）。
 
 ## 五个武器孔都能改成 S-E
 
@@ -76,17 +76,13 @@
 
 ### 2. 全队互保（`src\MMXR.Combat\TeamIntercept.cs`）
 
-`PatchVehicleOnFired` 接管原版 `OnFired` 并 `return false`，按「被瞄准的车 → 队友车由近到远」逐台 `TryOne`，同一发弹用 `InterceptClaimed` 标记只拦一次。参数在 `BepInEx\config\mmxr-intercept.json`：`TeamGuard=1`、`MaxHelpers=2`、`BrokenFactor=0.5`、`Popup=1`、`EnemyBulletIntercept=1`、`EnemyBulletInterceptBeam=0`。
+`PatchVehicleOnFired` 接管原版 `OnFired` 并 `return false`，按「被瞄准的车 → 队友车由近到远」逐台 `TryOne`，同一发弹用 `InterceptClaimed` 标记只拦一次。参数在 `BepInEx\config\mmxr-intercept.json`：`TeamGuard=1`、`MaxHelpers=2`、`Popup=1`。
 
-### 3. 敌方实体弹药可迎击（`src\MMXR.Combat\EnemyBulletIntercept.cs`）
+### 3. 拦截范围严格等于原版
 
-三个补丁：
+不设任何弹型表、不放行任何名单：只认原版 `FX_BulletBehaviourBase.Interceptable` 字段（即 `enemyAct._interceptable`）。原版标了可迎击的 30 条实体弹可以拦，其余一律拦不住——包括普通炮击、机关枪、咬、撞击、斩击、光束。
 
-- `FX_BulletBehaviourBase.Initialize` Prefix：`noHit == false`、非 `FX_ImmediateHitBulletBehaviour`、非（默认排除的）`FX_LaserBulletBehaviour`、目标是玩家队伍 → `interceptable = true`
-- `Intercepted` Prefix：加 `InterceptKilled` 标记；非制导弹直接 `Object.Destroy(gameObject)` 并 `return false`
-- `ApplyDamageStatements` Prefix：带 `InterceptKilled` 的弹不结算伤害
-
-第二个补丁是必须的：`FX_LaserBulletBehaviour` **没有 override `Intercepted()`**，继承 base 空方法，不补这段则激光打上去只播特效、敌弹照旧结算。
+1.21.22 曾用 `BulletClassTable`（332 条）+ `EnemyBulletIntercept`（强制改写 `interceptable`）维持一份放行账目，1.21.23 整段删除：范围收回原版后，那套已经等价于空转，且 `FX_Bullet_Hit_Immediately` 这类瞬中弹体会被错误标成可迎击。
 
 ## 结论：要不要再削
 
