@@ -56,11 +56,13 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = 'v5.4.23.2'
-          $hdr = @{ 'User-Agent' = 'mmxr-modkit-ci' }
-          $rel = Invoke-RestMethod -Headers $hdr -Uri "https://api.github.com/repos/BepInEx/BepInEx/releases/tags/$tag"
-          $asset = $rel.assets | Where-Object { $_.name -like '*win_x64*.zip' } | Select-Object -First 1
-          if (-not $asset) { throw "BepInEx $tag 找不到 win_x64 资产" }
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile bepinex.zip
+          # 直链取包，不碰 api.github.com：未认证 API 的 60 次/小时是按共享出口 IP 算的，
+          # 一次推多个 tag 会让先跑的 run 把配额吃掉，后面的 403。release 文件名是稳定的。
+          $ver = $tag.TrimStart('v')
+          $url = "https://github.com/BepInEx/BepInEx/releases/download/$tag/BepInEx_win_x64_$ver.zip"
+          Invoke-WebRequest -Uri $url -OutFile bepinex.zip
+          $len = (Get-Item bepinex.zip).Length
+          if ($len -lt 500000) { throw "BepInEx 包体积异常：$len B" }
           Expand-Archive bepinex.zip -DestinationPath ext\bepinex -Force
           Remove-Item bepinex.zip -Force
 
@@ -218,11 +220,13 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = 'v5.4.23.2'
-          $hdr = @{ 'User-Agent' = 'mmxr-modkit-ci' }
-          $rel = Invoke-RestMethod -Headers $hdr -Uri "https://api.github.com/repos/BepInEx/BepInEx/releases/tags/$tag"
-          $asset = $rel.assets | Where-Object { $_.name -like '*win_x64*.zip' } | Select-Object -First 1
-          if (-not $asset) { throw "BepInEx $tag 找不到 win_x64 资产" }
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile bepinex.zip
+          # 直链取包，不碰 api.github.com：未认证 API 的 60 次/小时是按共享出口 IP 算的，
+          # 一次推多个 tag 会让先跑的 run 把配额吃掉，后面的 403。release 文件名是稳定的。
+          $ver = $tag.TrimStart('v')
+          $url = "https://github.com/BepInEx/BepInEx/releases/download/$tag/BepInEx_win_x64_$ver.zip"
+          Invoke-WebRequest -Uri $url -OutFile bepinex.zip
+          $len = (Get-Item bepinex.zip).Length
+          if ($len -lt 500000) { throw "BepInEx 包体积异常：$len B" }
           Expand-Archive bepinex.zip -DestinationPath ext\bepinex -Force
           Remove-Item bepinex.zip -Force
 
