@@ -1,3 +1,20 @@
+## 1.21.18
+
+### 立绘替换：新档的写点挪到 `GameManager.InitializeAsNewGame`，困难/生存开新档也生效
+
+上一版把画风变量写在 `GameManager.SaveData.NewGame` 之后，普通难度下没问题，困难和生存开新档却是空的。不是资源找不到，是写进去的值随后被盖掉：新档会走 `SaveData.NewGame`（`_config_visualFlag = false`）再走 `PostInitializeSaveData(isNewGame: true)`，里面有一段 `if (isNewGame && systemSaveData._selectMaxDifficulty != NORMAL)` 会把画风重新设成 `GameConfig.setting_VisualMode`；而新游戏设置菜单的 `GameConfig.Start()` 是无条件先把这个字段置 `false` 的。于是只有普通难度能留下我们写的 `true`。
+
+改法是把写点挪到 `GameManager.InitializeAsNewGame` 的 Postfix —— 标题直接开普通档、以及解锁难度后走 `_modeSelect` → `OnDecide` 这两条新档路径都会汇合到这里，写在这个返回点之后就不会再被上面那段覆盖。读取 `__instance.VisualFlag` 已是 `true` 时直接跳过，不重复写。老存档不追溯，仍是原来的画风。
+
+### 警戒威胁值：去掉按主数据缓存，敌人血量与攻击每次实时读
+
+威胁项的 q 由「敌人的血量、攻击」对「我的耐久」两个比值取大者决定，而这两个敌人侧的值带着难度倍率和 `AdjustEnemyParamByDeathMeter`。上一版把它们按 `MmEnemy.Param` 缓存进一张静态表，带来两处失真：
+
+- 缓存键不含难度，值的乘数含难度。同一进程里从标题菜单换存档（不同难度）而不重启游戏，同型怪会沿用上一个存档的血攻倍率。
+- 死亡计量系数在 0.9~1.0 之间随进度缓慢上涨，而缓存建好就不再更新，威胁值会一直停在第一次遇到该类怪时的水平，最大偏差 11%。
+
+这两个值各只有两次乘法和一次 `ceil`，缓存没有省下任何值得计的时间，所以直接删掉 `_enemyPower` 与 `EnemyPower`，在 `Threat()` 里实时读 `ent.HpMax` / `ent.Attack`。删除后 `ConditionalWeakTable` 的依赖也一并去掉。难度倍率、死亡计量、`AggroThreatWalk` / `AggroThreatVeh` 的取值和玩家侧每秒重扫全部保持原样，高难度下杂兵照旧更难点掉。
+
 ## 1.21.17
 
 ### 改造升星：按改造链铺星级，一步到位和分两步结果一致

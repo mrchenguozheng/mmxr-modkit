@@ -1,12 +1,10 @@
 using System;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Mm24f.Battle;
 using Mm24f.Character;
 using Mm24f.Core;
 using Mm24f.Library;
-using Mm24f.Master;
 using UnityEngine;
 
 namespace MMXR.AggroRange
@@ -46,8 +44,10 @@ namespace MMXR.AggroRange
         // 威胁项仅用于日志/展示，不参与判定
         private static float _levelF = 1f;
 
-        // 敌人血量与攻击按主数据缓存：同一类型怪共用一条，难度系数存档内基本不变
-        private static readonly ConditionalWeakTable<MmEnemy.Param, float[]> _enemyPower = new ConditionalWeakTable<MmEnemy.Param, float[]>();
+        // 敌人血量与攻击实时读，不缓存：EnemyEntity.HpMax / Attack 自带难度倍率与
+        // AdjustEnemyParamByDeathMeter（0.9~1.0，随死亡计量缓慢上涨），按 MmEnemy.Param
+        // 缓存会把首次采样时的难度和进度一起冻住 —— 同进程换存档沿用旧难度倍率，
+        // 长存档里威胁值停在旧水平。两边各是两次乘法和一次 ceil，实时算的代价可以忽略。
 
         private static int _lastLogLv = -999;
         private static bool _lastLogVeh;
@@ -123,30 +123,11 @@ namespace MMXR.AggroRange
         private static float Threat(EnemyEntity ent)
         {
             float hp = Mathf.Max(1f, _plHp);
-            float eHp, eAtk;
-            EnemyPower(ent, out eHp, out eAtk);
+            float eHp = Mathf.Max(1f, ent.HpMax);   // 含难度倍率与死亡计量，实时读
+            float eAtk = Mathf.Max(1f, ent.Attack);
             float hpRatio = eHp / hp;
             float dmgRatio = eAtk / hp;   // 它一发能打掉我多少比例的血
             return Mathf.Clamp(Mathf.Max(hpRatio, dmgRatio), 0f, 1f);
-        }
-
-        private static void EnemyPower(EnemyEntity ent, out float hp, out float atk)
-        {
-            MmEnemy.Param md = ent.MasterData;
-            float[] cached;
-            if (md != null && _enemyPower.TryGetValue(md, out cached))
-            {
-                hp = cached[0];
-                atk = cached[1];
-                return;
-            }
-            hp = Mathf.Max(1f, ent.HpMax);
-            atk = Mathf.Max(1f, ent.Attack);
-            if (md != null)
-            {
-                _enemyPower.Remove(md);
-                _enemyPower.Add(md, new float[] { hp, atk });
-            }
         }
 
         /// <summary>主角等级与耐久：步行用本人 HpMax，坐车用底盘 SP（战车吃的是 SP，不是驾驶员血量）。</summary>

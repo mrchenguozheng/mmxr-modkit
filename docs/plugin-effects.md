@@ -36,7 +36,7 @@
 | Master Overrides | `mastertables` | 按 `mmxr_overrides.txt` 改写 MasterData 表 | 本次改写 `itemVehicleWeapon` 多条 `_weight` |
 | MMXR 宝箱光效 | `pickupglow` | 只给离玩家最近的道具箱挂原版发光预制体 | 在册宝箱 47 只，最近 `OBJ_BOX_Z01_0290`（190.5 m），光效实例 1、粒子系统 2 |
 | MMXR 产出星级 | `loottier` | 掉落 / 制造 / 商店产出按概率抬星，+1/+2/+3/+4 = 30/10/5/2 %，封顶 ★5 | 已启用；本次未发生产出，无触发记录 |
-| MMXR 立绘 | `portrait` | 只改新档出厂值：视觉模式变量置成織田non（游戏内设置项照旧可改）。贴图替换已剥离到 `src\_parked\portrait-replace\` | 新档视觉 = 織田non；无套件目录、无贴图补丁 |
+| MMXR 立绘 | `portrait` | 只改新档出厂值：`GameManager.InitializeAsNewGame` 返回后把视觉模式变量置成織田non（游戏内设置项照旧可改）。贴图替换已剥离到 `src\_parked\portrait-replace\` | 新档视觉 = 織田non（普通、困难/生存同一写点；困难档待实机复核）；无套件目录、无贴图补丁 |
 | MMXR 成就 | `achievements` | 补齐原版永远不解锁的第 43 条 `ACH_METAL_TO_THE_MAX`（其余 42 条齐了才结算） | 已加载 |
 | MMXR DLC 闸门 | `dlc` | 按存档里的 DLC 标记放行内容；授权失效不锁档 | 补丁 `ok=1 暂挂=0` |
 | MMXR 语言修复 | `langfix` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 的语言 | `保留存档语言 CHN（跳过 FULL 强制 ENG）` |
