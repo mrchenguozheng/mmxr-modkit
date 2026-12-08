@@ -1,3 +1,13 @@
+## 1.21.21
+
+### 大破不再能迎击，回到原版
+
+`LARGE_BROKEN` 的 SE 原本被放开：`PatchBrokenShotPossible` 让 `IsShotPossible()` 返回 true，`BrokenFactor=0.5` 再把命中率折半。SE 大破等于 SP 归零，车撑不了多久就得下车，这条没有保留意义。
+
+删除：`BrokenFactor` 配置项与字段、`BrokenInterceptAllow`（3 s 放行窗口）、`PatchBrokenShotPossible`（`IsShotPossible` 的 Postfix）。`TryOne` 回到原版口径——`!IsShotPossible()` 就跳过这件武器，大破车不再参与掷骰。配置模板同步去掉 `"BrokenFactor": 0.5`，旧存档里的该键不再读取，留着无害。
+
+至此命中率只由「自己 + `MaxHelpers` 台友车」决定；与 1.21.20 的范围调整合起来，行为等同原版的「只有导弹类和三招大弾可迎击、大破不能拦」，唯一保留的增强是三车接力。
+
 ## 1.21.20
 
 ### 迎击范围退回原版：只有 `_interceptable=1` 的招式可拦
