@@ -35,6 +35,7 @@ namespace MMXR.Combat
         internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
         internal static float EnemyBulletIntercept = 1f;     // 1 = 敌人的实体弹一律标成可迎击
         internal static float EnemyBulletInterceptBeam = 0f; // 1 = 敌人的光束弹也算可迎击
+        internal static float Probe = 0f;                    // 1 = 把每发敌弹的弹型写进 mmxr-bullet-probe.log
 
         private static string _path;
 #if DEBUG
@@ -43,7 +44,7 @@ namespace MMXR.Combat
 #else
         private static bool _loaded;
 #endif
-        private static int _logLeft = 8;
+        private static int _logLeft = 200;
 
         internal static void Tick()
         {
@@ -71,7 +72,7 @@ namespace MMXR.Combat
                 if (!File.Exists(_path))
                 {
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"BrokenFactor\": 0.5,\n  \"Popup\": 1,\n  \"EnemyBulletIntercept\": 1,\n  \"EnemyBulletInterceptBeam\": 0\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"BrokenFactor\": 0.5,\n  \"Popup\": 1,\n  \"EnemyBulletIntercept\": 1,\n  \"EnemyBulletInterceptBeam\": 0,\n  \"Probe\": 0\n}\n");
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
 #endif
@@ -93,6 +94,7 @@ namespace MMXR.Combat
                 Popup = ReadFloat(text, "Popup", Popup);
                 EnemyBulletIntercept = ReadFloat(text, "EnemyBulletIntercept", EnemyBulletIntercept);
                 EnemyBulletInterceptBeam = ReadFloat(text, "EnemyBulletInterceptBeam", EnemyBulletInterceptBeam);
+                Probe = ReadFloat(text, "Probe", Probe);
                 Core.Log.LogInfo("迎击参数已更新 TeamGuard=" + TeamGuard +
                                                " MaxHelpers=" + MaxHelpers + " BrokenFactor=" + BrokenFactor +
                                                " 敌方实弹可迎击=" + EnemyBulletIntercept);

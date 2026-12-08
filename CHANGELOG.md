@@ -1,3 +1,30 @@
+## 1.21.19
+
+### 修：光束型迎击器拦不住弹 —— 原版出口被一道场景射线堵死
+
+**现象**：迎击掷骰成功、拦截器弹体也确实生成，敌弹照旧飞到眼前结算伤害。三轮探针累计判定 31 次、协程 31 次、拦截器生成 18 次，`拦截弹命中` 一条都没有。
+
+**代码链**：拦弹的 SE 特效走 `FX_LaserBulletBehaviour`。它的目标是「一发弹体」（`ReferenceHelper` 用 `findBrain:false` 取的，没有战斗大脑），`BattleCalculator` 生成不出有效伤害语句，`_damageStatements` 为空，`FX_BulletBehaviourBase.IsAllMiss()` 因此恒 true，`Growing()` 每次都进 else 分支：
+
+```csharp
+if (_laserLength >= magnitude) LostAndRelease();                        // ①
+if (Physics.Raycast(transform.position, transform.forward,
+                    out hitInfo, _laserLength + 0.5f, SceneCollisions)) // ②
+    Hit(hitInfo.point, vector.normalized, miss: true, explosion: true); // ③
+```
+
+`Intercepted()` 写在 `Hit()` 末尾且无额外条件，所以唯一入口是 ② 那道射线。而 ② 的掩码 `SceneCollisions = FIELD_COLLISION | BULLET_COLLISION` 问的是「我正前方有没有挡路的东西」，激光射向的是空中弹体，射线沿途只有空气，③ 进不去，`Intercepted()` 永远没机会被调。
+
+**判定为半成品而非设计**：`Hit()` 里那行 `Target.Object.GetComponent<FX_BulletBehaviourBase>().Intercepted()` 是作者主动写的，意图就是「激光打中弹体就作废它」；但触发条件挂在了场景射线上。佐证是原版 9 件 `RANGE_SHAPE_TYPE = INTERCEPT` 的武器全部 `_attack = 0`、`_bulletBehaviorName` 为空、`_interceptable = False`，「能不能真拦下」完全由 `_attackEffectId` 指向的美术资源行为类决定，逻辑层没有任何约束。触发率低（单件 31%）加上失败表现成「播个命中特效」，把这块长期藏住了。
+
+1.21.17 那段记的「`FX_LaserBulletBehaviour` 没有 override `Intercepted()` 所以要自己打标记」，归因不准，真正的堵点在上面那条射线上。
+
+**修法**：在 ① `LostAndRelease` 加 Prefix 兜底 —— 只要目标 GameObject 上确实是弹体就直接判废，跑在 ② 之前。`FX_GuidedBulletBehaviour.Intercepted()` 走 `Release()` + `Hit(intercepted: true)`，后者 `if (!intercepted && !_hit && Target.IsAlive) ApplyDamageStatements()` 判据会跳过伤害结算，弹体随即销毁。判据是「目标身上有没有弹体」，敌人打玩家的激光目标是车，不进这条逻辑，原版武器不受影响。挂 `InterceptKilled` 防重复判废。
+
+**实测**：同一波齐射判定 13 次全成功、协程 13 次、拦截器生成 8 个、兜底作废 8 次，8/8。剩余 5 次是协程在 `WaitUntil` 里因弹体已被别人判掉而自行退出，不是拦截失败。兜底日志只在 `Target.Object` 非空时打得出来，而弹体一旦命中就销毁，所以这 8 条日志本身即证明作废发生在敌弹命中之前。
+
+`Probe`（默认 0）与 `激光命中判定` 探针都受该开关控制，发布版默认静默。
+
 ## 1.21.18
 
 ### 立绘替换：新档的写点挪到 `GameManager.InitializeAsNewGame`，困难/生存开新档也生效
