@@ -169,6 +169,11 @@ namespace MMXR.Combat
             }
 
             List<VehicleBattleBrain> candidates = Candidates(selfBrain, bullet);
+            if (Probe >= 0.5f)
+            {
+                Core.Log.LogInfo("迎击候选 目标=" + (selfBrain != null ? selfBrain.gameObject.name : "null") +
+                                 " 候选=" + candidates.Count + " " + bullet.gameObject.name);
+            }
             for (int i = 0; i < candidates.Count; i++)
             {
                 VehicleBattleBrain brain = candidates[i];
@@ -273,7 +278,7 @@ namespace MMXR.Combat
                 }
                 order.Insert(at, i);
             }
-            for (int i = 0; i < order.Count && list.Count < limit + (selfBrain is VehicleBattleBrain ? 1 : 0); i++)
+            for (int i = 0; i < order.Count && list.Count < limit + 1; i++)
             {
                 list.Add(helpers[order[i]]);
             }
