@@ -1,3 +1,17 @@
+## 1.21.20
+
+### 迎击范围退回原版：只有 `_interceptable=1` 的招式可拦
+
+上一版把实体大弾一律放行，实测范围远大于原版。`enemyAct.json` 里 `_interceptable=1` 的唯一 effectId 只有 31 条（27 条 `ミサイル` + 3 条大弾 + 1 条尾烟），而放行后新增的 71 条普通炮击，全是 `大弾`+`PHYSICAL`+`fireCount=1` 的 `CANNON`/`BOMB`（`EZ051/067/117/131/191/243/315/507/539/841_00_CANNON`、`EZ180_00_BOMB`、`EZ191_00_CANNONRUSH` 等），正是杂兵的主要输出。
+
+叠加三车接力后：单发命中率 `1-(1-p)^3`，60 命中的 SE 从 60% 到 93.6%；招式池期望从约 18.6 条抬到约 96 条，约 5 倍。结果是对炮击型敌人，远程输出基本失去作用。
+
+判据调整：`大弾` 桶里只有原版 `_interceptable=1` 的 3 条（`EZ295_00_NAPALM`、`EZ523_00_CANNON`、`EZ813_00_GRENADE`）留在 `LargeShell`，照常全队互保；其余 121 条新增 `LargeShellExtra`，一律拒拦。
+
+账目：316 = `LargeShell` 3 + `LargeShellExtra` 121 + `NoBody` 105 + `Beam` 43 + `SmallBullet` 31 + `NonAttack` 11 + `Variant` 2。校验器同步口径，0 漏登记 / 0 归类不一致 / 0 多余 / 0 重复。
+
+运行时真正能拦的 effectId 为 32 条：原版允许集 30 条 + `NONBODY_ALLOW` 2 条（`EZ551_00_METEOBOMB` 零伤害、`EZ705_00_MISSILE` 与 `EZ315_00_HEADMISSILE` 同弹体资源）。三车接力（`MaxHelpers=2`）与 `BrokenFactor=0.5` 保留不动，本次只收范围。
+
 ## 1.21.19
 
 ### 迎击判据：按弹型分配拦截权限，非实体弹一律不拦
