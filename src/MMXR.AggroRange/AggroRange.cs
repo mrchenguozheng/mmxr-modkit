@@ -11,6 +11,7 @@ namespace MMXR.AggroRange
 {
     /// <summary>
     /// 警戒距离两级缩放：按主角等级、再按双方威胁比。
+    /// 空中单位（DefenceType = 飛行）不参与缩放，一律走原版视距。
     ///
     /// 原版敌人只有依次通过 ①视野角 ②视距 ③出生点领土 ④射线遮挡，
     /// 才会累积 _cautionLevel 进 CAUTION / BATTLE。这里只掐 ② 的视距，
@@ -74,6 +75,13 @@ namespace MMXR.AggroRange
             // 一路追到记忆过期（比如桥上的死亡快递），比原版脱战更难缠。
             BattleBrainBase battleBrain = BattleBrainF != null ? BattleBrainF.GetValue(__instance) as BattleBrainBase : null;
             if (battleBrain != null && battleBrain.IsInBattle())
+            {
+                return true;
+            }
+
+            // 空中不缩：飞行敌人原版视距 40~200（中位 100），缩放后掉到 19~30 米，
+            // 从头顶飞过都看不见玩家。DefenceType 直接读 MasterData，动态换形态也跟着走。
+            if (ent.DefenceType == "飛行")
             {
                 return true;
             }
