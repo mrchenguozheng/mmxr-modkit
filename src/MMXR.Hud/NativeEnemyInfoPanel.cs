@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Mm24f.Character;
+using Mm24f.Core;
+using Mm24f.Master;
 using Mm24f.UI;
 using TMPro;
 using UnityEngine;
@@ -113,6 +116,9 @@ namespace MMXR.Vehicle
         private static Vector3[] _corners;
         private static Rect _screenRect;
         private static bool _layoutDumped;
+
+        /// <summary>面板右下角那个「迎」字：目标敌人任一招式可被迎击时亮起。</summary>
+        private static TextMeshProUGUI _mark;
 
         /// <summary>当前喂给面板的目标（血条取值用）。</summary>
         internal static EnemyBrain Target
@@ -302,6 +308,7 @@ namespace MMXR.Vehicle
             try
             {
                 _panel.Initialize(entity, _target);
+                UpdateInterceptMark(entity);
             }
             catch (Exception e)
             {
@@ -423,6 +430,7 @@ namespace MMXR.Vehicle
             }
 
             HideButtonText();
+            BuildInterceptMark(clone.transform);
             HidePath(clone.transform, "Information01/GuideButton");
             HidePath(clone.transform, "Information01/Text_Close");
             HidePath(clone.transform, "Information02/GuideButton");
@@ -507,6 +515,110 @@ namespace MMXR.Vehicle
             }
             catch (Exception)
             {
+            }
+        }
+
+        /// <summary>
+        /// 右列「距离 / 状态」下面还空着一格（实测 Information02 里 Distance 在 (167,-40)、
+        /// Status 在 (167,-132)，再往下到面板底沿约 -294 都没东西），把「迎」放那儿。
+        /// 克隆 Text_Name 而不是新建 TMP：字体、材质、描边都继承当前语言的 UI 设置，
+        /// 换语言也不会变豆腐字。克隆对象不在 _name 数组里，原版 SetText 不会覆盖它。
+        ///
+        /// 坐标全部写的是 CanvasScaler 参考分辨率空间的像素（1920×1080，跟
+        /// <see cref="CopyScaler"/> 复制来的原版画布设置一致），不是物理像素；
+        /// 对象又挂在 NativeEnemyPanelScale 的缩放根下面，所以换分辨率、改面板缩放
+        /// 都会整体等比跟着走，不会出现 1080p 对、4K 跑位。
+        /// </summary>
+        private static void BuildInterceptMark(Transform root)
+        {
+            try
+            {
+                Transform info2 = root.Find("Information02");
+                Transform nameT = info2 == null ? null : info2.Find("Text_Name");
+                if (nameT == null)
+                {
+                    return;
+                }
+                GameObject go = UnityEngine.Object.Instantiate(nameT.gameObject, info2, false);
+                go.name = "MMXR_InterceptMark";
+                _mark = go.GetComponent<TextMeshProUGUI>();
+                if (_mark == null)
+                {
+                    UnityEngine.Object.Destroy(go);
+                    return;
+                }
+                // 本地化组件会在切语言时把 text 改成某个 key，这里要的是固定一个「迎」字
+                MonoBehaviour[] behaviours = go.GetComponents<MonoBehaviour>();
+                for (int i = 0; i < behaviours.Length; i++)
+                {
+                    MonoBehaviour mb = behaviours[i];
+                    if (mb != null && mb != _mark && mb.GetType().Name == "LocalizeText")
+                    {
+                        mb.enabled = false;
+                    }
+                }
+                RectTransform rt = go.GetComponent<RectTransform>();
+                if (rt != null)
+                {
+                    rt.anchorMin = new Vector2(0.5f, 0.5f);
+                    rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = new Vector2(167f, -238f);
+                    rt.sizeDelta = new Vector2(140f, 90f);
+                }
+                _mark.text = "迎";
+                _mark.alignment = TextAlignmentOptions.Center;
+                _mark.enableAutoSizing = false;
+                _mark.fontSize = 48f;
+                _mark.color = new Color(1f, 0.62f, 0.15f, 1f);
+                go.SetActive(false);
+            }
+            catch (Exception e)
+            {
+                MxLog.W("迎击标记创建失败：" + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 判定「这个敌人的招式里有没有能迎击的」：六个 act 槽逐个查 masterdata，
+        /// 只看原版字段 <c>Interceptable</c>。口径与原版完全一致——原版 <c>enemyAct</c> 里
+        /// <c>_interceptable = 1</c> 的那 31 条，不加任何 Mod 侧的放行特例。
+        /// </summary>
+        private static void UpdateInterceptMark(EnemyEntity entity)
+        {
+            if (_mark == null)
+            {
+                return;
+            }
+            bool has = false;
+            try
+            {
+                MmEnemy.Param md = entity == null ? null : entity.MasterData;
+                if (md != null)
+                {
+                    IReadOnlyList<string> ids = md.EnemyActIds;
+                    for (int i = 0; i < ids.Count; i++)
+                    {
+                        string id = ids[i];
+                        if (string.IsNullOrEmpty(id))
+                        {
+                            continue;
+                        }
+                        MmEnemyAct.Param act = Singleton<MasterManager>.Instance.EnemyActs.Find(id);
+                        if (act != null && act.Interceptable)
+                        {
+                            has = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+            if (_mark.gameObject.activeSelf != has)
+            {
+                _mark.gameObject.SetActive(has);
             }
         }
 
@@ -672,6 +784,7 @@ namespace MMXR.Vehicle
             _root = null;
             _panel = null;
             _group = null;
+            _mark = null;
             _source = null;
             _aimingPanel = null;
             _aimingGroup = null;
