@@ -33,6 +33,8 @@ namespace MMXR.Combat
         internal static float MaxHelpers = 2f;  // 最多几台队友车参与本次判定（不含自己）
         internal static float BrokenFactor = 0.5f; // 大破（LARGE_BROKEN）时命中率系数
         internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
+        internal static float EnemyBulletIntercept = 1f;     // 1 = 敌人的实体弹一律标成可迎击
+        internal static float EnemyBulletInterceptBeam = 0f; // 1 = 敌人的光束弹也算可迎击
 
         private static string _path;
 #if DEBUG
@@ -69,7 +71,7 @@ namespace MMXR.Combat
                 if (!File.Exists(_path))
                 {
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"BrokenFactor\": 0.5,\n  \"Popup\": 1\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"BrokenFactor\": 0.5,\n  \"Popup\": 1,\n  \"EnemyBulletIntercept\": 1,\n  \"EnemyBulletInterceptBeam\": 0\n}\n");
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
 #endif
@@ -89,8 +91,11 @@ namespace MMXR.Combat
                 MaxHelpers = ReadFloat(text, "MaxHelpers", MaxHelpers);
                 BrokenFactor = ReadFloat(text, "BrokenFactor", BrokenFactor);
                 Popup = ReadFloat(text, "Popup", Popup);
+                EnemyBulletIntercept = ReadFloat(text, "EnemyBulletIntercept", EnemyBulletIntercept);
+                EnemyBulletInterceptBeam = ReadFloat(text, "EnemyBulletInterceptBeam", EnemyBulletInterceptBeam);
                 Core.Log.LogInfo("迎击参数已更新 TeamGuard=" + TeamGuard +
-                                               " MaxHelpers=" + MaxHelpers + " BrokenFactor=" + BrokenFactor);
+                                               " MaxHelpers=" + MaxHelpers + " BrokenFactor=" + BrokenFactor +
+                                               " 敌方实弹可迎击=" + EnemyBulletIntercept);
             }
             catch (Exception e)
             {

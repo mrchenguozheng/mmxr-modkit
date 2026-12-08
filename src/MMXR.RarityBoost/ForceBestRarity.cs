@@ -79,7 +79,7 @@ namespace MMXR.Vehicle
         }
 
         /// <summary>_rarity 是 ItemEntityBase 的 protected 字段，子类没有覆盖，逐层往上找。</summary>
-        private static bool SetRarity(ItemEntityBase entity, int value)
+        internal static bool SetRarity(ItemEntityBase entity, int value)
         {
             try
             {
@@ -128,6 +128,92 @@ namespace MMXR.Vehicle
             if (rarity == -1)
             {
                 ForceBest.Apply(__result, 1);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 进阶强化（CustomType.STRENGTHEN）必升一星。
+    /// 判据是 materialEntity 非空：WeaponCustomMenu.ApplyCustom 只在 STRENGTHEN 分支把它传进来
+    /// （旧武器当材料消费掉），ItemCreateMenu 新造传的是 null、rarity 传 -1。
+    /// 合金改造（REMODELING_S/M/L）根本不经过 CreateExecute，所以没法靠它无限刷星——
+    /// 这也是刻意保留的：合金可以反复加，一星一星往上滚会把稀有度体系彻底打穿。
+    /// 必须改 rarity 参数而不是事后反射改 _rarity：星级在 ItemVehicleBase 构造里就定死，
+    /// 攻击、重量这些派生值都按那时的星级算，事后改字段会让数值和显示对不上。
+    /// </summary>
+    [HarmonyPatch(typeof(WeaponRecipe), "CreateExecute")]
+    internal static class PatchForgeUpRarity
+    {
+        /// <summary>这次改造后的实际星级；-1 = 不是改造，或者没升。ResultCustom 用它同步面板。</summary>
+        internal static int LastForgeRarity = -1;
+
+        private static void Prefix(string recipe_id, ref int rarity, ItemVehicleBase materialEntity)
+        {
+            LastForgeRarity = -1;
+            try
+            {
+                if (materialEntity == null || rarity < 0 || rarity >= 4)
+                {
+                    return;   // 新造、异常星级、已经满星，都不碰
+                }
+                float chance = MxTuning.Get("ForgeUpRarity", 100f);
+                if (chance <= 0f || UnityEngine.Random.value * 100f >= chance)
+                {
+                    return;
+                }
+                int before = rarity;
+                int target = ForgeChain.TargetStar(recipe_id, rarity);
+                if (target <= before)
+                {
+                    return;   // 这一段在链上本来就到了该有的星级，不动
+                }
+                rarity = target;
+                LastForgeRarity = rarity;
+                MxLog.I("进阶升星 " + recipe_id + " " + (before + 1) + "★ → " + (target + 1) + "★");
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        /// <summary>材料不够时 CreateExecute 会返回 null，这次改造其实没发生，别把星级带给下一次。</summary>
+        private static void Postfix(ItemEntityBase __result)
+        {
+            if (__result == null)
+            {
+                LastForgeRarity = -1;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 改造结果面板读的是 _resultEntity —— ApplyCustom 里 Clone 出来的副本，星级还停在改造前。
+    /// 真正的装备已经按新星级生成，这里把副本的星级同步上去，面板才会显示成"升星了"，
+    /// 攻击、重量的前→后对比也才对得上。同步时 LastForgeRarity 必然非空，
+    /// 也就是说 _resultEntity 一定是 STRENGTHEN 分支的副本，改它不会碰到真装备。
+    /// </summary>
+    [HarmonyPatch(typeof(WeaponCustomMenu), "ResultCustom")]
+    internal static class PatchResultPanelRarity
+    {
+        private static void Prefix(WeaponCustomMenu __instance)
+        {
+            int target = PatchForgeUpRarity.LastForgeRarity;
+            PatchForgeUpRarity.LastForgeRarity = -1;
+            if (target < 0 || __instance == null)
+            {
+                return;
+            }
+            try
+            {
+                FieldInfo fi = AccessTools.Field(typeof(WeaponCustomMenu), "_resultEntity");
+                ItemEntityBase result = fi != null ? fi.GetValue(__instance) as ItemEntityBase : null;
+                if (result != null)
+                {
+                    ForceBest.SetRarity(result, target);
+                }
+            }
+            catch (Exception)
+            {
             }
         }
     }

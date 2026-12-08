@@ -40,6 +40,8 @@ namespace MMXR.Combat
         internal static float Volley = 1f;     // 1 = 主武器攻击后追加一次 SE 齐射；0 = 关闭
         internal static float BattleReload = 1f; // 1 = 战后回满主动 SE 弹；0 = 只保留原版补给
         internal static float MaxSe = 0f;      // 每次齐射最多打几件 SE，0 = 不限（按车上的实际件数）
+        internal static float ReloadScope = 0f; // 回弹范围：0 = 只补 SE；1 = 连主炮、机枪一起补满
+        internal static float MgFollow = 1f;    // 主炮 / SE 之后跟一件机枪；0 = 关闭，>1 = 按孔位取前几件
 
         private static string _path;
 #if DEBUG
@@ -49,6 +51,16 @@ namespace MMXR.Combat
         private static bool _loaded;
 #endif
         private static int _logLeft = 10;
+    private static int _reloadLogLeft = 30;
+
+        // 齐射正在跑：万一 RashAttack 内部又回到 AttackCoroutine，用这个标记挡住套娃。
+        // 只靠 finally 复位，不做超时兜底 —— 真残留就让它残留，宁可下次齐射不生效，也不掩盖异常。
+        private static int _volleyDepth;
+
+        internal static bool VolleyActive()
+        {
+            return _volleyDepth > 0;
+        }
 
         internal static void Tick()
         {
@@ -76,7 +88,7 @@ namespace MMXR.Combat
                 if (!File.Exists(_path))
                 {
                     File.WriteAllText(_path,
-                        "{\n  \"Volley\": 1,\n  \"BattleReload\": 1,\n  \"MaxSe\": 0\n}\n");
+                        "{\n  \"Volley\": 1,\n  \"BattleReload\": 1,\n  \"MaxSe\": 0,\n  \"ReloadScope\": 0,\n  \"MgFollow\": 1\n}\n");
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
 #endif
@@ -95,8 +107,11 @@ namespace MMXR.Combat
                 Volley = ReadFloat(text, "Volley", Volley);
                 BattleReload = ReadFloat(text, "BattleReload", BattleReload);
                 MaxSe = ReadFloat(text, "MaxSe", MaxSe);
+                ReloadScope = ReadFloat(text, "ReloadScope", ReloadScope);
+                MgFollow = ReadFloat(text, "MgFollow", MgFollow);
                 Core.Log.LogInfo("主动 SE 参数已更新 Volley=" + Volley +
-                                               " BattleReload=" + BattleReload + " MaxSe=" + MaxSe);
+                                               " BattleReload=" + BattleReload + " MaxSe=" + MaxSe +
+                                               " MgFollow=" + MgFollow);
             }
             catch (Exception e)
             {
@@ -143,7 +158,7 @@ namespace MMXR.Combat
         }
 
         /// <summary>车上的主动 SE 列表，按装备顺序；MaxSe &gt; 0 时只取前几件。</summary>
-        internal static List<ItemVehicleWeaponEntity> Pick(VehicleEntity ve)
+        internal static List<ItemVehicleWeaponEntity> PickSe(VehicleEntity ve)
         {
             List<ItemVehicleWeaponEntity> list = new List<ItemVehicleWeaponEntity>();
             if (ve == null)
@@ -174,8 +189,53 @@ namespace MMXR.Combat
             return list;
         }
 
-        /// <summary>主武器打完后再补一轮 SE 齐射，直接复用原版 RashAttack（按 SE 自己的范围重算目标）。</summary>
-        internal static IEnumerator Run(IEnumerator head, VehicleBrain brain, SelectionInfo actionInfo)
+        /// <summary>按孔位顺序取前 count 件能打的机枪。大破件本来就不在 GetAllWeapons 里，不用额外顺延。</summary>
+        internal static List<ItemVehicleWeaponEntity> PickMg(VehicleEntity ve, int count)
+        {
+            List<ItemVehicleWeaponEntity> list = new List<ItemVehicleWeaponEntity>();
+            if (ve == null || count <= 0)
+            {
+                return list;
+            }
+            try
+            {
+                List<ItemVehicleWeaponEntity> all = ve.GetAllWeapons(includeBroken: false);
+                if (all == null)
+                {
+                    return list;
+                }
+                for (int i = 0; i < all.Count && list.Count < count; i++)
+                {
+                    ItemVehicleWeaponEntity w = all[i];
+                    if (w == null || w.MasterData == null)
+                    {
+                        continue;
+                    }
+                    if (w.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.MACHINE_GUN)
+                    {
+                        continue;
+                    }
+                    if (!w.IsAttackWeapon() || !w.IsShotPossible())
+                    {
+                        continue;
+                    }
+                    list.Add(w);
+                }
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("跟随机枪收集失败: " + e.Message);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 主武器打完后补一轮跟随攻击，直接复用原版 RashAttack：列表里每件按自己的范围重算目标，
+        /// 混装 SE 和机枪是安全的（RashAttack 逐件通用）。
+        /// volley 由调用方按触发者类型拼好，这里不再收集。
+        /// </summary>
+        internal static IEnumerator Run(IEnumerator head, VehicleBrain brain, SelectionInfo actionInfo,
+            List<ItemVehicleWeaponEntity> volley)
         {
             yield return head;
 
@@ -202,8 +262,8 @@ namespace MMXR.Combat
                 yield break;
             }
 
-            List<ItemVehicleWeaponEntity> list = Pick(ve);
-            if (list.Count == 0)
+            List<ItemVehicleWeaponEntity> list = volley;
+            if (list == null || list.Count == 0)
             {
                 yield break;
             }
@@ -236,7 +296,16 @@ namespace MMXR.Combat
                 _logLeft--;
                 Core.Log.LogInfo("SE 齐射 " + ve.EntityId + " 件数=" + list.Count);
             }
-            yield return rash;
+
+            _volleyDepth++;
+            try
+            {
+                yield return rash;
+            }
+            finally
+            {
+                _volleyDepth--;
+            }
         }
 
         /// <summary>按开关决定要不要回弹，why 只用来区分日志来源。</summary>
@@ -260,6 +329,7 @@ namespace MMXR.Combat
             }
             int count = 0;
             int vehicles = 0;
+            bool allScope = ReloadScope > 0.5f;
             try
             {
                 foreach (HumanEntity member in gm.GetAllPartyMembers(includeDog: true))
@@ -290,21 +360,37 @@ namespace MMXR.Combat
                         {
                             continue;
                         }
-                        if (w.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.SE)
+                        if (w.MasterData.Magazine == 0)
                         {
+                            continue;   // 无限弹，没什么可补
+                        }
+                        bool isSe = w.MasterData.Type == MmItemVehicleWeapon.VehicleWeaponType.SE;
+                        if (!isSe && !allScope)
+                        {
+                            // 不是 SE 就不碰。但「打空了又没恢复」的每一件都记一笔，
+                            // 方便分辨到底是 SE 漏补，还是本来就该走补给的主炮/机枪。
+                            if (w.BulletCount <= 0 && _reloadLogLeft > 0)
+                            {
+                                _reloadLogLeft--;
+                                Core.Log.LogInfo("回弹略过(非SE) " + w.ItemId + " 类型=" + w.MasterData.Type
+                                    + " 弹=0/" + w.MasterData.Magazine);
+                            }
                             continue;
                         }
                         if (w.MasterData.RangeShapeType == RangeShapeType.INTERCEPT ||
                             w.MasterData.RangeShapeType == RangeShapeType.NOT_WEAPON)
                         {
-                            continue;
+                            continue;   // 迎击件、非武器件不吃回弹
                         }
-                        if (w.MasterData.Magazine == 0)
-                        {
-                            continue;
-                        }
+                        int before = w.BulletCount;
                         w.ReloadBullets();
                         count++;
+                        if (before < w.BulletCount && _reloadLogLeft > 0)
+                        {
+                            _reloadLogLeft--;
+                            Core.Log.LogInfo("回弹明细 " + w.ItemId + " " + w.MasterData.Type
+                                + " " + before + "->" + w.BulletCount);
+                        }
                     }
                 }
             }
@@ -320,7 +406,10 @@ namespace MMXR.Combat
     /// <summary>
     /// 包住 VehicleBrain.AttackCoroutine：先把原协程完整跑完（主武器照原样打、弹体等完），
     /// 再从原版 RashAttack 补一轮 SE。这个方法是载具攻击的唯一入口（ActionType.VEHICLE_ATTACK 分支），
-    /// 技能、道具、防御走别的分支，不会被波及。只对主炮（CANNON）追加，机枪等不触发。
+    /// 技能、道具、防御走别的分支，不会被波及。
+    /// 跟随规则：主炮 → 全部主动 SE + 一件机枪；机枪 → 全部主动 SE；SE → 一件机枪。
+    /// 「SE 触发 SE」留给原版 SE_RUSH 芯片，「机枪触发机枪」留给原版机枪连击芯片。
+    /// 齐射过程中的攻击不再触发（SeVolley.VolleyActive），作为递归保险。
     /// </summary>
     [HarmonyPatch(typeof(VehicleBrain), "AttackCoroutine")]
     internal static class PatchSeVolley
@@ -340,7 +429,8 @@ namespace MMXR.Combat
             try
             {
                 SeVolley.Tick();
-                if (SeVolley.Volley < 0.5f)
+                // 齐射正在跑：这一发是齐射内部打出来的，不再追加，否则 SE 会套娃
+                if (SeVolley.VolleyActive())
                 {
                     return true;
                 }
@@ -348,17 +438,35 @@ namespace MMXR.Combat
                 {
                     return true;
                 }
-                // 玩家自己点的就是 SE：不重复追加，避免一件 SE 打两轮
-                if (weapon.MasterData.Type == MmItemVehicleWeapon.VehicleWeaponType.SE)
+
+                MmItemVehicleWeapon.VehicleWeaponType type = weapon.MasterData.Type;
+                bool isCannon = type == MmItemVehicleWeapon.VehicleWeaponType.CANNON;
+                bool isMg = type == MmItemVehicleWeapon.VehicleWeaponType.MACHINE_GUN;
+                bool isSe = type == MmItemVehicleWeapon.VehicleWeaponType.SE;
+                // 三种攻击都允许，但各自能带什么不同：
+                //   主炮 → 全部主动 SE + 一件机枪
+                //   机枪 → 全部主动 SE（机枪触发机枪留给原版机枪连击芯片）
+                //   SE   → 只带一件机枪（SE 触发 SE 留给原版 SE_RUSH 芯片）
+                if (!isCannon && !isMg && !isSe)
                 {
                     return true;
                 }
-                // 只让主炮搭车：机枪和其它非炮类不追加齐射
-                if (weapon.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.CANNON)
+                if (!weapon.IsAttackWeapon())
                 {
                     return true;
                 }
-                if (SeVolley.Pick(__instance.GetEntity()).Count == 0)
+
+                VehicleEntity ve = __instance.GetEntity();
+                List<ItemVehicleWeaponEntity> volley = new List<ItemVehicleWeaponEntity>();
+                if (!isSe)
+                {
+                    volley.AddRange(SeVolley.PickSe(ve));
+                }
+                if (!isMg && SeVolley.MgFollow > 0.5f)
+                {
+                    volley.AddRange(SeVolley.PickMg(ve, Mathf.RoundToInt(SeVolley.MgFollow)));
+                }
+                if (volley.Count == 0)
                 {
                     return true;
                 }
@@ -386,7 +494,7 @@ namespace MMXR.Combat
                 {
                     return true;
                 }
-                __result = SeVolley.Run(head, __instance, actionInfo);
+                __result = SeVolley.Run(head, __instance, actionInfo, volley);
                 return false;
             }
             catch (Exception e)

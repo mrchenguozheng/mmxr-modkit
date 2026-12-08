@@ -1,3 +1,64 @@
+## 1.21.17
+
+### 改造升星：按改造链铺星级，一步到位和分两步结果一致
+
+原版进阶强化只在 `rarity < 4` 时 +1 星，于是「一步到位」的直跳配方与分两步走到同一终点时少一星；引擎走同一个 `CreateExecute` 入口也被无条件 +1，而引擎星级会进 `VW_RARITY_n_ENGINE_COEFFICIENT` 影响载重与重量，不是纯外观收益。
+
+- 运行时从 `WeaponRecipe` 现建改造链（`MaterialA → WeaponId`，同前缀才算边），标出每段的 `Depth` 与整链 `Length`，再按 `Star(k, len)` 算目标星级：链长 ≤ 4 每段 +1，更长的链线性铺到 4 星（`1 + round(3*(k-1)/(len-1))`，`AwayFromZero`）。首段和末段一定升。
+- 最终星级取 `max(当前, 目标)`，只升不降。直跳配方与分两步到达同一终点时结果一致。实测武器 180 组三件套、引擎最长 6 段（`ENGINE_FRIEND` 系）。
+- 合金改造（`ApplyModAlloyS/M/L`）刻意不接升星：它没有次数上限，接上等于用合金数量刷满星。
+- 调参键 `ForgeUpRarity` 保留，默认 100（必升）；改低就是概率升。
+
+### 新增：敌方实体弹药可以被迎击
+
+原版 580 条敌人战技里只有 35 条标了 `_interceptable`，其余炮击、火箭、榴弹一律拦不住。新增 `src\MMXR.Combat\EnemyBulletIntercept.cs`，三个补丁：
+
+- 弹体生成时判定：`noHit == false`、不是瞬中弹、不是（默认排除的）激光弹、目标是玩家队伍，就打上可迎击标记。
+- 被拦截时：给弹体加拦截标记；非制导弹直接销毁并跳过原版后续逻辑。
+- 结算前：带拦截标记的弹不再走 `ApplyDamageStatements`，不会残留伤害。
+
+第二个补丁是必须的：`FX_LaserBulletBehaviour` 没有 override `Intercepted()`，继承的是 base 空方法，不补这段激光打上去只播特效、敌弹照旧结算。
+
+配置 `BepInEx\config\mmxr-intercept.json` 新增 `EnemyBulletIntercept`（默认 1）与 `EnemyBulletInterceptBeam`（默认 0），关掉后者连敌方光束一起拦。
+
+### 敌人信息面板：抗性条真正画出来
+
+原版面板本来就有五根抗性条，但 `SetGaugeFill` 把值 clamp 到 `[-100, 0]`，正抗性全压成 0、条是空的；两个文字框从来没被赋过 `text`。结果是「抗性 150」和「抗性 0」的怪在面板上长得一模一样。
+
+- 按绝对值画条长（`|抗性| / 100`），文字用「属性字 + 类别字 + 数值」：`火吸150` / `火抗30` / `火弱-45`，0 留空不写字。
+- 不用颜色承载信息，填充长度只表示强度，换分辨率缩到 8 px 也读得出。
+- 物理抗性不在原版五根条里，单独克隆一行挂在第五根下面；行距取第 4、5 根的世界坐标差，`CanvasScaler` 的缩放已含在差值里，任何分辨率都不错行。
+- 弱点写成「弱」而不是「抗」：「抗」已被减伤占用，两者会读混。
+
+### 修复：暴击打 100% 抗性的目标反而不出伤害
+
+暴击分支不带 `damageWidth` 兜底，`num = 100` 时精确算出 0；普通命中反而还能啃掉约 3%，于是堆暴击在「抗性正好 100」的怪身上是反向收益。新增 `src\MMXR.Combat\CritZeroFix.cs`，只在「暴击 + 结果 0 + `damageWidth > 0` + 抗性不超过 100」时回填 `damageWidth`；吸收区（>100）不动，不会把回血改成掉血。
+
+### 主动 SE：主炮和 SE 带一件机枪，机枪带全部 SE
+
+原版一次行动只打一件武器（`AttackCoroutine` 只取 `actionInfo.data1`），第二件武器的边际价值是 0。之前已把「主炮 / 机枪带全部主动 SE」做进去，这次补上机枪跟随，并把「SE 触发 SE」「机枪触发机枪」交回原版芯片。
+
+- 跟随规则：主炮 → 全部主动 SE + 1 件机枪；机枪 → 全部主动 SE；SE → 1 件机枪。「SE 触发 SE」留给 `SE_RUSH` 芯片，「机枪触发机枪」留给机枪连击芯片。
+- 跟随机枪按孔位顺序取第一件 `MACHINE_GUN` 且能打的，不按攻击力挑。大破件本来就不在 `GetAllWeapons(includeBroken: false)` 里，会自动顺延。
+- 新增配置 `MgFollow`（默认 1；0 关闭，2 以上按孔位取前几件）。跟随攻击与 SE 齐射混在同一次 `RashAttack` 里执行——`RashAttack` 逐件通用，混装安全，也不会把一次行动拆成两段。
+- 防递归：齐射期间 `_volleyDepth > 0`，期间回到 `AttackCoroutine` 的攻击不再追加；只在协程 `finally` 里复位，不做超时兜底。
+
+### 平衡：SE 弹仓 ×1.5、价格 ×0.6
+
+`mmxr_overrides.txt` 新增两段：141 件非迎击 SE 的 `_magazine` 提到 `ceil(原值 × 1.5)`（中位 6 → 9），152 件 SE 的 `_price` 降到 `round(原值 × 0.6)`（中位 88,000 → 52,800）。
+
+- 迎击 SE 的弹仓必须跳过：那 9 件已被前面一段改成 0（无限弹），这里写绝对值会把无限弹改回有限弹。
+- 写绝对值而不是 `*1.5`：覆盖文件的整数换算走 `Math.Round`（银行家舍入），`3 × 1.5 = 4.5` 会落到 4，和「至少 +1」的意图冲突。
+- 生成脚本 `scripts\gen_se_balance.py`，带 `apply` 参数重写这两段，重跑幂等。
+
+伤害（`_attack`）与范围（`_rangeShapeType` / `_rangeSize`）一件没动。
+
+### 文档与取数脚本
+
+- 新增 `docs\intercept.md`（迎击八步链路、弹仓天花板、芯片倍率、可迎击面）、`docs\combat-attributes.md`（六属性分布、抗性公式、拿非琳样本）、`docs\forge-rarity.md`（链建图与星级阶梯）、`docs\se-weapons.md`（三类武器底子、跟随规则、弹仓价格）、`docs\data-extraction.md`（取数方法、bundle 三个坑、界面结构只能实测）。
+- `docs\enemy-info-hud.md` 补「抗性条」一节与三条踩坑。
+- `scripts\` 收进 5 个可重跑的取数脚本：`build_forge_steps.py`、`dump_bullet_speed.py`、`dump_forge_edges.py`、`probe_actioninfo.py`、`gen_se_balance.py`，`scripts\README.md` 逐条登记参数与产出。
+
 ## 1.21.16
 
 ### 修复：非战斗状态下远程偷袭，敌人 1~2 秒就脱战，同一只怪能反复偷袭
