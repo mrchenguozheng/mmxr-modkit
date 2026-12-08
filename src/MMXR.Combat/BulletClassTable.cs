@@ -24,10 +24,11 @@ namespace MMXR.Combat
     ///   NonAttack   变身 / 无人机 / 迎击动作 / 体当たり 11 条 —— 不产生飞行弹体
     ///   Variant     同招变体共用一个 effect_id 2 条 —— 弹型字段随变体分裂
     ///   Ambiguous   弾型自相打架且不属已知变体 0 条 —— 保守排除
-    ///   LargeShell  弾型「大弾」且名字指向实体炮弹 124 条 —— 照常全队互保（2026-12-09 改）
+    ///   LargeShell  弾型「大弾」、《原版标了可迎击》的实体炮弹 3 条 —— 照常全队互保
+    ///   LargeShellExtra  弾型「大弾」且是实体炮弹、《原版没标可迎击》121 条 —— 拒拦
     ///
-    /// 保护集合：原版 _interceptable=1 的 30 条一律不许 Deny（大弾桶内的仍限本车）。
-    /// 反向（=0）不作排除依据，否则等于照抄原版 35 条白名单。
+    /// 拦截范围按原版口径：只有 enemyAct 里 _interceptable=1 的招式可被迎击，其余实体炮弹不拦。
+    /// 反向（=0）此前不作排除依据（那会等于照抄白名单），但 2026-12-09 用户决定整体退回原版范围。
     ///
     /// 判据优先级（证据强度从高到低）：L0 弹体行为类 > L1 弾型字段 > L2 属性字段
     ///   > L3 名字级 / 人工名单 > L4 冲突兜底。执行顺序与证据强度不同：L3 必须前置才能覆盖字段误标。
@@ -45,7 +46,8 @@ namespace MMXR.Combat
             NonAttack,
             Variant,
             Ambiguous,
-            LargeShell
+            LargeShell,
+            LargeShellExtra
         }
 
         private static readonly Dictionary<string, Reason> Map =
@@ -253,131 +255,133 @@ namespace MMXR.Combat
             { "EZ131_00_INK", Reason.Variant }, // なんたいキャノンタコスミ
             { "EZ532_00_BARK", Reason.Variant }, // クラスタクィーン吠える
 
-            // ── 大弾：实体炮弹，只许被瞄准那台车自己的 SE 拦 ────────────────────
-            { "ENEMY_FX_BEAM", Reason.LargeShell }, // 大砲小
-            { "EZ007_00_CANNON2", Reason.LargeShell }, // 仏滅戦車戦車主砲２連
-            { "EZ007_00_CANNON3", Reason.LargeShell }, // 仏滅戦車大砲三連
-            { "EZ051_00_CANNON", Reason.LargeShell }, // カバガン砲撃
-            { "EZ057_00_CANNON", Reason.LargeShell }, // ガンタワー砲撃
-            { "EZ067_00_CANNON", Reason.LargeShell }, // キャノンホッパー砲撃
-            { "EZ117_00_CANNON", Reason.LargeShell }, // スローウォーカー砲撃
-            { "EZ131_00_CANNON", Reason.LargeShell }, // なんたいキャノン砲撃
-            { "EZ180_00_BOMB", Reason.LargeShell }, // ボムポポたんぽぽ爆弾
-            { "EZ187_00_CANNON", Reason.LargeShell }, // ムカデロン大砲発射
-            { "EZ191_00_CANNON", Reason.LargeShell }, // はちのすキャノン大砲手前上
-            { "EZ191_00_CANNONRUSH", Reason.LargeShell }, // はちのすキャノン大砲連射
-            { "EZ191_00_CANNON_2", Reason.LargeShell }, // はちのすキャノン大砲手前下
-            { "EZ191_00_CANNON_3", Reason.LargeShell }, // はちのすキャノン大砲奥上
-            { "EZ191_00_CANNON_4", Reason.LargeShell }, // はちのすキャノン大砲奥下
-            { "EZ192_00_ESCAPE", Reason.LargeShell }, // エッジパック逃げる
-            { "EZ243_00_CANNON", Reason.LargeShell }, // ＡＴスナイパー砲撃
-            { "EZ295_00_ESCAPE", Reason.LargeShell }, // 礫王ワニゲバ逃げる
+            // ── 大弾：原版就认可能迎击的实体炮弹，照常全队互保 ───────────────────
             { "EZ295_00_NAPALM", Reason.LargeShell }, // 礫王ワニゲバしっぽナパーム弾
-            { "EZ315_00_CANNON", Reason.LargeShell }, // アホドナルド側面大砲
-            { "EZ329_00_BIGCANNON２", Reason.LargeShell }, // 軍艦サウルス2連砲
-            { "EZ329_00_FUSILLADE", Reason.LargeShell }, // 軍艦サウルス全体砲弾攻撃
-            { "EZ329_00_FUSILLADE_CANNON", Reason.LargeShell }, // 軍艦サウルス全体砲弾攻撃・キャノン
-            { "EZ329_00_FUSILLADE_CANNON2", Reason.LargeShell }, // 軍艦サウルス全体砲弾攻撃・キャノン2
-            { "EZ335_00_CANNON", Reason.LargeShell }, // 火星クラゲ大砲
-            { "EZ507_00_CANNON", Reason.LargeShell }, // 無人戦車大砲1
-            { "EZ507_00_CANNON3", Reason.LargeShell }, // 無人戦車3連砲
-            { "EZ507_00_CANNON3_3", Reason.LargeShell }, // 無人戦車3連砲・大砲3
-            { "EZ507_00_CANNON_2", Reason.LargeShell }, // 無人戦車大砲2
-            { "EZ507_00_CANNON_3", Reason.LargeShell }, // 無人戦車大砲3
-            { "EZ522_00_FUSILLADE", Reason.LargeShell }, // デスデリバラー全門発射
             { "EZ523_00_CANNON", Reason.LargeShell }, // ガンタウロス砲撃
-            { "EZ525_00_CANNON", Reason.LargeShell }, // 巡航サイゴン砲撃
-            { "EZ526_00_CANNON", Reason.LargeShell }, // ザムザ対戦車砲
-            { "EZ530_00_BIGCANNON", Reason.LargeShell }, // おチビちゃん巨大砲
-            { "EZ530_00_CANNON2", Reason.LargeShell }, // おチビちゃん2連砲
-            { "EZ530_00_CANNON3_1", Reason.LargeShell }, // おチビちゃん3連砲1
-            { "EZ530_00_CANNON3_2", Reason.LargeShell }, // おチビちゃん3連砲2
-            { "EZ530_00_CANNON4", Reason.LargeShell }, // おチビちゃん4連砲
-            { "EZ535_00_CANNON", Reason.LargeShell }, // 甲羅ドーラ長距離砲
-            { "EZ535_00_CANNON2", Reason.LargeShell }, // 甲羅ドーラ2連砲
-            { "EZ535_00_CANNON2_IMPACT", Reason.LargeShell }, // 甲羅ドーラ2連砲・衝撃
-            { "EZ535_00_L_CANNON", Reason.LargeShell }, // 甲羅ドーラ左砲
-            { "EZ535_00_R_CANNON", Reason.LargeShell }, // 甲羅ドーラ右砲
-            { "EZ539_00_CANNON", Reason.LargeShell }, // ゲヘナウォーカー大砲
-            { "EZ539_00_FUSILLADE", Reason.LargeShell }, // ゲヘナウォーカー全門発射
-            { "EZ542_00_GRENADE", Reason.LargeShell }, // マングロネル実の榴弾
-            { "EZ542_00_THROW", Reason.LargeShell }, // マングロネル投擲
-            { "EZ551_00_TYPHOON_BULLET", Reason.LargeShell }, // 流星カミカゼタイフーン・弾
-            { "EZ702_00_FORM2_CANNON", Reason.LargeShell }, // カタストロプス（第２形態）小型砲台発射
-            { "EZ702_00_FORM2_CANNON2", Reason.LargeShell }, // カタストロプス（第２形態）小型砲台Ａ群発射
-            { "EZ702_00_FORM2_CANNON_CANNONL", Reason.LargeShell }, // カタストロプス（第２形態）小型砲台発射・左砲台
-            { "EZ702_00_FORM3_CANNON", Reason.LargeShell }, // カタストロプス（第３形態）小型砲台発射
-            { "EZ702_00_FORM3_CANNON2", Reason.LargeShell }, // カタストロプス（第３形態）小型砲台ＡＢ群発射_発射数半分
-            { "EZ702_00_FORM3_CANNON_CANNONL", Reason.LargeShell }, // カタストロプス（第３形態）小型砲台発射・左砲台
-            { "EZ702_00_FORM4_CANNON", Reason.LargeShell }, // カタストロプス（第４形態）小型砲台発射
-            { "EZ702_00_FORM4_CANNON2", Reason.LargeShell }, // カタストロプス（第４形態）小型砲台ＡＢ群発射
-            { "EZ702_00_FORM4_CANNON_CANNONL", Reason.LargeShell }, // カタストロプス（第４形態）小型砲台発射・左砲台
-            { "EZ702_00_FORM4_DEAD", Reason.LargeShell }, // カタストロプス第４形態から死亡へ
-            { "EZ702_00_FORM4_FUSILLADE", Reason.LargeShell }, // カタストロプス（第４形態）全門発射
-            { "EZ702_00_FORM4_FUSILLADE_CANNON", Reason.LargeShell }, // カタストロプス（第４形態）全門発射・小型砲台発射
-            { "EZ704A_00_CANNON_C", Reason.LargeShell }, // 補給基地ボス（正面砲台）単砲
-            { "EZ704B_00_CANNON3_L", Reason.LargeShell }, // 補給基地ボス（左砲台）3連砲
-            { "EZ704C_00_CANNON3_R", Reason.LargeShell }, // 補給基地ボス（右砲台）3連砲
-            { "EZ704_00_CANNON_R", Reason.LargeShell }, // 補給基地ボス（本体）右下砲台
-            { "EZ704_00_HEADCANNON", Reason.LargeShell }, // 補給基地ボス（本体）砲撃
-            { "EZ705_00_CANNON", Reason.LargeShell }, // Z5砲台ボスL砲台
-            { "EZ706_00_CANNON", Reason.LargeShell }, // Z5砲台ボスS砲台
-            { "EZ708_00_CANNON", Reason.LargeShell }, // マン・ザッパーグレネード
-            { "EZ709_00_CANNON", Reason.LargeShell }, // ジャック・ザッパーグレネード
-            { "EZ807_00_CANNON", Reason.LargeShell }, // ダイダロス砲撃
-            { "EZ807_00_CANNON3", Reason.LargeShell }, // ダイダロス3連砲
-            { "EZ807_00_FUSILLADE", Reason.LargeShell }, // ダイダロス全門発射
-            { "EZ812_00_CANNON", Reason.LargeShell }, // ロンメルゴースト砲撃
-            { "EZ812_00_FUSILLADE", Reason.LargeShell }, // ロンメルゴーストキャノンラッシュ
-            { "EZ812_00_FUSILLADE_CANNON", Reason.LargeShell }, // ロンメルゴーストキャノンラッシュ・砲撃
             { "EZ813_00_GRENADE", Reason.LargeShell }, // ヨージンボーググレネード
-            { "EZ841_00_CANNON", Reason.LargeShell }, // パトロールタンク砲撃
-            { "アメーバ殴り", Reason.LargeShell }, // アメーバ殴り
-            { "ガス中(カラバリ)", Reason.LargeShell }, // 花粉触手
-            { "クモ糸", Reason.LargeShell }, // 尻クモ糸
-            { "ゴミ中", Reason.LargeShell }, // 投擲
-            { "ゴミ大", Reason.LargeShell }, // ゴミ吐き大
-            { "ゴミ小", Reason.LargeShell }, // ゴミ吐き小
-            { "スミ", Reason.LargeShell }, // イカスミ
-            { "ドレイン", Reason.LargeShell }, // 吸血
-            { "ハープーン", Reason.LargeShell }, // ハープーン（アホドナルド）
-            { "ヘドロ殴り", Reason.LargeShell }, // ヘドロ殴り
-            { "ホーミングミサイル", Reason.LargeShell }, // ホーミング
-            { "ミサイル", Reason.LargeShell }, // ミサイル
-            { "ロケット", Reason.LargeShell }, // ロケット
-            { "体燃えてる", Reason.LargeShell }, // 歩き(エル・フエゴ)
-            { "側面大砲", Reason.LargeShell }, // 側面大砲
-            { "回復", Reason.LargeShell }, // 回復
-            { "帯電", Reason.LargeShell }, // 充電
-            { "帯電→砲撃", Reason.LargeShell }, // レールガン
-            { "常時目が光る", Reason.LargeShell }, // 歩き(甲羅ドーラ)
-            { "斬撃", Reason.LargeShell }, // 斬撃
-            { "波動砲？", Reason.LargeShell }, // 主砲
-            { "火炎大、体燃えてる", Reason.LargeShell }, // 吐く
-            { "爆撃", Reason.LargeShell }, // 爆撃
-            { "爆撃、粉末をまとう", Reason.LargeShell }, // タンポポ爆弾
-            { "物理ヒット", Reason.LargeShell }, // かじる
-            { "物理ヒット、体燃えてる", Reason.LargeShell }, // 圧殺(エル・フエゴ)
-            { "物理ヒット、帯電", Reason.LargeShell }, // 突撃(帯電)
-            { "物理ヒット、目が光る、砂に潜る", Reason.LargeShell }, // 突撃(眼光)
-            { "物理ヒット、砂に潜る、砂から出る", Reason.LargeShell }, // かみつき(メカジキ)
-            { "物理ヒット中", Reason.LargeShell }, // 殴り中
-            { "物理ヒット大", Reason.LargeShell }, // 殴り大
-            { "物理ヒット小", Reason.LargeShell }, // 殴り小
-            { "砂から出る", Reason.LargeShell }, // 砂から出る
-            { "砂に潜る", Reason.LargeShell }, // 砂に潜る
-            { "砂煙", Reason.LargeShell }, // 移動(アホドナルド)
-            { "砲撃、常時目が光る、砂に潜る", Reason.LargeShell }, // 長距離砲(甲羅ドーラ)
-            { "砲撃中", Reason.LargeShell }, // 大砲中
-            { "砲撃大", Reason.LargeShell }, // 大砲大
-            { "砲撃大、常に足元に砂煙をまとってる", Reason.LargeShell }, // 大砲大(ダイダロス)
-            { "砲撃小", Reason.LargeShell }, // 大砲小(連続)
-            { "砲撃特大", Reason.LargeShell }, // 大砲特大
-            { "砲撃超特大", Reason.LargeShell }, // ２連砲
-            { "破壊光線", Reason.LargeShell }, // 破壊光線
-            { "骨ブーメラン", Reason.LargeShell }, // 骨ブーメラン
-            { "魚雷", Reason.LargeShell }, // 魚雷
-            { "？", Reason.LargeShell }, // 照準
+
+            // ── 大弾：实体炮弹但原版没标可迎击，按原版范围退回不拦 ───────────────
+            { "ENEMY_FX_BEAM", Reason.LargeShellExtra }, // 大砲小
+            { "EZ007_00_CANNON2", Reason.LargeShellExtra }, // 仏滅戦車戦車主砲２連
+            { "EZ007_00_CANNON3", Reason.LargeShellExtra }, // 仏滅戦車大砲三連
+            { "EZ051_00_CANNON", Reason.LargeShellExtra }, // カバガン砲撃
+            { "EZ057_00_CANNON", Reason.LargeShellExtra }, // ガンタワー砲撃
+            { "EZ067_00_CANNON", Reason.LargeShellExtra }, // キャノンホッパー砲撃
+            { "EZ117_00_CANNON", Reason.LargeShellExtra }, // スローウォーカー砲撃
+            { "EZ131_00_CANNON", Reason.LargeShellExtra }, // なんたいキャノン砲撃
+            { "EZ180_00_BOMB", Reason.LargeShellExtra }, // ボムポポたんぽぽ爆弾
+            { "EZ187_00_CANNON", Reason.LargeShellExtra }, // ムカデロン大砲発射
+            { "EZ191_00_CANNON", Reason.LargeShellExtra }, // はちのすキャノン大砲手前上
+            { "EZ191_00_CANNONRUSH", Reason.LargeShellExtra }, // はちのすキャノン大砲連射
+            { "EZ191_00_CANNON_2", Reason.LargeShellExtra }, // はちのすキャノン大砲手前下
+            { "EZ191_00_CANNON_3", Reason.LargeShellExtra }, // はちのすキャノン大砲奥上
+            { "EZ191_00_CANNON_4", Reason.LargeShellExtra }, // はちのすキャノン大砲奥下
+            { "EZ192_00_ESCAPE", Reason.LargeShellExtra }, // エッジパック逃げる
+            { "EZ243_00_CANNON", Reason.LargeShellExtra }, // ＡＴスナイパー砲撃
+            { "EZ295_00_ESCAPE", Reason.LargeShellExtra }, // 礫王ワニゲバ逃げる
+            { "EZ315_00_CANNON", Reason.LargeShellExtra }, // アホドナルド側面大砲
+            { "EZ329_00_BIGCANNON２", Reason.LargeShellExtra }, // 軍艦サウルス2連砲
+            { "EZ329_00_FUSILLADE", Reason.LargeShellExtra }, // 軍艦サウルス全体砲弾攻撃
+            { "EZ329_00_FUSILLADE_CANNON", Reason.LargeShellExtra }, // 軍艦サウルス全体砲弾攻撃・キャノン
+            { "EZ329_00_FUSILLADE_CANNON2", Reason.LargeShellExtra }, // 軍艦サウルス全体砲弾攻撃・キャノン2
+            { "EZ335_00_CANNON", Reason.LargeShellExtra }, // 火星クラゲ大砲
+            { "EZ507_00_CANNON", Reason.LargeShellExtra }, // 無人戦車大砲1
+            { "EZ507_00_CANNON3", Reason.LargeShellExtra }, // 無人戦車3連砲
+            { "EZ507_00_CANNON3_3", Reason.LargeShellExtra }, // 無人戦車3連砲・大砲3
+            { "EZ507_00_CANNON_2", Reason.LargeShellExtra }, // 無人戦車大砲2
+            { "EZ507_00_CANNON_3", Reason.LargeShellExtra }, // 無人戦車大砲3
+            { "EZ522_00_FUSILLADE", Reason.LargeShellExtra }, // デスデリバラー全門発射
+            { "EZ525_00_CANNON", Reason.LargeShellExtra }, // 巡航サイゴン砲撃
+            { "EZ526_00_CANNON", Reason.LargeShellExtra }, // ザムザ対戦車砲
+            { "EZ530_00_BIGCANNON", Reason.LargeShellExtra }, // おチビちゃん巨大砲
+            { "EZ530_00_CANNON2", Reason.LargeShellExtra }, // おチビちゃん2連砲
+            { "EZ530_00_CANNON3_1", Reason.LargeShellExtra }, // おチビちゃん3連砲1
+            { "EZ530_00_CANNON3_2", Reason.LargeShellExtra }, // おチビちゃん3連砲2
+            { "EZ530_00_CANNON4", Reason.LargeShellExtra }, // おチビちゃん4連砲
+            { "EZ535_00_CANNON", Reason.LargeShellExtra }, // 甲羅ドーラ長距離砲
+            { "EZ535_00_CANNON2", Reason.LargeShellExtra }, // 甲羅ドーラ2連砲
+            { "EZ535_00_CANNON2_IMPACT", Reason.LargeShellExtra }, // 甲羅ドーラ2連砲・衝撃
+            { "EZ535_00_L_CANNON", Reason.LargeShellExtra }, // 甲羅ドーラ左砲
+            { "EZ535_00_R_CANNON", Reason.LargeShellExtra }, // 甲羅ドーラ右砲
+            { "EZ539_00_CANNON", Reason.LargeShellExtra }, // ゲヘナウォーカー大砲
+            { "EZ539_00_FUSILLADE", Reason.LargeShellExtra }, // ゲヘナウォーカー全門発射
+            { "EZ542_00_GRENADE", Reason.LargeShellExtra }, // マングロネル実の榴弾
+            { "EZ542_00_THROW", Reason.LargeShellExtra }, // マングロネル投擲
+            { "EZ551_00_TYPHOON_BULLET", Reason.LargeShellExtra }, // 流星カミカゼタイフーン・弾
+            { "EZ702_00_FORM2_CANNON", Reason.LargeShellExtra }, // カタストロプス（第２形態）小型砲台発射
+            { "EZ702_00_FORM2_CANNON2", Reason.LargeShellExtra }, // カタストロプス（第２形態）小型砲台Ａ群発射
+            { "EZ702_00_FORM2_CANNON_CANNONL", Reason.LargeShellExtra }, // カタストロプス（第２形態）小型砲台発射・左砲台
+            { "EZ702_00_FORM3_CANNON", Reason.LargeShellExtra }, // カタストロプス（第３形態）小型砲台発射
+            { "EZ702_00_FORM3_CANNON2", Reason.LargeShellExtra }, // カタストロプス（第３形態）小型砲台ＡＢ群発射_発射数半分
+            { "EZ702_00_FORM3_CANNON_CANNONL", Reason.LargeShellExtra }, // カタストロプス（第３形態）小型砲台発射・左砲台
+            { "EZ702_00_FORM4_CANNON", Reason.LargeShellExtra }, // カタストロプス（第４形態）小型砲台発射
+            { "EZ702_00_FORM4_CANNON2", Reason.LargeShellExtra }, // カタストロプス（第４形態）小型砲台ＡＢ群発射
+            { "EZ702_00_FORM4_CANNON_CANNONL", Reason.LargeShellExtra }, // カタストロプス（第４形態）小型砲台発射・左砲台
+            { "EZ702_00_FORM4_DEAD", Reason.LargeShellExtra }, // カタストロプス第４形態から死亡へ
+            { "EZ702_00_FORM4_FUSILLADE", Reason.LargeShellExtra }, // カタストロプス（第４形態）全門発射
+            { "EZ702_00_FORM4_FUSILLADE_CANNON", Reason.LargeShellExtra }, // カタストロプス（第４形態）全門発射・小型砲台発射
+            { "EZ704A_00_CANNON_C", Reason.LargeShellExtra }, // 補給基地ボス（正面砲台）単砲
+            { "EZ704B_00_CANNON3_L", Reason.LargeShellExtra }, // 補給基地ボス（左砲台）3連砲
+            { "EZ704C_00_CANNON3_R", Reason.LargeShellExtra }, // 補給基地ボス（右砲台）3連砲
+            { "EZ704_00_CANNON_R", Reason.LargeShellExtra }, // 補給基地ボス（本体）右下砲台
+            { "EZ704_00_HEADCANNON", Reason.LargeShellExtra }, // 補給基地ボス（本体）砲撃
+            { "EZ705_00_CANNON", Reason.LargeShellExtra }, // Z5砲台ボスL砲台
+            { "EZ706_00_CANNON", Reason.LargeShellExtra }, // Z5砲台ボスS砲台
+            { "EZ708_00_CANNON", Reason.LargeShellExtra }, // マン・ザッパーグレネード
+            { "EZ709_00_CANNON", Reason.LargeShellExtra }, // ジャック・ザッパーグレネード
+            { "EZ807_00_CANNON", Reason.LargeShellExtra }, // ダイダロス砲撃
+            { "EZ807_00_CANNON3", Reason.LargeShellExtra }, // ダイダロス3連砲
+            { "EZ807_00_FUSILLADE", Reason.LargeShellExtra }, // ダイダロス全門発射
+            { "EZ812_00_CANNON", Reason.LargeShellExtra }, // ロンメルゴースト砲撃
+            { "EZ812_00_FUSILLADE", Reason.LargeShellExtra }, // ロンメルゴーストキャノンラッシュ
+            { "EZ812_00_FUSILLADE_CANNON", Reason.LargeShellExtra }, // ロンメルゴーストキャノンラッシュ・砲撃
+            { "EZ841_00_CANNON", Reason.LargeShellExtra }, // パトロールタンク砲撃
+            { "アメーバ殴り", Reason.LargeShellExtra }, // アメーバ殴り
+            { "ガス中(カラバリ)", Reason.LargeShellExtra }, // 花粉触手
+            { "クモ糸", Reason.LargeShellExtra }, // 尻クモ糸
+            { "ゴミ中", Reason.LargeShellExtra }, // 投擲
+            { "ゴミ大", Reason.LargeShellExtra }, // ゴミ吐き大
+            { "ゴミ小", Reason.LargeShellExtra }, // ゴミ吐き小
+            { "スミ", Reason.LargeShellExtra }, // イカスミ
+            { "ドレイン", Reason.LargeShellExtra }, // 吸血
+            { "ハープーン", Reason.LargeShellExtra }, // ハープーン（アホドナルド）
+            { "ヘドロ殴り", Reason.LargeShellExtra }, // ヘドロ殴り
+            { "ホーミングミサイル", Reason.LargeShellExtra }, // ホーミング
+            { "ミサイル", Reason.LargeShellExtra }, // ミサイル
+            { "ロケット", Reason.LargeShellExtra }, // ロケット
+            { "体燃えてる", Reason.LargeShellExtra }, // 歩き(エル・フエゴ)
+            { "側面大砲", Reason.LargeShellExtra }, // 側面大砲
+            { "回復", Reason.LargeShellExtra }, // 回復
+            { "帯電", Reason.LargeShellExtra }, // 充電
+            { "帯電→砲撃", Reason.LargeShellExtra }, // レールガン
+            { "常時目が光る", Reason.LargeShellExtra }, // 歩き(甲羅ドーラ)
+            { "斬撃", Reason.LargeShellExtra }, // 斬撃
+            { "波動砲？", Reason.LargeShellExtra }, // 主砲
+            { "火炎大、体燃えてる", Reason.LargeShellExtra }, // 吐く
+            { "爆撃", Reason.LargeShellExtra }, // 爆撃
+            { "爆撃、粉末をまとう", Reason.LargeShellExtra }, // タンポポ爆弾
+            { "物理ヒット", Reason.LargeShellExtra }, // かじる
+            { "物理ヒット、体燃えてる", Reason.LargeShellExtra }, // 圧殺(エル・フエゴ)
+            { "物理ヒット、帯電", Reason.LargeShellExtra }, // 突撃(帯電)
+            { "物理ヒット、目が光る、砂に潜る", Reason.LargeShellExtra }, // 突撃(眼光)
+            { "物理ヒット、砂に潜る、砂から出る", Reason.LargeShellExtra }, // かみつき(メカジキ)
+            { "物理ヒット中", Reason.LargeShellExtra }, // 殴り中
+            { "物理ヒット大", Reason.LargeShellExtra }, // 殴り大
+            { "物理ヒット小", Reason.LargeShellExtra }, // 殴り小
+            { "砂から出る", Reason.LargeShellExtra }, // 砂から出る
+            { "砂に潜る", Reason.LargeShellExtra }, // 砂に潜る
+            { "砂煙", Reason.LargeShellExtra }, // 移動(アホドナルド)
+            { "砲撃、常時目が光る、砂に潜る", Reason.LargeShellExtra }, // 長距離砲(甲羅ドーラ)
+            { "砲撃中", Reason.LargeShellExtra }, // 大砲中
+            { "砲撃大", Reason.LargeShellExtra }, // 大砲大
+            { "砲撃大、常に足元に砂煙をまとってる", Reason.LargeShellExtra }, // 大砲大(ダイダロス)
+            { "砲撃小", Reason.LargeShellExtra }, // 大砲小(連続)
+            { "砲撃特大", Reason.LargeShellExtra }, // 大砲特大
+            { "砲撃超特大", Reason.LargeShellExtra }, // ２連砲
+            { "破壊光線", Reason.LargeShellExtra }, // 破壊光線
+            { "骨ブーメラン", Reason.LargeShellExtra }, // 骨ブーメラン
+            { "魚雷", Reason.LargeShellExtra }, // 魚雷
+            { "？", Reason.LargeShellExtra }, // 照準
 
         };
 
@@ -407,7 +411,8 @@ namespace MMXR.Combat
                 case Reason.NonAttack: return "非攻击动作";
                 case Reason.Variant: return "同招变体(无实体)";
                 case Reason.Ambiguous: return "弹型冲突(保守排除)";
-                case Reason.LargeShell: return "大弾(仅本车)";
+                case Reason.LargeShell: return "大弾(原版可迎击)";
+                case Reason.LargeShellExtra: return "大弾(原版不拦)";
                 default: return "未登记";
             }
         }
