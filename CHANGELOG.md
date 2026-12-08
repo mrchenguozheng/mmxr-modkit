@@ -1,5 +1,41 @@
 ## 1.21.19
 
+### 迎击判据：按弹型分配拦截权限，非实体弹一律不拦
+
+`FX_BulletBehaviourBase.Initialize` 上一律放行有代价：全库 462 个唯一 effectId 里，真正由引擎飞行、存在拦截机会的只有 183 条 `FX_GuidedBulletBehaviour`。其余 140 条瞬中弹（`FX_ImmediateHitBulletBehaviour`，生成即结算）、29 条 `*_Dummy` 占位、27 条 `*_Line_*` 光束、83 条在 `battleEffect.json` 里没有 BULLET 定义，在引擎层面都没有可拦的飞行段。
+
+新增 `BulletClassTable`，316 条入表，判据从硬到软：
+
+1. **弹体资源类**：`battleEffect.json` 里 `_frameType=BULLET` 记录的 `_assetName`，`FX_Bullet_Hit_Immediately` → 瞬中，含 `_Dummy` → 占位，含 `_Line_` → 光束，其余 `*_Bullet_*` / `*_Missle_*` → Guided。映射用三条实测样本校准：`EZ055_00_SUICIDE` → `FX_ImmediateHitBulletBehaviour`、`EZ523_00_EYE_BEAM` → `FX_LaserBulletBehaviour`、`EZ507_00_CANNON` → `FX_GuidedBulletBehaviour`。
+2. **弹型字段**：`_bulletType` 为 `非実体弾` 且无弹体定义排除。
+3. **名字级**（只作用于 `大弾` 桶）：`ビーム/レーザー/波動砲` 判光束，`ガス/噴射/火炎/冷凍/冷気/溶解液/音波/電撃` 判非实体，`体当たり/変身/迎撃` 判非攻击。大弾桶 176 个 effectId 经名字规则与弹体定义分流 52 条，剩 124 条。
+
+账目：316 = LargeShell 124 + NoBody 105 + Beam 43 + SmallBullet 31 + NonAttack 11 + Variant 2。生成器、表反解析、敌人 AI 字段复核三处结果一致，0 漏登记 / 0 归类不一致 / 0 多余 / 0 重复。
+
+`EZ166_00_MISSILE_SMOKE` 单列：`_attack=0`、`_attackType=AT_ACC_DWN_M`、`_aimCount=0`，弹体是 `FX_Bullet_Hit_Immediately`，但原版 `_interceptable=1`。全库 22 条 `_DWN_` 减益里只有它一条 `int=1`，也只有它 `aimCount=0` + `CIRCLE_AREA`。判 `NoBody`，判据 `_attack==0 && "_DWN_" in _attackType && _aimCount==0`，全库只命中这一条。
+
+两条 `非実体弾` 豁免保留：`EZ551_00_METEOBOMB` 弹体是 `FX_EZ551_00_Meteo_Bullet_00`（Guided 类）但 `_attack=0`；`EZ705_00_MISSILE` 弹体是 `FX_EZ315_00_HeadMissile_Missle_00`，与保护集里 `_interceptable=1` 的 `EZ315_00_HEADMISSILE` 完全同资源，`_attack=500`。前者零伤害，后者是实打实的导弹，都按实体弹放行。
+
+### 大弾改全队互保，取消 `SelfOnly`
+
+上一版让大弾只许被瞄准的那台车自己拦，机制上没有依据：72 条大弾与 35 条ミサイル的弹体全是 `FX_GuidedBulletBehaviour`，走同一个 `Intercepted()` override，`SelfOnly` 只是口径。代价是「被瞄准的车 SE 打空 / 大破 / 没装 SE 时必中，旁边有车看着」。
+
+`Of()` 改为 `LargeShell → Normal`，表一条未动。命中概率从单车 `p` 提到 `1-(1-p)^n`，n 最多 3（自己 + `MaxHelpers=2`）：一门 60 命中的 SE 从 60% 提到 93.6%。嫌太容易拦该动 `MaxHelpers` / `BrokenFactor`，不按弹型开分支。
+
+### 步战迎击（人間パトリオット）覆盖到实体弹
+
+`HUMAN_PATRIOT` 技能挂 `BF_GEIGEKI_PG`，成功率固定 `SKILL_HUMAN_PATRIOT_ACCURACY = 50`，buff 持续 3/5/7/9/12 次行动，只读 `bullet.Interceptable`、不读武器。原版白名单只有 35 条，弹型过滤打开后覆盖到全部 Guided 实体弹。乘车状态走 `VehicleBattleBrain`，这个技能不生效。
+
+### 探针与诊断日志改为 Debug 专用
+
+`Probe`、`PatchLaserHitProbe`、`PatchInterceptStart`，以及逐条「敌方实弹标为可迎击」「拦截弹命中」日志全部包进 `#if DEBUG`。Release 配置模板不再生成 `Probe` 项，代码里也没有读取入口，恒为 0。两版体积 37,888 B / 44,544 B。
+
+### 存档工具：7bit 长度前缀
+
+`CommonSaveLoad.WriteFile` 是 `BinaryWriter.Write(string)` + `GZipStream`，字符串前有 7bit 长度前缀。旧产物 `save_data0.new` 记录 130787、实际 129143，差 1644 字节；`ReadString()` 读不满时 gzip 流里还剩数据，`ReadFile` 走未压缩分支也失败后直接 `File.Delete()`，存档被游戏删掉——这才是「只能开新游戏」的原因，不是游戏拒绝载入。
+
+读取链本身没有任何哈希或长度校验：`Crypt.Decrypt`（AES-128-CBC，`PaddingMode.Zeros`）→ 裁 `[END]` 之后全部字节 → `JsonUtility.FromJson` → 内层 `base64→gzip→UTF-16LE→JSON`。补两个校验器：`scripts/verify_save.py` 查并行数组等长（flags 按新旧两格式取其一），`scripts/verify_container.py` 按游戏读取链完整 round-trip。当前 11 个槽日志全部 `Succeed to read compressed file` + `新フラグデータ移行済み`，无破損、无异常。
+
 ### 修：光束型迎击器拦不住弹 —— 原版出口被一道场景射线堵死
 
 **现象**：迎击掷骰成功、拦截器弹体也确实生成，敌弹照旧飞到眼前结算伤害。三轮探针累计判定 31 次、协程 31 次、拦截器生成 18 次，`拦截弹命中` 一条都没有。
