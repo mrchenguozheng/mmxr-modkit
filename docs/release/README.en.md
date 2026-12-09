@@ -69,11 +69,12 @@ Delete the files listed below from `BepInEx\plugins\`:
 <!-- dll-list:begin generated from plugins.json, do not edit: python tools\mxxr.py gen-docs -->
 ```
 MMXR.VehicleFollow.dll    MMXR.Combat.dll           MMXR.AggroRange.dll       MMXR.DlcGate.dll
-MMXR.Hud.dll              MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MMXR.TurretFollow.dll
-MMXR.PhotoMode.dll        MMXR.ChestGlow.dll        MMXR.Portrait.dll         MMXR.Achievements.dll
-MasterOverrides.dll       BootSkip.dll              KeyHints.dll              LogView.dll
-MMXR.LanguageFix.dll      MMXR.FreeLook.dll         MMXR.TitleBgm.dll         MMXR.TitleCamera.dll
-MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll  MMXR.VehicleRadio.dll
+MMXR.Hud.dll              MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MMXR.CustomSort.dll
+MMXR.TurretFollow.dll     MMXR.PhotoMode.dll        MMXR.ChestGlow.dll        MMXR.Portrait.dll
+MMXR.Achievements.dll     MasterOverrides.dll       BootSkip.dll              KeyHints.dll
+LogView.dll               MMXR.LanguageFix.dll      MMXR.FreeLook.dll         MMXR.TitleBgm.dll
+MMXR.TitleCamera.dll      MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll
+MMXR.VehicleRadio.dll
 ```
 <!-- dll-list:end -->
 

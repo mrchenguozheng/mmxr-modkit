@@ -102,5 +102,8 @@ namespace MMXR.Shared
 
         /// <summary>窗口失焦时不让 UI 模块再处理输入，避免切窗口后标题选单被键盘点掉。</summary>
         public const string BackgroundInput = "mmxr.bginput";
+
+        /// <summary>改造兵器四页（大砲/机枪/SE/引擎）各自的排序档位记忆。</summary>
+        public const string CustomSort = "mmxr.sort";
     }
 }

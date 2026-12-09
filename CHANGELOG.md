@@ -1,3 +1,15 @@
+## 1.21.39
+
+### 新增：MMXR 改造菜单排序（`mmxr.sort`）
+
+改造兵器四页（大砲 / 機銃 / SE / エンジン）各自的排序档位现在会记住，换页签、退出重进、重启游戏都回到上次选的那一档。
+
+- 四页各挂一个 `ListController`，档位是它的私有 `_sortCount`；原版每开一次菜单都重建档表，新实例从 0 档起，玩家的选择就丢了。
+- 按 Y 换档时（`ListController.SortFactor` Postfix）把 `_sortCount` 写进插件自己的 cfg：`sort.cannon` / `sort.machinegun` / `sort.se` / `sort.engine`，值变化才落盘。
+- 每页 `MakeXxxList` 装完档表后按 cfg 恢复：已在目标档就直接跳过，否则把 `_sortCount` 退一格再调原版 `SortFactor()`，让它自己自增、重排、刷新档名与列表，不复制排序逻辑。
+- 档位下标按该页档表长度 clamp，档表日后改长度只会退回第一档，不会越界。
+- 恢复走原版路径，`SortFactor` 自带那行 `Debug.LogWarning("Sorting:")` 只在真正需要恢复时才出现，默认档不碰。
+
 ## 1.21.38
 
 ### 修：补强、轻量化、撤销不再被算成升星

@@ -14,6 +14,7 @@
     {"dir": "MMXR.Hud",         "assembly": "MMXR.Hud.dll",         "deploy": "MMXR.Hud.dll",         "kind": "core", "guid": "mmxr.hud",             "display": "MMXR 信息界面"},
     {"dir": "MMXR.Headlamp",    "assembly": "MMXR.Headlamp.dll",    "deploy": "MMXR.Headlamp.dll",    "kind": "core", "guid": "mmxr.lights",          "display": "MMXR 车灯"},
     {"dir": "MMXR.RarityBoost", "assembly": "MMXR.RarityBoost.dll", "deploy": "MMXR.RarityBoost.dll", "kind": "core", "guid": "mmxr.loot",            "display": "MMXR 产出星级"},
+    {"dir": "MMXR.CustomSort",  "assembly": "MMXR.CustomSort.dll",  "deploy": "MMXR.CustomSort.dll",  "kind": "core", "guid": "mmxr.sort",            "display": "MMXR 改造菜单排序"},
     {"dir": "MMXR.TurretFollow","assembly": "MMXR.TurretFollow.dll","deploy": "MMXR.TurretFollow.dll","kind": "core", "guid": "mmxr.turret",          "display": "MMXR 炮塔跟随"},
     {"dir": "MMXR.PhotoMode",   "assembly": "MMXR.PhotoMode.dll",   "deploy": "MMXR.PhotoMode.dll",   "kind": "core", "guid": "mmxr.photomode",       "display": "MMXR 拍照模式"},
     {"dir": "MMXR.ChestGlow",   "assembly": "MMXR.ChestGlow.dll",   "deploy": "MMXR.ChestGlow.dll",   "kind": "core", "guid": "mmxr.chestglow",       "display": "MMXR 宝箱光效"},
