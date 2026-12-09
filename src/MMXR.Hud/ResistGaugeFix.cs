@@ -202,6 +202,17 @@ namespace MMXR.Vehicle
                 return null;
             }
             line.raycastTarget = false;
+            // 模板那行的文字是 LocalizeText 按 _msgid 写进去的（光束那行就是「光束」），
+            // 组件被一起克隆过来，下一帧 Start 会把我们算的「物 12」覆盖回 key 文本，
+            // 面板上就多出一行「光束」。这里把它摘掉，只留我们自己赋值的那个 TMP。
+            foreach (MonoBehaviour mb in clone.GetComponents<MonoBehaviour>())
+            {
+                if (mb != null && mb != line && mb.GetType().Name == "LocalizeText")
+                {
+                    mb.enabled = false;
+                    UnityEngine.Object.Destroy(mb);
+                }
+            }
             RectTransform src = template.rectTransform;
             RectTransform rt = line.rectTransform;
             // 行距不写死像素：直接量第 4、5 根条的世界坐标差，克隆行再往下挪同样一段。
