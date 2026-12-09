@@ -1,3 +1,11 @@
+## 1.21.25
+
+### 修：战斗结束后 SE 弹药可能补不回来
+
+原来只按「队伍成员 → `GetVehicle()` 否则 `GetLastVehicle()`」找车。队员在战斗里被打死会被踢下车，`OutVehicle()` 清 `_ridingVehicleId`，而 `DisAssociationVehicle()` 连 `_lastVehicleId` 一起清空，于是这台车在两条路径上都拿不到，它的 SE 战后停在 0 发，修好车、换人开也不会回来。日志里每场都是「车=2」而不是队伍的三台，就是这个漏项。
+
+`SeVolley.ReloadAll` 现在两条来源：成员当前/最后乘坐的车，加上 `GetAllVehicleEntities()` 里本场景存在的全部自有车（`FindVehicleGameObject` 判在场），按 `EntityId` 去重。补弹改用 `GetAllWeapons(includeBroken: true)`，战斗里被打成大破的 SE 也补，修好后不是空仓。
+
 ## 1.21.24
 
 ### 警戒：空中单位不再参与视距缩放

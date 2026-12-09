@@ -319,7 +319,12 @@ namespace MMXR.Combat
             ReloadAll(why);
         }
 
-        /// <summary>把队伍所有车的主动 SE 弹补满。下车后 _ridingVehicleId 为空，用最后乘坐的车兜底。</summary>
+        /// <summary>
+        /// 把队伍所有车的主动 SE 弹补满。
+        /// 两条来源：队员当前/最后乘坐的车，加上本场景里存在的全部自有车。
+        /// 只靠前者会漏：队员在战斗里被打死会被踢下车并清 _lastVehicleId，
+        /// 那台车从此拿不到，SE 一直停在 0 发。
+        /// </summary>
         internal static void ReloadAll(string why)
         {
             GameManager gm = Singleton<GameManager>.Instance;
@@ -330,6 +335,7 @@ namespace MMXR.Combat
             int count = 0;
             int vehicles = 0;
             bool allScope = ReloadScope > 0.5f;
+            HashSet<string> seen = new HashSet<string>();
             try
             {
                 foreach (HumanEntity member in gm.GetAllPartyMembers(includeDog: true))
@@ -338,59 +344,21 @@ namespace MMXR.Combat
                     {
                         continue;
                     }
-                    VehicleEntity ve = member.GetVehicle();
-                    if (ve == null)
+                    ReloadVehicle(member.GetVehicle(), seen, allScope, ref vehicles, ref count);
+                    ReloadVehicle(member.GetLastVehicle(), seen, allScope, ref vehicles, ref count);
+                }
+
+                VehicleEntity[] all = gm.GetAllVehicleEntities();
+                if (all != null)
+                {
+                    for (int i = 0; i < all.Length; i++)
                     {
-                        ve = member.GetLastVehicle();
-                    }
-                    if (ve == null)
-                    {
-                        continue;
-                    }
-                    vehicles++;
-                    List<ItemVehicleWeaponEntity> all = ve.GetAllWeapons(includeBroken: false);
-                    if (all == null)
-                    {
-                        continue;
-                    }
-                    for (int i = 0; i < all.Count; i++)
-                    {
-                        ItemVehicleWeaponEntity w = all[i];
-                        if (w == null || w.MasterData == null)
+                        VehicleEntity ve = all[i];
+                        if (ve == null || gm.FindVehicleGameObject(ve) == null)
                         {
-                            continue;
+                            continue;   // 不在本场景的车不补
                         }
-                        if (w.MasterData.Magazine == 0)
-                        {
-                            continue;   // 无限弹，没什么可补
-                        }
-                        bool isSe = w.MasterData.Type == MmItemVehicleWeapon.VehicleWeaponType.SE;
-                        if (!isSe && !allScope)
-                        {
-                            // 不是 SE 就不碰。但「打空了又没恢复」的每一件都记一笔，
-                            // 方便分辨到底是 SE 漏补，还是本来就该走补给的主炮/机枪。
-                            if (w.BulletCount <= 0 && _reloadLogLeft > 0)
-                            {
-                                _reloadLogLeft--;
-                                Core.Log.LogInfo("回弹略过(非SE) " + w.ItemId + " 类型=" + w.MasterData.Type
-                                    + " 弹=0/" + w.MasterData.Magazine);
-                            }
-                            continue;
-                        }
-                        if (w.MasterData.RangeShapeType == RangeShapeType.INTERCEPT ||
-                            w.MasterData.RangeShapeType == RangeShapeType.NOT_WEAPON)
-                        {
-                            continue;   // 迎击件、非武器件不吃回弹
-                        }
-                        int before = w.BulletCount;
-                        w.ReloadBullets();
-                        count++;
-                        if (before < w.BulletCount && _reloadLogLeft > 0)
-                        {
-                            _reloadLogLeft--;
-                            Core.Log.LogInfo("回弹明细 " + w.ItemId + " " + w.MasterData.Type
-                                + " " + before + "->" + w.BulletCount);
-                        }
+                        ReloadVehicle(ve, seen, allScope, ref vehicles, ref count);
                     }
                 }
             }
@@ -400,6 +368,71 @@ namespace MMXR.Combat
                 return;
             }
             Core.Log.LogInfo("SE 回弹(" + why + ") 车=" + vehicles + " 件=" + count);
+        }
+
+        /// <summary>补一台车的弹。同一台车只补一次（队员同乘、两条来源重叠都会走到这里）。</summary>
+        private static void ReloadVehicle(VehicleEntity ve, HashSet<string> seen, bool allScope,
+            ref int vehicles, ref int count)
+        {
+            if (ve == null || string.IsNullOrEmpty(ve.EntityId) || !seen.Add(ve.EntityId))
+            {
+                return;
+            }
+            vehicles++;
+            List<ItemVehicleWeaponEntity> all;
+            try
+            {
+                // includeBroken：大破件也要补。战斗里被打坏的 SE，修好之后不该还是 0 发。
+                all = ve.GetAllWeapons(includeBroken: true);
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("SE 回弹取武器失败 " + ve.EntityId + ": " + e.Message);
+                return;
+            }
+            if (all == null)
+            {
+                return;
+            }
+            for (int i = 0; i < all.Count; i++)
+            {
+                ItemVehicleWeaponEntity w = all[i];
+                if (w == null || w.MasterData == null)
+                {
+                    continue;
+                }
+                if (w.MasterData.Magazine == 0)
+                {
+                    continue;   // 无限弹，没什么可补
+                }
+                bool isSe = w.MasterData.Type == MmItemVehicleWeapon.VehicleWeaponType.SE;
+                if (!isSe && !allScope)
+                {
+                    // 不是 SE 就不碰。但「打空了又没恢复」的每一件都记一笔，
+                    // 方便分辨到底是 SE 漏补，还是本来就该走补给的主炮/机枪。
+                    if (w.BulletCount <= 0 && _reloadLogLeft > 0)
+                    {
+                        _reloadLogLeft--;
+                        Core.Log.LogInfo("回弹略过(非SE) " + w.ItemId + " 类型=" + w.MasterData.Type
+                            + " 弹=0/" + w.MasterData.Magazine);
+                    }
+                    continue;
+                }
+                if (w.MasterData.RangeShapeType == RangeShapeType.INTERCEPT ||
+                    w.MasterData.RangeShapeType == RangeShapeType.NOT_WEAPON)
+                {
+                    continue;   // 迎击件、非武器件不吃回弹
+                }
+                int before = w.BulletCount;
+                w.ReloadBullets();
+                count++;
+                if (before < w.BulletCount && _reloadLogLeft > 0)
+                {
+                    _reloadLogLeft--;
+                    Core.Log.LogInfo("回弹明细 " + w.ItemId + " " + w.MasterData.Type
+                        + " " + before + "->" + w.BulletCount);
+                }
+            }
         }
     }
 

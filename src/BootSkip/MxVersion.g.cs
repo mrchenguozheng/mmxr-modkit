@@ -5,6 +5,6 @@ namespace MMXR.BootSkip
 {
     internal static class MxVersion
     {
-        public const string Value = "1.21.24";
+        public const string Value = "1.21.25";
     }
 }
