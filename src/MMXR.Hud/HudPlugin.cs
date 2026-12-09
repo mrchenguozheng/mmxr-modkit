@@ -24,8 +24,8 @@ namespace MMXR.Vehicle
         private const string BarConsumer = "信息界面·血条";
         internal const string MinimapConsumer = "信息界面·小地图";
         private const string TagConsumer = "信息界面·距离";
-        /// <summary>敌人信息档位：0 不显示、1 仅距离、2 全部（信息卡+距离）。</summary>
-        internal static int Mode = 2;
+        /// <summary>敌人信息档位：0 仅距离（默认）、1 不显示、2 全部（信息卡+距离）。</summary>
+        internal static int Mode = 0;
 
         private void Awake()
         {
@@ -36,8 +36,8 @@ namespace MMXR.Vehicle
             Harmony = new Harmony(MxId.Hud);
             // 多态声明：插件自己说清有几档、每档叫什么，面板直接显示 [档位名]
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "敌人信息",
-                new string[] { "不显示", "仅距离", "全部" }, KeyCode.F2, false,
-                "F2 三档循环：准星附近敌人的信息 不显示 / 仅距离 / 全部（敌人面板+距离）", 10);
+                new string[] { "距离", "不显示", "全部" }, KeyCode.F2, false,
+                "F2 三档循环：距离 / 不显示 / 全部（敌人面板+距离），默认距离", 10);
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.minimap", "小地图",
                 new string[] { "原版", "实心", "隐藏" }, KeyCode.F3, false,
                 "F3 三档循环：原版 / 实心（去半透明） / 隐藏", 10);
@@ -50,7 +50,7 @@ namespace MMXR.Vehicle
             // 小地图图标常驻：敌人图标与队友箭头都要这两份数据，不随信息显示档位停
             MxService.Demand(MxService.EnemyTargets, MinimapConsumer);
             MxService.Demand(MxService.WorldVehicles, MinimapConsumer);
-            Mode = 2;
+            Mode = 0;
             ApplyMode(false);
             MxHotkey.SetState("unitinfo.minimap", PatchMiniMapSolid.Mode);
             // Loading/读图期间所有常驻面板一起收起来：判据放在 HUD 插件里，其它插件只需要问 MxUiGate
@@ -110,13 +110,13 @@ namespace MMXR.Vehicle
         }
 
         /// <summary>
-        /// 三档：0 不显示、1 只显示距离、2 全部（信息卡 + 距离）。
+        /// 三档：0 只显示距离（默认）、1 不显示、2 全部（信息卡 + 距离）。
         /// 距离优先，信息卡见到距离已在画就自己往下让，两个开关不再各自翻转。
         /// </summary>
         private static void ApplyMode(bool announce)
         {
             EnemyHpBar.Enabled = Mode == 2;
-            TargetDistanceTag.Enabled = Mode >= 1;
+            TargetDistanceTag.Enabled = Mode != 1;
             SyncServiceDemand();
             MxHotkey.SetState("unitinfo.mode", Mode);
             if (announce)
@@ -150,9 +150,9 @@ namespace MMXR.Vehicle
         {
             if (mode == 0)
             {
-                return "不显示";
+                return "距离";
             }
-            return mode == 1 ? "仅距离" : "全部（敌人面板+距离）";
+            return mode == 1 ? "不显示" : "全部（敌人面板+距离）";
         }
 
         private void OnGUI()
