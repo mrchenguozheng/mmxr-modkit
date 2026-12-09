@@ -1,3 +1,12 @@
+## 1.21.36
+
+### 修：自动确认的回调包一次性，避免重复 Finish
+
+`MessageWindow.ObservePageEject` 的协程在窗口关闭后不会被停（全工程没有 `StopCoroutine(_pageEjectObserver)`，只有它自己 break 时把字段置 null），它会一直攥着 `pageEjectCallback` 等下一次 `Decide`。原来直接把原回调交给我们延时调用，等于有两个触发源：玩家下一次按键会再调一次 `Finish()`，玩家手快在 1.2 秒内先按也会造成我们这次重复调用。
+
+- `ShowMessage` 改挂 Prefix，用 `ref` 把回调包成一次性：同一份 guard 同时挡住窗口协程和我们的延时调用，谁先执行谁生效，后来者空过。
+- 日志区分两种结果：真正由插件翻页打「自动确认」，被玩家抢先则打「空过」。
+
 ## 1.21.35
 
 ### 新增：区域切换的 Po-M 完全回复播报自动确认
