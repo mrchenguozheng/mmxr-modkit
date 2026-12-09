@@ -17,7 +17,9 @@
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -659,6 +661,159 @@ def guard():
     return 0
 
 
+# ── 开发闭环 ────────────────────────────────────────────────────────────────
+DEPLOY_DIR = Path(r"C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\plugins")
+LOG_PATH = (Path(os.environ.get("USERPROFILE", ""))
+            / "AppData" / "LocalLow" / "KADOKAWA GAMES" / "METAL MAX Xeno Reborn" / "Player.log")
+
+
+def _vtuple(s):
+    try:
+        return tuple(int(x) for x in s.split("."))
+    except Exception:
+        return (0,)
+
+
+def dllver(directory=None, version=None, dev=False):
+    """核对投放目录：每个 dll 是否含目标批次号，并列出其它版本残留。返回不通过的 [(dll, 原因)]。
+    开发件默认不查（它们各有自己的版本号，只有 deploy.ps1 -Dev 才投）。"""
+    d = Path(directory) if directory else DEPLOY_DIR
+    v = version or global_version()
+    if not d.is_dir():
+        print("失败：找不到投放目录 %s" % d)
+        return [("目录", "缺失")]
+    mf = load_manifest()
+    rx = re.compile(r"1\.\d{1,2}\.\d{1,2}")
+    rows, bad = [], []
+    for e in entries(mf, "all"):
+        if e["kind"] == "dev" and not dev:
+            continue
+        p = d / e["deploy"]
+        if not p.exists():
+            rows.append((e["deploy"], "缺失", ""))
+            bad.append((e["deploy"], "缺失"))
+            continue
+        raw = p.read_bytes().decode("utf-8", "ignore")
+        others = sorted({x for x in rx.findall(raw) if x != v},
+                        key=lambda s: _vtuple(s), reverse=True)
+        state = "OK" if v and (v in raw) else "未含 %s" % v
+        if state != "OK":
+            bad.append((e["deploy"], state))
+        rows.append((e["deploy"], state, ",".join(others[:3])))
+    width = max([len(r[0]) for r in rows] + [3])
+    print("%-*s  %-10s  %s" % (width, "dll", "批次号", "其它版本残留"))
+    for r in rows:
+        print("%-*s  %-10s  %s" % (width, r[0], r[1], r[2]))
+    print("共 %d 项，%d 项不通过（目标 %s）" % (len(rows), len(bad), v))
+    return bad
+
+
+def _game_running():
+    try:
+        cp = subprocess.run(["tasklist"], capture_output=True, text=True, errors="ignore")
+        return "METAL MAX Xeno Reborn.exe" in cp.stdout
+    except Exception:
+        return False
+
+
+def bump(version, msg, do_commit, do_tag, do_push, no_deploy):
+    """一条命令走完升版：改 props -> gen-version -> deploy（内含编译、守卫、投放）-> dll 校验。"""
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise SystemExit("失败：版本必须形如 1.21.32")
+    cur = global_version()
+    if cur and _vtuple(version) <= _vtuple(cur):
+        print("注意：%s 不大于当前 %s（仍按命令行执行）" % (version, cur))
+    text = PROPS.read_text(encoding="utf-8")
+    new = re.sub(r"(<MxxrVersion[^>]*>)[^<]+(</MxxrVersion>)",
+                 lambda m: m.group(1) + version + m.group(2), text, count=1)
+    if new == text and cur != version:
+        raise SystemExit("失败：Directory.Build.props 里找不到 <MxxrVersion>")
+    if new != text:
+        PROPS.write_text(new, encoding="utf-8")
+    print("批次号：%s -> %s" % (cur, version))
+    for p in gen_version():
+        print("已重写：%s" % p.relative_to(ROOT))
+    if no_deploy:
+        print("已跳过构建与部署（--no-deploy）")
+        return 0
+    print("开始构建并部署……")
+    if _game_running():
+        print("注意：游戏正在运行，dll 被映射，部署会失败。")
+        print("  可以先关游戏，或改用：pwsh -File scripts\\deploy-when-closed.ps1 -Version %s" % version)
+    r = subprocess.run(["pwsh", "-NoProfile", "-File",
+                        str(ROOT / "scripts" / "deploy.ps1"), "-Version", version],
+                       cwd=str(ROOT))
+    if r.returncode != 0:
+        if _game_running():
+            raise SystemExit("部署失败：游戏在运行（文件被占用）。关掉游戏后重跑，"
+                             "或用 scripts\\deploy-when-closed.ps1 -Version %s 排队。" % version)
+        raise SystemExit("部署失败：deploy.ps1 exit %d" % r.returncode)
+    if dllver(version=version):
+        raise SystemExit("部署后校验未通过，见上表")
+    if do_commit or do_tag or do_push:
+        sub = msg or ("%s" % version)
+        subprocess.run(["git", "add", "-A"], cwd=str(ROOT))
+        subprocess.run(["git", "commit", "-m", sub], cwd=str(ROOT))
+        if do_tag:
+            subprocess.run(["git", "tag", "v" + version], cwd=str(ROOT))
+        if do_push:
+            subprocess.run(["git", "push", "origin", "main"], cwd=str(ROOT))
+            if do_tag:
+                subprocess.run(["git", "push", "origin", "v" + version], cwd=str(ROOT))
+    return 0
+
+
+WHERE_TARGETS = [
+    ("游戏代码", ROOT / "out" / "game-code"),
+    ("插件源码", SRC),
+    ("文档", ROOT / "docs"),
+]
+
+
+def where(kw, limits):
+    """一次搜反编译、插件源码、文档，输出 文件:行:内容。"""
+    rx = re.compile(kw)
+    for (title, base), limit in zip(WHERE_TARGETS, limits):
+        print("### " + title)
+        if not base.is_dir():
+            print("  （缺 %s）" % base.relative_to(ROOT) if base.is_relative_to(ROOT) else "  （缺）")
+            continue
+        files = [f for f in base.rglob("*") if f.is_file()
+                 and f.suffix.lower() in (".cs", ".md", ".txt", ".json", ".ps1", ".py")]
+        hits = 0
+        for f in sorted(files):
+            try:
+                text = f.read_text(encoding="utf-8", errors="replace")
+            except Exception:
+                continue
+            for i, line in enumerate(text.splitlines(), 1):
+                if rx.search(line):
+                    print("  %s:%d  %s" % (f.relative_to(ROOT), i, line.strip()[:160]))
+                    hits += 1
+                    if hits >= limit:
+                        break
+            if hits >= limit:
+                break
+        if hits == 0:
+            print("  （无）")
+
+
+def logtail(count=60, path=None):
+    """只看与插件相关的日志行：启动声明、补丁账本、服务、告警与异常。"""
+    p = Path(path) if path else LOG_PATH
+    if not p.exists():
+        print("失败：找不到日志 %s" % p)
+        return 1
+    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    pat = re.compile(r"MMXR|插件|补丁|共享库|服务|Warning|Error|Exception")
+    hits = [l for l in lines if pat.search(l)]
+    for l in hits[-count:]:
+        print(l)
+    print("--- 日志 %s：共 %d 行，命中 %d 行，显示最后 %d 条"
+          % (p.name, len(lines), len(hits), min(count, len(hits))))
+    return 0
+
+
 # ── 日志断言 ────────────────────────────────────────────────────────────────
 def load_rules():
     if not RULES.exists():
@@ -786,6 +941,25 @@ def main():
     for name in ("parts", "build"):
         s = sub.add_parser(name)
         s.add_argument("--kind", default="core", choices=["core", "dev", "all", "shared"])
+    sp = sub.add_parser("bump")
+    sp.add_argument("--version", required=True)
+    sp.add_argument("--msg", default="")
+    sp.add_argument("--commit", action="store_true")
+    sp.add_argument("--tag", action="store_true")
+    sp.add_argument("--push", action="store_true")
+    sp.add_argument("--no-deploy", action="store_true")
+    sp = sub.add_parser("dllver")
+    sp.add_argument("--dir", default=None)
+    sp.add_argument("--version", default=None)
+    sp.add_argument("--dev", action="store_true")
+    sp = sub.add_parser("where")
+    sp.add_argument("Q")
+    sp.add_argument("--max-game", type=int, default=25)
+    sp.add_argument("--max-src", type=int, default=25)
+    sp.add_argument("--max-doc", type=int, default=15)
+    sp = sub.add_parser("logtail")
+    sp.add_argument("--lines", type=int, default=60)
+    sp.add_argument("--log", default=None)
     a = ap.parse_args()
 
     if a.cmd == "guard":
@@ -825,6 +999,15 @@ def main():
         for e in entries(mf, a.kind):
             print("%s|%s" % (e["dir"], e["assembly"]))
         return 0
+    if a.cmd == "bump":
+        return bump(a.version, a.msg, a.commit, a.tag, a.push, a.no_deploy)
+    if a.cmd == "dllver":
+        return 1 if dllver(a.dir, a.version, a.dev) else 0
+    if a.cmd == "where":
+        where(a.Q, (a.max_game, a.max_src, a.max_doc))
+        return 0
+    if a.cmd == "logtail":
+        return logtail(a.lines, a.log)
     return 2
 
 

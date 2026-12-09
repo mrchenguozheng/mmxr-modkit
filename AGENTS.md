@@ -17,10 +17,20 @@
 ## 三条命令
 
 ```powershell
-.\scripts\deploy.ps1 -Version <x.y.z>   # 改批次号（只动 Directory.Build.props）→ gen-version → guard → 编译 → 部署到游戏
+python tools\mxxr.py bump --version <x.y.z> --msg "<说明>"   # 升版闭环：写批次号 → gen-version → 守卫 → 编译 → 部署 → dll 校验
 .\scripts\verify.ps1 -Version <x.y.z>   # 启动游戏，断言日志与目录，截图，最后一行给结论
 .\scripts\pack.ps1 -Version <x.y.z>     # 出发布包（自带 BepInEx 运行时与注入代理）
 ```
+
+`bump` 勾 `--commit --tag --push` 时顺带走提交与推送；只想改号不发布就加 `--no-deploy`。
+
+单独核对投放目录（逐件批次号、旧版本残留）：
+
+```powershell
+python tools\mxxr.py dllver [--dev]
+```
+
+`deploy.ps1` 仍可单独用（只做编译投放、不改批次号）；工具清单见 `tools\README.md`。
 
 只改文档时不必跑这三条，但必须跑：
 
@@ -56,7 +66,15 @@ dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed
 一键同时搜游戏代码、插件源码、文档：
 
 ```powershell
-.\scripts\find.ps1 -Q WeaponCustomMenu
+python tools\mxxr.py where WeaponCustomMenu
+```
+
+（`.\scripts\find.ps1 -Q <词>` 是同一能力的 PowerShell 版，保留兼容。）
+
+看日志只看插件相关行：
+
+```powershell
+python tools\mxxr.py logtail --lines 40
 ```
 
 两份索引由脚本生成：`docs\patch-map.md` 入库（只有方法名）；`out\code-index.md` 与全量反编译同源，按版权规避只留本地。改完源码重跑：

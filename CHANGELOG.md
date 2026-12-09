@@ -1,3 +1,16 @@
+## 1.21.32
+
+### 工具：升版闭环收进 `mxxr.py`，补三个常用子命令
+
+每次改插件都要手工走「改 props → gen-version → 编译 → deploy → 读 dll 字节校验 → 提交 → 打 tag」，`deploy.ps1` 改 props 那步还实测不生效。现在收成一条：
+
+- `bump --version x.y.z [--msg] [--commit --tag --push] [--no-deploy]`：先自己写 `Directory.Build.props`（绕开 deploy 的缺陷），再 gen-version，再调 deploy（守卫+编译+投放），最后逐件校对。
+- `dllver [--dev]`：列出投放目录每个 dll 的批次号，并标出其它版本残留。
+- `where <词>`：反编译、插件源码、文档三处一起搜，带 `文件:行:内容`。
+- `logtail`：只打到插件相关的日志行（启动声明、补丁账本、服务、告警、异常）。
+
+`tools\README.md` 按用途给全部脚本做了索引，标明哪些是历史路径、哪些依赖 `DEV_AgentBridge`。`AGENTS.md` 的命令表同步改成 bump。
+
 ## 1.21.31
 
 ### 修：五根条第一次打开也显示成「火焰/電氣/音波/冰霜/光束」
