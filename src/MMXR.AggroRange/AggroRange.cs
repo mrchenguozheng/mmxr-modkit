@@ -10,23 +10,21 @@ using UnityEngine;
 namespace MMXR.AggroRange
 {
     /// <summary>
-    /// 警戒距离两级缩放：按主角等级、再按双方威胁比。
+    /// 警戒距离只按双方威胁比缩放，不看角色等级。
     /// 空中单位（DefenceType = 飛行）不参与缩放，一律走原版视距。
     ///
     /// 原版敌人只有依次通过 ①视野角 ②视距 ③出生点领土 ④射线遮挡，
     /// 才会累积 _cautionLevel 进 CAUTION / BATTLE。这里只掐 ② 的视距，
     /// 其余判定全部保持原版（从背后摸、蹲掩体、引出领土照样有用）。
     ///
-    /// 系数 = 等级项 × 威胁项：
-    ///   等级项 f = clamp(1 - max(0, 等级 - AggroLvFree) * AggroLvPer, AggroMin, 1)
-    ///   威胁项 m = 1 - K * (1 - q)
-    ///     q = 这只怪对你的威胁度（0 毫无威胁 … 1 和我同级甚至更强）
-    ///     K = 步行 AggroThreatWalk / 战车 AggroThreatVeh
+    /// 系数 m = 1 - K * (1 - q)
+    ///   q = 这只怪对你的威胁度（0 毫无威胁 … 1 和我同级甚至更强）
+    ///   K = 步行 AggroThreatWalk / 战车 AggroThreatVeh
     ///
     /// q 取两个比值里大的那个：
     ///   血量比 enemyHp / 我的耐久      —— 它比我还厚，就不算小怪
     ///   承伤比 enemyAttack / 我的耐久  —— 它一发能打掉我多少血
-    /// 弱杂兵 q≈0 → 视距再乘 (1-K)；Boss 级 q≥1 → 乘 1，完全按等级项走，
+    /// 弱杂兵 q≈0 → 视距乘 (1-K)；Boss 级 q≥1 → 乘 1，完全按原版走，
     /// 也就是「杂兵当你不存在，硬的照旧盯着你」。步行耐久取 HpMax，战车取底盘 SP。
     /// </summary>
     [HarmonyPatch(typeof(EnemyAiController), "IsInEyesightDistance", new Type[] { typeof(CharacterBrainBase) })]
@@ -37,20 +35,15 @@ namespace MMXR.AggroRange
         private static readonly FieldInfo BattleBrainF = AccessTools.Field(typeof(EnemyAiController), "_battleBrain");
 
         // 玩家侧：每秒重扫一次
-        private static int _plLv = 1;
         private static float _plHp = 1f;
         private static bool _plInVeh;
         private static float _nextPlayerScan;
-
-        // 威胁项仅用于日志/展示，不参与判定
-        private static float _levelF = 1f;
 
         // 敌人血量与攻击实时读，不缓存：EnemyEntity.HpMax / Attack 自带难度倍率与
         // AdjustEnemyParamByDeathMeter（0.9~1.0，随死亡计量缓慢上涨），按 MmEnemy.Param
         // 缓存会把首次采样时的难度和进度一起冻住 —— 同进程换存档沿用旧难度倍率，
         // 长存档里威胁值停在旧水平。两边各是两次乘法和一次 ceil，实时算的代价可以忽略。
 
-        private static int _lastLogLv = -999;
         private static bool _lastLogVeh;
 
         private static bool Prefix(EnemyAiController __instance, CharacterBrainBase player, ref bool __result)
@@ -104,27 +97,19 @@ namespace MMXR.AggroRange
 
         private static float Factor(EnemyEntity ent)
         {
-            float free = AggroTuning.AggroLvFree;
-            float per = AggroTuning.AggroLvPer;
-            float min = Mathf.Clamp(AggroTuning.AggroMin, 0f, 1f);
-            _levelF = Mathf.Clamp(1f - Mathf.Max(0f, _plLv - free) * per, min, 1f);
-
             float k = Mathf.Clamp(_plInVeh ? AggroTuning.AggroThreatVeh : AggroTuning.AggroThreatWalk, 0f, 1f);
             float q = k > 0f ? Threat(ent) : 0f;
             float m = 1f - k * (1f - q);
 
-            if (_plLv != _lastLogLv || _plInVeh != _lastLogVeh)
+            if (_plInVeh != _lastLogVeh)
             {
-                _lastLogLv = _plLv;
                 _lastLogVeh = _plInVeh;
-                Core.Log.LogInfo("警戒缩放 等级=" + _plLv
-                    + " 状态=" + (_plInVeh ? "战车" : "步行")
-                    + " 基础=" + _levelF.ToString("0.##")
+                Core.Log.LogInfo("警戒缩放 状态=" + (_plInVeh ? "战车" : "步行")
                     + " 威胁K=" + k.ToString("0.##")
-                    + " 最弱怪=" + Mathf.Clamp(_levelF * (1f - k), 0.08f, 1f).ToString("0.##"));
+                    + " 最弱怪=" + Mathf.Clamp(1f - k, 0.08f, 1f).ToString("0.##"));
             }
 
-            return Mathf.Clamp(_levelF * m, 0.08f, 1f);
+            return Mathf.Clamp(m, 0.08f, 1f);
         }
 
         /// <summary>0 = 完全不用怕，1 = 和我同级或更强（含 Boss/通缉级）。</summary>
@@ -138,10 +123,9 @@ namespace MMXR.AggroRange
             return Mathf.Clamp(Mathf.Max(hpRatio, dmgRatio), 0f, 1f);
         }
 
-        /// <summary>主角等级与耐久：步行用本人 HpMax，坐车用底盘 SP（战车吃的是 SP，不是驾驶员血量）。</summary>
+        /// <summary>主角耐久：步行用本人 HpMax，坐车用底盘 SP（战车吃的是 SP，不是驾驶员血量）。</summary>
         private static void ScanPlayer()
         {
-            _plLv = 1;
             _plHp = 1f;
             _plInVeh = false;
             try
@@ -157,7 +141,6 @@ namespace MMXR.AggroRange
                     HumanEntity he = hb.GetEntity();
                     if (he != null)
                     {
-                        _plLv = he.Level;
                         _plHp = he.HpMax;
                     }
                     return;
@@ -170,11 +153,6 @@ namespace MMXR.AggroRange
                     if (ve != null)
                     {
                         _plHp = Mathf.Max(1f, ve.SpMax);
-                        HumanEntity drv = ve.GetDriver();
-                        if (drv != null)
-                        {
-                            _plLv = drv.Level;
-                        }
                     }
                 }
             }

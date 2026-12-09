@@ -18,10 +18,7 @@ namespace MMXR.AggroRange
     internal static class AggroTuning
     {
         internal static float AggroScale = 1f;      // 0 = 完全不缩，走原版
-        internal static float AggroLvFree = 3f;     // 这个等级之前不缩
-        internal static float AggroLvPer = 0.05f;   // 每高一级缩多少
-        internal static float AggroMin = 0.35f;     // 最低缩到原视距的多少
-        internal static float AggroThreatWalk = 0.35f;  // 步行：弱杂兵视距再乘 (1-K)
+        internal static float AggroThreatWalk = 0.35f;  // 步行：弱杂兵视距乘 (1-K)
         internal static float AggroThreatVeh = 0.55f;   // 坐车时同上，车更招眼所以缩得轻
 
         private static string _path;
