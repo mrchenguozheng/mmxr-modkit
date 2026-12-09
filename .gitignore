@@ -54,3 +54,6 @@ desktop.ini
 /docs/assembly-members.txt
 /docs/assembly-types.txt
 /docs/code-index.md
+
+# ---- 存档备份（含玩家数据，只留本地）----
+/assets/save-backup-*
