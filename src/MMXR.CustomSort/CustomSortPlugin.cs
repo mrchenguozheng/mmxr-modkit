@@ -47,6 +47,7 @@ namespace MMXR.Vehicle
             Engine = Config.Bind("排序记忆", "engine", 0,
                 "エンジン页排序档位下标（0 起；该页比武器页多一个「默认」档）");
             Harmony = new Harmony(MxId.CustomSort);
+            SortMemory.Init();
             MxPatches.PatchWhenReady(Harmony, GetType().Assembly, "SORT", Pending, InMap);
         }
 
@@ -68,6 +69,13 @@ namespace MMXR.Vehicle
         {
             try
             {
+                SortMemory.Flush();
+            }
+            catch (Exception)
+            {
+            }
+            try
+            {
                 if (Harmony != null)
                 {
                     Harmony.UnpatchSelf();
@@ -87,8 +95,59 @@ namespace MMXR.Vehicle
     {
         private static readonly Dictionary<ListController, ConfigEntry<int>> Pages =
             new Dictionary<ListController, ConfigEntry<int>>();
+        private static readonly int[] Saved = new int[4];
         private static FieldInfo _countField;
         private static FieldInfo _listField;
+
+        /// <summary>记下 cfg 文件当前的四页值。落盘前只跟这份比，转一圈按回原档就不写盘。</summary>
+        internal static void Init()
+        {
+            ConfigEntry<int>[] entries = Entries();
+            for (int i = 0; i < entries.Length; i++)
+            {
+                Saved[i] = entries[i].Value;
+            }
+        }
+
+        /// <summary>关改造菜单或退出游戏时统一落盘一次；四键同属一份 cfg，只写一 file。</summary>
+        internal static void Flush()
+        {
+            try
+            {
+                ConfigEntry<int>[] entries = Entries();
+                ConfigFile file = null;
+                bool changed = false;
+                for (int i = 0; i < entries.Length; i++)
+                {
+                    if (entries[i].Value == Saved[i])
+                    {
+                        continue;
+                    }
+                    Saved[i] = entries[i].Value;
+                    file = entries[i].ConfigFile;
+                    changed = true;
+                }
+                if (changed && file != null)
+                {
+                    file.Save();
+                }
+            }
+            catch (Exception e)
+            {
+                MxLog.W("改造菜单排序落盘失败：" + e.Message);
+            }
+        }
+
+        private static ConfigEntry<int>[] Entries()
+        {
+            return new ConfigEntry<int>[]
+            {
+                CustomSortPlugin.Cannon,
+                CustomSortPlugin.MachineGun,
+                CustomSortPlugin.Se,
+                CustomSortPlugin.Engine,
+            };
+        }
 
         internal static void Clear()
         {
@@ -146,7 +205,7 @@ namespace MMXR.Vehicle
             }
         }
 
-        /// <summary>玩家按 Y 走完 SortFactor 后记档位，只在变化时落盘。</summary>
+        /// <summary>玩家按 Y 走完 SortFactor 后只改内存值；真正落盘留到关菜单或退出游戏。</summary>
         internal static void Record(ListController controller)
         {
             ConfigEntry<int> entry;
@@ -156,17 +215,11 @@ namespace MMXR.Vehicle
             }
             try
             {
-                int now = Current(controller);
-                if (entry.Value == now)
-                {
-                    return;
-                }
-                entry.Value = now;
-                entry.ConfigFile.Save();
+                entry.Value = Current(controller);
             }
             catch (Exception e)
             {
-                MxLog.W("改造菜单排序写入失败：" + e.Message);
+                MxLog.W("改造菜单排序写入内存失败：" + e.Message);
             }
         }
 
@@ -243,6 +296,15 @@ namespace MMXR.Vehicle
         private static void Postfix(WeaponCustomMenu __instance)
         {
             SortMemory.Bind(__instance, "_listControllerEngine", CustomSortPlugin.Engine);
+        }
+    }
+
+    [HarmonyPatch(typeof(WeaponCustomMenu), "MenuEnd")]
+    internal static class PatchSortMenuEnd
+    {
+        private static void Postfix()
+        {
+            SortMemory.Flush();
         }
     }
 
