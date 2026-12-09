@@ -66,7 +66,7 @@ MMXR.Fov.dll              MMXR.BackgroundFps.dll    MMXR.BackgroundInput.dll  MM
 | 键 | 作用 | 插件 |
 | --- | --- | --- |
 | F1 | 插件一览（开 / 关；内容多时翻页） | MMXR 插件中心 |
-| F2 | 敌人信息：距离 / 不显示 / 全部 | MMXR 信息界面 |
+| F2 | 敌人信息：距离 / 不显示 / 信息卡 / 全部 | MMXR 信息界面 |
 | F3 | 小地图：原版 / 实心 / 隐藏 | MMXR 信息界面 |
 | F4 | 车灯：原版 / 更远 / 远光 | MMXR 车灯 |
 | F5 | 拍照模式 | MMXR 拍照模式 |

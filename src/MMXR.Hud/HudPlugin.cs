@@ -24,7 +24,7 @@ namespace MMXR.Vehicle
         private const string BarConsumer = "信息界面·血条";
         internal const string MinimapConsumer = "信息界面·小地图";
         private const string TagConsumer = "信息界面·距离";
-        /// <summary>敌人信息档位：0 仅距离（默认）、1 不显示、2 全部（信息卡+距离）。</summary>
+        /// <summary>敌人信息档位：0 仅距离（默认）、1 不显示、2 信息卡（面板血条不含数值）、3 全部。</summary>
         internal static int Mode = 0;
 
         private void Awake()
@@ -36,8 +36,8 @@ namespace MMXR.Vehicle
             Harmony = new Harmony(MxId.Hud);
             // 多态声明：插件自己说清有几档、每档叫什么，面板直接显示 [档位名]
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "敌人信息",
-                new string[] { "距离", "不显示", "全部" }, KeyCode.F2, false,
-                "F2 三档循环：距离 / 不显示 / 全部（敌人面板+距离），默认距离", 10);
+                new string[] { "距离", "不显示", "信息卡", "全部" }, KeyCode.F2, false,
+                "F2 四档循环：距离 / 不显示 / 信息卡（血条无数字） / 全部（含血量数值），默认距离", 10);
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.minimap", "小地图",
                 new string[] { "原版", "实心", "隐藏" }, KeyCode.F3, false,
                 "F3 三档循环：原版 / 实心（去半透明） / 隐藏", 10);
@@ -92,7 +92,7 @@ namespace MMXR.Vehicle
             // 键位由快捷键中心统一分配，这里只问"这一帧按了没有"
             if (MxHotkey.Pressed("unitinfo.mode"))
             {
-                Mode = (Mode + 1) % 3;
+                Mode = (Mode + 1) % 4;
                 ApplyMode(true);
             }
             if (MxHotkey.Pressed("unitinfo.minimap"))
@@ -111,12 +111,13 @@ namespace MMXR.Vehicle
         }
 
         /// <summary>
-        /// 三档：0 只显示距离（默认）、1 不显示、2 全部（信息卡 + 距离）。
+        /// 四档：0 只显示距离（默认）、1 不显示、2 信息卡（血条不含数值）、3 全部（血条带数值）。
+        /// 档位是单调叠加的，所以用 >= 判断：2、3 都要扫描与血条，只有 3 画数字。
         /// 距离优先，信息卡见到距离已在画就自己往下让，两个开关不再各自翻转。
         /// </summary>
         private static void ApplyMode(bool announce)
         {
-            EnemyHpBar.Enabled = Mode == 2;
+            EnemyHpBar.Enabled = Mode >= 2;
             TargetDistanceTag.Enabled = Mode != 1;
             SyncServiceDemand();
             MxHotkey.SetState("unitinfo.mode", Mode);
@@ -149,11 +150,13 @@ namespace MMXR.Vehicle
 
         private static string ModeName(int mode)
         {
-            if (mode == 0)
+            switch (mode)
             {
-                return "距离";
+                case 0: return "距离";
+                case 1: return "不显示";
+                case 2: return "信息卡（血条无数字）";
+                default: return "全部（信息卡+距离+血量数值）";
             }
-            return mode == 1 ? "不显示" : "全部（敌人面板+距离）";
         }
 
         private void OnGUI()
@@ -269,23 +272,27 @@ namespace MMXR.Vehicle
 
             // 当前血量数字压在条上，不做右侧独立块：字色随条的填充翻转，
             // 亮条上（pct≥0.5，字心落在白色填充里）用深字 + 淡白边，暗条上用亮字 + 黑边。
-            GUIStyle st = HpTextStyle(panel.height * (16f / 588f));
-            Rect numR = new Rect(barX, barY, barW, barH);
-            string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString()
-                + " / " + Mathf.RoundToInt(Mathf.Max(0f, e.HpMax)).ToString();
-            bool onWhite = pct >= 0.5f;
-            Color halo = onWhite
-                ? new Color(1f, 1f, 1f, 0.32f * alpha)
-                : new Color(0f, 0f, 0f, 0.8f * alpha);
-            Color glyph = onWhite
-                ? new Color(0.08f, 0.09f, 0.11f, 0.96f * alpha)
-                : new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
-            GUI.color = halo;
-            GUI.Label(new Rect(numR.x - 1f, numR.y - 1f, numR.width, numR.height), num, st);
-            GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
-            GUI.color = glyph;
-            GUI.Label(numR, num, st);
-            GUI.color = old;
+            // 只有第 4 档（全部）画数字，第 3 档（信息卡）只有条与图标。
+            if (Mode >= 3)
+            {
+                GUIStyle st = HpTextStyle(panel.height * (16f / 588f));
+                Rect numR = new Rect(barX, barY, barW, barH);
+                string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString()
+                    + " / " + Mathf.RoundToInt(Mathf.Max(0f, e.HpMax)).ToString();
+                bool onWhite = pct >= 0.5f;
+                Color halo = onWhite
+                    ? new Color(1f, 1f, 1f, 0.32f * alpha)
+                    : new Color(0f, 0f, 0f, 0.8f * alpha);
+                Color glyph = onWhite
+                    ? new Color(0.08f, 0.09f, 0.11f, 0.96f * alpha)
+                    : new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
+                GUI.color = halo;
+                GUI.Label(new Rect(numR.x - 1f, numR.y - 1f, numR.width, numR.height), num, st);
+                GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
+                GUI.color = glyph;
+                GUI.Label(numR, num, st);
+                GUI.color = old;
+            }
         }
 
         private static GUIStyle _hpText;
