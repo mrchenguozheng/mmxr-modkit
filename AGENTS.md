@@ -48,7 +48,7 @@ dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed
 游戏原版代码已全量反编译成单文件 `out\game-code\Assembly-CSharp.decompiled.cs`（约 21.8 万行）。回答「原版怎么算」「这行为改没改」按这个顺序，三步就能落到具体行：
 
 1. `docs\patch-map.md` —— grep 类型或方法名。**表里有，就说明插件改过，不能按原版答。**
-2. `docs\code-index.md` —— grep 类型全名，拿行号（2781 条类型/命名空间）。
+2. `out\code-index.md` —— grep 类型全名，拿行号（2781 条类型/命名空间；本地生成，不入库）。
 3. `Read` 上面那个单文件的对应行号。
 
 插件侧已有成文结论在 `docs\plugin-effects.md` 和各模块文档（`forge-rarity.md`、`intercept.md`、`party-vehicle.md` 等），先读再翻代码。
@@ -59,7 +59,7 @@ dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed
 .\scripts\find.ps1 -Q WeaponCustomMenu
 ```
 
-两份索引由扫描生成，改完源码重跑：
+两份索引由脚本生成：`docs\patch-map.md` 入库（只有方法名）；`out\code-index.md` 与全量反编译同源，按版权规避只留本地。改完源码重跑：
 
 ```powershell
 python tools\gen-index.py

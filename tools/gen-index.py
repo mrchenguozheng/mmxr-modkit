@@ -1,7 +1,10 @@
 """生成两份定位索引，答机制问题前先看它们。
 
-  docs\\code-index.md   —— 游戏侧类型全名 → 行号（指向 out\\game-code\\Assembly-CSharp.decompiled.cs）
+  out\\code-index.md   —— 游戏侧类型全名 → 行号（指向 out\\game-code\\Assembly-CSharp.decompiled.cs）
   docs\\patch-map.md    —— 游戏侧被补丁改动的类型/方法 → 补丁类 → 源文件:行
+
+类型清单是从游戏程序集整体提取的，和反编译源码同源，按版权规避只留本地、不入库；
+patch-map 是我们自己的补丁清单，只引用方法名，正常入库。
 
 用法：
     python tools\\gen-index.py
@@ -51,8 +54,9 @@ def gen_code_index():
                 kind = m.group(2)
                 fqn = (ns + "." if ns else "") + name
                 lines.append((fqn + "  [" + kind + "]", no))
-    with open(os.path.join(OUT, "code-index.md"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# 游戏侧代码索引\n\n")
+    code_index = os.path.join(ROOT, "out", "code-index.md")
+    with open(code_index, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# 游戏侧代码索引（本地生成，不入库）\n\n")
         f.write("来源 `out\\game-code\\Assembly-CSharp.decompiled.cs`（%d 行）。" % total)
         f.write("答案机制问题先在这里 grep 类型名，拿到行号再读原文，别再逐类 ilspycmd。\n\n")
         f.write("| 类型全名 | 行号 |\n| --- | --- |\n")
@@ -137,10 +141,11 @@ def gen_patch_map():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
     r = gen_code_index()
     if r is None:
         print("缺 out\\game-code\\Assembly-CSharp.decompiled.cs，先跑：")
-        print('  ilspycmd -o out\\game-code "C:\\My\\steamapps\\common\\Metal Max Xeno Reborn\\METAL MAX Xeno Reborn_Data\\Managed\\Assembly-CSharp.dll"')
+        print('  ilspycmd "C:\\My\\steamapps\\common\\Metal Max Xeno Reborn\\METAL MAX Xeno Reborn_Data\\Managed\\Assembly-CSharp.dll" > out\\game-code\\Assembly-CSharp.decompiled.cs')
     else:
-        print("code-index.md：%d 行源码，%d 个类型/命名空间" % r)
-    print("patch-map.md：%d 条补丁目标" % gen_patch_map())
+        print("out\\code-index.md（本地，不入库）：%d 行源码，%d 个类型/命名空间" % r)
+    print("docs\\patch-map.md：%d 条补丁目标" % gen_patch_map())
