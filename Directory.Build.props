@@ -15,7 +15,7 @@
     单独手编没有这个参数，dll 里就没有指纹，一眼能看出是手编的。
   -->
   <PropertyGroup>
-    <MxxrVersion Condition="'$(MxxrVersion)' == ''">1.21.30</MxxrVersion>
+    <MxxrVersion Condition="'$(MxxrVersion)' == ''">1.21.31</MxxrVersion>
     <Version Condition="'$(Version)' == ''">$(MxxrVersion)</Version>
     <GameDir Condition="'$(GameDir)' == ''">C:\My\steamapps\common\Metal Max Xeno Reborn</GameDir>
     <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>

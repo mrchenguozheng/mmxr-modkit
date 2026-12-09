@@ -64,6 +64,7 @@ namespace MMXR.Vehicle
                 }
                 if (textBlue != null)
                 {
+                    StripLocalize(textBlue);
                     textBlue.enabled = true;
                     textBlue.color = color;
                     textBlue.text = label;
@@ -75,6 +76,29 @@ namespace MMXR.Vehicle
             }
             catch (Exception)
             {
+            }
+        }
+
+        /// <summary>
+        /// 摘掉同物体上的 <see cref="LocalizeText"/>：它会在 Start 里按 prefab 的 _msgid
+        /// 把文字写成静态标签（「火焰」「光束」…），覆盖我们算出来的「火弱-80」「物 12」。
+        /// 先禁用再销毁，赶在它 Start 之前生效。
+        /// </summary>
+        internal static void StripLocalize(Component target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+            MonoBehaviour[] all = target.GetComponents<MonoBehaviour>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                MonoBehaviour mb = all[i];
+                if (mb != null && mb.GetType().Name == "LocalizeText")
+                {
+                    mb.enabled = false;
+                    UnityEngine.Object.Destroy(mb);
+                }
             }
         }
 
@@ -205,14 +229,7 @@ namespace MMXR.Vehicle
             // 模板那行的文字是 LocalizeText 按 _msgid 写进去的（光束那行就是「光束」），
             // 组件被一起克隆过来，下一帧 Start 会把我们算的「物 12」覆盖回 key 文本，
             // 面板上就多出一行「光束」。这里把它摘掉，只留我们自己赋值的那个 TMP。
-            foreach (MonoBehaviour mb in clone.GetComponents<MonoBehaviour>())
-            {
-                if (mb != null && mb != line && mb.GetType().Name == "LocalizeText")
-                {
-                    mb.enabled = false;
-                    UnityEngine.Object.Destroy(mb);
-                }
-            }
+            PatchResistGaugeFill.StripLocalize(line);
             RectTransform src = template.rectTransform;
             RectTransform rt = line.rectTransform;
             // 行距不写死像素：直接量第 4、5 根条的世界坐标差，克隆行再往下挪同样一段。
