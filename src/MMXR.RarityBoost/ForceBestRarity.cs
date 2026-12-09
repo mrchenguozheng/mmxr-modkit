@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Mm24f.Item;
+using Mm24f.UI;
 using Mm24f.UI.MainMenu;
 using MMXR.Shared;
 
@@ -162,7 +164,7 @@ namespace MMXR.Vehicle
                     return;
                 }
                 int before = rarity;
-                int target = ForgeChain.TargetStar(recipe_id, rarity);
+                int target = ForgeChain.TargetStar(recipe_id, rarity, materialEntity.ItemId);
                 if (target <= before)
                 {
                     return;   // 这一段在链上本来就到了该有的星级，不动
@@ -210,6 +212,58 @@ namespace MMXR.Vehicle
                 if (result != null)
                 {
                     ForceBest.SetRarity(result, target);
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
+    /// <summary>
+    /// 改造选择界面右侧的详情面板读的是 Clone 出来的预览件，_rarity 还停在旧值。
+    /// 只靠 CreateExecute 抬星，结果面板对得上，选择界面会一直显示"改前几星就几星"，
+    /// 玩家在按确定之前看不出会升。这里按同一套定星规则把预览件也抬上去。
+    /// beforeItemEntity 只有改造预览会传（新造、详情、结果面板都不传），不会误伤别的界面。
+    /// </summary>
+    [HarmonyPatch]
+    internal static class PatchPreviewRarity
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            string[] names = new string[] { "SetUpWeapon", "SetUpEngine" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                MethodBase m = AccessTools.Method(typeof(StatusVehicleDescription), names[i]);
+                if (m != null)
+                {
+                    yield return m;
+                }
+            }
+        }
+
+        private static void Prefix(ItemEntityBase itemEntity, ItemEntityBase beforeItemEntity)
+        {
+            if (itemEntity == null || beforeItemEntity == null)
+            {
+                return;
+            }
+            try
+            {
+                int before = beforeItemEntity.Rarity;
+                if (before < 0 || before >= 4)
+                {
+                    return;
+                }
+                int target = ForgeChain.TargetStarForPair(beforeItemEntity.ItemId, itemEntity.ItemId, before);
+                if (target <= before)
+                {
+                    return;
+                }
+                if (ForceBest.SetRarity(itemEntity, target) && itemEntity is ItemVehicleBase)
+                {
+                    // 重量、攻击这些派生值按星级算，改完星要重算缓存
+                    ((ItemVehicleBase)itemEntity).SetDirty();
                 }
             }
             catch (Exception)

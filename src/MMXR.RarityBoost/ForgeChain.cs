@@ -33,7 +33,7 @@ namespace MMXR.Vehicle
         private static bool _broken;
 
         /// <summary>这次改造之后应该到几星；取不到链信息时退回「原星级 + 1」。</summary>
-        internal static int TargetStar(string recipeId, int current)
+        internal static int TargetStar(string recipeId, int current, string sourceItemId = null)
         {
             if (current >= 4)
             {
@@ -61,7 +61,53 @@ namespace MMXR.Vehicle
             {
                 return current + 1;
             }
-            int want = Star(Depth[weaponId], Length[weaponId]);
+            return Target(Depth[weaponId], sourceItemId, current, Length[weaponId]);
+        }
+
+        /// <summary>预览用：只有两端 itemId，没有 recipeId。</summary>
+        internal static int TargetStarForPair(string fromItemId, string toItemId, int current)
+        {
+            if (current >= 4)
+            {
+                return current;
+            }
+            EnsureBuilt();
+            if (_broken)
+            {
+                return current + 1;
+            }
+            if (toItemId == null || !Depth.ContainsKey(toItemId))
+            {
+                return current + 1;
+            }
+            return Target(Depth[toItemId], fromItemId, current, Length[toItemId]);
+        }
+
+        /// <summary>
+        /// 真正的定星。kTo 是目标件在链上的深度，sourceItemId 是这次当材料消耗掉的旧件。
+        /// 旧件必须严格在链上更靠前，才算"往前走了一段"；同名重造深度不动，不给星，
+        /// 否则反复用同名件 + 素材就能一星一星滚到顶。
+        /// </summary>
+        private static int Target(int kTo, string sourceItemId, int current, int len)
+        {
+            if (sourceItemId != null)
+            {
+                int kFrom;
+                if (Depth.TryGetValue(sourceItemId, out kFrom) && kTo <= kFrom)
+                {
+                    return current;
+                }
+            }
+            if (len <= 4)
+            {
+                // 短链（武器两段、引擎三段以内）：每改一段必 +1，到 5★ 为止。
+                // 这里必须按"当前星级 + 1"算，不能按段位写死 —— 掉到的高星原件
+                // 走下一段时如果目标星级还停在老段位，就会出现"改前 2★、改完还是 2★"。
+                return Math.Min(4, current + 1);
+            }
+            // 长链（最长 6 段）：段位 +1 会把 0~4 在前四段用完，末段没星可升。
+            // 改成按"这一段在链上走到第几层"直接给目标星级，中间有重复值，那几步不升。
+            int want = Star(kTo, len);
             return want > current ? want : current;
         }
 
