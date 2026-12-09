@@ -580,6 +580,48 @@ namespace MMXR.Vehicle
         }
 
         /// <summary>
+        /// 原版面板里那五根耐性条的图标边长，单位是 CanvasScaler 参考空间像素（面板 560×588）。
+        /// 取的是克隆面板上 _iconBlue[0] 的实际尺寸，所以跟当前 prefab、当前面板缩放完全一致；
+        /// 取不到返回 0，调用方自己兜底。给面板外面的叠加层（血量条 + 招式属性图标）对齐用。
+        /// </summary>
+        internal static float AttrIconDesignSize()
+        {
+            try
+            {
+                if (_panel == null)
+                {
+                    return 0f;
+                }
+                if (_iconBlueField == null)
+                {
+                    _iconBlueField = AccessTools.Field(typeof(ActionMenuInformation), "_iconBlue");
+                }
+                if (_iconBlueField == null)
+                {
+                    return 0f;
+                }
+                Image[] icons = _iconBlueField.GetValue(_panel) as Image[];
+                if (icons == null || icons.Length == 0 || icons[0] == null)
+                {
+                    return 0f;
+                }
+                RectTransform rt = icons[0].rectTransform;
+                if (rt == null)
+                {
+                    return 0f;
+                }
+                float h = Mathf.Max(rt.rect.height, rt.rect.width);
+                return h > 1f ? h : 0f;
+            }
+            catch (Exception)
+            {
+                return 0f;
+            }
+        }
+
+        private static FieldInfo _iconBlueField;
+
+        /// <summary>
         /// 判定「这个敌人的招式里有没有能迎击的」：六个 act 槽逐个查 masterdata，
         /// 只看原版字段 <c>Interceptable</c>。口径与原版完全一致——原版 <c>enemyAct</c> 里
         /// <c>_interceptable = 1</c> 的那 31 条，不加任何 Mod 侧的放行特例。

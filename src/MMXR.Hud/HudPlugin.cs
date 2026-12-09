@@ -220,11 +220,11 @@ namespace MMXR.Vehicle
             }
 
             // 面板画布是 560×588；空带在耐性/状态栏下方、面板底边之上（实测 531~585）。
-            // 条子贴下沿放、高度只占半格，上面那半格留给血量数字。
+            // 三行排下来：招式属性图标（529~561）→ 血条（562~583）→ 数字跟图标同一行右对齐。
             float barW = panel.width * (470f / 560f);
             float barH = Mathf.Max(4f, panel.height * (21f / 588f));
             float barX = panel.x + (panel.width - barW) * 0.5f;
-            float barY = panel.y + panel.height * (544f / 588f);
+            float barY = panel.y + panel.height * (562f / 588f);
             float pct = Mathf.Clamp01((float)e.Hp / Mathf.Max(1, e.HpMax));
 
             Texture2D tex = BarTex();
@@ -246,27 +246,18 @@ namespace MMXR.Vehicle
             }
             GUI.color = old;
 
-            // 当前血量数字贴在条子上沿、水平居中；敌人数据自带最大值，就写成「当前 / 最大」
-            float numH = panel.height * (22f / 588f);
-            GUIStyle st = HpTextStyle(panel.height * (17f / 588f));
-            Rect numR = new Rect(barX, barY - numH - panel.height * (2f / 588f), barW, numH);
-            string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString()
-                + " / " + Mathf.RoundToInt(Mathf.Max(0f, e.HpMax)).ToString();
-            GUI.color = new Color(0f, 0f, 0f, 0.7f * alpha);
-            GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
-            GUI.color = new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
-            GUI.Label(numR, num, st);
-
-            // 血条正下方那一行：这只怪配置里有哪些非物理属性的招式，只画图标、最多三个、不写字。
-            // 面板底部空白带只剩 565~588 这 23 个参考像素，图标压到 17 正好一行。
+            // 血条上方那一行：这只怪配置里有哪些非物理属性的招式，只画图标、最多三个、不写字。
+            // 图标边长直接取原版耐性图标的实测尺寸（_iconBlue[0]），不额外缩小。
+            float rowTop = panel.y + panel.height * (529f / 588f);
+            float rowH2 = panel.height * (32f / 588f);
+            float designIcon = NativeEnemyInfoPanel.AttrIconDesignSize();
+            float icon = designIcon > 0f ? panel.height * (designIcon / 588f) : panel.height * (30f / 588f);
+            float gap = icon * 0.3f;
             int[] attack = EnemyHpBar.AttackIcons(e);
             if (attack.Length > 0)
             {
-                float icon = panel.height * (17f / 588f);
-                float gap = panel.width * (9f / 560f);
-                float total = attack.Length * icon + (attack.Length - 1) * gap;
-                float ix = panel.x + (panel.width - total) * 0.5f;
-                float iy = panel.y + panel.height * (566f / 588f);
+                float iy = rowTop + (rowH2 - icon) * 0.5f;
+                float ix = barX + panel.width * (6f / 560f);
                 GUI.color = new Color(0.88f, 0.91f, 0.96f, 0.9f * alpha);
                 for (int i = 0; i < attack.Length; i++)
                 {
@@ -274,6 +265,25 @@ namespace MMXR.Vehicle
                     ix += icon + gap;
                 }
             }
+
+            // 当前血量数字压在条上，不做右侧独立块：字色随条的填充翻转，
+            // 亮条上（pct≥0.5，字心落在白色填充里）用深字 + 淡白边，暗条上用亮字 + 黑边。
+            GUIStyle st = HpTextStyle(panel.height * (16f / 588f));
+            Rect numR = new Rect(barX, barY, barW, barH);
+            string num = Mathf.RoundToInt(Mathf.Max(0f, e.Hp)).ToString()
+                + " / " + Mathf.RoundToInt(Mathf.Max(0f, e.HpMax)).ToString();
+            bool onWhite = pct >= 0.5f;
+            Color halo = onWhite
+                ? new Color(1f, 1f, 1f, 0.32f * alpha)
+                : new Color(0f, 0f, 0f, 0.8f * alpha);
+            Color glyph = onWhite
+                ? new Color(0.08f, 0.09f, 0.11f, 0.96f * alpha)
+                : new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
+            GUI.color = halo;
+            GUI.Label(new Rect(numR.x - 1f, numR.y - 1f, numR.width, numR.height), num, st);
+            GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
+            GUI.color = glyph;
+            GUI.Label(numR, num, st);
             GUI.color = old;
         }
 
