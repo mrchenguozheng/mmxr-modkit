@@ -160,17 +160,15 @@ namespace MMXR.Vehicle
             // 原生界面按 1920×1080 放大，自绘卡片得跟同一套比例，否则换分辨率就和原生 UI 错位
             float s = MxUi.Scale;
             EnsureStyles(s);
-            int[] atkIcons = AttackIcons(e);
 
             float cardW = MxUi.Px(CardW);
             float barH = MxUi.Px(BarH);
             float rowH = MxUi.Px(RowH);
             float nameH = MxUi.Px(15f);
             float hpLineH = barH + MxUi.Px(15f);
-            float attackH = atkIcons.Length > 0 ? rowH : 0f;
             float resistH = 5f * rowH;
             float footH = MxUi.Px(13f);
-            float cardH = nameH + hpLineH + attackH + resistH + footH + MxUi.Px(6f);
+            float cardH = nameH + hpLineH + resistH + footH + MxUi.Px(6f);
             float left = cx - cardW * 0.5f;
             float top = bottom - cardH;
             // 距离优先：优先把卡片贴到数字上方；上方放不下才退到下方，都不行就贴屏幕上沿
@@ -218,9 +216,6 @@ namespace MMXR.Vehicle
             // 数字不再压在白色填充条上，改到条下面一行，避免白底白字
             GUI.Label(new Rect(left + MxUi.Px(1f), y + barH + MxUi.Px(1f), cardW - MxUi.Px(2f), MxUi.Px(12f)), HpText(e), HpTextStyle());
             y += hpLineH + MxUi.Px(3f);
-
-            // 血条正下方一行：这只怪配了哪些非物理属性的招式（最多三个图标，不写字）
-            AttackRow(tex, left, ref y, atkIcons, rowH, s, alpha);
 
             // 五项耐性：条越长为越弱
             int maxRes = Const.GetInt("PARAMETER_MAX_RESISTANCE");
@@ -285,34 +280,12 @@ namespace MMXR.Vehicle
         }
 
         /// <summary>
-        /// 血条正下方那一行：只画图标，不写字、不带「攻」前缀。
-        /// 纯物理的怪返回空数组，那一行整行不占高度（见 Draw 里的 attackH）。
-        /// </summary>
-        private static void AttackRow(Texture2D tex, float left, ref float y, int[] icons, float rowH, float s, float alpha)
-        {
-            if (icons == null || icons.Length == 0)
-            {
-                return;
-            }
-            float size = MxUi.Px(11f);
-            float gap = MxUi.Px(4f);
-            float x = left;
-            // 中性白、比抗性行略淡：位置和颜色都跟下方五根耐性区分开，不会被当成耐性
-            GUI.color = new Color(0.86f, 0.88f, 0.92f, 0.85f * alpha);
-            for (int i = 0; i < icons.Length; i++)
-            {
-                GUI.DrawTexture(new Rect(x, y + MxUi.Px(1f), size, size), AttributeIcons.Get(icons[i]), ScaleMode.ScaleToFit);
-                x += size + gap;
-            }
-            y += rowH;
-        }
-
-        /// <summary>
         /// 这只怪配了哪些非物理属性的招式，按 EnemyId 缓存。
         /// 数据链：EnemyEntity.MasterData.EnemyActIds → MasterManager.EnemyActs.Find(id).AttackAttribute。
         /// 只统计「配置里有哪些」，不是这一击会放什么：actPattern 在表里只是个枚举名，算不出权重。
+        /// 画在插件面板里（见 <see cref="HudPlugin.DrawPanelHpBar"/>），不放头顶卡片。
         /// </summary>
-        private static int[] AttackIcons(EnemyEntity e)
+        internal static int[] AttackIcons(EnemyEntity e)
         {
             string key = e.EnemyId;
             int[] cached;

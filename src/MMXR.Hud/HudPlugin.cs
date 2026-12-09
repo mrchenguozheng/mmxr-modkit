@@ -256,6 +256,24 @@ namespace MMXR.Vehicle
             GUI.Label(new Rect(numR.x + 1f, numR.y + 1f, numR.width, numR.height), num, st);
             GUI.color = new Color(0.96f, 0.97f, 0.99f, 0.95f * alpha);
             GUI.Label(numR, num, st);
+
+            // 血条正下方那一行：这只怪配置里有哪些非物理属性的招式，只画图标、最多三个、不写字。
+            // 面板底部空白带只剩 565~588 这 23 个参考像素，图标压到 17 正好一行。
+            int[] attack = EnemyHpBar.AttackIcons(e);
+            if (attack.Length > 0)
+            {
+                float icon = panel.height * (17f / 588f);
+                float gap = panel.width * (9f / 560f);
+                float total = attack.Length * icon + (attack.Length - 1) * gap;
+                float ix = panel.x + (panel.width - total) * 0.5f;
+                float iy = panel.y + panel.height * (566f / 588f);
+                GUI.color = new Color(0.88f, 0.91f, 0.96f, 0.9f * alpha);
+                for (int i = 0; i < attack.Length; i++)
+                {
+                    GUI.DrawTexture(new Rect(ix, iy, icon, icon), AttributeIcons.Get(attack[i]), ScaleMode.ScaleToFit);
+                    ix += icon + gap;
+                }
+            }
             GUI.color = old;
         }
 
