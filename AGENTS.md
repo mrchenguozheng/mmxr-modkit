@@ -107,6 +107,8 @@ ilspycmd "C:\My\steamapps\common\Metal Max Xeno Reborn\METAL MAX Xeno Reborn_Dat
 - 提交信息：第一行 `<模块>：<做了什么>`，正文列要点
 - 推送前确认分支与 tag 状态；不要自行 force push 或改写已有 tag
 
+历史重写过一次（2026-12-09，`git filter-repo` 剔除 `docs\assembly-types.txt` 与 `docs\code-index.md`），全部提交 sha 已变更，旧克隆不能 `pull`，只能重新克隆。重写前的全量备份在仓库外 `..\_mmxr-before-filter-20261209.bundle`，不入库。`refs\managed\Assembly-CSharp.dll` 签名桩按需保留，不在此列。
+
 ## 不要做
 
 - 不要修改或删除游戏目录里的原文件（`BepInEx\plugins` 里本包自己的 dll 除外）
