@@ -752,7 +752,7 @@ def bump(version, msg, do_commit, do_tag, do_push, no_deploy):
         raise SystemExit("部署后校验未通过，见上表")
     if do_commit or do_tag or do_push:
         sub = msg or ("%s" % version)
-        subprocess.run(["git", "add", "-A"], cwd=str(ROOT))
+        subprocess.run(["git", "add", "-A", "--", ".", ":(exclude)assets"], cwd=str(ROOT))
         subprocess.run(["git", "commit", "-m", sub], cwd=str(ROOT))
         if do_tag:
             subprocess.run(["git", "tag", "v" + version], cwd=str(ROOT))
