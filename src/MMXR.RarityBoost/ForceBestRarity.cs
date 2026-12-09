@@ -197,6 +197,8 @@ namespace MMXR.Vehicle
     [HarmonyPatch(typeof(WeaponCustomMenu), "ResultCustom")]
     internal static class PatchResultPanelRarity
     {
+        private static FieldInfo _customTypeField;
+
         private static void Prefix(WeaponCustomMenu __instance)
         {
             int target = PatchForgeUpRarity.LastForgeRarity;
@@ -207,6 +209,18 @@ namespace MMXR.Vehicle
             }
             try
             {
+                // 补强 / 轻量化 / 撤销这几条分支的 _resultEntity 就是车上的真装备本身（不是 Clone），
+                // 只有进阶强化（CustomType.STRENGTHEN == 0）才允许把星级写到它身上。
+                if (_customTypeField == null)
+                {
+                    _customTypeField = AccessTools.Field(typeof(WeaponCustomMenu), "_selectedCustomType");
+                }
+                object sel = _customTypeField != null ? _customTypeField.GetValue(__instance) : null;
+                if (sel == null || Convert.ToInt32(sel) != 0)
+                {
+                    MxLog.W("结果面板星级同步被拦下：本次不是进阶强化（类型=" + sel + "）");
+                    return;
+                }
                 FieldInfo fi = AccessTools.Field(typeof(WeaponCustomMenu), "_resultEntity");
                 ItemEntityBase result = fi != null ? fi.GetValue(__instance) as ItemEntityBase : null;
                 if (result != null)
@@ -250,6 +264,11 @@ namespace MMXR.Vehicle
             }
             try
             {
+                // 同件预览 = 补强 / 轻量化 / 撤销：这三项只改 ReinforceStep，星级不许动
+                if (itemEntity.ItemId == beforeItemEntity.ItemId)
+                {
+                    return;
+                }
                 int before = beforeItemEntity.Rarity;
                 if (before < 0 || before >= 4)
                 {

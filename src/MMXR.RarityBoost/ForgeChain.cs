@@ -71,14 +71,21 @@ namespace MMXR.Vehicle
             {
                 return current;
             }
+            // 同件：补强（REINFORCEMENT）、轻量化（WEIGHT_SAVE）、撤销（UNDO）都是原地改数值，
+            // 不换件也不进阶，星级必须原地不动。这里不判的话，链外的装备会吃兜底的 +1。
+            if (string.IsNullOrEmpty(fromItemId) || string.IsNullOrEmpty(toItemId) || fromItemId == toItemId)
+            {
+                return current;
+            }
             EnsureBuilt();
             if (_broken)
             {
-                return current + 1;
+                // 预览宁可不动星，也不能瞎升：实际星级在 CreateExecute 里另算，两处不能各说各话
+                return current;
             }
-            if (toItemId == null || !Depth.ContainsKey(toItemId))
+            if (!Depth.ContainsKey(toItemId))
             {
-                return current + 1;
+                return current;
             }
             return Target(Depth[toItemId], fromItemId, current, Length[toItemId]);
         }

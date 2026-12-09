@@ -1,3 +1,14 @@
+## 1.21.38
+
+### 修：补强、轻量化、撤销不再被算成升星
+
+`WeaponCustomMenu.FocusMenu` 里除进阶强化外，其它改造项都用「原件 Clone + 同 id 再 Clone」做预览。这段预览也走 `StatusVehicleDescription.SetUpWeapon/SetUpEngine`，被插件按「改造链对比」处理：
+
+- 原判定 `TargetStarForPair` 只查目标件在不在链上，不在链就吃 `current + 1` 兜底。补强 / 轻量化 / 撤销的目标件与原件是同一个 itemId，链外装备就会被白抬一星，预览里直接显示星数上去了。
+- 现在加同件短路：`fromItemId == toItemId` 一律返回原星级；链外目标件与建图失败也改成「不升」，预览不再和实际各说各话。
+- `PatchPreviewRarity` 再补一道 `itemEntity.ItemId == beforeItemEntity.ItemId` 的短路，双保险。
+- `PatchResultPanelRarity` 只允许进阶强化（`CustomType.STRENGTHEN == 0`）同步星级。补强 / 轻量化 / 撤销这几条的 `_resultEntity` 就是车上的真装备本身（不是 Clone），之前只要 `LastForgeRarity` 有残留，就会把星级实际写到实物上；现在其它类型直接拦下并留一行日志。
+
 ## 1.21.37
 
 ### 改：F2 由三档改四档，血量数值单独一档
