@@ -43,6 +43,36 @@ dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed
 5. **运行时补丁，不替换托管程序集，不写存档。** 不碰 `Assembly-CSharp.dll`，不写 `save_data*`。
 6. **临时诊断用 `MxLog.D`。** 它带 `[Conditional("DEBUG")]`，Release 里调用点会整条消失，不用回头删。
 
+## 查代码的标准路径（别逐类 ilspycmd）
+
+游戏原版代码已全量反编译成单文件 `out\game-code\Assembly-CSharp.decompiled.cs`（约 21.8 万行）。回答「原版怎么算」「这行为改没改」按这个顺序，三步就能落到具体行：
+
+1. `docs\patch-map.md` —— grep 类型或方法名。**表里有，就说明插件改过，不能按原版答。**
+2. `docs\code-index.md` —— grep 类型全名，拿行号（2781 条类型/命名空间）。
+3. `Read` 上面那个单文件的对应行号。
+
+插件侧已有成文结论在 `docs\plugin-effects.md` 和各模块文档（`forge-rarity.md`、`intercept.md`、`party-vehicle.md` 等），先读再翻代码。
+
+一键同时搜游戏代码、插件源码、文档：
+
+```powershell
+.\scripts\find.ps1 -Q WeaponCustomMenu
+```
+
+两份索引由扫描生成，改完源码重跑：
+
+```powershell
+python tools\gen-index.py
+```
+
+`out\` 不入库，新克隆里没有全量反编译时按下面重生成（ilspycmd 不带 `-o` 才是写 stdout 单文件）：
+
+```powershell
+ilspycmd "C:\My\steamapps\common\Metal Max Xeno Reborn\METAL MAX Xeno Reborn_Data\Managed\Assembly-CSharp.dll" > out\game-code\Assembly-CSharp.decompiled.cs
+```
+
+`out\decompile2` ~ `out\decompile26` 是早期逐类反编译的碎片，只当历史，不要再往那里加东西。
+
 ## 文档块是生成的
 
 根 `README.md` 与 `docs\release\README.zh-CN.md` 里有两类标记块：

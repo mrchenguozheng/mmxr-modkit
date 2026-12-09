@@ -1,7 +1,7 @@
 # 改造升星与稀有度
 
 代码在 `src\MMXR.RarityBoost\ForgeChain.cs` + `PatchForgeUpRarity`（`ForceBestRarity.cs`）。
-数据核对产物 `out\forge-steps.csv`（605 条：武器 540 + 引擎 65），重建脚本 `out\_scratch\build_forge_steps.py`。
+数据核对产物 `out\forge-steps.csv`（605 条：武器 540 + 引擎 65），重建脚本 `out\_scratch\build_forge_steps.py`。表里的 `starFrom/starTo` 是按 1.21.26 之前的段位规则算的，结构列（`steps`/`chainLen`）可用，星级列只当历史快照。
 
 ## 三个会改动装备的入口
 
@@ -35,18 +35,19 @@
 
 ## 星级阶梯规则
 
-`ForgeChain.Star(k, len)`，`k` 是第几段（1 起），`len` 是链总段数：
+`ForgeChain.Target(kTo, sourceItemId, current, len)`，`kTo` 是目标件在链上的段号（1 起），`len` 是链总段数：
 
 ```text
-k = 0                 → 0
-len <= 4              → min(4, k)                       // 每段 +1
-len >  4              → 1 + round(3 * (k-1) / (len-1))   // 线性铺到 4
-                        clamp 1..4，MidpointRounding.AwayFromZero
+目标件深度 <= 旧件深度（同名重造）  → current（不给星）
+len <= 4                          → min(4, current + 1)              // 每改一段必 +1
+len >  4                          → max(current, 1 + round(3*(kTo-1)/(len-1)))   // 线性铺到 4
 ```
 
-`TargetStar` 返回 `max(当前星级, 目标星级)`，只升不降；取不到链信息时退回 `current + 1`。
+短链必须按「当前星级 + 1」算，不能按段位写死。曾经用过 `min(4, kTo)`，出过两个方向的问题：高星原件走到下一段时目标星级还停在老段位，改完还是原来那几星；低星原件直跳末段则一次跨两级（`WRID_4070` 的 1★ → 3★ 就是这么来的）。长链仍按段位摊平，因为 6 段链每段 +1 会在前四段用完 0~4，末段没星可升。
 
-最终序列：
+同名重造（配方 `MaterialA == WeaponId`，深度不前进）一律不给星，否则反复用同名件 + 素材就能把星级滚满。
+
+最终序列（原件按 0 星起步时）：
 
 | 链长 | 星级走势 |
 | --- | --- |
@@ -55,7 +56,11 @@ len >  4              → 1 + round(3 * (k-1) / (len-1))   // 线性铺到 4
 | 4 段 | 0 → 1 → 2 → 3 → 4 |
 | 6 段 | 0 → 1 → 2 → 2 → 3 → 3 → 4 |
 
-两条硬规矩：**首段必升**、**末段必升**；短链（≤4 段）每段 +1，不把末段直接拉到 4★。直跳配方和分两步走到同一终点时，最终星级一致。
+短链的首段、末段都必升；长链中间有重复值，那几步星级不动。高星掉落的原件在一开始就领先，短链后续每段仍然 +1，直到 4 封顶。
+
+## 选择界面也要显示预计星级
+
+`WeaponCustomMenu` 右侧详情喂的是 `Clone(目标 WeaponId)`，`_rarity` 还停在旧值。`PatchPreviewRarity` 挂在 `StatusVehicleDescription.SetUpWeapon/SetUpEngine`，`beforeItemEntity` 非空（只有改造预览会传）时按同一套规则抬预览件星级并 `SetDirty()` 重算重量/攻击，按确定之前看到的就是真实结果。结果面板另由 `PatchResultPanelRarity` 同步。
 
 ## 引擎的特殊处理
 
@@ -76,9 +81,11 @@ len >  4              → 1 + round(3 * (k-1) / (len-1))   // 线性铺到 4
 
 ## 踩过的坑
 
-- **直跳配方会亏星**：第一版规则是「只要 `rarity < 4` 就 +1」，A→C 的直跳配方也是一次 `CreateExecute`，于是分两步能到 3★、一步到位只到 2★。这是改成阶梯规则（按链段号算目标星级）的直接原因。
-- **引擎被同一个入口误伤**：`ApplyCustom` L590 传的是 `_targetEngineEntity.Rarity`，引擎走同一个 `CreateExecute`。引擎星级会进 `VW_RARITY_n_ENGINE_COEFFICIENT` 影响载重与重量，不是纯外观收益，所以必须和武器一起按链铺开，不能一律 +1。
+- **别用段位当星级**：`min(4, kTo)` 只在「原件 0 星、一段一段往上改」时看着对。原件是掉落的高星件时，下一段目标星级跟当前一样，改完没反应（7mm 格林机枪改、甲虫式改都是 2 段链，2★ 原件改第一段仍是 2★）；原件星级低时直接改末段又会跨级（`WRID_4070` 1★ → 3★）。
+- **直跳配方只算一次改造**：`A → C` 直跳也是一次 `CreateExecute`，按 +1 给星。它的好处是省材料、省一次操作，不是多给星。反过来按段位算会跳级，同样不行。
+- **引擎被同一个入口误伤**：`ApplyCustom` L590 传的是 `_targetEngineEntity.Rarity`，引擎走同一个 `CreateExecute`。引擎星级会进 `VW_RARITY_n_ENGINE_COEFFICIENT` 影响载重与重量，不是纯外观收益，所以和武器走同一套规则。
 - **合金改造不能接升星**：`ApplyModAlloyS/M/L` 没有次数上限，接上升星等于用合金数量直接刷满星。
+- **同名重造要挡**：不加「深度必须前进」这道判断，反复拿同名件 + 素材改造就能一星一星滚到 5★。
 - **星级不是全属性倍率**：只影响攻击、迎击系数、触发概率（引擎另算载重）。别按「星级越高整体越强」来配平衡。
 
 ## 调试与核对
