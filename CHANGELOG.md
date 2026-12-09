@@ -1,3 +1,13 @@
+## 1.21.35
+
+### 新增：区域切换的 Po-M 完全回复播报自动确认
+
+`sys_0007_0010`（「檢查戰車以及機組員的戰鬥能力。開始執行完全回復程序。」）挂在 `level17` 的 PlayMaker `MessageShow` → `MessageClose` → 区域切换标题这条状态上，进入新地图时播一次，然后停在对话框等玩家按确认。现在只对这一条替玩家按，其余消息（含剧情 TALK）照原版等按键。
+
+- 补丁挂 `MessageController.ShowMessage(msgId, pageEjectCallback)` 的 Postfix，msgId 命中才记下回调与到期时间，1.2 秒后由 `HudPlugin.Update` 驱动 `Tick()` 调用，等于走一次 `OnMessageEject → Finish()`。
+- 语音 9.87 秒，翻页比语音快，播不完就被后续状态的关闭流程截断——这是明确接受的取舍。
+- 没有引计时器/协程，只用一个 `Time.unscaledTime` 到期判断。
+
 ## 1.21.34
 
 ### 改：警戒范围缩放不再看角色等级

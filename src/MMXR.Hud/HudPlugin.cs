@@ -107,6 +107,7 @@ namespace MMXR.Vehicle
             TargetDistanceTag.Tick();
             NativeEnemyInfoPanel.Tick();
             NativeKeyBar.Tick();
+            PatchAutoAdvanceSystemMessage.Tick();
         }
 
         /// <summary>
