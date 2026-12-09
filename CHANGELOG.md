@@ -1,3 +1,17 @@
+## 1.21.27
+
+### 加：敌人头顶卡片标出招式属性
+
+准星指着的那只怪，血条正下方多一行：把它配置里出现过的非物理招式属性画成原版图鉴图标（火/电/音/冷/光），最多三个，按招式表顺序去重，不写字、不带「攻」字。纯物理的怪（288 只里 142 只）这一行整行不占高度。
+
+数据链是 `EnemyEntity.MasterData.EnemyActIds` 六个槽 → `MasterManager.EnemyActs.Find(id).AttackAttribute`，按 `EnemyId` 缓存一次。它标的是「这只怪配了哪些属性的招」，不是这一击会放什么：`actPattern` 在表里只是枚举名，没有可算的权重。
+
+### 修：自绘卡片不跟分辨率缩放
+
+原生界面走 `CanvasScaler`（参考 1920×1080），自绘的 IMGUI 卡片尺寸全是裸像素，4K 下相对缩水一半、720p 又偏大。`MMXR.Shared` 新增 `MxUi`：`Scale = Clamp(Screen.height/1080, 0.75, 2.5)`、`Px/Font` 两个换算入口。
+
+`EnemyHpBar` 的卡片宽、条高、行高、图标、内边距、字号全部过一遍 `MxUi`，五个 `GUIStyle` 改成按当前 `Scale` 建、缩放变化就整批作废重建（原来只在 `null` 时建一次，换分辨率后字号永远停在旧值）。`TargetDistanceTag` 的字号改用同一个入口，行为不变。
+
 ## 1.21.26
 
 ### 修：进阶强化在短链上不升星、甚至跳星

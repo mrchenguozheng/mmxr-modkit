@@ -44,6 +44,7 @@ namespace MMXR.Vehicle
 
         private static GUIStyle _style;
         private static GUIStyle _shadow;
+        private static float _builtS = -1f;
         private static bool _logged;
 
         /// <summary>数字底边与包围盒顶之间的固定屏幕间距；对所有目标一个值，不随体型变。</summary>
@@ -242,16 +243,19 @@ namespace MMXR.Vehicle
 
         private static GUIStyle Style()
         {
-            if (_style == null)
+            float s = MxUi.Scale;
+            if (_style == null || Mathf.Abs(_builtS - s) >= 0.001f)
             {
+                _builtS = s;
                 _style = new GUIStyle(GUI.skin.label);
                 // 跟随分辨率：1080 高用 15，2K 屏自然放大，别缩成一个小点
-                _style.fontSize = Mathf.Max(12, Mathf.RoundToInt(15f * Screen.height / 1080f));
+                _style.fontSize = MxUi.Font(15f, 12);
                 _style.alignment = TextAnchor.MiddleCenter;
                 _style.padding = new RectOffset(0, 0, 0, 0);
                 _style.normal.textColor = Color.white;
                 _style.font = UiFont();
                 _style.fontStyle = FontStyle.Bold;
+                _shadow = null;
             }
             return _style;
         }
