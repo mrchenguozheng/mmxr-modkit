@@ -81,9 +81,10 @@ namespace MMXR.Vehicle
             float barW = Mathf.Round(map.width);
             float barH = Mathf.Max(3f, Mathf.Round(BarHeight * k));
             float barX = Mathf.Round(map.x + (map.width - barW) * 0.5f);
-            // 圆顶上方还压着原版的方位字「N」，让位高度按圆直径取，位置才不会被字吃掉
-            float northRoom = Mathf.Round(map.width * 0.13f);
-            float gap = Mathf.Round(GapAboveMap * k) + northRoom;
+            // 遮罩矩形贴屏幕右缘时条会多出界几像素，夹回屏内
+            barX = Mathf.Clamp(barX, 0f, Screen.width - barW);
+            // 方位字「N」是画在圆内顶端的，不占圆外空间，条只贴圆顶上方一条间隙即可
+            float gap = Mathf.Round(GapAboveMap * k);
             float barTop = Mathf.Round(map.y - gap - barH);
             barTop = Mathf.Max(Mathf.Round(2f * k), barTop);
 
