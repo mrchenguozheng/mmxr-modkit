@@ -1,17 +1,19 @@
 name: build
 
-# 两个 job：
-#   plugins  —— 用仓库里的 refs\managed（签名桩）编译全部 27 个工程，验证「代码没编译坏」
+# 三个 job，tag 触发时四个：
+#   plugins  —— 先用仓库里的 refs\managed（签名桩）编译全部 27 个工程，验证「代码没编译坏」；
+#               编译前先跑 scripts\check-release.ps1 静态预检，版本/覆盖表漂移在头几十秒就报，
+#               不用等 27 个工程编完、到 pack 里才炸。
 #   launcher —— 编玩家侧的 MMXR Launcher.exe（AHK → 自带运行时的单文件）
+#   package  —— 只有打 tag 才跑：跑 scripts\pack.ps1 组完整 zip（自带运行时），建 draft Release 挂上去
+#
+# 出包方只有 CI：本机不再打包、不再上传。本机的 build 只为「改完进游戏验」，
+# 产物留在游戏目录，不进任何包。CI 编出的 dll 与本地编的不是同一份二进制，
+# 所以 draft 里的 zip 仍要下载到本机实机跑一遍，通过后再在 Release 页面点 publish。
 #
 # 关于签名桩：refs\managed 下是 Assembly-CSharp 与各 Unity 模块的「只含签名」副本，
 # 由 tools\StubGen 从本地游戏安装剥掉方法体后生成，不含任何 IL 实现、运行时不可用。
 # 原厂 dll 不进仓库，CI 也不再需要游戏本体。
-#
-# 这里**不建 Release**：CI 出的插件 dll 没有经过实机验证（要启动游戏跑一遍），
-# 正式发布包（插件 + BepInEx 5.4.23 + Doorstop + 启动器 + 文档）仍由本机
-#   scripts\pack.ps1 -Version <ver>
-# 生成并人工上传到对应 tag 的 Release。
 #
 # Ahk2Exe 与 AHK v2 base 的版本锁在 tools\ahk2exe.lock.json，下载与 sha256 校验都在
 # scripts\build-launcher.ps1 里，这里只负责缓存 out/ahk2exe（key 跟着 lock 文件走）。
@@ -29,6 +31,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
+
+      # 只读预检，几秒：版本三处一致、覆盖表条数与 pack.ps1 的硬编码常数同步、格式白名单。
+      # tag 事件下 HEAD 就是 tag，tag 检查跳过；启动器与已部署 dll 在 CI 不存在，脚本会自行跳过。
+      - name: 发布预检
+        shell: pwsh
+        run: .\scripts\check-release.ps1 -SkipTag
 
       - name: 取版本号与 commit
         id: ver
