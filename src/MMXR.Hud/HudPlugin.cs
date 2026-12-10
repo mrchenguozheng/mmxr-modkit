@@ -168,6 +168,8 @@ namespace MMXR.Vehicle
             // 距离先画（它优先）；敌人信息只走原版大面板，旧 IMGUI 小卡不再回退
             TargetDistanceTag.Draw();
             DrawPanelHpBar();
+            // 昼夜条贴小地图上方常驻，显隐判据与上面同一套
+            DayNightClock.Draw();
         }
 
         private static Texture2D _barTex;
@@ -340,6 +342,7 @@ namespace MMXR.Vehicle
             HudAimTarget.Reset();
             NativeEnemyInfoPanel.Reset();
             NativeKeyBar.Reset();
+            DayNightClock.Reset();
         }
     }
 }

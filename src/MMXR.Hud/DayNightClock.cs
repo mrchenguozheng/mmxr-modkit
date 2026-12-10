@@ -1,0 +1,289 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+using Mm24f.Core;
+using Mm24f.UI.Hud;
+using UnityEngine;
+using MMXR.Shared;
+
+namespace MMXR.Vehicle
+{
+    /// <summary>
+    /// 右下角小地图上方的昼夜进度条。
+    ///
+    /// 时间口径：<see cref="GameManager.CurrentTimeOfDay"/>（0~1 覆盖一天），
+    /// 一天 = systemConst 的 SECONDS_IN_DAY = 900 现实秒 = 15 分钟。
+    /// 太阳几何日出 06:00、日落 18:00（DayNightController 的 t*360-90），
+    /// 光照强度渐变是 05:31~06:00 与 17:31~18:00，条上也按这两段画过渡色。
+    ///
+    /// 条宽直接取小地图 RectTransform 的屏幕宽度，圆形地图活着就自动对齐；
+    /// 位置取圆顶上方 18 设计像素，正好落在原版「北」字上方。
+    /// 游标连续走，数字按 5 分钟取整（1 游戏分钟 = 0.625 现实秒，5 分钟 = 3.125 秒一次）。
+    ///
+    /// 显隐跟原版 HUD 同一套判据：控制锁 / 游戏时间停 / 读图 / 拍照模式 / F3 小地图隐藏档。
+    /// </summary>
+    internal static class DayNightClock
+    {
+        /// <summary>条高（1080 设计像素）。</summary>
+        private const float BarHeight = 8f;
+        /// <summary>条底到小地图外接矩形顶边的距离（1080 设计像素），留出原版「北」字的高度。</summary>
+        private const float GapAboveMap = 18f;
+        /// <summary>渐变分段数：条宽约 310 设计像素，64 段每段不到 5px，看不出阶梯。</summary>
+        private const int Segments = 64;
+
+        private static FieldInfo _fMapImage;
+        private static bool _fieldInit;
+        private static Texture2D _white;
+        private static GUIStyle _time;
+        private static float _builtFontSize;
+        private static string _timeText;
+        private static int _timeSlot = int.MinValue;
+        private static readonly Vector3[] _corners = new Vector3[4];
+
+        // 一天的颜色（sRGB）：0 夜 → 0.25 日出 → 0.70 全昼 → 0.75 日落 → 夜
+        private static readonly Color Night = new Color(0.165f, 0.227f, 0.341f, 0.95f);
+        private static readonly Color Dawn = new Color(0.750f, 0.500f, 0.250f, 0.95f);
+        private static readonly Color Noon = new Color(0.900f, 0.740f, 0.447f, 0.95f);
+        private static readonly Color Dusk = new Color(0.750f, 0.520f, 0.280f, 0.95f);
+
+        internal static void Draw()
+        {
+            if (MxUiGate.Hidden || MxUiGate.PhotoMode)
+            {
+                return;
+            }
+            float t = Now();
+            if (t < 0f)
+            {
+                return;
+            }
+            Rect map = MapRect();
+            if (map.width <= 0f)
+            {
+                return;
+            }
+
+            float barW = Mathf.Round(map.width);
+            float barH = MxUi.Px(BarHeight);
+            float barX = Mathf.Round(map.x + (map.width - barW) * 0.5f);
+            float barTop = Mathf.Round(map.y - MxUi.Px(GapAboveMap) - barH);
+
+            Texture2D tex = White();
+            GUI.depth = 1;
+            Color old = GUI.color;
+
+            // 底衬：外扩 2px 压一层淡黑，再用 1px 深边把条从天空里拎出来
+            GUI.color = new Color(0f, 0f, 0f, 0.50f);
+            GUI.DrawTexture(new Rect(barX - 2f, barTop - 2f, barW + 4f, barH + 4f), tex);
+            GUI.color = new Color(0f, 0f, 0f, 0.70f);
+            GUI.DrawTexture(new Rect(barX - 1f, barTop - 1f, barW + 2f, barH + 2f), tex);
+
+            // 一天的时间带：每段颜色固定，只按段宽铺，不随时间重算
+            float segW = barW / Segments;
+            for (int i = 0; i < Segments; i++)
+            {
+                float x0 = barX + segW * i;
+                float x1 = (i == Segments - 1) ? barX + barW : barX + segW * (i + 1);
+                GUI.color = ColorAt((i + 0.5f) / Segments);
+                GUI.DrawTexture(new Rect(x0, barTop, x1 - x0, barH), tex);
+            }
+
+            // 日出 06:00 / 日落 18:00 两个刻度：短竖线伸出条外，指示分界
+            GUI.color = new Color(1f, 0.94f, 0.85f, 0.85f);
+            DrawTick(tex, barX + barW * 0.25f, barTop, barH, 1f);
+            GUI.color = new Color(1f, 0.86f, 0.72f, 0.85f);
+            DrawTick(tex, barX + barW * 0.75f, barTop, barH, 1f);
+
+            // 当前时刻游标：白线从条上沿压下来，两端各露 4px
+            GUI.color = new Color(1f, 1f, 1f, 0.95f);
+            float cx = Mathf.Round(barX + barW * t);
+            GUI.DrawTexture(new Rect(cx - 1f, barTop - MxUi.Px(4f), 2f, barH + MxUi.Px(8f)), tex);
+
+            // 时刻文字：5 分钟取整，压在条上方
+            GUI.color = Color.white;
+            GUIStyle st = TimeStyle();
+            Rect labelR = new Rect(barX, barTop - MxUi.Px(15f), barW, MxUi.Px(13f));
+            string txt = TimeText(t);
+            GUI.color = new Color(0f, 0f, 0f, 0.85f);
+            GUI.Label(new Rect(labelR.x - 1f, labelR.y, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x + 1f, labelR.y, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x, labelR.y - 1f, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x, labelR.y + 1f, labelR.width, labelR.height), txt, st);
+            GUI.color = new Color(1f, 0.98f, 0.94f, 0.96f);
+            GUI.Label(labelR, txt, st);
+
+            GUI.color = old;
+        }
+
+        private static void DrawTick(Texture2D tex, float x, float barTop, float barH, float w)
+        {
+            GUI.DrawTexture(new Rect(Mathf.Round(x), barTop - MxUi.Px(3f), w, barH + MxUi.Px(6f)), tex);
+        }
+
+        /// <summary>当前时刻归一化值；任一"不该显示/不该走时间"的条件命中就返回 -1。</summary>
+        private static float Now()
+        {
+            GameManager gm = Singleton<GameManager>.Instance;
+            if (gm == null || gm.IsUserControlLocked || TimeManager.InGameTime.IsStopped)
+            {
+                return -1f;
+            }
+            // F3 切到「隐藏」档时小地图本身不在，条也没了参照物，一起收
+            if (PatchMiniMapSolid.Mode == 2)
+            {
+                return -1f;
+            }
+            float t = gm.CurrentTimeOfDay;
+            if (float.IsNaN(t) || t < 0f)
+            {
+                return -1f;
+            }
+            return Mathf.Clamp(t, 0f, 0.99999f);
+        }
+
+        /// <summary>小地图的屏幕矩形（IMGUI 坐标，y 向下）；找不到就返回宽 0。</summary>
+        private static Rect MapRect()
+        {
+            if (!_fieldInit)
+            {
+                _fieldInit = true;
+                _fMapImage = AccessTools.Field(typeof(MiniMapController), "m_MiniMapImage");
+            }
+            GameObject go = null;
+            try
+            {
+                MiniMapController c = Singleton<MiniMapController>.Instance;
+                if (c == null || _fMapImage == null)
+                {
+                    return new Rect();
+                }
+                go = _fMapImage.GetValue(c) as GameObject;
+            }
+            catch (Exception)
+            {
+                return new Rect();
+            }
+            if (go == null || !go.activeInHierarchy)
+            {
+                return new Rect();
+            }
+            RectTransform rt = go.transform as RectTransform;
+            if (rt == null)
+            {
+                return new Rect();
+            }
+            rt.GetWorldCorners(_corners);
+            Canvas canvas = rt.GetComponentInParent<Canvas>();
+            Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                ? canvas.worldCamera
+                : null;
+            Vector2 bl = RectTransformUtility.WorldToScreenPoint(cam, _corners[0]);
+            Vector2 tr = RectTransformUtility.WorldToScreenPoint(cam, _corners[2]);
+            float left = Mathf.Min(bl.x, tr.x);
+            float top = Screen.height - Mathf.Max(bl.y, tr.y);
+            return new Rect(left, top, Mathf.Abs(tr.x - bl.x), Mathf.Abs(tr.y - bl.y));
+        }
+
+        /// <summary>一天里的颜色：0~0.225 夜，0.225~0.25 转晨，0.25~0.30 亮起来，0.30~0.70 白昼，0.70~0.75 转暮，其余夜。</summary>
+        private static Color ColorAt(float u)
+        {
+            if (u < 0.225f)
+            {
+                return Night;
+            }
+            if (u < 0.25f)
+            {
+                return Color.Lerp(Night, Dawn, (u - 0.225f) / 0.025f);
+            }
+            if (u < 0.30f)
+            {
+                return Color.Lerp(Dawn, Noon, (u - 0.25f) / 0.05f);
+            }
+            if (u < 0.70f)
+            {
+                return Noon;
+            }
+            if (u < 0.73f)
+            {
+                return Color.Lerp(Noon, Dusk, (u - 0.70f) / 0.03f);
+            }
+            if (u < 0.75f)
+            {
+                return Color.Lerp(Dusk, Night, (u - 0.73f) / 0.02f);
+            }
+            return Night;
+        }
+
+        /// <summary>时刻文字：小时:分钟，分钟按 5 取整（12 格/小时 = 288 格/天）。</summary>
+        private static string TimeText(float t)
+        {
+            int slot = Mathf.FloorToInt(t * 288f);
+            if (slot > 287)
+            {
+                slot = 287;
+            }
+            if (slot == _timeSlot)
+            {
+                return _timeText;
+            }
+            _timeSlot = slot;
+            int hh = slot / 12;
+            int mm = (slot % 12) * 5;
+            _timeText = hh.ToString("00") + ":" + mm.ToString("00");
+            return _timeText;
+        }
+
+        private static GUIStyle TimeStyle()
+        {
+            float px = MxUi.Font(11f, 9);
+            if (_time == null)
+            {
+                _time = new GUIStyle(GUI.skin.label);
+                _time.alignment = TextAnchor.MiddleCenter;
+                _time.padding = new RectOffset(0, 0, 0, 0);
+                _time.fontStyle = FontStyle.Bold;
+                try
+                {
+                    _time.font = Font.CreateDynamicFontFromOSFont(
+                        new string[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Meiryo", "Yu Gothic UI", "MS Gothic" }, 12);
+                }
+                catch (Exception)
+                {
+                }
+            }
+            if (!Mathf.Approximately(px, _builtFontSize))
+            {
+                _builtFontSize = px;
+                _time.fontSize = Mathf.Max(9, Mathf.RoundToInt(px));
+            }
+            return _time;
+        }
+
+        private static Texture2D White()
+        {
+            if (_white == null)
+            {
+                _white = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                _white.SetPixel(0, 0, Color.white);
+                _white.Apply();
+                _white.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return _white;
+        }
+
+        internal static void Reset()
+        {
+            _time = null;
+            _builtFontSize = 0f;
+            _timeSlot = int.MinValue;
+            _timeText = null;
+            _fieldInit = false;
+            _fMapImage = null;
+            if (_white != null)
+            {
+                UnityEngine.Object.Destroy(_white);
+                _white = null;
+            }
+        }
+    }
+}
