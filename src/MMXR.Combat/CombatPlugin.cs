@@ -12,7 +12,7 @@ namespace MMXR.Combat
     /// 由 Master Overrides 插件按 mmxr_overrides.txt 改写。
     ///
     /// 从 MMXR.Vehicle（现已退役）拆出来的部分：
-    ///   - SeVolley：主武器攻击后追加一次主动 SE 齐射 + 战后回满（mmxr-se.json）
+    ///   - SeVolley：主炮攻击后追一件主动 SE + 战斗前后回满 SE 弹（固定参数，不读配置）
     ///   - TeamIntercept：全队互保迎击、大破仍可迎击、拦截飘字（mmxr-intercept.json）
     /// </summary>
     [BepInPlugin(MxId.Combat, "MMXR 战斗改造", MxVersion.Value)]

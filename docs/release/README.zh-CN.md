@@ -88,7 +88,7 @@ MMXR.VehicleRadio.dll
 
 - **开机跳过（BootSkip）**：跳过厂商 Logo / 片头，约 9 秒进标题。
 - **队友战车跟随（MMXR.VehicleFollow）**：队友驾驶的战车不再一脱离战斗就躲进地形，按玩家车头方向一字纵队跟着走；步行队员交还原版跟随。默认停距 4.5 m（`mmxr-tuning.json` 的 `NativeStopDist`，原版 3）。
-- **战斗改造（MMXR.Combat）**：SE 连射、队伍迎击行为，可用 `mmxr-se.json` / `mmxr-intercept.json` 调。包内自带 `mmxr_overrides.txt`（204 条平衡规则）：9 件迎击 SE 命中率 18–65 → 45–90、弹药归零、减重 ×0.6、耐久抬到 338–1350；141 件车辆 SE 减重 ×0.55；18 种原本拦不了的敌方招式开放迎击。删文件即全部回原版。
+- **战斗改造（MMXR.Combat）**：主炮打完后追加一件主动 SE（复用原版 `RashAttack`，只搭 1 件，机枪与 SE 行动不搭车），战斗开始与结束时回满 SE 弹——这两项是固定行为，没有配置开关；队伍迎击可用 `mmxr-intercept.json` 调。包内自带 `mmxr_overrides.txt`（488 条平衡规则）：9 件迎击 SE 弹药归零、减重 ×0.6、耐久抬到 338–1350；141 件车辆 SE 减重 ×0.55、141 件弹仓 ×1.5、152 件价格 ×0.6；迎击 SE 命中率保持原版 18–65；18 种原本拦不了的敌方招式开放迎击。删文件即全部回原版。
 - **警戒（MMXR.AggroRange）**：按等级调敌人发现距离，可临时抑制敌人警戒。
 - **信息界面（MMXR.Hud）**：敌人血条、小地图敌我图标、目标距离标签、敌人信息三档切换。
 - **产出星级（MMXR.RarityBoost）**：掉落 / 制造 / 商店的产出按概率抬星：+1/+2/+3/+4 依次 30%/10%/5%/2%，单件最多到 ★5，概率可在 mmxr-tuning.json 改。
@@ -103,10 +103,10 @@ MMXR.VehicleRadio.dll
 
 ## 配置文件（`BepInEx\config`）
 
-`mmxr_overrides.txt`、`mmxr-tuning.json`、`mmxr-aggro.json`、`mmxr-se.json`、
+`mmxr_overrides.txt`、`mmxr-tuning.json`、`mmxr-aggro.json`、
 `mmxr-intercept.json`、`mmxr_keys.txt`、`mmxr_keys_defaults.txt`。都是按需生成、
 带默认值；删掉哪个就重置哪部分。其中 `mmxr_overrides.txt` 和 `mmxr_keys_defaults.txt`
-是包内自带内容的两份：前者 204 条平衡规则（迎击命中率 / 无限弹 / 减重 / 耐久 + 141 件 SE 减重 + 18 种敌弹可迎击），
+是包内自带内容的两份：前者 488 条平衡规则（无限弹 / 减重 / 耐久 + 141 件 SE 减重 + 141 件 SE 弹仓 + 152 件 SE 价格 + 18 种敌弹可迎击），
 删掉即回到原版数值；后者是原版键位快照，F1 面板顶部那块按键图只认这个文件，
 删掉后那一块就不显示（不会自己长回来，从包里重新解压一份即可）。
 

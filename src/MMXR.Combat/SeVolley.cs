@@ -1,11 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Reflection;
-using System.Text.RegularExpressions;
-using BepInEx;
 using HarmonyLib;
 using Mm24f.Battle;
 using Mm24f.Character;
@@ -34,25 +30,16 @@ namespace MMXR.Combat
     /// 另外补一条战后回满：战斗结束时（BattleManager.IsInWar 由 true 转 false）把队伍所有车的
     /// 主动 SE 弹补满，让「每场固定几发」成为可控的资源，而不是逼玩家跑旅馆。
     ///
-    /// 参数热读 BepInEx\config\mmxr-se.json，改完存盘即生效，不用重编译、不重载。
+    /// 参数是编译期常量（见下方 const），不读配置文件：发布包里没有可调开关，行为固定、可复现。
     /// </summary>
     internal static class SeVolley
     {
-        // 调参项（mmxr-se.json）
-        internal static float Volley = 1f;     // 1 = 主炮攻击后追加一件 SE；0 = 关闭
-        internal static float BattleReload = 1f; // 1 = 战后回满主动 SE 弹；0 = 只保留原版补给
-        internal static float MaxSe = 1f;      // 每次最多搭几件 SE，默认 1；调大就是原来的齐射
-        internal static float ReloadScope = 0f; // 回弹范围：0 = 只补 SE；1 = 连主炮、机枪一起补满
+        // 固定参数（编译期常量，不读任何配置文件）
+        internal const int MaxSe = 1;                 // 一次行动最多搭 1 件主动 SE
+        internal const bool ReloadAllWeapons = false;  // 回弹范围：false = 只补 SE，不碰主炮/机枪
 
-        private static string _path;
-#if DEBUG
-        private static DateTime _stamp = DateTime.MinValue;
-        private static float _next;
-#else
-        private static bool _loaded;
-#endif
         private static int _logLeft = 10;
-    private static int _reloadLogLeft = 30;
+        private static int _reloadLogLeft = 30;
 
         // 齐射正在跑：万一 RashAttack 内部又回到 AttackCoroutine，用这个标记挡住套娃。
         // 只靠 finally 复位，不做超时兜底 —— 真残留就让它残留，宁可下次齐射不生效，也不掩盖异常。
@@ -61,76 +48,6 @@ namespace MMXR.Combat
         internal static bool VolleyActive()
         {
             return _volleyDepth > 0;
-        }
-
-        internal static void Tick()
-        {
-#if DEBUG
-            // Debug：每秒最多查一次 mtime，文件改了就整份重读
-            if (Time.unscaledTime < _next)
-            {
-                return;
-            }
-            _next = Time.unscaledTime + 1f;
-#else
-            // Release：只读一次，之后不再碰磁盘
-            if (_loaded)
-            {
-                return;
-            }
-            _loaded = true;
-#endif
-            try
-            {
-                if (_path == null)
-                {
-                    _path = Path.Combine(Paths.ConfigPath, "mmxr-se.json");
-                }
-                if (!File.Exists(_path))
-                {
-                    File.WriteAllText(_path,
-                        "{\n  \"Volley\": 1,\n  \"BattleReload\": 1,\n  \"MaxSe\": 1,\n  \"ReloadScope\": 0\n}\n");
-#if DEBUG
-                    _stamp = File.GetLastWriteTimeUtc(_path);
-#endif
-                    Core.Log.LogInfo("已生成主动 SE 参数模板 " + _path);
-                    return;
-                }
-#if DEBUG
-                DateTime st = File.GetLastWriteTimeUtc(_path);
-                if (st == _stamp)
-                {
-                    return;
-                }
-                _stamp = st;
-#endif
-                string text = File.ReadAllText(_path);
-                Volley = ReadFloat(text, "Volley", Volley);
-                BattleReload = ReadFloat(text, "BattleReload", BattleReload);
-                MaxSe = ReadFloat(text, "MaxSe", MaxSe);
-                ReloadScope = ReadFloat(text, "ReloadScope", ReloadScope);
-                Core.Log.LogInfo("主动 SE 参数已更新 Volley=" + Volley +
-                                               " BattleReload=" + BattleReload + " MaxSe=" + MaxSe);
-            }
-            catch (Exception e)
-            {
-                Core.Log.LogWarning("主动 SE 参数读取失败: " + e.Message);
-            }
-        }
-
-        private static float ReadFloat(string text, string key, float fallback)
-        {
-            Match m = Regex.Match(text, "\"" + key + "\"\\s*:\\s*(-?[0-9.]+)");
-            if (!m.Success)
-            {
-                return fallback;
-            }
-            float v;
-            if (!float.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out v))
-            {
-                return fallback;
-            }
-            return v;
         }
 
         /// <summary>这件武器算不算「可搭车的主动 SE」：SE 类型、有攻击判定、不是迎击/增益件、当前打得出去。</summary>
@@ -164,7 +81,7 @@ namespace MMXR.Combat
             {
                 return list;
             }
-            int cap = MaxSe > 0.5f ? Mathf.RoundToInt(MaxSe) : 1;
+            int cap = MaxSe;
             try
             {
                 List<ItemVehicleWeaponEntity> all = ve.GetAllWeapons(includeBroken: false);
@@ -197,10 +114,6 @@ namespace MMXR.Combat
         {
             yield return head;
 
-            if (Volley < 0.5f)
-            {
-                yield break;
-            }
             if (brain == null || actionInfo == null)
             {
                 yield break;
@@ -266,14 +179,9 @@ namespace MMXR.Combat
             }
         }
 
-        /// <summary>按开关决定要不要回弹，why 只用来区分日志来源。</summary>
+        /// <summary>回弹入口，why 只用来区分日志来源。回弹恒定开启（见类注释的固定行为）。</summary>
         internal static void ReloadIfEnabled(string why)
         {
-            Tick();
-            if (BattleReload < 0.5f)
-            {
-                return;
-            }
             ReloadAll(why);
         }
 
@@ -292,7 +200,7 @@ namespace MMXR.Combat
             }
             int count = 0;
             int vehicles = 0;
-            bool allScope = ReloadScope > 0.5f;
+            bool allScope = ReloadAllWeapons;
             HashSet<string> seen = new HashSet<string>();
             try
             {
@@ -398,8 +306,8 @@ namespace MMXR.Combat
     /// 包住 VehicleBrain.AttackCoroutine：先把原协程完整跑完（主武器照原样打、弹体等完），
     /// 再从原版 RashAttack 补一轮 SE。这个方法是载具攻击的唯一入口（ActionType.VEHICLE_ATTACK 分支），
     /// 技能、道具、防御走别的分支，不会被波及。
-    /// 跟随规则：主炮 → 全部主动 SE + 一件机枪；机枪 → 全部主动 SE；SE → 一件机枪。
-    /// 「SE 触发 SE」留给原版 SE_RUSH 芯片，「机枪触发机枪」留给原版机枪连击芯片。
+    /// 跟随规则（只此一条）：主炮攻击后追加一件主动 SE。机枪行动、SE 行动都不搭车，
+    /// 「SE 触发 SE」留给原版 SE_RUSH 芯片，「机枪连击」留给原版机枪芯片。
     /// 齐射过程中的攻击不再触发（SeVolley.VolleyActive），作为递归保险。
     /// </summary>
     [HarmonyPatch(typeof(VehicleBrain), "AttackCoroutine")]
@@ -419,7 +327,6 @@ namespace MMXR.Combat
             }
             try
             {
-                SeVolley.Tick();
                 // 齐射正在跑：这一发是齐射内部打出来的，不再追加，否则 SE 会套娃
                 if (SeVolley.VolleyActive())
                 {

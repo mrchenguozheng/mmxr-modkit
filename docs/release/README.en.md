@@ -93,12 +93,16 @@ in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.
 - **Teammate vehicle follow (`MMXR.VehicleFollow`)** — teammate-driven vehicles keep following you in formation
   instead of hiding in the terrain once combat ends; walking party members trail-follow. Default stop distance is
   4.5 m (`NativeStopDist` in `mmxr-tuning.json`, vanilla 3).
-- **Combat tuning (`MMXR.Combat`)** — SE volley (consecutive fire) and team
-  intercept behaviour, adjustable via `mmxr-se.json` / `mmxr-intercept.json`.
-  The package ships `mmxr_overrides.txt` (204 balance rules): 9 intercept SEs
-  get 45–90 accuracy (vanilla 18–65), zero ammo cost, 0.6× weight and 338–1350
-  durability; 141 vehicle SEs get 0.55× weight; 18 enemy attacks that vanilla
-  cannot intercept become interceptable. Delete the file to restore vanilla.
+- **Combat tuning (`MMXR.Combat`)** — after a main-cannon shot the vehicle fires one
+  extra active SE (reusing vanilla `RashAttack`; one SE only, machine guns and SE
+  actions do not chain), and SE ammo is refilled at battle start and end. Both are
+  fixed behaviour with no config switch. Team intercept behaviour stays adjustable
+  via `mmxr-intercept.json`.
+  The package ships `mmxr_overrides.txt` (488 balance rules): 9 intercept SEs get
+  zero ammo cost, 0.6× weight and 338–1350 durability (accuracy stays vanilla
+  18–65); 141 vehicle SEs get 0.55× weight, 141 get 1.5× magazine, 152 get 0.6×
+  price; 18 enemy attacks that vanilla cannot intercept become interceptable.
+  Delete the file to restore vanilla.
 - **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, plus a temporary suppression toggle.
 - **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
   distance tag, enemy info cycle.
@@ -119,12 +123,13 @@ in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.
 
 ## Config files (`BepInEx\config`)
 
-`mmxr_overrides.txt`, `mmxr-tuning.json`, `mmxr-aggro.json`, `mmxr-se.json`,
+`mmxr_overrides.txt`, `mmxr-tuning.json`, `mmxr-aggro.json`,
 `mmxr-intercept.json`, `mmxr_keys.txt`, `mmxr_keys_defaults.txt`. All are
 created on demand with sane defaults; delete a file to reset that part.
 `mmxr_overrides.txt` and `mmxr_keys_defaults.txt` are the two shipped with
-content. The first holds 204 balance rules (intercept accuracy / infinite ammo /
-weight / durability + 141 SE weight cuts + 18 interceptable enemy attacks);
+content. The first holds 488 balance rules (infinite ammo / weight / durability
++ 141 SE weight cuts + 141 SE magazine boosts + 152 SE price cuts + 18
+interceptable enemy attacks);
 delete it to restore vanilla values. The second is the vanilla key-binding
 snapshot — the key sheet at the top of the F1 panel reads only this file, so
 without it that block does not render at all (it is not regenerated on the next

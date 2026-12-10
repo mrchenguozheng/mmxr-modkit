@@ -1,6 +1,6 @@
 # SE 的定位与数值
 
-代码 `src\MMXR.Combat\SeVolley.cs`，配置 `BepInEx\config\mmxr-se.json`，数值覆盖 `BepInEx\config\mmxr_overrides.txt` 第 6、7 段。
+代码 `src\MMXR.Combat\SeVolley.cs`，无配置文件（参数是编译期常量，不读 `BepInEx\config`），数值覆盖 `BepInEx\config\mmxr_overrides.txt` 的第 2、3、4、5、6、7 段。
 迎击 SE 的拦截逻辑单独写在 `docs\intercept.md`。
 
 ## 三类武器的底子
@@ -15,51 +15,39 @@
 
 原版一次行动只打一件武器（`VehicleBrain.AttackCoroutine` 只取 `actionInfo.data1` 那一件），所以第二件武器的边际价值是 0，而 SE 单发只有主炮 54%、弹仓 19%、价格 251%，玩家没有理由点它。
 
-## 齐射：把 SE 变成增量
+## 搭车：把 SE 变成增量
 
-原版已有「一个行动打多件」的路径 `VehicleBrain.RashAttack`（芯片 SE_RUSH 用的就是它）。本插件不重写战斗流程，只把它从「占一个芯片槽」改成「任何一次武器攻击后自动追加」。
+原版已有「一个行动打多件」的路径 `VehicleBrain.RashAttack`（芯片 `SE_RUSH` 用的就是它）。本插件不重写战斗流程，只包一层 `AttackCoroutine`：主炮按原样打完、弹体等完，再追加一件主动 SE，目标按 SE 自己的 `RangeShapeType` 重算、扣自己的一发弹。
 
-配置项（`mmxr-se.json`）：
+固定行为（编译期常量，没有开关可调）：
 
-| 键 | 默认 | 含义 |
+| 项 | 值 | 含义 |
 | --- | --- | --- |
-| `Volley` | 1 | 1 = 攻击后追加一轮 SE 齐射，0 = 关闭 |
-| `BattleReload` | 1 | 1 = 战斗开始、结束、强制清理三个时机回满 SE 弹 |
-| `MaxSe` | 0 | 每次齐射最多打几件，0 = 车上所有可打的 SE |
-| `ReloadScope` | 0 | 0 = 只回 SE；1 = 连主炮、机枪一起补满 |
-| `MgFollow` | 1 | 主炮 / SE 之后跟几件机枪，0 = 关闭，2 以上按孔位取前几件 |
+| `MaxSe` | 1 | 一次行动最多搭 1 件主动 SE |
+| 回弹 | 恒开 | 战斗开始、战斗结束、强制清理三个时机回满主动 SE 弹 |
+| 回弹范围 | 只 SE | 主炮、机枪仍走原版补给 |
 
-### 触发源与跟随
+### 触发源
 
-| 触发者 | 跟随的 SE | 跟随的机枪 |
-| --- | --- | --- |
-| 主炮 | 全部主动 SE | 1 件 |
-| 机枪 | 全部主动 SE | 无 |
-| SE | 无 | 1 件 |
+| 触发者 | 追加 |
+| --- | --- |
+| 主炮 | 1 件主动 SE |
+| 机枪 | 不追加 |
+| SE | 不追加 |
 
-「SE 触发 SE」留给原版 `SE_RUSH` 芯片，「机枪触发机枪」留给原版机枪连击芯片；本插件只做「主炮 / SE 带一件机枪」和「主炮 / 机枪带全部 SE」。
+「SE 触发 SE」留给原版 `SE_RUSH` 芯片，「机枪连击」留给原版机枪芯片。
 
-**跟随机枪选哪件**：按孔位顺序（`GetAllWeapons` 的顺序）取第一件 `MACHINE_GUN` 且 `IsAttackWeapon()` + `IsShotPossible()` 的，不按攻击力挑。想换跟随件把目标那件往前提一格。大破件本来就不在 `GetAllWeapons(includeBroken: false)` 里，不用顺延逻辑。
+**选哪件**：按孔位顺序（`GetAllWeapons` 的顺序）取第一件满足 `IsActiveSe` 的，不按攻击力挑。想换搭车件，把目标那件往前提一格。
 
-之所以不按“最强优先”：160 件机枪单轮伤害中位 345、顶配 `カミカゼガトリング極` 485×8=3880，差距对应主炮的 0.5% 到 5.5%，不值得为这点收益引入玩家猜不到的规则。
-
-「主动 SE」的判据 `IsActiveSe`：类型是 SE、排除 `INTERCEPT` 与 `NOT_WEAPON`、`IsAttackWeapon()`、`IsShotPossible()`（大破的件不参与）。
+`IsActiveSe` 的判据：类型是 SE、排除 `INTERCEPT` 与 `NOT_WEAPON`、`IsAttackWeapon()`、`IsShotPossible()`（大破的件不参与）。
 
 ### 不会循环套娃
 
-齐射执行期间 `_volleyDepth > 0`，`PatchSeVolley` 的 Prefix 见到 `VolleyActive()` 直接放行原版，不再追加：
-
-```text
-点主炮 → 主炮 + 全部 SE + 1 件机枪
-点机枪 → 机枪 + 全部 SE
-点 SE   → SE + 1 件机枪
-```
-
-跟随攻击本身走 `RashAttack` 内部的 `Attack(...)`，不回到 `AttackCoroutine`；`_volleyDepth` 保留作保险，防止哪天绕回时层层追加。它只在协程 `finally` 里复位，**没有超时兜底**：真出现残留就让它残留，下次齐射不生效，也不拿兜底把异常盖过去。
+搭车执行期间 `_volleyDepth > 0`，`PatchSeVolley` 的 Prefix 见到 `VolleyActive()` 直接放行原版，不再追加。跟随攻击本身走 `RashAttack` 内部的 `Attack(...)`，不回到 `AttackCoroutine`；`_volleyDepth` 保留作保险，防止哪天绕回时层层追加。它只在协程 `finally` 里复位，**没有超时兜底**：真出现残留就让它残留，下次搭车不生效，也不拿兜底把异常盖过去。
 
 ## 弹仓与价格
 
-`scripts\gen_se_balance.py` 生成两者，`py scripts\gen_se_balance.py apply` 会重写覆盖文件的第 6、7 段（幂等，重跑不重复追加）。
+`scripts\gen_se_balance.py` 生成两者，`py scripts\gen_se_balance.py apply` 会重写覆盖文件的对应段（幂等，重跑不重复追加）。
 
 | 字段 | 规则 | 效果 |
 | --- | --- | --- |
@@ -78,20 +66,19 @@
 
 ## 实际效果
 
-1 主炮 + 4 件中位 SE：
+1 主炮 + 1 件中位 SE：
 
 ```text
-每轮追加：4 × 1196 × 9 = 43,056   （弹仓从 6 提到 9 之后）
 主炮单轮：2195 × 32 = 70,240
-增幅约 +61%，可持续 9 轮
+追加一件 SE：1196 × 9 = 10,764（弹仓从 6 提到 9 之后）
+增幅约 +15%，可持续 9 轮
 ```
 
-机枪流同样是纯增量：机枪单轮只有 345 左右，但每次开火都能带出一轮 SE，所以机枪车不再是「打不动但一直开火」的鸡肋配置。
-
-主炮或 SE 额外带出的那一件机枪，按中位 345 算只占主炮的 0.5%，顶配 3880 也才 5.5%，是补刀量级，不会把主炮变成机枪的引信。
+弹仓见底的轮次自动跳过该件，之后回到纯主炮输出。改成「全部 SE 一起搭」是上一版的做法，已经收回：那等于一次行动打出主炮 + 全车 SE，5 孔位的组合策略被压成一个模板。
 
 ## 已知边界
 
 - 齐射复用的是原版 `RashAttack`，目标按每件 SE 自己的 `RangeShapeType` 重算，所以范围弹会打到自己范围内的全部敌人，单体件只打一个。
-- 迎击 SE 不进齐射（`INTERCEPT` 被 `IsActiveSe` 排除），它们的价值在拦截，不在输出。
-- SE 弹仓见底后齐射自动跳过该件，不会卡住行动。
+- 迎击 SE 不进搭车（`INTERCEPT` 被 `IsActiveSe` 排除），它们的价值在拦截，不在输出。
+- SE 弹仓见底后自动跳过该件，不会卡住行动。
+- 回弹按「本场景内全部自有车」补，包括没参战的车；回弹范围固化为只补 SE，不碰主炮/机枪。

@@ -181,10 +181,9 @@ Metal Max Xeno Reborn\
 
 | 文件 | 管什么 |
 |---|---|
-| `mmxr_overrides.txt` | MasterData 改写规则，包内唯一自带内容的配置，204 条平衡规则 |
+| `mmxr_overrides.txt` | MasterData 改写规则，包内唯一自带内容的配置，488 条平衡规则 |
 | `mmxr-tuning.json` | 全局手感与界面数字：`MouseLook*`、`FovComfortMul`、`TitleCam*`、`NativeStopDist`、F1 面板行高与缩进 |
 | `mmxr-aggro.json` | 警戒视距曲线 |
-| `mmxr-se.json` | SE 连射 |
 | `mmxr-intercept.json` | 队伍迎击 |
 | `mmxr.<短名>.cfg` | 各插件自己的 BepInEx 配置：开关、键位、数值 |
 
