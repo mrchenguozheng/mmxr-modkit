@@ -81,7 +81,9 @@ namespace MMXR.Vehicle
             float barW = Mathf.Round(map.width);
             float barH = Mathf.Max(3f, Mathf.Round(BarHeight * k));
             float barX = Mathf.Round(map.x + (map.width - barW) * 0.5f);
-            float gap = Mathf.Round(GapAboveMap * k);
+            // 圆顶上方还压着原版的方位字「N」，让位高度按圆直径取，位置才不会被字吃掉
+            float northRoom = Mathf.Round(map.width * 0.13f);
+            float gap = Mathf.Round(GapAboveMap * k) + northRoom;
             float barTop = Mathf.Round(map.y - gap - barH);
             barTop = Mathf.Max(Mathf.Round(2f * k), barTop);
 
@@ -301,7 +303,7 @@ namespace MMXR.Vehicle
 
         private static bool DiscLike(Rect r)
         {
-            if (r.width < Screen.height * 0.12f || r.width > Screen.height * 0.34f)
+            if (r.width < Screen.height * 0.10f || r.width > Screen.height * 0.42f)
             {
                 return false;
             }
