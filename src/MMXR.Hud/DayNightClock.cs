@@ -34,9 +34,11 @@ namespace MMXR.Vehicle
         private static FieldInfo _fMapImage;
         private static FieldInfo _fMiniMap;
         private static FieldInfo _fGroup;
+        private static FieldInfo _fPlayerIcon;
         private static bool _fieldInit;
         private static MiniMapController _cand;
         private static float _nextScan;
+        private static Rect _loggedRect;
         private static Texture2D _white;
         private static GUIStyle _time;
         private static float _builtFontSize;
@@ -166,6 +168,7 @@ namespace MMXR.Vehicle
                 _fMapImage = AccessTools.Field(typeof(MiniMapController), "m_MiniMapImage");
                 _fMiniMap = AccessTools.Field(typeof(MiniMapController), "m_MiniMap");
                 _fGroup = AccessTools.Field(typeof(MiniMapController), "m_canvasGroup");
+                _fPlayerIcon = AccessTools.Field(typeof(MiniMapController), "m_PlayerIcon");
             }
             if (_cand == null || Time.unscaledTime >= _nextScan)
             {
@@ -176,7 +179,35 @@ namespace MMXR.Vehicle
             {
                 return new Rect();
             }
-            return RectOf(_cand);
+            Rect r = CircleOf(_cand, RectOf(_cand));
+            if (r.width > 0f && r != _loggedRect)
+            {
+                _loggedRect = r;
+                MxLog.I("昼夜条 定位 " + r.x.ToString("0") + "," + r.y.ToString("0")
+                    + " " + r.width.ToString("0") + "x" + r.height.ToString("0")
+                    + " 屏幕 " + Screen.width + "x" + Screen.height);
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// 条要挂在小地图圆心正上方。地图节点的矩形在游戏里比圆底低一截（上沿落进圆内），
+        /// 所以圆心改用原版钉在地图中心的玩家图标 m_PlayerIcon，半径取地图矩形宽度的一半。
+        /// </summary>
+        private static Rect CircleOf(MiniMapController c, Rect fallback)
+        {
+            if (fallback.width <= 0f)
+            {
+                return fallback;
+            }
+            Rect icon;
+            if (TryNodeRect(GoOf(c, _fPlayerIcon), out icon)
+                && icon.width > 0f && icon.width < fallback.width)
+            {
+                float rad = fallback.width * 0.5f;
+                return new Rect(icon.center.x - rad, icon.center.y - rad, rad * 2f, rad * 2f);
+            }
+            return fallback;
         }
 
         private static MiniMapController FindCandidate()
@@ -385,8 +416,10 @@ namespace MMXR.Vehicle
             _fMapImage = null;
             _fMiniMap = null;
             _fGroup = null;
+            _fPlayerIcon = null;
             _cand = null;
             _nextScan = 0f;
+            _loggedRect = new Rect();
             if (_white != null)
             {
                 UnityEngine.Object.Destroy(_white);
