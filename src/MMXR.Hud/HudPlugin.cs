@@ -34,9 +34,6 @@ namespace MMXR.Vehicle
             MxDeps.RequireShared("MMXR 信息界面", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.Hud, "MMXR 信息界面", Info.Metadata.Version.ToString(), "信息卡、距离、小地图与属性图标");
             Harmony = new Harmony(MxId.Hud);
-            // 商店排序记忆启动期就挂：它只认 ItemMenu 里的列表，别的清单（图鉴、合成）一律不管，
-            // 所以不需要等进图。挂在 Awake 里可以保证进图后第一次打开商店就一定生效。
-            SortMemory.Install(Harmony);
             // 多态声明：插件自己说清有几档、每档叫什么，面板直接显示 [档位名]
             MxHotkey.RegisterCycle("MMXR 信息界面", "unitinfo.mode", "敌人信息",
                 new string[] { "距离", "不显示", "信息卡", "全部" }, KeyCode.F2, false,
