@@ -32,6 +32,8 @@ namespace MMXR.Vehicle
         private const float GapAboveMap = 18f;
         /// <summary>比例基准：小地图直径 240px 时，上面两个值就是最终像素，其它分辨率按直径等比放大。</summary>
         private const float DesignMapWidth = 240f;
+        /// <summary>遮罩矩形里圆形有效区占边长的比例（实机 1920×1080 量得圆盘 350 / 遮罩 413 ≈ 0.85）。</summary>
+        private const float MaskCircleRatio = 0.85f;
         /// <summary>渐变分段数：条宽约 310 设计像素，64 段每段不到 5px，看不出阶梯。</summary>
         private const int Segments = 64;
 
@@ -75,12 +77,12 @@ namespace MMXR.Vehicle
                 return;
             }
 
-            // 所有纵向尺寸与字号都按「小地图直径」等比例算，不用屏幕高度：
-            // 小地图本身可能走 CanvasScaler 缩放，也可能固定像素，只有跟着它的宽度才不会脱比例。
-            float k = map.width / DesignMapWidth;
-            float barW = Mathf.Round(map.width);
+            // 遮罩矩形 413×413 里圆形有效区只占边长约 85%（实机量得圆盘 350），条的宽与竖距都按圆直径算
+            float discW = Mathf.Round(map.width * MaskCircleRatio);
+            float k = discW / DesignMapWidth;
+            float barW = discW;
             float barH = Mathf.Max(3f, Mathf.Round(BarHeight * k));
-            float barX = Mathf.Round(map.x + (map.width - barW) * 0.5f);
+            float barX = Mathf.Round(map.x + (map.width - discW) * 0.5f);
             // 遮罩矩形贴屏幕右缘时条会多出界几像素，夹回屏内
             barX = Mathf.Clamp(barX, 0f, Screen.width - barW);
             // 方位字「N」是画在圆内顶端的，不占圆外空间，条只贴圆顶上方一条间隙即可
