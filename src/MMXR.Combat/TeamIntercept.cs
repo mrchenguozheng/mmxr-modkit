@@ -32,6 +32,13 @@ namespace MMXR.Combat
         internal static float TeamGuard = 1f;    // 1 = 队友车补位；0 = 只有被瞄准的车自己拦
         internal static float MaxHelpers = 2f;  // 最多几台队友车参与本次判定（不含自己）
         internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
+        internal static float MgGuard = 1f;     // 1 = 机枪也可迎击；0 = 只有 SE 能迎击
+        internal static float MgFactor = 0.5f;  // 机枪迎击命中倍率；装迎击芯片后再乘芯片参数，上限 1
+        internal static float MgWave = 4f;      // 同一发射者多少秒内的弹算同一波齐射，一波最多拦 1 发
+
+        private static BattleBrainBase _mgWaveBrain;
+        private static float _mgWaveAt;
+        private static int _mgWaveHits;
 #if DEBUG
         internal static float Probe = 0f;       // 1 = 打印迎击候选诊断（仅 Debug 版）
 #endif
@@ -71,11 +78,11 @@ namespace MMXR.Combat
                 {
 #if DEBUG
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"Probe\": 0\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"MgGuard\": 1,\n  \"MgFactor\": 0.5,\n  \"MgWave\": 4,\n  \"Probe\": 0\n}\n");
 #else
                     // 发布版不生成诊断项，Probe 恒为 0
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"MgGuard\": 1,\n  \"MgFactor\": 0.5,\n  \"MgWave\": 4\n}\n");
 #endif
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
@@ -95,11 +102,16 @@ namespace MMXR.Combat
                 TeamGuard = ReadFloat(text, "TeamGuard", TeamGuard);
                 MaxHelpers = ReadFloat(text, "MaxHelpers", MaxHelpers);
                 Popup = ReadFloat(text, "Popup", Popup);
+                MgGuard = ReadFloat(text, "MgGuard", MgGuard);
+                MgFactor = ReadFloat(text, "MgFactor", MgFactor);
+                MgWave = ReadFloat(text, "MgWave", MgWave);
 #if DEBUG
                 Probe = ReadFloat(text, "Probe", Probe);
 #endif
                 Core.Log.LogInfo("迎击参数已更新 TeamGuard=" + TeamGuard +
-                                               " MaxHelpers=" + MaxHelpers);
+                                               " MaxHelpers=" + MaxHelpers +
+                                               " MgGuard=" + MgGuard + " MgFactor=" + MgFactor +
+                                               " MgWave=" + MgWave);
             }
             catch (Exception e)
             {
@@ -170,6 +182,8 @@ namespace MMXR.Combat
                 return true;
             }
 
+            NoteWave(bullet);
+
             List<VehicleBattleBrain> candidates = Candidates(selfBrain, bullet);
 #if DEBUG
             if (Probe >= 0.5f)
@@ -190,7 +204,36 @@ namespace MMXR.Combat
                     return true;
                 }
             }
-            return false;
+            // SE 全部没拦下：留给机枪一次机会（每发弹只有这一次，成败都算用过）
+            return TryMg(selfBrain, bullet);
+        }
+
+        /// <summary>
+        /// 记录本波又到达一发弹；本波第一次到达时随机抽出「要判定的那一发」。
+        /// 只有被抽中的序号会进机枪判定，效果等于一波随机抽一发投骰。
+        /// </summary>
+        private static void NoteWave(FX_BulletBehaviourBase bullet)
+        {
+            if (bullet.Owner == null)
+            {
+                return;
+            }
+            BattleBrainBase owner = bullet.Owner.BattleBrain;
+            if (!(owner is EnemyBattleBrain))
+            {
+                return;
+            }
+            MgWaveState state = MgWaveState.Of(owner);
+            if (state == null || state.Used)
+            {
+                return;
+            }
+            state.Seen++;
+            if (state.Pick < 0)
+            {
+                int n = state.Count > 0 ? state.Count : 1;
+                state.Pick = UnityEngine.Random.Range(0, n);
+            }
         }
 
         /// <summary>候选车：自己被最先，然后队伍里其它有人开的车（按到弹体的距离）。</summary>
@@ -313,21 +356,7 @@ namespace MMXR.Combat
                 return false;
             }
 
-            float chip = 0f;
-            try
-            {
-                foreach (ItemVehicleTraitChipEntity c in ve.GetAllTraitChip())
-                {
-                    if (c != null && c.MasterData != null && c.MasterData.ProcessType == ProcessType.GEIGEKI)
-                    {
-                        chip += c.MasterData.Params[0];
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                chip = 0f;
-            }
+            float chip = ChipOf(ve);
             if (chip <= 0f)
             {
                 chip = 1f;
@@ -366,6 +395,179 @@ namespace MMXR.Combat
             return false;
         }
 
+        /// <summary>车上迎击芯片的倍率合计（ProcessType.GEIGEKI 的 Params[0] 相加），没有芯片返回 0。</summary>
+        private static float ChipOf(VehicleEntity ve)
+        {
+            float chip = 0f;
+            try
+            {
+                foreach (ItemVehicleTraitChipEntity c in ve.GetAllTraitChip())
+                {
+                    if (c != null && c.MasterData != null && c.MasterData.ProcessType == ProcessType.GEIGEKI)
+                    {
+                        chip += c.MasterData.Params[0];
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return 0f;
+            }
+            return chip;
+        }
+
+        /// <summary>
+        /// 机枪迎击通道：SE 全部没成功时给一次机会。
+        /// 每发弹只投一次骰，成败都记在 MgTried 上，之后不会再试第二次。
+        /// 命中 = 机枪命中 × MgFactor；装了迎击芯片再乘芯片倍率，但封顶到机枪原始命中。
+        /// </summary>
+        private static bool TryMg(BattleBrainBase selfBrain, FX_BulletBehaviourBase bullet)
+        {
+            if (MgGuard < 0.5f)
+            {
+                return false;
+            }
+            if (bullet.GetComponent<MgTried>() != null)
+            {
+                return false;
+            }
+            // 先记账再掷骰：这一发无论成败，机枪都没有第二次机会
+            bullet.gameObject.AddComponent<MgTried>();
+
+            // 波次判定：敌人招式走硬判据（每次 PrepareCalculate 递增序号），其余发射者用时间窗兜底
+            BattleBrainBase owner = bullet.Owner != null ? bullet.Owner.BattleBrain : null;
+            MgWaveState wave = null;
+            if (owner is EnemyBattleBrain)
+            {
+                wave = MgWaveState.Of(owner);
+                if (wave == null || wave.Used)
+                {
+                    return false;
+                }
+                // 本波只对被随机抽中的那一发掷骰，抽签在 NoteWave 里做
+                if (wave.Seen - 1 != wave.Pick)
+                {
+                    return false;
+                }
+            }
+            else if (owner != null)
+            {
+                float now = Time.unscaledTime;
+                if (owner != _mgWaveBrain || now - _mgWaveAt >= MgWave)
+                {
+                    _mgWaveBrain = owner;
+                    _mgWaveAt = now;
+                    _mgWaveHits = 0;
+                }
+                if (_mgWaveHits >= 1)
+                {
+                    return false;
+                }
+            }
+
+            VehicleBattleBrain brain;
+            ItemVehicleWeaponEntity weapon;
+            if (!PickMg(selfBrain, bullet, out brain, out weapon))
+            {
+                return false;
+            }
+            if (!weapon.IsShotPossible())
+            {
+                return false;
+            }
+
+            float chip = ChipOf(brain.GetEntity());
+            float mult = MgFactor;
+            if (chip > 0f)
+            {
+                mult *= chip;
+            }
+            if (mult > 1f)
+            {
+                mult = 1f;
+            }
+            int acc = weapon.Accuracy;
+            int chance = Mathf.CeilToInt((float)acc * mult);
+            if (chance > acc)
+            {
+                chance = acc;
+            }
+            int roll = UnityEngine.Random.Range(0, 100);
+            if (chance < roll)
+            {
+                return false;
+            }
+
+            weapon.UseBullet();
+            brain.GetBrain().Intercept(bullet, weapon);
+            bullet.gameObject.AddComponent<InterceptClaimed>();
+            if (wave != null)
+            {
+                wave.Used = true;
+            }
+            else if (owner != null)
+            {
+                _mgWaveHits++;
+            }
+            Show(bullet.transform.position);
+            return true;
+        }
+
+        /// <summary>每发弹只挑一门机枪：被瞄准的车自己优先，其次队伍里距弹最近的。</summary>
+        private static bool PickMg(BattleBrainBase selfBrain, FX_BulletBehaviourBase bullet,
+            out VehicleBattleBrain brain, out ItemVehicleWeaponEntity weapon)
+        {
+            brain = null;
+            weapon = null;
+            List<VehicleBattleBrain> list = Candidates(selfBrain, bullet);
+            for (int i = 0; i < list.Count; i++)
+            {
+                VehicleBattleBrain b = list[i];
+                if (b == null || b.IsDead)
+                {
+                    continue;
+                }
+                VehicleEntity ve = b.GetEntity();
+                if (ve == null)
+                {
+                    continue;
+                }
+                List<ItemVehicleWeaponEntity> ws;
+                try
+                {
+                    ws = ve.GetAllWeapons(includeBroken: true);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+                if (ws == null)
+                {
+                    continue;
+                }
+                for (int j = 0; j < ws.Count; j++)
+                {
+                    ItemVehicleWeaponEntity w = ws[j];
+                    if (w == null || w.MasterData == null)
+                    {
+                        continue;
+                    }
+                    if (w.MasterData.Type != MmItemVehicleWeapon.VehicleWeaponType.MACHINE_GUN)
+                    {
+                        continue;
+                    }
+                    if (!w.IsShotPossible())
+                    {
+                        continue;
+                    }
+                    brain = b;
+                    weapon = w;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>弹体位置弹一个 STATE 飘字，沿用原版伤害飘字预制体，不另造 UI。</summary>
         private static void Show(Vector3 position)
         {
@@ -392,6 +594,38 @@ namespace MMXR.Combat
     /// <summary>标记「这发弹已经安排拦截」，避免同一发弹被多台车各拦一次。</summary>
     internal class InterceptClaimed : MonoBehaviour
     {
+    }
+
+    /// <summary>标记「这发弹的机枪迎击已经掷过骰」，成败都不再重试。</summary>
+    internal class MgTried : MonoBehaviour
+    {
+    }
+
+    /// <summary>
+    /// 敌人一次招式的波次标识：EnemyBattleBrain.PrepareCalculate 每被调用一次就递增序号，
+    /// 同一次招式发射的所有弹共享同一序号，机枪在这批弹里最多拦一发。
+    /// </summary>
+    internal class MgWaveState : MonoBehaviour
+    {
+        internal int Seq;
+        internal bool Used;
+        internal int Count;   // 本波预计弹数（敌人招式 aimCount）
+        internal int Seen;    // 本波已到达的弹数
+        internal int Pick;    // 抽中的序号，-1 表示还没抽
+
+        internal static MgWaveState Of(BattleBrainBase brain)
+        {
+            if (brain == null)
+            {
+                return null;
+            }
+            MgWaveState state = brain.GetComponent<MgWaveState>();
+            if (state == null)
+            {
+                state = brain.gameObject.AddComponent<MgWaveState>();
+            }
+            return state;
+        }
     }
 
     [HarmonyPatch(typeof(VehicleBattleBrain), "OnFired")]
@@ -453,6 +687,36 @@ namespace MMXR.Combat
             {
                 Core.Log.LogWarning("步战迎击补丁异常: " + e.Message);
                 return true;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(EnemyBattleBrain), "PrepareCalculate", typeof(string))]
+    internal static class PatchEnemyActWave
+    {
+        private static void Prefix(EnemyBattleBrain __instance, string actId)
+        {
+            try
+            {
+                MgWaveState state = MgWaveState.Of(__instance);
+                if (state == null)
+                {
+                    return;
+                }
+                state.Seq++;
+                state.Used = false;
+                state.Seen = 0;
+                state.Pick = -1;
+                state.Count = 0;
+                MmEnemyAct.Param act = Singleton<MasterManager>.Instance.EnemyActs.Find(actId);
+                if (act != null)
+                {
+                    state.Count = act.AimCount;
+                }
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("招式波次标记失败: " + e.Message);
             }
         }
     }

@@ -4,16 +4,7 @@
 # 不想要就删掉整个文件（或对应段落），游戏回到原版数值。
 # 已有自己的 mmxr_overrides.txt 时，把这些行合并进去，别整份覆盖。
 
-# ---- 1. 迎击 SE 命中率（原版 18~65 → 45~90）----
-itemVehicleWeapon|_itemId|VWID_S_AT_PATRIOT|_accuracy|45
-itemVehicleWeapon|_itemId|VWID_S_LASER_GORGON|_accuracy|55
-itemVehicleWeapon|_itemId|VWID_S_BEAM_GUARDIAN|_accuracy|90
-itemVehicleWeapon|_itemId|VWID_S_NOSE_DETECTOR|_accuracy|55
-itemVehicleWeapon|_itemId|VWID_S_PHALANX_BREAKER|_accuracy|45
-itemVehicleWeapon|_itemId|VWID_S_PHALANX_BREAKER_2|_accuracy|55
-itemVehicleWeapon|_itemId|VWID_S_PHALANX_BREAKER_3|_accuracy|65
-itemVehicleWeapon|_itemId|VWID_S_FLASH_INTERCEPT_MYTH|_accuracy|70
-itemVehicleWeapon|_itemId|VWID_S_MACHINA_LIGHT_DISC|_accuracy|80
+# ---- 1. 迎击 SE 命中率：保持原版 18~65，不覆盖（价格梯度靠原值区分）----
 
 # ---- 2. 迎击 SE 无限弹（_magazine 0 = 不消耗弹药、零费用）----
 itemVehicleWeapon|_itemId|VWID_S_AT_PATRIOT|_magazine|0
