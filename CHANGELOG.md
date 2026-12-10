@@ -1,3 +1,18 @@
+## 1.21.42
+
+### 修：昼夜条画到标题菜单、进游戏反而不见
+
+1.21.41 用 `Singleton<MiniMapController>.Instance` 算位置。标题菜单背景里也有一份同名控制器（那个装饰用的大圆），它先 Awake、被 `DontDestroyOnLoad` 顶成单例，于是：
+
+- 标题画面：拿到的是装饰圆，条按它的宽度铺开，横在菜单中间。
+- 进游戏后：那份实例的图节点不参与 HUD，矩形取不到，条直接不画。
+
+改法：
+
+- 每秒扫一遍 `Resources.FindObjectsOfTypeAll<MiniMapController>()`，只认 `activeInHierarchy` 的实例。
+- 矩形依次试 `m_MiniMapImage`、`m_MiniMap`、`m_canvasGroup` 所在节点，并做合理性过滤：近方形、宽度在屏高 6%~45%、落在屏幕右半且偏下。标题那只大圆直径远超上限，直接被筛掉。
+- 增加进图判据 `GetLeaderHumanEntity() != null`，标题与读档期一律不画。
+
 ## 1.21.41
 
 ### 新增：小地图上方昼夜条

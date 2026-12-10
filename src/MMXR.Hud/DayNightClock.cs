@@ -32,7 +32,11 @@ namespace MMXR.Vehicle
         private const int Segments = 64;
 
         private static FieldInfo _fMapImage;
+        private static FieldInfo _fMiniMap;
+        private static FieldInfo _fGroup;
         private static bool _fieldInit;
+        private static MiniMapController _cand;
+        private static float _nextScan;
         private static Texture2D _white;
         private static GUIStyle _time;
         private static float _builtFontSize;
@@ -128,6 +132,11 @@ namespace MMXR.Vehicle
             {
                 return -1f;
             }
+            // 标题菜单的背景里也挂着一份 MiniMapController（大圆装饰），没有主角实体就一律不画
+            if (gm.GetLeaderHumanEntity() == null)
+            {
+                return -1f;
+            }
             // F3 切到「隐藏」档时小地图本身不在，条也没了参照物，一起收
             if (PatchMiniMapSolid.Mode == 2)
             {
@@ -141,36 +150,104 @@ namespace MMXR.Vehicle
             return Mathf.Clamp(t, 0f, 0.99999f);
         }
 
-        /// <summary>小地图的屏幕矩形（IMGUI 坐标，y 向下）；找不到就返回宽 0。</summary>
+        /// <summary>
+        /// 小地图的屏幕矩形（IMGUI 坐标，y 向下）；找不到就返回宽 0。
+        ///
+        /// 不用 Singleton&lt;MiniMapController&gt;.Instance：标题菜单的背景里也有一份同名控制器，
+        /// 它先 Awake 就被 DontDestroyOnLoad 顶成单例，进游戏后那份的图节点不参与 HUD，
+        /// 拿它算出来的位置就是标题画面中间那道大圆弧。这里改成每秒扫一遍当前激活的实例，
+        /// 只认「近方形、在屏幕右下、尺寸与屏幕高度成比例」的那个矩形。
+        /// </summary>
         private static Rect MapRect()
         {
             if (!_fieldInit)
             {
                 _fieldInit = true;
                 _fMapImage = AccessTools.Field(typeof(MiniMapController), "m_MiniMapImage");
+                _fMiniMap = AccessTools.Field(typeof(MiniMapController), "m_MiniMap");
+                _fGroup = AccessTools.Field(typeof(MiniMapController), "m_canvasGroup");
             }
-            GameObject go = null;
+            if (_cand == null || Time.unscaledTime >= _nextScan)
+            {
+                _nextScan = Time.unscaledTime + 1f;
+                _cand = FindCandidate();
+            }
+            if (_cand == null)
+            {
+                return new Rect();
+            }
+            return RectOf(_cand);
+        }
+
+        private static MiniMapController FindCandidate()
+        {
+            MiniMapController[] arr = Resources.FindObjectsOfTypeAll<MiniMapController>();
+            for (int i = 0; i < arr.Length; i++)
+            {
+                MiniMapController c = arr[i];
+                if (c == null || !c.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                Rect r = RectOf(c);
+                if (r.width > 0f)
+                {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>依次试图节点、小地图根、显隐组所在节点，取第一个尺寸/位置都像 HUD 小地图的矩形。</summary>
+        private static Rect RectOf(MiniMapController c)
+        {
+            Rect r;
+            if (TryNodeRect(GoOf(c, _fMapImage), out r) && Good(r))
+            {
+                return r;
+            }
+            if (TryNodeRect(GoOf(c, _fMiniMap), out r) && Good(r))
+            {
+                return r;
+            }
+            CanvasGroup cg = null;
             try
             {
-                MiniMapController c = Singleton<MiniMapController>.Instance;
-                if (c == null || _fMapImage == null)
-                {
-                    return new Rect();
-                }
-                go = _fMapImage.GetValue(c) as GameObject;
+                cg = _fGroup != null ? _fGroup.GetValue(c) as CanvasGroup : null;
             }
             catch (Exception)
             {
-                return new Rect();
             }
+            if (cg != null && TryNodeRect(cg.gameObject, out r) && Good(r))
+            {
+                return r;
+            }
+            return new Rect();
+        }
+
+        private static GameObject GoOf(MiniMapController c, FieldInfo f)
+        {
+            try
+            {
+                return f != null ? f.GetValue(c) as GameObject : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static bool TryNodeRect(GameObject go, out Rect r)
+        {
+            r = new Rect();
             if (go == null || !go.activeInHierarchy)
             {
-                return new Rect();
+                return false;
             }
             RectTransform rt = go.transform as RectTransform;
             if (rt == null)
             {
-                return new Rect();
+                return false;
             }
             rt.GetWorldCorners(_corners);
             Canvas canvas = rt.GetComponentInParent<Canvas>();
@@ -181,7 +258,34 @@ namespace MMXR.Vehicle
             Vector2 tr = RectTransformUtility.WorldToScreenPoint(cam, _corners[2]);
             float left = Mathf.Min(bl.x, tr.x);
             float top = Screen.height - Mathf.Max(bl.y, tr.y);
-            return new Rect(left, top, Mathf.Abs(tr.x - bl.x), Mathf.Abs(tr.y - bl.y));
+            r = new Rect(left, top, Mathf.Abs(tr.x - bl.x), Mathf.Abs(tr.y - bl.y));
+            return true;
+        }
+
+        /// <summary>像 HUD 小地图的矩形：近方形、宽度在屏高的 6%~45%、落在屏幕右半且偏下。</summary>
+        private static bool Good(Rect r)
+        {
+            if (r.width < Screen.height * 0.06f || r.width > Screen.height * 0.45f)
+            {
+                return false;
+            }
+            if (Mathf.Abs(r.height - r.width) > r.width * 0.35f)
+            {
+                return false;
+            }
+            if (r.xMin < 0f || r.yMin < 0f)
+            {
+                return false;
+            }
+            if (r.xMin < Screen.width * 0.55f)
+            {
+                return false;
+            }
+            if (r.yMin < Screen.height * 0.45f)
+            {
+                return false;
+            }
+            return true;
         }
 
         /// <summary>一天里的颜色：0~0.225 夜，0.225~0.25 转晨，0.25~0.30 亮起来，0.30~0.70 白昼，0.70~0.75 转暮，其余夜。</summary>
@@ -279,6 +383,10 @@ namespace MMXR.Vehicle
             _timeText = null;
             _fieldInit = false;
             _fMapImage = null;
+            _fMiniMap = null;
+            _fGroup = null;
+            _cand = null;
+            _nextScan = 0f;
             if (_white != null)
             {
                 UnityEngine.Object.Destroy(_white);
