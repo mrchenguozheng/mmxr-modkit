@@ -125,18 +125,19 @@ namespace MMXR.Vehicle
             float cx = Mathf.Round(barX + barW * t);
             GUI.DrawTexture(new Rect(cx - 1f, barTop - cursorOut, 2f, barH + cursorOut * 2f), tex);
 
-            // 时刻文字：5 分钟取整，压在条上方
+            // 时刻文字：5 分钟取整，字号按直径给，整块文字压在条上方、底边与条留 4k 间隙，不压条
             GUI.color = Color.white;
-            float fontPx = Mathf.Max(9f, Mathf.Round(11f * k));
+            float fontPx = Mathf.Max(12f, Mathf.Round(18f * k));
             GUIStyle st = TimeStyle(fontPx);
-            float labelH = Mathf.Round(13f * k);
-            Rect labelR = new Rect(barX, barTop - gap, barW, labelH);
+            float labelH = Mathf.Round(22f * k);
+            Rect labelR = new Rect(barX, barTop - labelH - Mathf.Round(4f * k), barW, labelH);
             string txt = TimeText(t);
+            float sh = Mathf.Max(1f, Mathf.Round(1.5f * k));
             GUI.color = new Color(0f, 0f, 0f, 0.85f);
-            GUI.Label(new Rect(labelR.x - 1f, labelR.y, labelR.width, labelR.height), txt, st);
-            GUI.Label(new Rect(labelR.x + 1f, labelR.y, labelR.width, labelR.height), txt, st);
-            GUI.Label(new Rect(labelR.x, labelR.y - 1f, labelR.width, labelR.height), txt, st);
-            GUI.Label(new Rect(labelR.x, labelR.y + 1f, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x - sh, labelR.y, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x + sh, labelR.y, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x, labelR.y - sh, labelR.width, labelR.height), txt, st);
+            GUI.Label(new Rect(labelR.x, labelR.y + sh, labelR.width, labelR.height), txt, st);
             GUI.color = new Color(1f, 0.98f, 0.94f, 0.96f);
             GUI.Label(labelR, txt, st);
 

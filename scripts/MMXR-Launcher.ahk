@@ -77,17 +77,20 @@ if (!ProcessExist(GAME_EXE)) {
         try {
             Run('"' localExe '"', gameDir)
         } catch as e {
-            MsgBox("直接启动游戏主程序失败：" e.Message "`n`n"
-                . "文件：" localExe, "MMXR 启动器", "Icon!")
+            MsgBox("没能直接启动游戏主程序。`n`n"
+                . "原因：" e.Message "`n"
+                . "程序：" localExe "`n`n"
+                . "可以先手动双击这个 exe 试试；脚本不再继续。", "MMXR 启动器", "Icon!")
             ExitApp()
         }
     } else {
         try {
             Run("steam://rungameid/" APPID)
         } catch as e {
-            MsgBox("拉起 Steam 失败：" e.Message "`n`n"
-                . "可能是 Steam 没装、或 steam:// 协议处理被别的软件抢了。`n"
-                . "脚本退出。", "MMXR 启动器", "Icon!")
+            MsgBox("没能通过 Steam 拉起游戏。`n`n"
+                . "原因：" e.Message "`n`n"
+                . "通常是 Steam 没装，或者 steam:// 协议被别的程序抢占了。`n"
+                . "脚本不再继续。", "MMXR 启动器", "Icon!")
             ExitApp()
         }
     }
@@ -113,11 +116,11 @@ if (!ProcessExist(GAME_EXE)) {
     ; 3) 等到上限还没起来就收工，说清楚当时 Steam 是什么状态
     if (!ProcessExist(GAME_EXE)) {
         waited := Round((A_TickCount - totalStart) / 1000)
-        MsgBox("等了 " waited " 秒也没等到 " GAME_EXE "`n`n"
+        MsgBox("等了 " waited " 秒，游戏进程始终没出现。`n`n"
             . (steamUp
-                ? "Steam 当时已经在跑，多半是游戏更新中、或启动项被别的覆盖层挡了。`n"
-                : "Steam 没开，直接跑游戏主程序也没起来：可能还在更新，或者这台的版本必须走 Steam 启动。`n")
-            . "脚本退出。", "MMXR 启动器", "Icon!")
+                ? "Steam 当时是开着的：多半还在更新，或者有覆盖层把启动拦下了。`n"
+                : "Steam 没开，直接跑主程序也没起来：可能仍在更新，或这个版本只能从 Steam 启动。`n")
+            . "可以再双击一次启动器重试，也可以手动从 Steam 启动。", "MMXR 启动器", "Icon!")
         ExitApp()
     }
 }
@@ -189,7 +192,7 @@ WatchGame() {
         if (A_TickCount > RestartDeadline) {
             Restarting := false
             Asked := true
-            TrayTip("等重启超时，游戏没有起来。脚本继续留在托盘里。", "MMXR 启动器", 2)
+            TrayTip("重启后等了 3 分钟，游戏仍未出现。启动器继续留在托盘。", "MMXR 启动器", 2)
         }
         return
     }
@@ -202,10 +205,11 @@ WatchGame() {
     Paused := true
     ReleaseHeld()
 
-    res := MsgBox("游戏已退出，转发已暂停。`n`n"
-        . "「是」  退出脚本（要再玩就重新双击启动器）。`n"
-        . "「否」  重新启动游戏（Steam 没开就直接跑游戏主程序，最多等 3 分钟）。`n"
-        . "「取消」留在托盘：下次游戏启动时自动接着转发，不再弹这个框。", "MMXR 启动器", "YesNoCancel Icon?")
+    res := MsgBox("游戏已退出，按键转发已暂停：中键指令、左右键互动、W/S 补键都不再发送。`n`n"
+        . "「是」   退出启动器（想再玩，重新双击它就行）。`n"
+        . "「否」   重新启动游戏（Steam 在跑就走 Steam，没开就直接跑主程序，最多等 3 分钟）。`n"
+        . "「取消」 收进托盘安静等待（下次游戏启动自动恢复转发，之后不再弹这个框）。",
+        "MMXR 启动器", "YesNoCancel Icon?")
 
     if (res = "Yes") {
         ExitApp()
@@ -214,7 +218,7 @@ WatchGame() {
         RestartGame()
         return
     }
-    TrayTip("转发已暂停。游戏重新启动后会自动恢复。", "MMXR 启动器", 1)
+    TrayTip("按键转发已暂停，收进托盘。游戏下次启动时自动恢复。", "MMXR 启动器", 1)
 }
 
 ; 重新拉起游戏：Steam 在跑就走 URI；Steam 没开就先直接跑同目录的主程序
@@ -230,7 +234,7 @@ RestartGame() {
             Run('"' localExe '"', gameDir)
             Restarting := true
             RestartDeadline := A_TickCount + 180000
-            TrayTip("正在直接启动游戏主程序…", "MMXR 启动器", 1)
+            TrayTip("正在直接启动游戏主程序，最多等 3 分钟…", "MMXR 启动器", 1)
             return
         }
     }
@@ -245,14 +249,14 @@ RestartGame() {
     }
     Restarting := true
     RestartDeadline := A_TickCount + 180000
-    TrayTip("正在通过 Steam 重新启动游戏…", "MMXR 启动器", 1)
+    TrayTip("正在通过 Steam 启动游戏，最多等 3 分钟…", "MMXR 启动器", 1)
 }
 
 ResumeForwarding() {
     global Paused, Asked
     Paused := false
     Asked := false
-    TrayTip("检测到游戏启动，转发已恢复。", "MMXR 启动器", 1)
+    TrayTip("游戏已启动，按键转发已恢复。", "MMXR 启动器", 1)
 }
 
 ; 同目录里找游戏主程序：名字里同时有 xeno 和 reborn（大小写不敏感）
