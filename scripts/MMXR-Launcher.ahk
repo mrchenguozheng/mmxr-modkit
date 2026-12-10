@@ -224,17 +224,20 @@ WatchGame() {
 ; Esc 和点右上角关闭同样算留在托盘。
 AskExitAction() {
     try {
-        return ShowExitDialog()
+        return ShowExitDialog(true)
     } catch as e {
-        ; 画窗失败就退回系统框，至少不挡流程
-        res := MsgBox("游戏已退出，按键转发已暂停。`n`n"
-            . "「是」退出启动器`n「否」重新启动游戏`n「取消」留在托盘（推荐）",
-            "MMXR 启动器", "YesNoCancel Icon?")
-        return (res = "Yes") ? "exit" : (res = "No") ? "restart" : "tray"
+        ; 带说明的窗口没画出来，就画个只剩三个动作按钮的；系统 MsgBox 的
+        ; 「是 / 否 / 取消」在这里永远不用 —— 那几个词跟动作对不上
+        try {
+            return ShowExitDialog(false)
+        } catch as e2 {
+            TrayTip("游戏已退出，按键转发已暂停。启动器留在托盘，游戏下次启动时自动恢复。", "MMXR 启动器", 2)
+            return "tray"
+        }
     }
 }
 
-ShowExitDialog() {
+ShowExitDialog(full) {
     global DlgResult, Dlg
     DlgResult := ""
 
@@ -242,19 +245,27 @@ ShowExitDialog() {
     Dlg.MarginX := 18
     Dlg.MarginY := 14
 
-    Dlg.SetFont("s12 bold")
-    Dlg.Add("Text", "w440", "游戏已退出，按键转发已暂停")
-    Dlg.SetFont("s9")
-    Dlg.Add("Text", "w440 y+6", "中键（指令菜单）、左右键（互动 / 取消）、W/S 补键，现在都不再发送。")
-    Dlg.Add("Text", "w440 y+10", "接下来做什么？")
+    if (full) {
+        Dlg.SetFont("s12 bold")
+        Dlg.Add("Text", "w560", "游戏已退出，按键转发已暂停")
+        Dlg.SetFont("s10")
+        Dlg.Add("Text", "w560 y+6", "中键（指令菜单）、左右键（互动 / 取消）、W/S 补键，现在都不再发送。")
+        Dlg.Add("Text", "w560 y+10", "接下来做什么？")
+    } else {
+        Dlg.SetFont("s11 bold")
+        Dlg.Add("Text", "w560", "按键转发已暂停，接下来做什么？")
+    }
 
-    btnExit := Dlg.Add("Button", "w140 h30 y+8", "退出启动器")
-    btnRestart := Dlg.Add("Button", "w140 h30 x+8 yp", "重新启动游戏")
-    btnTray := Dlg.Add("Button", "w140 h30 x+8 yp Default", "留在托盘")
+    btnExit := Dlg.Add("Button", "w176 h32 y+8", "退出启动器")
+    btnRestart := Dlg.Add("Button", "w176 h32 x+8 yp", "重新启动游戏")
+    btnTray := Dlg.Add("Button", "w176 h32 x+8 yp Default", "留在托盘")
 
-    Dlg.Add("Text", "w440 y+12", "「留在托盘」　游戏下次启动时自动恢复转发，之后不再弹这个窗口。")
-    Dlg.Add("Text", "w440 y+4", "「退出启动器」想再玩时，重新双击启动器即可。")
-    Dlg.Add("Text", "w440 y+4", "「重新启动游戏」Steam 在跑就走 Steam，没开直接跑主程序，最多等 3 分钟。")
+    if (full) {
+        Dlg.SetFont("s10")
+        Dlg.Add("Text", "w560 x18 y+12", "「留在托盘」下次启动自动恢复转发，不再弹这个窗口。")
+        Dlg.Add("Text", "w560 x18 y+4", "「退出启动器」想再玩时，重新双击启动器即可。")
+        Dlg.Add("Text", "w560 x18 y+4", "「重新启动游戏」最多等 3 分钟，Steam 没开就跑主程序。")
+    }
 
     btnExit.OnEvent("Click", ChooseExit.Bind("exit"))
     btnRestart.OnEvent("Click", ChooseExit.Bind("restart"))
@@ -262,7 +273,7 @@ ShowExitDialog() {
     Dlg.OnEvent("Escape", ChooseExit.Bind("tray"))
     Dlg.OnEvent("Close", ChooseExit.Bind("tray"))
 
-    Dlg.Show()
+    Dlg.Show("Center")
     while (DlgResult = "")
         Sleep(20)
 
