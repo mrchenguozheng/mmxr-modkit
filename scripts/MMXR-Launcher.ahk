@@ -247,24 +247,21 @@ ShowExitDialog(full) {
 
     if (full) {
         Dlg.SetFont("s12 bold")
-        Dlg.Add("Text", "w560", "游戏已退出，按键转发已暂停")
+        Dlg.Add("Text", "w540", "游戏已退出，按键转发已暂停")
         Dlg.SetFont("s10")
-        Dlg.Add("Text", "w560 y+6", "中键（指令菜单）、左右键（互动 / 取消）、W/S 补键，现在都不再发送。")
-        Dlg.Add("Text", "w560 y+10", "接下来做什么？")
+        Dlg.Add("Text", "w540 y+8", "中键、左右键、W/S 补键都不再发送。")
     } else {
         Dlg.SetFont("s11 bold")
-        Dlg.Add("Text", "w560", "按键转发已暂停，接下来做什么？")
+        Dlg.Add("Text", "w540", "按键转发已暂停")
     }
 
-    btnExit := Dlg.Add("Button", "w176 h32 y+8", "退出启动器")
+    btnExit := Dlg.Add("Button", "w176 h32 y+12", "退出启动器")
     btnRestart := Dlg.Add("Button", "w176 h32 x+8 yp", "重新启动游戏")
     btnTray := Dlg.Add("Button", "w176 h32 x+8 yp Default", "留在托盘")
 
     if (full) {
-        Dlg.SetFont("s10")
-        Dlg.Add("Text", "w560 x18 y+12", "「留在托盘」下次启动自动恢复转发，不再弹这个窗口。")
-        Dlg.Add("Text", "w560 x18 y+4", "「退出启动器」想再玩时，重新双击启动器即可。")
-        Dlg.Add("Text", "w560 x18 y+4", "「重新启动游戏」最多等 3 分钟，Steam 没开就跑主程序。")
+        Dlg.SetFont("s9")
+        Dlg.Add("Text", "w540 x18 y+10", "留在托盘：下次启动自动恢复。　退出启动器：想再玩重新双击。")
     }
 
     btnExit.OnEvent("Click", ChooseExit.Bind("exit"))
