@@ -26,8 +26,10 @@ namespace MMXR.Vehicle
     {
         /// <summary>条高（1080 设计像素）。</summary>
         private const float BarHeight = 8f;
-        /// <summary>条底到小地图外接矩形顶边的距离（1080 设计像素），留出原版「北」字的高度。</summary>
+        /// <summary>条底到小地图圆顶的距离（1080 设计像素）。</summary>
         private const float GapAboveMap = 18f;
+        /// <summary>比例基准：小地图直径 240px 时，上面两个值就是最终像素，其它分辨率按直径等比放大。</summary>
+        private const float DesignMapWidth = 240f;
         /// <summary>渐变分段数：条宽约 310 设计像素，64 段每段不到 5px，看不出阶梯。</summary>
         private const int Segments = 64;
 
@@ -69,10 +71,19 @@ namespace MMXR.Vehicle
                 return;
             }
 
+            // 所有纵向尺寸与字号都按「小地图直径」等比例算，不用屏幕高度：
+            // 小地图本身可能走 CanvasScaler 缩放，也可能固定像素，只有跟着它的宽度才不会脱比例。
+            float k = map.width / DesignMapWidth;
             float barW = Mathf.Round(map.width);
-            float barH = MxUi.Px(BarHeight);
+            float barH = Mathf.Max(3f, Mathf.Round(BarHeight * k));
             float barX = Mathf.Round(map.x + (map.width - barW) * 0.5f);
-            float barTop = Mathf.Round(map.y - MxUi.Px(GapAboveMap) - barH);
+            float gap = Mathf.Round(GapAboveMap * k);
+            float barTop = Mathf.Round(map.y - gap - barH);
+            barTop = Mathf.Max(Mathf.Round(2f * k), barTop);
+
+            float edge = Mathf.Max(1f, Mathf.Round(2f * k));
+            float tickOut = Mathf.Max(1f, Mathf.Round(3f * k));
+            float cursorOut = Mathf.Max(1f, Mathf.Round(4f * k));
 
             Texture2D tex = White();
             GUI.depth = 1;
@@ -80,7 +91,7 @@ namespace MMXR.Vehicle
 
             // 底衬：外扩 2px 压一层淡黑，再用 1px 深边把条从天空里拎出来
             GUI.color = new Color(0f, 0f, 0f, 0.50f);
-            GUI.DrawTexture(new Rect(barX - 2f, barTop - 2f, barW + 4f, barH + 4f), tex);
+            GUI.DrawTexture(new Rect(barX - edge, barTop - edge, barW + edge * 2f, barH + edge * 2f), tex);
             GUI.color = new Color(0f, 0f, 0f, 0.70f);
             GUI.DrawTexture(new Rect(barX - 1f, barTop - 1f, barW + 2f, barH + 2f), tex);
 
@@ -96,19 +107,21 @@ namespace MMXR.Vehicle
 
             // 日出 06:00 / 日落 18:00 两个刻度：短竖线伸出条外，指示分界
             GUI.color = new Color(1f, 0.94f, 0.85f, 0.85f);
-            DrawTick(tex, barX + barW * 0.25f, barTop, barH, 1f);
+            DrawTick(tex, barX + barW * 0.25f, barTop, barH, 1f, tickOut);
             GUI.color = new Color(1f, 0.86f, 0.72f, 0.85f);
-            DrawTick(tex, barX + barW * 0.75f, barTop, barH, 1f);
+            DrawTick(tex, barX + barW * 0.75f, barTop, barH, 1f, tickOut);
 
-            // 当前时刻游标：白线从条上沿压下来，两端各露 4px
+            // 当前时刻游标：白线从条上沿压下来，两端各露几像素
             GUI.color = new Color(1f, 1f, 1f, 0.95f);
             float cx = Mathf.Round(barX + barW * t);
-            GUI.DrawTexture(new Rect(cx - 1f, barTop - MxUi.Px(4f), 2f, barH + MxUi.Px(8f)), tex);
+            GUI.DrawTexture(new Rect(cx - 1f, barTop - cursorOut, 2f, barH + cursorOut * 2f), tex);
 
             // 时刻文字：5 分钟取整，压在条上方
             GUI.color = Color.white;
-            GUIStyle st = TimeStyle();
-            Rect labelR = new Rect(barX, barTop - MxUi.Px(15f), barW, MxUi.Px(13f));
+            float fontPx = Mathf.Max(9f, Mathf.Round(11f * k));
+            GUIStyle st = TimeStyle(fontPx);
+            float labelH = Mathf.Round(13f * k);
+            Rect labelR = new Rect(barX, barTop - gap, barW, labelH);
             string txt = TimeText(t);
             GUI.color = new Color(0f, 0f, 0f, 0.85f);
             GUI.Label(new Rect(labelR.x - 1f, labelR.y, labelR.width, labelR.height), txt, st);
@@ -121,9 +134,9 @@ namespace MMXR.Vehicle
             GUI.color = old;
         }
 
-        private static void DrawTick(Texture2D tex, float x, float barTop, float barH, float w)
+        private static void DrawTick(Texture2D tex, float x, float barTop, float barH, float w, float outPx)
         {
-            GUI.DrawTexture(new Rect(Mathf.Round(x), barTop - MxUi.Px(3f), w, barH + MxUi.Px(6f)), tex);
+            GUI.DrawTexture(new Rect(Mathf.Round(x), barTop - outPx, w, barH + outPx * 2f), tex);
         }
 
         /// <summary>当前时刻归一化值；任一"不该显示/不该走时间"的条件命中就返回 -1。</summary>
@@ -368,9 +381,8 @@ namespace MMXR.Vehicle
             return _timeText;
         }
 
-        private static GUIStyle TimeStyle()
+        private static GUIStyle TimeStyle(float px)
         {
-            float px = MxUi.Font(11f, 9);
             if (_time == null)
             {
                 _time = new GUIStyle(GUI.skin.label);
