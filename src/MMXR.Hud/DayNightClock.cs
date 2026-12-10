@@ -1,9 +1,11 @@
 using System;
 using System.Reflection;
+using System.Text;
 using HarmonyLib;
 using Mm24f.Core;
 using Mm24f.UI.Hud;
 using UnityEngine;
+using UnityEngine.UI;
 using MMXR.Shared;
 
 namespace MMXR.Vehicle
@@ -40,6 +42,8 @@ namespace MMXR.Vehicle
         private static bool _fieldInit;
         private static MiniMapController _cand;
         private static float _nextScan;
+        private static Rect _rectCache;
+        private static float _nextRect;
         private static Rect _loggedRect;
         private static Texture2D _white;
         private static GUIStyle _time;
@@ -192,15 +196,19 @@ namespace MMXR.Vehicle
             {
                 return new Rect();
             }
-            Rect r = RectOf(_cand);
-            if (r.width > 0f && r != _loggedRect)
+            if (_rectCache.width <= 0f || Time.unscaledTime >= _nextRect)
             {
-                _loggedRect = r;
-                MxLog.I("昼夜条 定位 " + r.x.ToString("0") + "," + r.y.ToString("0")
-                    + " " + r.width.ToString("0") + "x" + r.height.ToString("0")
-                    + " 屏幕 " + Screen.width + "x" + Screen.height);
+                _nextRect = Time.unscaledTime + 1f;
+                _rectCache = RectOf(_cand);
+                if (_rectCache.width > 0f && _rectCache != _loggedRect)
+                {
+                    _loggedRect = _rectCache;
+                    MxLog.I("昼夜条 定位 " + _rectCache.x.ToString("0") + "," + _rectCache.y.ToString("0")
+                        + " " + _rectCache.width.ToString("0") + "x" + _rectCache.height.ToString("0")
+                        + " 屏幕 " + Screen.width + "x" + Screen.height);
+                }
             }
-            return r;
+            return _rectCache;
         }
 
         private static MiniMapController FindCandidate()
@@ -237,11 +245,108 @@ namespace MMXR.Vehicle
         }
 
         /// <summary>
+        /// 圆盘本体：小地图贴图是张 1500×1400 的大图，被父链上某个圆形遮罩裁成圆。
+        /// 从贴图节点向上找带 Mask / RectMask2D 的祖先，它的矩形就是圆的屏幕矩形（270×270 上下）。
+        /// 找不到遮罩就退而取父链里「近方形、宽度占屏高 12%~34%」最宽的一层。
+        /// </summary>
+        private static Rect DiscRect(MiniMapController c)
+        {
+            Transform t = null;
+            GameObject img = GoOf(c, _fMapImage);
+            if (img != null)
+            {
+                t = img.transform;
+            }
+            if (t == null)
+            {
+                GameObject root = GoOf(c, _fMiniMap);
+                if (root != null)
+                {
+                    t = root.transform;
+                }
+            }
+            Rect maskRect = new Rect();
+            Rect sizeRect = new Rect();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 12 && t != null; i++)
+            {
+                Rect r = RawRect(t);
+                bool hasMask = t.GetComponent<Mask>() != null || t.GetComponent<RectMask2D>() != null;
+                if (r.width > 0f)
+                {
+                    sb.Append(" [").Append(t.name);
+                    if (hasMask)
+                    {
+                        sb.Append('*');
+                    }
+                    sb.Append(' ').Append(Fmt(r)).Append(']');
+                    if (DiscLike(r))
+                    {
+                        if (hasMask && maskRect.width <= 0f)
+                        {
+                            maskRect = r;
+                        }
+                        if (r.width > sizeRect.width)
+                        {
+                            sizeRect = r;
+                        }
+                    }
+                }
+                t = t.parent;
+            }
+            Rect best = maskRect.width > 0f ? maskRect : sizeRect;
+            Diag("disc best=" + Fmt(best) + " mask=" + Fmt(maskRect) + " chain=" + sb);
+            return best;
+        }
+
+        private static bool DiscLike(Rect r)
+        {
+            if (r.width < Screen.height * 0.12f || r.width > Screen.height * 0.34f)
+            {
+                return false;
+            }
+            if (Mathf.Abs(r.height - r.width) > r.width * 0.30f)
+            {
+                return false;
+            }
+            return r.xMin > -r.width * 0.2f && r.yMin > -r.height * 0.2f;
+        }
+
+        private static Rect RawRect(Transform t)
+        {
+            if (t == null)
+            {
+                return new Rect();
+            }
+            RectTransform rt = t as RectTransform;
+            if (rt == null)
+            {
+                return new Rect();
+            }
+            rt.GetWorldCorners(_corners);
+            Canvas canvas = rt.GetComponentInParent<Canvas>();
+            Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                ? canvas.worldCamera
+                : null;
+            Vector2 bl = RectTransformUtility.WorldToScreenPoint(cam, _corners[0]);
+            Vector2 tr = RectTransformUtility.WorldToScreenPoint(cam, _corners[2]);
+            float left = Mathf.Min(bl.x, tr.x);
+            float top = Screen.height - Mathf.Max(bl.y, tr.y);
+            return new Rect(left, top, Mathf.Abs(tr.x - bl.x), Mathf.Abs(tr.y - bl.y));
+        }
+
+        /// <summary>
         /// 从「图节点 / 小地图根 / 显隐组节点」里挑合格的矩形，宽度最大的那个才是地图本体（小节点多是角标或图标）。
-        /// 拿到宽之后，圆心改用原版钉在地图中心的玩家图标 m_PlayerIcon：地图节点矩形的中心在游戏里比圆心低一截。
+        /// 圆盘优先走 <see cref="DiscRect"/>；拿不到再退回这一套，并用玩家图标中心校正圆心。
         /// </summary>
         private static Rect RectOf(MiniMapController c)
         {
+            Rect disc = DiscRect(c);
+            if (disc.width > 0f)
+            {
+                return disc;
+            }
+
             Rect best = new Rect();
             Rect img;
             Rect root;
@@ -470,6 +575,8 @@ namespace MMXR.Vehicle
             _fPlayerIcon = null;
             _cand = null;
             _nextScan = 0f;
+            _rectCache = new Rect();
+            _nextRect = 0f;
             _loggedRect = new Rect();
             if (_white != null)
             {
