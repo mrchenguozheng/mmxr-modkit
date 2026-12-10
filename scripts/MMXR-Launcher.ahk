@@ -236,8 +236,8 @@ ShowExitDialog() {
     Dlg.SetFont("s12 bold")
     Dlg.Add("Text", "w360", "游戏已退出")
 
-    btnExit := Dlg.Add("Button", "w176 h32 y+14", "退出启动器")
-    btnRestart := Dlg.Add("Button", "w176 h32 x+8 yp Default", "重新启动游戏")
+    btnExit := Dlg.Add("Button", "w176 h32 y+14 Default", "退出启动器")
+    btnRestart := Dlg.Add("Button", "w176 h32 x+8 yp", "重新启动游戏")
 
     btnExit.OnEvent("Click", ChooseExit.Bind("exit"))
     btnRestart.OnEvent("Click", ChooseExit.Bind("restart"))
