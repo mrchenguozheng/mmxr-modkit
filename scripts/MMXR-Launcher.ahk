@@ -24,7 +24,7 @@ Persistent
 ;      - 游戏里的输入走 Rewired，keybd_event 那种老注入它不认，AHK 的 Send 认
 ;      - 中键 → I 指令菜单，左键 → 空格 互动，右键 → H 取消，滚轮上/下 → ↑/↓
 ;      - W/S 额外按下一份 O/P，开车时不用换手
-; 游戏退出时不跟着退：先停转发，问一句「退出脚本 / 重新启动游戏 / 留在托盘」。
+; 游戏退出时不跟着退：先停转发，问一句「退出启动器 / 重新启动游戏」。
 ; ──────────────────────────────────────────────────────────────────────────
 
 ; 游戏进程名（任务管理器里看到的那个）
@@ -206,38 +206,26 @@ WatchGame() {
     ReleaseHeld()
 
     act := AskExitAction()
-    if (act = "exit") {
-        ExitApp()
-    }
     if (act = "restart") {
         RestartGame()
         return
     }
-
-    TrayTip("按键转发已暂停，收进托盘。游戏下次启动时自动恢复。", "MMXR 启动器", 1)
+    ExitApp()
 }
 
-; 退出询问：不用系统 MsgBox 的「是 / 否 / 取消」
-; 那三个词跟动作对不上（「是」竟然是退出脚本），一行解释读三遍才敢点，
-; 焦点还默认落在「是」上，误按 Enter 就把启动器关了。
-; 这里画一个小窗口，按钮上直接写动作，焦点给最安全的「留在托盘」，
-; Esc 和点右上角关闭同样算留在托盘。
+; 退出询问：系统 MsgBox 的「是 / 否 / 取消」改不了按钮文字，这里自己画一个小窗口，
+; 按钮上直接写动作。只留两个动作：退出启动器 / 重新启动游戏（默认）。
+; Esc 和右上角的关闭按钮都算退出启动器。
 AskExitAction() {
     try {
-        return ShowExitDialog(true)
+        return ShowExitDialog()
     } catch as e {
-        ; 带说明的窗口没画出来，就画个只剩三个动作按钮的；系统 MsgBox 的
-        ; 「是 / 否 / 取消」在这里永远不用 —— 那几个词跟动作对不上
-        try {
-            return ShowExitDialog(false)
-        } catch as e2 {
-            TrayTip("游戏已退出，按键转发已暂停。启动器留在托盘，游戏下次启动时自动恢复。", "MMXR 启动器", 2)
-            return "tray"
-        }
+        MsgBox("游戏已退出。启动器将关闭，想继续玩时重新双击启动器即可。", "MMXR 启动器", "Iconi")
+        return "exit"
     }
 }
 
-ShowExitDialog(full) {
+ShowExitDialog() {
     global DlgResult, Dlg
     DlgResult := ""
 
@@ -245,30 +233,16 @@ ShowExitDialog(full) {
     Dlg.MarginX := 18
     Dlg.MarginY := 14
 
-    if (full) {
-        Dlg.SetFont("s12 bold")
-        Dlg.Add("Text", "w540", "游戏已退出，按键转发已暂停")
-        Dlg.SetFont("s10")
-        Dlg.Add("Text", "w540 y+8", "中键、左右键、W/S 补键都不再发送。")
-    } else {
-        Dlg.SetFont("s11 bold")
-        Dlg.Add("Text", "w540", "按键转发已暂停")
-    }
+    Dlg.SetFont("s12 bold")
+    Dlg.Add("Text", "w360", "游戏已退出")
 
-    btnExit := Dlg.Add("Button", "w176 h32 y+12", "退出启动器")
-    btnRestart := Dlg.Add("Button", "w176 h32 x+8 yp", "重新启动游戏")
-    btnTray := Dlg.Add("Button", "w176 h32 x+8 yp Default", "留在托盘")
-
-    if (full) {
-        Dlg.SetFont("s9")
-        Dlg.Add("Text", "w540 x18 y+10", "留在托盘：下次启动自动恢复。　退出启动器：想再玩重新双击。")
-    }
+    btnExit := Dlg.Add("Button", "w176 h32 y+14", "退出启动器")
+    btnRestart := Dlg.Add("Button", "w176 h32 x+8 yp Default", "重新启动游戏")
 
     btnExit.OnEvent("Click", ChooseExit.Bind("exit"))
     btnRestart.OnEvent("Click", ChooseExit.Bind("restart"))
-    btnTray.OnEvent("Click", ChooseExit.Bind("tray"))
-    Dlg.OnEvent("Escape", ChooseExit.Bind("tray"))
-    Dlg.OnEvent("Close", ChooseExit.Bind("tray"))
+    Dlg.OnEvent("Escape", ChooseExit.Bind("exit"))
+    Dlg.OnEvent("Close", ChooseExit.Bind("exit"))
 
     Dlg.Show("Center")
     while (DlgResult = "")

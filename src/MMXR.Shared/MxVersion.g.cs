@@ -5,6 +5,6 @@ namespace MMXR.Shared
 {
     public static class MxVersion
     {
-        public const string Value = "1.21.55";
+        public const string Value = "1.21.56";
     }
 }
