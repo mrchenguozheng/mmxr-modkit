@@ -205,20 +205,76 @@ WatchGame() {
     Paused := true
     ReleaseHeld()
 
-    res := MsgBox("游戏已退出，按键转发已暂停：中键指令、左右键互动、W/S 补键都不再发送。`n`n"
-        . "「是」   退出启动器（想再玩，重新双击它就行）。`n"
-        . "「否」   重新启动游戏（Steam 在跑就走 Steam，没开就直接跑主程序，最多等 3 分钟）。`n"
-        . "「取消」 收进托盘安静等待（下次游戏启动自动恢复转发，之后不再弹这个框）。",
-        "MMXR 启动器", "YesNoCancel Icon?")
-
-    if (res = "Yes") {
+    act := AskExitAction()
+    if (act = "exit") {
         ExitApp()
     }
-    if (res = "No") {
+    if (act = "restart") {
         RestartGame()
         return
     }
+
     TrayTip("按键转发已暂停，收进托盘。游戏下次启动时自动恢复。", "MMXR 启动器", 1)
+}
+
+; 退出询问：不用系统 MsgBox 的「是 / 否 / 取消」
+; 那三个词跟动作对不上（「是」竟然是退出脚本），一行解释读三遍才敢点，
+; 焦点还默认落在「是」上，误按 Enter 就把启动器关了。
+; 这里画一个小窗口，按钮上直接写动作，焦点给最安全的「留在托盘」，
+; Esc 和点右上角关闭同样算留在托盘。
+AskExitAction() {
+    try {
+        return ShowExitDialog()
+    } catch as e {
+        ; 画窗失败就退回系统框，至少不挡流程
+        res := MsgBox("游戏已退出，按键转发已暂停。`n`n"
+            . "「是」退出启动器`n「否」重新启动游戏`n「取消」留在托盘（推荐）",
+            "MMXR 启动器", "YesNoCancel Icon?")
+        return (res = "Yes") ? "exit" : (res = "No") ? "restart" : "tray"
+    }
+}
+
+ShowExitDialog() {
+    global DlgResult, Dlg
+    DlgResult := ""
+
+    Dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", "MMXR 启动器")
+    Dlg.MarginX := 18
+    Dlg.MarginY := 14
+
+    Dlg.SetFont("s12 bold")
+    Dlg.Add("Text", "w440", "游戏已退出，按键转发已暂停")
+    Dlg.SetFont("s9")
+    Dlg.Add("Text", "w440 y+6", "中键（指令菜单）、左右键（互动 / 取消）、W/S 补键，现在都不再发送。")
+    Dlg.Add("Text", "w440 y+10", "接下来做什么？")
+
+    btnExit := Dlg.Add("Button", "w140 h30 y+8", "退出启动器")
+    btnRestart := Dlg.Add("Button", "w140 h30 x+8 yp", "重新启动游戏")
+    btnTray := Dlg.Add("Button", "w140 h30 x+8 yp Default", "留在托盘")
+
+    Dlg.Add("Text", "w440 y+12", "「留在托盘」　游戏下次启动时自动恢复转发，之后不再弹这个窗口。")
+    Dlg.Add("Text", "w440 y+4", "「退出启动器」想再玩时，重新双击启动器即可。")
+    Dlg.Add("Text", "w440 y+4", "「重新启动游戏」Steam 在跑就走 Steam，没开直接跑主程序，最多等 3 分钟。")
+
+    btnExit.OnEvent("Click", ChooseExit.Bind("exit"))
+    btnRestart.OnEvent("Click", ChooseExit.Bind("restart"))
+    btnTray.OnEvent("Click", ChooseExit.Bind("tray"))
+    Dlg.OnEvent("Escape", ChooseExit.Bind("tray"))
+    Dlg.OnEvent("Close", ChooseExit.Bind("tray"))
+
+    Dlg.Show()
+    while (DlgResult = "")
+        Sleep(20)
+
+    action := DlgResult
+    try Dlg.Destroy()
+    Dlg := ""
+    return action
+}
+
+ChooseExit(action, *) {
+    global DlgResult
+    DlgResult := action
 }
 
 ; 重新拉起游戏：Steam 在跑就走 URI；Steam 没开就先直接跑同目录的主程序
