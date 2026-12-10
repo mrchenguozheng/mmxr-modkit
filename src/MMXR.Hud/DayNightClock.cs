@@ -192,7 +192,7 @@ namespace MMXR.Vehicle
             {
                 return new Rect();
             }
-            Rect r = CircleOf(_cand, RectOf(_cand));
+            Rect r = RectOf(_cand);
             if (r.width > 0f && r != _loggedRect)
             {
                 _loggedRect = r;
@@ -201,26 +201,6 @@ namespace MMXR.Vehicle
                     + " 屏幕 " + Screen.width + "x" + Screen.height);
             }
             return r;
-        }
-
-        /// <summary>
-        /// 条要挂在小地图圆心正上方。地图节点的矩形在游戏里比圆底低一截（上沿落进圆内），
-        /// 所以圆心改用原版钉在地图中心的玩家图标 m_PlayerIcon，半径取地图矩形宽度的一半。
-        /// </summary>
-        private static Rect CircleOf(MiniMapController c, Rect fallback)
-        {
-            if (fallback.width <= 0f)
-            {
-                return fallback;
-            }
-            Rect icon;
-            if (TryNodeRect(GoOf(c, _fPlayerIcon), out icon)
-                && icon.width > 0f && icon.width < fallback.width)
-            {
-                float rad = fallback.width * 0.5f;
-                return new Rect(icon.center.x - rad, icon.center.y - rad, rad * 2f, rad * 2f);
-            }
-            return fallback;
         }
 
         private static MiniMapController FindCandidate()
@@ -233,8 +213,7 @@ namespace MMXR.Vehicle
                 {
                     continue;
                 }
-                Rect r = RectOf(c);
-                if (r.width > 0f)
+                if (HasGoodRect(c))
                 {
                     return c;
                 }
@@ -242,31 +221,91 @@ namespace MMXR.Vehicle
             return null;
         }
 
-        /// <summary>依次试图节点、小地图根、显隐组所在节点，取第一个尺寸/位置都像 HUD 小地图的矩形。</summary>
-        private static Rect RectOf(MiniMapController c)
+        private static bool HasGoodRect(MiniMapController c)
         {
             Rect r;
             if (TryNodeRect(GoOf(c, _fMapImage), out r) && Good(r))
             {
-                return r;
+                return true;
             }
             if (TryNodeRect(GoOf(c, _fMiniMap), out r) && Good(r))
             {
-                return r;
+                return true;
             }
-            CanvasGroup cg = null;
+            CanvasGroup cg = GroupOf(c);
+            return cg != null && TryNodeRect(cg.gameObject, out r) && Good(r);
+        }
+
+        /// <summary>
+        /// 从「图节点 / 小地图根 / 显隐组节点」里挑合格的矩形，宽度最大的那个才是地图本体（小节点多是角标或图标）。
+        /// 拿到宽之后，圆心改用原版钉在地图中心的玩家图标 m_PlayerIcon：地图节点矩形的中心在游戏里比圆心低一截。
+        /// </summary>
+        private static Rect RectOf(MiniMapController c)
+        {
+            Rect best = new Rect();
+            Rect img;
+            Rect root;
+            Rect grp = new Rect();
+            CanvasGroup cg = GroupOf(c);
+            bool hasImg = TryNodeRect(GoOf(c, _fMapImage), out img) && Good(img);
+            bool hasRoot = TryNodeRect(GoOf(c, _fMiniMap), out root) && Good(root);
+            bool hasGrp = cg != null && TryNodeRect(cg.gameObject, out grp) && Good(grp);
+            if (hasImg && img.width > best.width)
+            {
+                best = img;
+            }
+            if (hasRoot && root.width > best.width)
+            {
+                best = root;
+            }
+            if (hasGrp && grp.width > best.width)
+            {
+                best = grp;
+            }
+
+            Rect icon;
+            bool hasIcon = TryNodeRect(GoOf(c, _fPlayerIcon), out icon);
+            if (best.width > 0f && hasIcon && icon.width > 0f && icon.width < best.width)
+            {
+                float rad = best.width * 0.5f;
+                best = new Rect(icon.center.x - rad, icon.center.y - rad, rad * 2f, rad * 2f);
+                Diag("icon=" + Fmt(icon) + " best=" + Fmt(best) + " img=" + Fmt(img) + " root=" + Fmt(root) + " grp=" + Fmt(grp));
+            }
+            else
+            {
+                Diag("best=" + Fmt(best) + " img=" + Fmt(img) + " root=" + Fmt(root) + " grp=" + Fmt(grp) + " icon=" + Fmt(icon));
+            }
+            return best;
+        }
+
+        private static CanvasGroup GroupOf(MiniMapController c)
+        {
             try
             {
-                cg = _fGroup != null ? _fGroup.GetValue(c) as CanvasGroup : null;
+                return _fGroup != null ? _fGroup.GetValue(c) as CanvasGroup : null;
             }
             catch (Exception)
             {
+                return null;
             }
-            if (cg != null && TryNodeRect(cg.gameObject, out r) && Good(r))
+        }
+
+        private static string Fmt(Rect r)
+        {
+            return r.width <= 0f ? "-" : (r.x.ToString("0") + "," + r.y.ToString("0") + " " + r.width.ToString("0") + "x" + r.height.ToString("0"));
+        }
+
+        private static string _diag;
+
+        /// <summary>候选矩形组合变化才打一行，便于对位置，正常游玩不会刷日志。</summary>
+        private static void Diag(string s)
+        {
+            if (s == _diag)
             {
-                return r;
+                return;
             }
-            return new Rect();
+            _diag = s;
+            MxLog.I("昼夜条 候选 " + s + " 屏幕 " + Screen.width + "x" + Screen.height);
         }
 
         private static GameObject GoOf(MiniMapController c, FieldInfo f)
@@ -284,7 +323,7 @@ namespace MMXR.Vehicle
         private static bool TryNodeRect(GameObject go, out Rect r)
         {
             r = new Rect();
-            if (go == null || !go.activeInHierarchy)
+            if (go == null)
             {
                 return false;
             }
