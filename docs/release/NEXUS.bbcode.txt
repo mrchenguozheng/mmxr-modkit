@@ -46,7 +46,7 @@ The reason most people install this at all: the port ships without mouse support
 
 [list]
 [*][b]MMXR.FreeLook.dll[/b] ［鼠标视角］ — mouse motion drives the free-look camera in normal play (vanilla only accepts the arrow keys on that path); sensitivity in mmxr-tuning.json.
-[*][b]MMXR Launcher.exe[/b] — not a plugin: the buttons the game never bound live here, and it is a separate download. Left = interact/confirm, right = cancel, middle = command menu, wheel = menu scroll, and holding W/S also presses O/P for throttle/brake. Start the game through it; launching from Steam still loads every plugin, it only loses that button layer.
+[*][b]MMXR-Launcher.ahk[/b] ［启动器］ — not a plugin: the buttons the game never bound live here. The archive ships the AutoHotkey v2 source, the same code the launcher EXE is built from — run it with AutoHotkey v2, or compile it with Ahk2Exe yourself. No compiled EXE is in this archive; a prebuilt one is on the GitHub release page. Left = interact/confirm, right = cancel, middle = command menu, wheel = menu scroll, and holding W/S also presses O/P for throttle/brake. Start the game through it; launching from Steam still loads every plugin, it only loses that button layer.
 [*][b]MMXR.Fov.dll[/b] ［视野］ — F6 toggles comfort or vanilla. Comfort widens vertical FOV from 35° to 50.75°; motion blur is forced off in both.
 [/list]
 
@@ -112,7 +112,7 @@ Nothing here needs a key pressed: it either applies at boot or fixes something t
 
 2. Extract this archive into the same game root, merging BepInEx\plugins and BepInEx\config. Do not copy anything into BepInEx\core.
 
-3. Start the game. Press F1 for the key list. Optional: [b]MMXR Launcher.exe[/b] (GitHub release) adds the mouse-button layer described above.
+3. Start the game. Press F1 for the key list. Optional: the archive's [b]MMXR-Launcher.ahk[/b] (run with AutoHotkey v2, or compile it) adds the mouse-button layer described above; a prebuilt [b]MMXR Launcher.exe[/b] is on the GitHub release page, not in this archive.
 
 BepInEx is deliberately not redistributed here — take it from its own release page, where it is maintained and scanned. If an all-in-one bundle is wanted later it will be a separate optional file.
 

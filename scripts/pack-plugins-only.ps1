@@ -94,6 +94,8 @@ $head = @"
 > archive over the game root, and the DLLs land in ``BepInEx\plugins``.
 > The keyboard/mouse forwarding launcher is included as plain AutoHotkey v2 source
 > (``MMXR-Launcher.ahk``, same code the shipped EXE is built from); no compiled EXE here.
+> Where the README below says ``MMXR Launcher.exe`` sits in the package root, it does not: run or
+> compile the .ahk, or take the prebuilt EXE from the GitHub release.
 
 "@ + "`r`n"
 Set-Content -LiteralPath $readme -Value ($head + (Get-Content -LiteralPath $readme -Raw)) -Encoding UTF8 -NoNewline
