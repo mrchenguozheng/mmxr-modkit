@@ -6,6 +6,10 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- 开发期工具（Ctrl+F10 警戒抑制）只在 dev 构建里存在：deploy.ps1 -Dev 传 -p:MMXRDevtools=1。
+         正式包不定义这个常量，热键注册、Harmony 前缀、Update 分支、日志串一起被编掉，
+         dll 里搜不到「警戒抑制」也搜不到 aggro.freeze。 -->
+    <DefineConstants Condition="'$(MMXRDevtools)' == '1'">$(DefineConstants);MMXR_DEVTOOLS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

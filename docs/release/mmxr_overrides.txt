@@ -1,6 +1,6 @@
 # MMXR 平衡覆盖 / Balance overrides
 # 格式：表名|id字段|匹配值|目标字段|新值（一行一条，# 开头为注释）
-# 只作用于玩家可获得的装备与可迎击的敌弹；不改敌方伤害、不改存档。
+# 只作用于玩家可获得的装备；不改敌方招式、不改敌方伤害、不改存档。
 # 不想要就删掉整个文件（或对应段落），游戏回到原版数值。
 # 已有自己的 mmxr_overrides.txt 时，把这些行合并进去，别整份覆盖。
 
@@ -190,26 +190,6 @@ itemVehicleWeapon|_itemId|VWID_S_SAURUS_POD_2|_weight|*0.55
 itemVehicleWeapon|_itemId|VWID_S_SAURUS_POD_3|_weight|*0.55
 itemVehicleWeapon|_itemId|VWID_S_PARALYSIS_MISSILE|_weight|*0.55
 itemVehicleWeapon|_itemId|VWID_S_PARALYSIS_MISSILE_2|_weight|*0.55
-
-# ---- 6. 敌方攻击可迎击（18 种原本拦不了的招式）----
-enemyAct|_itemId|ダイダロス砲撃|_interceptable|true
-enemyAct|_itemId|ダイダロス3連砲|_interceptable|true
-enemyAct|_itemId|ロンメルゴーストキャノンラッシュ|_interceptable|true
-enemyAct|_itemId|軍艦サウルス全体砲弾攻撃|_interceptable|true
-enemyAct|_itemId|巡航サイゴン砲撃|_interceptable|true
-enemyAct|_itemId|火星クラゲ大砲|_interceptable|true
-enemyAct|_itemId|マン・ザッパーグレネード|_interceptable|true
-enemyAct|_itemId|ガンタウロスビーム|_interceptable|true
-enemyAct|_itemId|Ｂ５２アホウドリ新規攻撃用急降下|_interceptable|true
-enemyAct|_itemId|ていさつＵＦＯミサイル|_interceptable|true
-enemyAct|_itemId|デストレーラー乱射・ミサイル|_interceptable|true
-enemyAct|_itemId|仏滅戦車グレネード|_interceptable|true
-enemyAct|_itemId|アホドナルド魚雷|_interceptable|true
-enemyAct|_itemId|アホドナルドハープーン|_interceptable|true
-enemyAct|_itemId|ガンタワーミサイル発射|_interceptable|true
-enemyAct|_itemId|ＡＴスナイパーミサイル|_interceptable|true
-enemyAct|_itemId|ダイダロス全門発射|_interceptable|true
-enemyAct|_itemId|デストレーラー乱射|_interceptable|true
 
 # ---- 6. SE 弹仓 ×1.5（迎击件已是无限弹，跳过）----
 itemVehicleWeapon|_itemId|VWID_S_AMAZON_TYPHOON|_magazine|12

@@ -6,13 +6,64 @@
 
 ## English
 
-A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x): 25 plugins, 26 DLLs (including the shared `MMXR.Shared.dll`).
-
 ### What this is
 
-It fills in what the vanilla game lacks: enemy HP bars and distance tags, minimap markers, a photo mode, party-vehicle following, mouse free-look, key hints, and a balance table you can edit without repacking the game (SE weight, magazine, price, interceptable enemy attacks).
+A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x): 25 plugins, 26 DLLs (including the shared `MMXR.Shared.dll`). It goes after what the PC port lacks — no mouse support, keys you cannot rebind, a camera that locks onto a target for you, a HUD that says very little.
 
 Every change is a runtime Harmony patch: `Assembly-CSharp.dll` is never replaced, no game file is modified, no save is written. Uninstalling means deleting the DLLs, so it coexists with texture/model-only mods. It does **not** coexist with mods that replace `Assembly-CSharp.dll` as a whole file — those overwrite exactly the methods this pack patches.
+
+### What it does
+
+Same order as the Nexus page and the F1 panel: what you see first, then what you go looking for, then what quietly fixes something in the background.
+
+**Mouse and keyboard**
+
+- **Mouse look** (`MMXR.FreeLook`) — mouse motion drives the free-look camera in normal play; sensitivity in `mmxr-tuning.json`.
+- **Mouse buttons** (`MMXR Launcher.exe`) — binds the buttons the game never bound; the full map is under *How to use* below.
+- **Field of view** (`MMXR.Fov`) — F6 toggles comfort (vertical FOV 35° → 50.75°) or vanilla; motion blur is forced off in both.
+
+**What the HUD tells you**
+
+- **Enemy info** (`MMXR.Hud`) — F2 cycles four steps: `距离` / `不显示` / `信息卡` / `全部`, HP numbers only in the last one. The card shows HP, five resistances, the distance band and a `迎` mark when the target has an attack you can intercept.
+- **Minimap** (`MMXR.Hud`) — F3 cycles vanilla / solid / hidden; solid adds enemy blips and ally arrows, and the crosshair reports range to whatever it is on.
+- **Button bar** (`MMXR.Hud`) — the native on-screen strip gets eight extra slots for plugin keys, so the hints the game shows match what the plugins bind.
+
+**Panels, logs and menus**
+
+- **F1 panel** (`MMXR.Shared`) — every vanilla key and every plugin key on one screen. Shared is not a plugin: it is the panel, the key registry, the log buffer and the service registry the other 24 load against.
+- **Key hints** (`KeyHints`) — the vanilla context key map, drawn into the top of the F1 panel instead of over the game.
+- **Log view** (`LogView`) — MMXR's own log lines in a capped buffer; Ctrl+F8 replays, Ctrl+F9 exports (both need the F1 panel open).
+- **Garage sort memory** (`MMXR.CustomSort`) — the four upgrade pages remember the sort step you last picked with Y.
+
+**Photo mode**
+
+- **Photo mode** (`MMXR.PhotoMode`) — F5 pauses and takes over the main camera; F9 writes a native-resolution PNG to `BepInEx\photos`; PageUp/PageDown shift in-game time one step without crossing a day.
+
+**Teammates and combat**
+
+- **Ally vehicles** (`MMXR.VehicleFollow`) — teammate tanks hold a line behind your heading instead of hiding in terrain; walk within ~20 m on foot and press interact to board. Default stop distance 4.5 m (`NativeStopDist`, vanilla 3).
+- **Combat** (`MMXR.Combat`) — one active SE rides along after the main gun fires, SE magazines refill at battle start and end, and party members cover each other's intercepts (`mmxr-intercept.json`).
+- **Turret** (`MMXR.TurretFollow`) — in free look the main gun mount follows the camera horizontally and the machine gun follows the mount; no independent rotation.
+- **Awareness** (`MMXR.AggroRange`) — eyesight distance scaled by how threatening that enemy is against your durability, not by level: weak trash 65% of vanilla distance on foot, 45% in a vehicle, anything as tough as you unchanged; flying enemies and enemies already in battle are exempt.
+
+**Balance, loot and looks**
+
+- **Balance table** (`MasterOverrides`) — 470 MasterData rules in `mmxr_overrides.txt`, applied at load; delete the file and everything is vanilla.
+- **Loot rarity** (`MMXR.RarityBoost`) — +1/+2/+3/+4 stars at 30% / 10% / 5% / 2%, single item capped at ★5.
+- **Chest glow** (`MMXR.ChestGlow`) — vanilla glow on the nearest item chest only; resource nodes untouched.
+- **Headlamps** (`MMXR.Headlamp`) — F4 cycles three throw distances, plus an independent lamp that ignores the day-night switch.
+- **Portraits** (`MMXR.Portrait`) — new saves start on the portrait visual mode; existing saves keep their own value.
+- **Title screen** (`MMXR.TitleCamera`, `MMXR.TitleBgm`) — the vehicle and characters rotate on a turntable while the camera stays put, and the 24 jukebox tracks rotate as title music.
+- **Vehicle radio** (`MMXR.VehicleRadio`) — riding swaps map BGM for jukebox tracks; leaving, entering combat or changing scene hands audio back to vanilla. F7 next track, F8 on/off.
+
+**Start-up, background and fixes**
+
+- **Boot skip** (`BootSkip`) — vendor logos and the intro are skipped, about 9 s to the title. The one plugin that does not use `MMXR.Shared`, so it also works alone.
+- **Language fix** (`MMXR.LanguageFix`) — stops the FULL region build from forcing English on every launch.
+- **Achievements** (`MMXR.Achievements`) — awards the 43rd achievement the vanilla build never gives.
+- **DLC gate** (`MMXR.DlcGate`) — DLC flags are checked against the save's own marker, so a save loads when the ownership marker disagrees. A compatibility fix, not an unlock.
+- **Background fps** (`MMXR.BackgroundFps`) — 20 fps (floor 10) while unfocused or minimised; the in-game clock integrates real time, so timers and day-night do not drift.
+- **Background input** (`MMXR.BackgroundInput`) — nothing is fed to Rewired while the window is unfocused, so alt-tabbing cannot click through the title menu.
 
 ### What's inside
 
@@ -25,9 +76,9 @@ Metal Max Xeno Reborn\
 ├─ MMXR-Launcher.ahk           launcher source (AHK v2; run this if you have AutoHotkey, one or the other)
 ├─ README.md / README.zh-CN.md in the archive: EN/JA/KO (renamed from README.en.md) / Chinese
 └─ BepInEx\
-   ├─ core\                    BepInEx 5.4.23 runtime
+   ├─ core\                    BepInEx 5.4.23.2 runtime
    ├─ plugins\                 25 plugins + MMXR.Shared.dll
-   └─ config\mmxr_overrides.txt  488 balance rules
+   └─ config\mmxr_overrides.txt  470 balance rules
 ```
 
 The plugin DLLs:
@@ -44,7 +95,7 @@ MMXR.VehicleRadio.dll
 ```
 <!-- dll-list:end -->
 
-`mmxr_overrides.txt` holds 488 rules in seven groups: 9 intercept SEs with infinite ammo, 9 with 0.6× weight, 18 with absolute durability, 141 vehicle SEs at 0.55× weight, 141 at 1.5× magazine, 152 at 0.3× price, and 18 enemy attacks made interceptable. Delete the file to restore vanilla values.
+`mmxr_overrides.txt` holds 470 rules in six groups: 9 intercept SEs with infinite ammo, 9 with 0.6× weight, 18 with absolute durability, 141 vehicle SEs at 0.55× weight, 141 at 1.5× magazine, 152 at 0.3× price. Player-usable gear only — the set of enemy shells that can be intercepted stays exactly as vanilla. Delete the file to restore vanilla values.
 
 Per-plugin settings live in `BepInEx\config\mmxr.<short>.cfg` (keys, toggles, numbers); `mmxr-tuning.json`, `mmxr-aggro.json` and `mmxr-intercept.json` hold global handling values.
 
@@ -78,7 +129,6 @@ All keys are rebindable in `BepInEx\config\mmxr.<short>.cfg`; the F1 panel alway
 | F6 | camera FOV, 2 steps: comfort / vanilla |
 | F7 / F8 | radio next track / on-off (in a vehicle) |
 | F9 | take a photo (native-resolution PNG into `BepInEx\photos`) |
-| Ctrl+F10 | freeze enemy aggro (debug) |
 
 Photo mode: mouse turns the camera, wheel zooms, Q/E zoom, WASD pans, Space/Ctrl raises or lowers, Shift ×8, R resets the rig, H hides your side (people and vehicle), `[` `]` or PageUp/PageDown shift the in-game time by one step without crossing a day.
 
@@ -88,7 +138,13 @@ Edits to `mmxr_overrides.txt` take effect after a game restart — it is read on
 
 ### The UI is in Chinese
 
-The plugin UI and hints are Chinese. Useful mappings:
+The plugin UI and hints are Chinese, whatever language your game runs in, and there is no English build. This was not skipped translation work:
+
+- The plugin panels are the pack's own IMGUI, and their cards and labels are fixed-size, sized against the Chinese strings. Swap in English and the metrics move — text runs out of the card or truncates.
+- Redoing the vanilla HUD for another language is heavier: every control has to be re-measured inside the running game — real widths, truncation points, button spacing. Judging it from pixel counts or font metrics does not hold. That work was not done, so no other language is claimed.
+- And the plain reason: the author writes Chinese. Putting the UI into English or Japanese would mean shipping wording nobody can vouch for — a machine-translated menu reads worse than a UI that is consistently Chinese.
+
+Useful mappings:
 
 | On screen | Meaning |
 |---|---|
@@ -103,9 +159,12 @@ The plugin UI and hints are Chinese. Useful mappings:
 | `迎` | this enemy has an interceptable attack |
 | `拍照模式：…` | photo-mode notice |
 
+About this translation: the English text here, and the Japanese and Korean sections below, were translated from the Chinese original with AI. The in-game UI is Chinese only, so this affects documentation wording, not anything you play with. If a sentence reads off, say so and it gets fixed.
+
 ### Compatibility
 
-- Does not touch saves, does not phone home, no telemetry (CSV logging exists only in dev builds).
+- **BepInEx**: written and tested on 5.4.23.2, which is what the bundle ships. 5.4.23.3 – 5.4.23.6 load the same assemblies — no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is still present. Newer patches carry a newer UnityDoorstop injector, and that injection path has not been run against this game.
+- Does not touch saves, does not phone home, no telemetry.
 - Works alongside texture/model-only mods.
 - Conflicts with mods that replace `Assembly-CSharp.dll` as a whole file (for example "Easy to change illustrations", "Endless Hell Mod" on Nexus). Use one approach or the other.
 
@@ -115,17 +174,19 @@ The plugin UI and hints are Chinese. Useful mappings:
 
 『METAL MAX Xeno Reborn』（Steam 版 1.0.x）向けの BepInEx 5 プラグイン集です。プラグイン 25 個、dll 26 個（共有ライブラリ `MMXR.Shared.dll` を含む）。
 
+※ この日本語と下の韓国語、上の英語は、中国語の原文を AI で翻訳したものです。ゲーム内の表示は中国語のみなので、影響するのは説明文の wording だけです。不自然な箇所があれば指摘してください。
+
 ### これは何か
 
-本編に足りない部分を補います：敵の HP バーと距離表示、ミニマップのマーカー、写真モード、味方戦車の追従、マウスによるフリー視点、キーガイド、そしてゲームを再パッケージせずに数値を変えられるバランス表（SE の重量・弾倉・価格、迎撃可能な敵攻撃）。
+本編に足りない部分を、Nexus ページと F1 パネルと同じ順で補います。まず**マウスとキー**（視点・ボタン・視野角）、次に**画面の情報**（敵情報カード・距離表示・ミニマップ・ボタン列の増設）、**パネルとログ**（F1 一覧・キーガイド・ログの再生と書き出し・改造メニューの並び記憶）、**写真モード**、**味方と戦闘**（戦車の追従・SE の追加発射と全隊迎撃・砲塔追従・警戒視距）、**数値と見た目**（バランス表 470 条・レアドロップ・宝箱の発光・ヘッドライト・立ち絵・タイトル演出・車載ラジオ）、最後に**起動と不具合側**（ロゴスキップ・言語固定の解除・43 個目の実績・DLC 判定・背景のフレーム制限と入力遮断）。
 
 変更はすべて実行時の Harmony パッチです。`Assembly-CSharp.dll` は置き換えず、ゲームファイルもセーブデータも触りません。アンインストールは dll を削除するだけなので、テクスチャ / モデルだけを差し替える MOD とは共存できます。逆に `Assembly-CSharp.dll` を丸ごと差し替える MOD とは併用できません（このパッケージがパッチするメソッドを上書きしてしまうため）。
 
 ### 収録内容
 
 - プラグイン 25 個 + 共有ライブラリ（dll 26 個）
-- 注入プロキシ `winhttp.dll`（UnityDoorstop）と BepInEx 5.4.23（x64 / Mono）を同梱
-- `BepInEx\config\mmxr_overrides.txt`：バランス調整 488 条（SE の無限弾 9 件 / 重量 0.6 倍 9 件 / 耐久 18 件 / 車両 SE 重量 0.55 倍 141 件 / 弾倉 1.5 倍 141 件 / 価格 0.3 倍 152 件 / 迎撃可能な敵攻撃 18 条）。削除すると本編の値に戻ります
+- 注入プロキシ `winhttp.dll`（UnityDoorstop）と BepInEx 5.4.23.2（x64 / Mono）を同梱
+- `BepInEx\config\mmxr_overrides.txt`：バランス調整 470 条（SE の無限弾 9 件 / 重量 0.6 倍 9 件 / 耐久 18 件 / 車両 SE 重量 0.55 倍 141 件 / 弾倉 1.5 倍 141 件 / 価格 0.3 倍 152 件）。迎撃できる敵弾の範囲は本編どおり変更しません。削除すると本編の値に戻ります
 - 各プラグインの設定は `BepInEx\config\mmxr.<短名>.cfg`、全体の操作感は `mmxr-tuning.json` など
 
 ### インストール
@@ -158,7 +219,6 @@ BepInEx は同梱されているので別途導入は不要です。
 | F6 | 視野角 2 段階：快適 / 本編 |
 | F7 / F8 | 車載ラジオ：次の曲 / オン・オフ（乗車中のみ） |
 | F9 | 撮影（`BepInEx\photos` に元の解像度の PNG） |
-| Ctrl+F10 | 敵の警戒を停止（デバッグ用） |
 
 写真モード中はマウスで視点、ホイール / Q・E でズーム、WASD で平行移動、Space / Ctrl で昇降、Shift で 8 倍、R で機材リセット、H で自軍（人と車）を隠す、`[` `]` または PageUp / PageDown でゲーム内時間を 1 段階進退（日付はまたぎません）。
 
@@ -170,6 +230,10 @@ BepInEx は同梱されているので別途導入は不要です。
 
 セーブデータは読み取りのみ、通信なし、テレメトリなし（CSV 出力は開発ビルドのみ）。テクスチャ / モデルだけの MOD とは共存可能、`Assembly-CSharp.dll` を丸ごと差し替える MOD とは併用不可です。
 
+BepInEx は 5.4.23.2 で動作確認済み（同梱版）。5.4.23.3–.6 も同じアセンブリを読み込めます（強名なし・使用メンバーは全て存在）。新しい版は UnityDoorstop の注入器も新しくなっており、その経路は本作では未検証です。
+
+画面表記は中国語のみです（ゲームの言語設定には追随しません）。プラグインの UI は自前の IMGUI で、カードやラベルは中国語の文字列に合わせた固定幅なので、ほかの言語を差し込むと文字幅が変わって枠からはみ出すか切れます。本編 HUD を別言語向けに組み直すのはさらに重く、各コントロールの実幅・切れ目・間隔を実際のゲーム内で一つずつ測る必要があります（ピクセル数やフォントの寸法から見積もる方法は当てになりません）。そこまでは行っていないため、ほかの言語はうたっていません。もう一つは単純な話で、作者は中国語話者であり、英語・日本語に堪能ではありません。自分で書いても誰も保証できない文言になるため、UI は書き慣れた言語のままにしています。
+
 画面の文字は中国語です。`[开]` はオン、`[关]` はオフ、`快捷键` は F1 パネルの見出し、`迎` は迎撃可能な攻撃を持つ敵、`吸` / `抗` / `弱` はそれぞれ属性吸収 / 耐性 / 弱点を表します。詳しい対応表は英語セクションの "The UI is in Chinese" を参照してください。
 
 ---
@@ -178,17 +242,19 @@ BepInEx は同梱されているので別途導入は不要です。
 
 『METAL MAX Xeno Reborn』(Steam 1.0.x)용 BepInEx 5 플러그인 모음입니다. 플러그인 25개, dll 26개(공유 라이브러리 `MMXR.Shared.dll` 포함).
 
+※ 이 한국어와 위의 영어·일본어는 중국어 원문을 AI로 번역한 것입니다. 게임 내 표시는 중국어뿐이므로 영향을 받는 것은 설명 문구뿐입니다. 어색한 부분이 있으면 알려 주세요.
+
 ### 이게 뭔가
 
-본편에 없는 부분을 채웁니다: 적 HP 바와 거리 표시, 미니맵 마커, 사진 모드, 아군 전차 추종, 마우스 자유 시점, 키 안내, 그리고 게임을 다시 패키징하지 않고 수치를 바꿀 수 있는 밸런스 표(SE 무게·탄창·가격, 요격 가능한 적 공격).
+本편에 없는 부분을 Nexus 페이지, F1 패널과 같은 순서로 채웁니다. 먼저 **마우스와 키**(시점·버튼·시야각), 다음으로 **화면 정보**(적 정보 카드·거리 표시·미니맵·버튼 줄 확장), **패널과 로그**(F1 목록·키 안내·로그 재생과 내보내기·개조 메뉴 정렬 기억), **사진 모드**, **아군과 전투**(전차 추종·SE 추가 발사와 전대 요격·포탑 추종·경계 시거리), **수치와 겉모습**(밸런스 표 470개·레어 드롭·상자 발광·헤드램프·일러스트·타이틀 연출·차량 라디오), 마지막으로 **시작과 버그 수정**(로고 스킵·언어 고정 해제·43번째 업적·DLC 판정·백그라운드 프레임 제한과 입력 차단).
 
 모든 변경은 실행 중 Harmony 패치입니다. `Assembly-CSharp.dll`을 교체하지 않고 게임 파일과 세이브를 건드리지 않습니다. 제거는 dll 삭제로 끝나므로 텍스처/모델만 바꾸는 모드와 함께 쓸 수 있습니다. 반대로 `Assembly-CSharp.dll`을 통째로 교체하는 모드와는 함께 쓸 수 없습니다.
 
 ### 포함된 것
 
 - 플러그인 25개 + 공유 라이브러리(dll 26개)
-- 주입 프록시 `winhttp.dll`(UnityDoorstop)과 BepInEx 5.4.23(x64/Mono) 포함
-- `BepInEx\config\mmxr_overrides.txt`: 밸런스 규칙 488개(SE 무한탄 9개 / 무게 0.6배 9개 / 내구 18개 / 차량 SE 무게 0.55배 141개 / 탄창 1.5배 141개 / 가격 0.3배 152개 / 요격 가능해진 적 공격 18개). 파일을 지우면 본편 값으로 돌아갑니다
+- 주입 프록시 `winhttp.dll`(UnityDoorstop)과 BepInEx 5.4.23.2(x64/Mono) 포함
+- `BepInEx\config\mmxr_overrides.txt`: 밸런스 규칙 470개(SE 무한탄 9개 / 무게 0.6배 9개 / 내구 18개 / 차량 SE 무게 0.55배 141개 / 탄창 1.5배 141개 / 가격 0.3배 152개). 요격 가능한 적 탄환 범위는 본편 그대로 둡니다. 파일을 지우면 본편 값으로 돌아갑니다
 - 플러그인별 설정은 `BepInEx\config\mmxr.<짧은이름>.cfg`, 전체 조작감은 `mmxr-tuning.json` 등
 
 ### 설치 방법
@@ -221,7 +287,6 @@ BepInEx가 포함되어 있어 따로 설치할 필요가 없습니다.
 | F6 | 시야각 2단계: 편안함 / 본편 |
 | F7 / F8 | 차량 라디오: 다음 곡 / 켜기·끄기(탑승 중에만) |
 | F9 | 촬영(`BepInEx\photos`에 원본 해상도 PNG) |
-| Ctrl+F10 | 적 경계 정지(디버그용) |
 
 사진 모드에서는 마우스로 시점, 휠/Q·E로 줌, WASD로 이동, Space/Ctrl로 상하, Shift로 8배, R로 리셋, H로 아군(사람과 차량) 숨김, `[` `]` 또는 PageUp/PageDown으로 게임 시간을 한 단계 앞뒤로(날짜는 넘지 않음).
 
@@ -232,6 +297,10 @@ BepInEx가 포함되어 있어 따로 설치할 필요가 없습니다.
 ### 호환성과 화면 표기
 
 세이브는 읽기만 하고 통신·텔레메트리가 없습니다(CSV 출력은 개발 빌드에만 있음). 텍스처/모델만 바꾸는 모드와는 함께 쓸 수 있고, `Assembly-CSharp.dll`을 통째로 교체하는 모드와는 함께 쓸 수 없습니다.
+
+BepInEx는 5.4.23.2에서 검증했습니다(동봉 버전). 5.4.23.3–.6도 같은 어셈블리를 읽습니다(강한 이름 없음, 사용하는 멤버 모두 존재). 새 버전은 UnityDoorstop 주입기도 새 것이라 그 경로는 이 게임에서 검증하지 않았습니다.
+
+화면 표기는 중국어뿐입니다(게임 언어 설정을 따라가지 않습니다). 플러그인 UI는 자체 IMGUI로, 카드와 라벨이 중국어 문자열에 맞춰 고정 폭이라 다른 언어를 넣으면 글자 폭이 달라져 카드 밖으로 넘치거나 잘립니다. 본편 HUD를 다른 언어용으로 다시 짜는 일은 더 무거워서, 각 컨트롤의 실제 폭·잘리는 지점·간격을 실제 게임 안에서 하나씩 재야 합니다(픽셀 수나 폰트 치수로 미리 판단하는 방식은 맞지 않습니다). 그 작업은 하지 않았으므로 다른 언어를 내세우지 않습니다.마지막 이유는 단순합니다. 만든 사람이 중국어 사용자이고 영어·일본어에 능하지 않습니다. 직접 써도 아무도 보증할 수 없는 문구가 되므로 UI는 익숙한 언어 그대로 둡니다.
 
 화면 글자는 중국어입니다. `[开]`는 켜짐, `[关]`는 꺼짐, `快捷键`는 F1 패널 제목, `迎`은 요격 가능한 공격을 가진 적, `吸`/`抗`/`弱`은 각각 속성 흡수/내성/약점입니다. 자세한 대응표는 영어 섹션의 "The UI is in Chinese"를 보세요.
 

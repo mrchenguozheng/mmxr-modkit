@@ -83,7 +83,7 @@ namespace MMXR.Shared
                         continue;
                     }
                     // 分层权限：介入层（车灯/信息显示/小地图/警戒/拍照）随时能按，标了 Always；
-                    // 维护层（日志回看与导出、跟随诊断、CSV 遥测）只在 F1 面板开着时响应。
+                    // 维护层（日志回看与导出，dev 构建另有跟随诊断与 CSV 遥测）只在 F1 面板开着时响应；
                     // F1 自己是开关，不受这条约束。
                     if (!_visible && e.Id != "center.panel" && !e.Always)
                     {
@@ -294,7 +294,7 @@ namespace MMXR.Shared
             // 分层脚注：维护键要面板开着才响应，收起来按下去是没动静的，先在这里写明
             GUI.color = MxTheme.Purpose;
             GUI.Label(new Rect(panelX + BlockPad, PanelInset + h - footNoteH, w - BlockPad * 2f, footNoteH),
-                "日志 / 诊断 / 遥测：需面板开着才响应；其余随时可按", _row);
+                "Ctrl 组合的维护键：需面板开着才响应；其余随时可按", _row);
             GUI.color = Color.white;
         }
 

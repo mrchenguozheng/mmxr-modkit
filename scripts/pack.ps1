@@ -199,10 +199,9 @@ New-Item -ItemType Directory -Path $stageConfig -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $docDir 'mmxr_overrides.txt') -Destination (Join-Path $stageConfig 'mmxr_overrides.txt') -Force
 $ovText = Get-Content -LiteralPath (Join-Path $stageConfig 'mmxr_overrides.txt') -Raw
 $ovRules = @($ovText -split "`n" | Where-Object { $_.Trim() -ne '' -and -not $_.Trim().StartsWith('#') } | ForEach-Object { $_.Trim() })
-if ($ovRules.Count -ne 488) { throw "平衡覆盖规则应为 488 条，实际 $($ovRules.Count) 条" }
+if ($ovRules.Count -ne 470) { throw "平衡覆盖规则应为 470 条，实际 $($ovRules.Count) 条" }
 $ovBad = @($ovRules | Where-Object {
-    $_ -notmatch '^itemVehicleWeapon\|_itemId\|VWID_.+\|_(accuracy|magazine|weight|defence|defenceMax|price)\|.+$' -and
-    $_ -notmatch '^enemyAct\|_itemId\|.+\|_interceptable\|true$'
+    $_ -notmatch '^itemVehicleWeapon\|_itemId\|VWID_.+\|_(accuracy|magazine|weight|defence|defenceMax|price)\|.+$'
 })
 if ($ovBad.Count -gt 0) { throw ("平衡覆盖规则格式不对：`n" + (($ovBad | Select-Object -First 3) -join "`n")) }
 $ovPlus6 = @($ovRules | Where-Object { $_ -match '^\|?\s*itemVehicleWeapon.*_accuracy\|\+6' }).Count
@@ -215,15 +214,14 @@ $ovGroups = [ordered]@{
     'SE 减重×0.55' = @($ovRules | Where-Object { $_ -match '\|_weight\|\*0\.55$' }).Count
     'SE 弹仓绝对值' = @($ovRules | Where-Object { $_ -match '^itemVehicleWeapon\|_itemId\|VWID_.+\|_magazine\|[1-9][0-9]*$' }).Count
     'SE 价格绝对值' = @($ovRules | Where-Object { $_ -match '^itemVehicleWeapon\|_itemId\|VWID_.+\|_price\|[0-9]+$' }).Count
-    '敌弹可迎击' = @($ovRules | Where-Object { $_ -match '^enemyAct\|' }).Count
 }
-$ovExpect = @(0, 9, 9, 18, 141, 141, 152, 18)
+$ovExpect = @(0, 9, 9, 18, 141, 141, 152)
 $ovNow = @($ovGroups.Values)
 for ($i = 0; $i -lt $ovExpect.Count; $i++) {
     if ($ovNow[$i] -ne $ovExpect[$i]) { throw "平衡覆盖分段数量不对：$(@($ovGroups.Keys)[$i]) 应为 $($ovExpect[$i])，实际 $($ovNow[$i])" }
 }
 if ($ovText.Contains('C:\Users') -or $ovText.Contains('steamapps')) { throw '平衡覆盖文件里出现本机路径' }
-"配置 OK：BepInEx\config\mmxr_overrides.txt（488 条；命中0/弹0-9/减重9/耐久18/SE减重141/SE弹仓141/SE价格152/敌弹18）"
+"配置 OK：BepInEx\config\mmxr_overrides.txt（470 条；命中0/弹0-9/减重9/耐久18/SE减重141/SE弹仓141/SE价格152）"
 
 # 4.4 原版键位快照 ← F1 面板顶部那块按键图的数据源
 #     KeyHints 只认 BepInEx\config\mmxr_keys_defaults.txt，文件不在就整块不画。
@@ -254,7 +252,7 @@ Set-Content -LiteralPath (Join-Path $dist "MMXR-Modkit-$Version.sha256") -Value 
 "包内结构："
 Get-ChildItem -LiteralPath $stage -Name | ForEach-Object { "  $_" }
 "          BepInEx\plugins\  ($($files.Count) 个 dll)"
-"下一步：Nexus 上传 zip（描述模板 docs\release\NEXUS.md）；GitHub Release 附件 zip + sha256。"
+"下一步：Nexus 上传 zip（描述贴 docs\release\NEXUS.bbcode.txt，短描述见 NEXUS.md）；GitHub Release 附件 zip + sha256。"
 
 # ── 6. 独立包：BootSkip（单 dll，不背共享库） ────────────────────────────
 # 唯一一个能真正单飞的插件：csproj 不引 MMXR.Shared、源码不调 Mx API，

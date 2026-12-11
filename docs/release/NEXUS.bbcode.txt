@@ -1,0 +1,148 @@
+[size=6][b]MMXR Modkit[/b][/size]
+
+For METAL MAX Xeno Reborn (Steam, 1.0.x) — 25 plugins, 26 DLLs
+
+[size=3][b]This pack contains plugins only. BepInEx 5.4.23.x x64 is required — built and tested against 5.4.23.2, and nothing loads without it.[/b][/size]
+
+Download BepInEx_win_x64_5.4.23.2.zip — or a later 5.4.23.x — from the official BepInEx release page, unpack it into the game root, start the game once and quit, then extract this archive over it. Details under [b]Install[/b] below.
+
+[b]― ― ―[/b]
+
+[size=4][b]What it is[/b][/size]
+
+The PC port shipped without mouse support, with keys you can't rebind, a camera that locks onto a target for you, and a HUD that tells you very little. This pack goes after that: 25 plugins and a 470-entry balance table, all runtime Harmony patches. [b]Assembly-CSharp.dll is never replaced[/b], no game file is modified, no save is written, and uninstalling means deleting the DLLs.
+
+Every entry below names the DLL it comes from and, in brackets, the name the in-game F1 panel shows for it.
+
+[size=4][b]The UI is in Chinese[/b][/size]
+
+Everything the plugins draw is Chinese: the F1 panel, the info-card labels, the mode names (距离 / 不显示 / 信息卡 / 全部), the hints. Your game language does not change it, and there is no English build.
+
+Why it stayed that way:
+
+[list]
+[*]The plugin UI is drawn by the pack itself, not by the game's localisation system, and its cards and labels are fixed-size, calibrated against the Chinese strings. Swap in English or Japanese and the metrics move — the text runs out of the card or the label truncates.
+[*]Reworking the vanilla HUD for another language is heavier than translating strings: every control has to be re-measured in the running game — real widths, truncation points, button spacing. Judging that from pixel counts or font metrics does not hold; the layout has to be read off the live control, one at a time. That work was never done, so no other language is claimed.
+[*]A half-translated UI — Chinese labels with English hints, or English spilling out of a fixed-width card — is worse than one consistent language.
+[*]The plain reason last: I write Chinese. Doing those strings myself in English or Japanese would mean shipping phrasing I cannot vouch for, with nobody reviewing it — a machine-translated menu reads worse than a UI that is consistently Chinese.
+[/list]
+
+What you actually need to read:
+
+[list]
+[*]快捷键 — F1 panel title. ［开］ / ［关］ — on / off.
+[*]距离 / 不显示 / 信息卡 / 全部 — the four F2 steps. 原版 / 实心 / 隐藏 — the three F3 minimap steps. 舒适 / 原版 — the two F6 FOV steps.
+[*]迎 — this enemy has an attack you can intercept. 吸 / 抗 / 弱 — absorb / resist / weak.
+[*]Keys and file names stay Latin (F1, mmxr-tuning.json), so this page is enough to work from.
+[/list]
+
+The strings live in the source and everything is MIT; a translation is possible, but it needs its own measured layout, not just a string table.
+
+About this page's English, and the Japanese and Korean READMEs: they were translated from the Chinese original with AI. The in-game UI is Chinese only, so nothing you play with depends on that translation — but if a sentence here reads off, say so and it gets fixed.
+
+[size=4][b]Mouse and keyboard[/b][/size]
+
+The reason most people install this at all: the port ships without mouse support and with keys you cannot rebind.
+
+[list]
+[*][b]MMXR.FreeLook.dll[/b] ［鼠标视角］ — mouse motion drives the free-look camera in normal play (vanilla only accepts the arrow keys on that path); sensitivity in mmxr-tuning.json.
+[*][b]MMXR Launcher.exe[/b] — not a plugin: the buttons the game never bound live here, and it is a separate download. Left = interact/confirm, right = cancel, middle = command menu, wheel = menu scroll, and holding W/S also presses O/P for throttle/brake. Start the game through it; launching from Steam still loads every plugin, it only loses that button layer.
+[*][b]MMXR.Fov.dll[/b] ［视野］ — F6 toggles comfort or vanilla. Comfort widens vertical FOV from 35° to 50.75°; motion blur is forced off in both.
+[/list]
+
+[size=4][b]What the HUD tells you[/b][/size]
+
+[list]
+[*][b]MMXR.Hud.dll[/b] ［信息界面］ — enemy info card, always-on distance tag, crosshair range, minimap solid mode with enemy blips and ally arrows, attribute icons, and eight extra slots on the vanilla button bar. F2 cycles four steps — 距离 / 不显示 / 信息卡 / 全部 — and HP numbers appear only in the last one; the card shows HP, resistances and attack elements, and marks the target when it has a move you can intercept.
+[/list]
+
+[size=4][b]Panels, logs and menus[/b][/size]
+
+[list]
+[*][b]MMXR.Shared.dll[/b] ［MMXR 插件中心］ — not a plugin: F1 panel layout, key registry, capped log buffer, service registry. The other 24 plugins reference it and fail to load without it. F1 puts every vanilla key and every plugin key on one screen; Ctrl+F8 replays this session's log, Ctrl+F9 exports it.
+[*][b]KeyHints.dll[/b] ［按键提示］ — draws the vanilla context key map along the top of the F1 panel rather than over the game, so it never covers the action.
+[*][b]LogView.dll[/b] ［日志回看］ — collects MMXR's own log lines only, keeps them in a capped buffer, and replays or exports them on demand.
+[*][b]MMXR.CustomSort.dll[/b] ［改造菜单排序］ — the four upgrade pages (cannon / machine gun / SE / engine) each remember the sort step you last picked with Y, across menu closes and page switches.
+[/list]
+
+[size=4][b]Photo mode[/b][/size]
+
+[list]
+[*][b]MMXR.PhotoMode.dll[/b] ［拍照模式］ — F5 pauses the game and takes over the main camera: an orbit rig you fly with mouse (turn), wheel and Q/E (zoom), WASD (move), Space/Ctrl (up/down), Shift (×8), R (reset), H (hide your character and vehicle). F9 writes a PNG at native resolution into BepInEx\photos; PageUp/PageDown shift in-game time by one step without crossing a day; the on-screen line lists these keys while the mode is on.
+[/list]
+
+[size=4][b]Teammates and combat[/b][/size]
+
+[list]
+[*][b]MMXR.VehicleFollow.dll[/b] ［队友战车跟随］ — teammate-driven tanks no longer hide in terrain once a fight ends: they hold a line behind your vehicle, noses along your heading. On foot, walk within about 20 m and press interact to board; dismounted squad members keep vanilla pathing. Stop distance and spacing are in mmxr-tuning.json.
+[*][b]MMXR.Combat.dll[/b] ［战斗改造］ — one active SE rides along after the main gun fires (the nearest one that can reach), SE magazines refill at battle start and end, and party members cover each other's intercepts (mmxr-intercept.json). Passive; the numbers underneath come from the balance table below.
+[*][b]MMXR.TurretFollow.dll[/b] ［炮塔跟随］ — in free look the main gun's mount follows the camera horizontally, and the machine gun follows the mount mechanically. No independent rotation: it stays a vehicle, not a turret simulator.
+[*][b]MMXR.AggroRange.dll[/b] ［警戒］ — eyesight distance scales with how threatening that enemy is against your own durability, not with level: q = max(enemy HP, enemy attack) / your durability, m = 1 − K·(1 − q). Weak trash notices you at 65% of the vanilla distance on foot and 45% while driving; anything as tough as you keeps the full vanilla range. Only the distance check is touched — view cone, spawn territory and the line-of-sight ray stay vanilla, and flying enemies or enemies already in battle are exempt. AggroScale, AggroThreatWalk, AggroThreatVeh live in mmxr-aggro.json.
+[/list]
+
+[size=4][b]Balance, loot and looks[/b][/size]
+
+[list]
+[*][b]MasterOverrides.dll[/b] ［Master Overrides］ — 470 MasterData rules in mmxr_overrides.txt, applied at load, nothing repacked: 9 intercept SEs with infinite ammo, 9 at 0.6× weight, 18 with absolute durability, 141 vehicle SEs at 0.55× weight, 141 at 1.5× magazine, 152 at 0.3× price. Player-usable gear only — which enemy shells can be intercepted is left exactly as vanilla. Delete the file and everything is vanilla again.
+[*][b]MMXR.RarityBoost.dll[/b] ［产出星级］ — drops, crafting and shop stock roll one to four stars higher: +1 at 30%, +2 at 10%, +3 at 5%, +4 at 2%, single item capped at ★5.
+[*][b]MMXR.ChestGlow.dll[/b] ［宝箱光效］ — the vanilla glow prefab is attached to the nearest item chest only; resource nodes are left alone.
+[*][b]MMXR.Headlamp.dll[/b] ［车灯］ — F4 cycles vanilla / farther / high beam, plus a second lamp that ignores the day-night switch.
+[*][b]MMXR.Portrait.dll[/b] ［立绘］ — new saves start on the visual mode that shows character portraits; existing saves keep whatever they had, and the in-game setting still works.
+[*][b]MMXR.TitleCamera.dll[/b] ［标题转台］ — the vehicle and characters rotate slowly on a turntable while the camera stays put (TitleCam* in mmxr-tuning.json).
+[*][b]MMXR.TitleBgm.dll[/b] ［标题曲］ — the 24 jukebox tracks rotate as title music.
+[*][b]MMXR.VehicleRadio.dll[/b] ［战车电台］ — riding in a vehicle mutes the map BGM and plays jukebox tracks instead; leaving the vehicle, entering combat or changing scene hands the audio straight back to vanilla.
+[/list]
+
+[size=4][b]Start-up, background and fixes[/b][/size]
+
+Nothing here needs a key pressed: it either applies at boot or fixes something the vanilla build gets wrong.
+
+[list]
+[*][b]BootSkip.dll[/b] ［开机跳过］ — vendor logos and the intro are skipped, roughly 9 seconds straight to the title. Pure patch; also works as a single standalone DLL, the one plugin that does not use MMXR.Shared.
+[*][b]MMXR.LanguageFix.dll[/b] ［语言修复］ — stops the FULL region build from forcing English on every launch; the language stored in save_data10 stays put.
+[*][b]MMXR.Achievements.dll[/b] ［成就］ — the 43rd achievement (ACH_METAL_TO_THE_MAX), which the vanilla build never awards, now unlocks; Steam stops sitting at 42/43.
+[*][b]MMXR.DlcGate.dll[/b] ［DLC 闸门］ — DLC content flags are checked against the save's own marker instead of a hard ownership test, so a save still loads when the ownership marker disagrees. A save-compatibility fix, not a content unlock.
+[*][b]MMXR.BackgroundFps.dll[/b] ［后台限帧］ — frame rate is capped to 20 (floor 10) while the window is unfocused or minimised and restored on return. The in-game clock integrates real time, so timers and day-night do not drift.
+[*][b]MMXR.BackgroundInput.dll[/b] ［后台输入隔离］ — nothing is fed to Rewired while the window is unfocused, so alt-tabbing cannot click through the title menu.
+[/list]
+
+[size=4][b]Install[/b][/size]
+
+1. Install [b]BepInEx 5.4.23.x x64[/b] — tested on BepInEx_win_x64_5.4.23.2.zip, from the official BepInEx release page — into the game root, then start the game once and quit so BepInEx creates BepInEx\config and BepInEx\plugins.
+
+2. Extract this archive into the same game root, merging BepInEx\plugins and BepInEx\config. Do not copy anything into BepInEx\core.
+
+3. Start the game. Press F1 for the key list. Optional: [b]MMXR Launcher.exe[/b] (GitHub release) adds the mouse-button layer described above.
+
+BepInEx is deliberately not redistributed here — take it from its own release page, where it is maintained and scanned. If an all-in-one bundle is wanted later it will be a separate optional file.
+
+[size=4][b]Settings[/b][/size]
+
+Every file is created on demand under BepInEx\config with defaults; delete one to reset that part only. mmxr_overrides.txt is the only file whose content ships in the archive (the 470 rules). mmxr-tuning.json holds mouse look, FOV multiplier, title camera, stop distance and panel metrics; mmxr-aggro.json the eyesight-threat knobs; mmxr-intercept.json party intercept; mmxr.<short>.cfg each plugin's switches, keys and numbers.
+
+[size=4][b]Notes[/b][/size]
+
+[list]
+[*]Written for BepInEx [b]5.4.23.x[/b], tested on [b]5.4.23.2[/b] — install that if you want the exact build this was verified against. Later 5.4.23.x patches load the same assemblies: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is still present in 5.4.23.3 through 5.4.23.6 (all four checked). Newer patches also ship a newer UnityDoorstop injector, which I have not run against this game.
+[*]The game gets no official updates any more, so patches target this build's structure directly. No runtime version probing.
+[*]BepInEx 6 / IL2CPP is refused at load time.
+[/list]
+
+[size=4][b]Conflicts[/b][/size]
+
+Fine with texture and model replacers. Not fine with mods that replace [b]Assembly-CSharp.dll[/b] as a whole file — those overwrite the exact methods this pack patches. Pick one. Also: only one injection proxy in the game root; if a version.dll from an earlier attempt is still there, remove it before installing BepInEx's winhttp.dll.
+
+[size=4][b]Logs[/b][/size]
+
+%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log — the pack prints a build fingerprint (插件声明 完成 … 构建 x.y.z+sha). Please include that line in bug reports.
+
+Source, full key table, changelog: [url=https://github.com/mrchenguozheng/mmxr-modkit]github.com/mrchenguozheng/mmxr-modkit[/url]
+
+[b]― ― ―[/b]
+
+[size=4][b]Permissions[/b][/size]
+
+[list]
+[*]Patches, forks and reposts are fine under MIT; credit the source.
+[*]No repacking into paid content, no redistributing game assets (none are included).
+[/list]

@@ -20,7 +20,7 @@
 5. **推**：`git push origin main`、`git push origin v<ver>`。
 6. **CI 跑完**：`plugins`（先预检，再编 27 个工程）→ `launcher` → `package`（跑 `pack.ps1` 组 zip + 建 draft Release）。
 7. **下载 draft 的 zip 实机复验**：解压覆盖游戏根目录，跑一遍关键改动。CI 的 dll 与本地编的不是同一份二进制，验的必须是包里这批。
-8. **publish**：Release 页面把 draft 点成发布。Nexus 用 `docs\release\NEXUS.md` 模板，传同一个 zip。
+8. **publish**：Release 页面把 draft 点成发布。Nexus 用 `docs\release\NEXUS.bbcode.txt` 贴描述（说明与短描述见 `NEXUS.md`），传同一个 zip。
 
 第 6 步之后到第 8 步之间，玩家看不到包——draft 只有仓库成员可见。
 
@@ -33,7 +33,7 @@
 | `Directory.Build.props` / 两个 `MxVersion.g.cs` | 升版只改一处、忘了 `gen-version` |
 | `dist\MMXR Launcher.exe` 版本资源（CI 跳过） | 启动器还是上一版编的 |
 | 已部署 dll 指纹 `版本+短sha`（CI 跳过） | 游戏里还是旧构建 |
-| `pack.ps1` 总条数常数 vs 覆盖表实际条数 | **改覆盖表却忘了同步 `pack.ps1` 里的 488** |
+| `pack.ps1` 总条数常数 vs 覆盖表实际条数 | **改覆盖表却忘了同步 `pack.ps1` 里的 470** |
 | `pack.ps1` 分段常数 `@(0,9,9,18,141,141,152,18)` vs 实际分段 | 分段结构变了没同步 |
 | 覆盖表格式白名单 | 新规则行不是 `pack` 认的两种格式 |
 | HEAD 精确 tag（`-SkipTag` 跳过） | tag 没打或打错 commit |
@@ -49,9 +49,9 @@ CI 里这两项跳过是正常的：runner 没有游戏安装，也没有 `dist\
 
 `docs\release\mmxr_overrides.txt` 一改，`scripts\pack.ps1` 里三处硬编码必须同步：
 
-- `if ($ovRules.Count -ne 488)` — 总条数
-- `$ovExpect = @(0, 9, 9, 18, 141, 141, 152, 18)` — 八段计数
-- 日志里那句 `配置 OK：…（488 条；命中0/…）`
+- `if ($ovRules.Count -ne 470)` — 总条数
+- `$ovExpect = @(0, 9, 9, 18, 141, 141, 152)` — 七段计数
+- 日志里那句 `配置 OK：…（470 条；命中0/…）`
 
 1.21.58 发布时漏同步过一次，CI 跑到 `package` 的第 8 步才报「应为 497 条，实际 488 条」。现在预检在 `plugins` 的最前面就会报。
 

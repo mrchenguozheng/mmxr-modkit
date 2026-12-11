@@ -4,10 +4,11 @@ using HarmonyLib;
 using Mm24f.Character;
 using UnityEngine;
 
+#if MMXR_DEVTOOLS
 namespace MMXR.AggroRange
 {
     /// <summary>
-    /// 测试辅助：Ctrl+F10 切换「敌人永不动怒」。
+    /// 开发期工具：Ctrl+F10 切换「敌人永不动怒」。整份文件包在 MMXR_DEVTOOLS 里，正式包不编译。
     ///
     /// 原理：敌人的警戒值是 <c>EnemyAiController._cautionLevel</c>，
     /// 只有 <c>UpdateCausionLevel()</c> 会把它往上推；推到 100 就进 BATTLE，
@@ -88,3 +89,4 @@ namespace MMXR.AggroRange
         }
     }
 }
+#endif

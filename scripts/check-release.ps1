@@ -12,7 +12,7 @@
 #
 # 检查项：
 #   1. 版本一致：Directory.Build.props / 两个 MxVersion.g.cs / 启动器 exe / 已部署 dll 指纹
-#   2. 覆盖表：实际条数与分段计数，是否与 pack.ps1 里硬编码的 488 与 @(0,9,...) 一致
+#   2. 覆盖表：实际条数与分段计数，是否与 pack.ps1 里硬编码的 470 与 @(0,9,...) 一致
 #   3. 覆盖表格式白名单：任何一行都要能匹配 pack.ps1 认的两种格式
 #   4. tag：HEAD 上有 v<Version> 精确 tag（-SkipTag 跳过）
 #   5. 工作区干净（-AllowDirty 跳过）
@@ -78,7 +78,6 @@ $groups = @(
     @($ovRules | Where-Object { $_ -match '\|_weight\|\*0\.55$' }).Count
     @($ovRules | Where-Object { $_ -match '^itemVehicleWeapon\|_itemId\|VWID_.+\|_magazine\|[1-9][0-9]*$' }).Count
     @($ovRules | Where-Object { $_ -match '^itemVehicleWeapon\|_itemId\|VWID_.+\|_price\|[0-9]+$' }).Count
-    @($ovRules | Where-Object { $_ -match '^enemyAct\|' }).Count
 )
 
 $packRaw = Get-Content -LiteralPath (Join-Path $root 'scripts\pack.ps1') -Raw
@@ -88,17 +87,16 @@ Report ($packTotal -eq $ovRules.Count) 'pack.ps1 总条数常数' " pack=$packTo
 
 $packExpectRaw = [regex]::Match($packRaw, '\$ovExpect\s*=\s*@\(([^)]*)\)').Groups[1].Value
 $packExpect = @($packExpectRaw -split ',' | Where-Object { $_.Trim() -ne '' } | ForEach-Object { [int]$_.Trim() })
-if ($packExpect.Count -ne 8) {
-    Report $false 'pack.ps1 分段常数' " 只解析到 $($packExpect.Count) 项（应为 8）"
+if ($packExpect.Count -ne 7) {
+    Report $false 'pack.ps1 分段常数' " 只解析到 $($packExpect.Count) 项（应为 7）"
 } else {
-    $diff = @(for ($i = 0; $i -lt 8; $i++) { if ($packExpect[$i] -ne $groups[$i]) { "$($i): pack=$($packExpect[$i]) 实际=$($groups[$i])" } })
+    $diff = @(for ($i = 0; $i -lt 7; $i++) { if ($packExpect[$i] -ne $groups[$i]) { "$($i): pack=$($packExpect[$i]) 实际=$($groups[$i])" } })
     Report ($diff.Count -eq 0) 'pack.ps1 分段常数' (" " + (($groups -join '/') + $(if ($diff) { ' 差异 ' + ($diff -join '; ') } else { '' })))
 }
 
-# ── 3. 格式白名单（与 pack.ps1 L204-205 同口径）────────────────────────────
+# ── 3. 格式白名单（与 pack.ps1 L204 同口径）────────────────────────────────
 $bad = @($ovRules | Where-Object {
-    $_ -notmatch '^itemVehicleWeapon\|_itemId\|VWID_.+\|_(accuracy|magazine|weight|defence|defenceMax|price)\|.+$' -and
-    $_ -notmatch '^enemyAct\|_itemId\|.+\|_interceptable\|true$'
+    $_ -notmatch '^itemVehicleWeapon\|_itemId\|VWID_.+\|_(accuracy|magazine|weight|defence|defenceMax|price)\|.+$'
 })
 Report ($bad.Count -eq 0) '覆盖表格式白名单' " 违规 $($bad.Count) 行$(if ($bad.Count) { '：' + ($bad[0]) })"
 

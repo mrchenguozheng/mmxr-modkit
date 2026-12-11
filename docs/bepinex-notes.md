@@ -118,7 +118,7 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 ## 公开发布（Nexus + GitHub Release）
 
 - `scripts\pack.ps1 -Version X`：发布包唯一入口。前置是 HEAD 已打精确 tag `vX` 且工作区干净；它复用已验证的部署目录，按 `plugins.json` 取全部正式件，强校验「数量与清单一致 / 无 `DEV_` / `ProductVersion == X+<sha>` / 二进制里无 `C:\My\` 与 `bridge\cmd.txt`」，产出 `dist\MMXR-Modkit-X.zip` + `.sha256`。
-- 发布文案在 `docs\release\`：`README.en.md` / `README.zh-CN.md`（包内改名 `README.md`）、`LICENSE`、`NEXUS.md`、`icon.png`。
+- 发布文案在 `docs\release\`：`README.en.md` / `README.zh-CN.md`（包内改名 `README.md`）、`LICENSE`、`NEXUS.md`（说明与短描述）、`NEXUS.bbcode.txt`（粘贴用正文）、`icon.png`。
 - **`[BepInDependency("BepInEx", "5.4.0")]` 在 BepInEx 5 上是死路**：依赖表只查已加载插件，核心不在表里 → 全部插件被判缺依赖、直接 `Could not load`（1.19.0 实机 23 条）。BepInEx 版本改用运行期自报（`MxDeps.BepInExVersion`，取 `BepInEx.dll` 程序集版本），别再加回去。
 - 空配置首跑实测：删掉 `config\mmxr*` 后启动，仅 `mmxr-aggro.json` / `mmxr-tuning.json` 自动重建，除既有 `LOOT 补丁暂挂` 外零 Error。
 

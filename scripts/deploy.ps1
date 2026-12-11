@@ -112,7 +112,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $bepCore 'BepInEx.dll'))) {
 
 foreach ($p in $parts) {
     $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-    $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" "-p:BepInExCore=$bepCore" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
+    $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" "-p:BepInExCore=$bepCore" $(if ($Dev) { '-p:MMXRTelemetry=1'; '-p:MMXRDevtools=1' }) 2>&1
     if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
         $log | Select-Object -Last 8 | Out-Host
         throw "编译失败：$($p.Dir)"
@@ -149,7 +149,7 @@ foreach ($n in @('AgentBridge.dll', 'DebugMenuLoader.dll', 'DEV_BootSkip.dll')) 
 if ($Dev) {
     foreach ($p in $devParts) {
         $pj = "$root\src\$($p.Dir)\$($p.Dir).csproj"
-        $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1' }) 2>&1
+        $log = & dotnet build "$pj" --configuration $configuration -v minimal -p:InformationalVersion="$stamp" $(if ($Dev) { '-p:MMXRTelemetry=1'; '-p:MMXRDevtools=1' }) 2>&1
         if (($log -join "`n") -notmatch '已成功生成|Build succeeded') {
             $log | Select-Object -Last 8 | Out-Host
             throw "编译失败（开发件）：$($p.Dir)"
@@ -172,7 +172,7 @@ $ovSrc = Join-Path $root 'docs\release\mmxr_overrides.txt'
 if (-not (Test-Path -LiteralPath $ovDst)) {
     New-Item -ItemType Directory -Path $cfgDir -Force | Out-Null
     Copy-Item -LiteralPath $ovSrc -Destination $ovDst -Force
-    "投放：mmxr_overrides.txt（默认 488 条；本地改过的不会被覆盖）"
+    "投放：mmxr_overrides.txt（默认 470 条；本地改过的不会被覆盖）"
 }
 
 $extra = ''
