@@ -3,7 +3,7 @@
 ## 版本与机制
 
 - BepInEx 5.4.23.6 x64（Mono 版，非 IL2CPP），包在 `out\BepInEx_win_x64_5.4.23.6.zip`；5.4.23.2 的旧包与旧 core 备份留在 `out\bepinex-5.4.23.2-backup`
-- 注入链路：`winhttp.dll`（doorstop 4.3.0 代理）→ 读 `doorstop_config.ini` → 加载 `BepInEx\core\BepInEx.Preloader.dll` → 写 `BepInEx\LogOutput.log`
+- 注入链路：`winhttp.dll`（官方编译的 doorstop 代理，版本见 `versions.json`）→ 读 `doorstop_config.ini` → 加载 `BepInEx\core\BepInEx.Preloader.dll` → 写 `BepInEx\LogOutput.log`
 - 游戏 Unity 2019.3.10f1 + Mono，`Supports SRE: False`（插件里不能用 Reflection.Emit 动态造类型）
 
 ## Steam 启动注入（2026-11-28 定位并解决）
@@ -37,7 +37,7 @@ ignore_disable_switch = true
 
 ### 自己编一份带日志的代理
 
-doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe f -a x64 --include_logging=y`，然后 `tools\xmake\xmake.exe -y`，产物 `build\windows\x64\release\doorstop.dll`。
+`tools\UnityDoorstop` 是 doorstop 4.3.0 的源码树（只用于自编带日志的代理，和随包那份官方产物不是同一次编译）。构建：`tools\xmake\xmake.exe f -a x64 --include_logging=y`，然后 `tools\xmake\xmake.exe -y`，产物 `build\windows\x64\release\doorstop.dll`。
 
 `--include_logging=y` 版本会往**当前工作目录**写 `doorstop_<tickcount>.log`，逐项打印 config 与失败原因。官方那个 `winhttp.dll` 是关日志编译的，所以此前完全看不到内部状态——这是定位这类「代理已加载但没生效」问题的唯一第一手证据。
 

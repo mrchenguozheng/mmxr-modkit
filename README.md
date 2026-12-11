@@ -22,7 +22,7 @@
 
 ```
 Metal Max Xeno Reborn\
-├─ winhttp.dll                 UnityDoorstop 4.3.0 注入代理
+├─ winhttp.dll                 UnityDoorstop 注入代理（版本见下表）
 ├─ .doorstop_version           Doorstop 版本标记，缺了代理拒绝工作
 ├─ doorstop_config.ini         指向 BepInEx\core；ignore_disable_switch = true
 ├─ MMXR Launcher.exe           启动器（AHK 编译，自带运行时；用法见安装第 3 步，别跳过）

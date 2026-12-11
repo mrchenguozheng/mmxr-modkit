@@ -123,7 +123,7 @@ Every file is created on demand under BepInEx\config with defaults; delete one t
 [size=4][b]Notes[/b][/size]
 
 [list]
-[*]Written for BepInEx [b]5.4.23.x[/b], tested on [b]5.4.23.6[/b] — install that if you want the exact build this was verified against. Other 5.4.23.x patches load the same assemblies: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is present from 5.4.23.2 through 5.4.23.6. 5.4.23.6 also ships a newer UnityDoorstop injector (4.6.0 instead of 4.3.0), and that is the injector this release was verified on.
+[*]Written for BepInEx [b]5.4.23.x[/b], tested on [b]5.4.23.6[/b] — install that if you want the exact build this was verified against. Other 5.4.23.x patches load the same assemblies: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is present from 5.4.23.2 onwards. The bundled build also carries a newer UnityDoorstop injector than 5.4.23.2 did, and that is the injector this release was verified on.
 [*]The game gets no official updates any more, so patches target this build's structure directly. No runtime version probing.
 [*]BepInEx 6 / IL2CPP is refused at load time.
 [/list]

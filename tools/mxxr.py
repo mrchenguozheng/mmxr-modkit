@@ -76,6 +76,9 @@ VER_BEGIN_MARK = "<!-- versions:begin"
 VER_END = "<!-- versions:end -->"
 # 这些文件里的补丁号跟着 versions.json 走（gen-docs 替换，guard G9 校验）
 VERSION_SWEEP = [
+    ROOT / "README.md",
+    ROOT / "docs" / "release" / "README.zh-CN.md",
+    ROOT / "docs" / "release" / "README.en.md",
     ROOT / "docs" / "release" / "THIRD-PARTY-NOTICES.txt",
     ROOT / "docs" / "release" / "THIRD-PARTY-NOTICES.plugins-only.txt",
     ROOT / "docs" / "release" / "NEXUS.bbcode.txt",
