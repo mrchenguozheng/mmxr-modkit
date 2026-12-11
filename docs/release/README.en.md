@@ -1,7 +1,7 @@
 # MMXR — Metal Max Xeno Reborn mod pack
 
 A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x).
-24 plugins, 25 DLLs (including the shared `MMXR.Shared.dll`). **It never overwrites `Assembly-CSharp.dll`** — every
+25 plugins, 26 DLLs (including the shared `MMXR.Shared.dll`). **It never overwrites `Assembly-CSharp.dll`** — every
 change is a runtime Harmony patch, so the game files stay untouched and
 uninstalling is just deleting the DLLs.
 
@@ -100,7 +100,7 @@ in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.
   via `mmxr-intercept.json`.
   The package ships `mmxr_overrides.txt` (488 balance rules): 9 intercept SEs get
   zero ammo cost, 0.6× weight and 338–1350 durability (accuracy stays vanilla
-  18–65); 141 vehicle SEs get 0.55× weight, 141 get 1.5× magazine, 152 get 0.6×
+  18–65); 141 vehicle SEs get 0.55× weight, 141 get 1.5× magazine, 152 get 0.3×
   price; 18 enemy attacks that vanilla cannot intercept become interceptable.
   Delete the file to restore vanilla.
 - **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, plus a temporary suppression toggle.
