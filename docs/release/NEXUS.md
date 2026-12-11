@@ -45,12 +45,6 @@ The PC port shipped without mouse support, with keys you can't rebind, a combat 
 [b]Conflicts[/b]
 Fine with texture and model replacers. Not fine with mods that replace [b]Assembly-CSharp.dll[/b] as a whole file — those overwrite the exact methods this pack patches. Pick one.
 
-[b]Known limits[/b]
-[list]
-[*]The photo-mode timing bar and one shop patch (PatchShopBuyWindow) are skipped on this build; everything else loads.
-[*]Minimap icons for follower vehicles are implemented but not yet checked against a save that owns a vehicle.
-[/list]
-
 [b]Logs[/b]
 %USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log — the pack prints a build fingerprint ([i]插件声明 完成 … 构建 x.y.z+sha[/i]). Please include that line in bug reports.
 
