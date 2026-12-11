@@ -2,7 +2,7 @@
 
 For METAL MAX Xeno Reborn (Steam, 1.0.x) — 25 plugins, 26 DLLs, runtime Harmony patches only
 
-[b]BepInEx 5.4.23.x x64 is required.[/b] Built and tested against 5.4.23.6; nothing loads without it. Take it from the official BepInEx releases page: [url=https://github.com/BepInEx/BepInEx/releases]github.com/BepInEx/BepInEx/releases[/url] — the file is [b]BepInEx_win_x64_5.4.23.6.zip[/b]. Step-by-step under [b]Install[/b] below.
+[b]BepInEx 5.4.23.6 (x64) ships inside the download.[/b] The archive carries the runtime and the UnityDoorstop injector with it, so there is nothing to install first — unpack it into the game root and the plugins load. That is the exact build this release was verified on; other 5.4.23.x patches load it unchanged.
 
 Everything on this page is also on GitHub, source included: [url=https://github.com/mrchenguozheng/mmxr-modkit]github.com/mrchenguozheng/mmxr-modkit[/url]. Downloads (plugins-only archive, full bundle with BepInEx, standalone launcher): [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]releases[/url]. In-game screenshots: [url=https://mrchenguozheng.github.io/mmxr-modkit/]mrchenguozheng.github.io/mmxr-modkit[/url].
 
@@ -119,25 +119,23 @@ Nothing here needs a key pressed: it either applies at boot or fixes something t
 
 [h2]What to download[/h2]
 
-Three files on [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHub releases[/url]; pick one:
+The main file is the full bundle: plugins, config, docs, BepInEx 5.4.23.6, UnityDoorstop and the launcher in one archive. Two others on [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHub releases[/url] cover special cases:
 
 [list]
-[*][b]MMXR-Modkit-<version>-plugins-only.zip[/b] — 26 DLLs plus config and docs, nothing else. For anyone who already runs BepInEx. This is what the rest of this page assumes.
-[*][b]MMXR-Modkit-<version>.zip[/b] — the same plugins with BepInEx 5.4.23.6, UnityDoorstop and the launcher already inside. Unpack into the game root and you are done; it overwrites [b]BepInEx\core[/b], so do not use it if that folder is shared with other BepInEx games.
-[*][b]MMXR Launcher.exe[/b] — the launcher on its own, for anyone on the plugins-only archive: the archive carries only its source, the EXE is here.
+[*][b]MMXR-Modkit-<version>.zip[/b] — the full bundle, BepInEx included. Start here.
+[*][b]MMXR-Modkit-<version>-plugins-only.zip[/b] — the same 26 DLLs plus config and docs, no runtime. Only for an install that already runs BepInEx 5.4.23.x, such as a [b]BepInEx\core[/b] shared with other games, which the bundle would overwrite.
+[*][b]MMXR Launcher.exe[/b] — the launcher on its own, for the plugins-only archive: that archive carries only its source, the EXE is here.
 [/list]
 
 [h2]Install[/h2]
 
-1. [b]BepInEx[/b]: download [b]BepInEx_win_x64_5.4.23.6.zip[/b] from [url=https://github.com/BepInEx/BepInEx/releases]github.com/BepInEx/BepInEx/releases[/url], unpack it into the game root (the folder holding [b]METAL MAX Xeno Reborn.exe[/b]), then start the game once and quit. That first run creates [b]BepInEx\config[/b] and [b]BepInEx\plugins[/b], and confirms the injector works before any mod is in play.
+1. Extract the bundle into the game root — the folder holding [b]METAL MAX Xeno Reborn.exe[/b]. BepInEx, the injector, the 26 DLLs and the launcher all land in place together. Nothing to install beforehand; config files appear under [b]BepInEx\config[/b] as plugins load.
 
-2. [b]This mod[/b]: extract the archive into the same game root, merging [b]BepInEx\plugins[/b] and [b]BepInEx\config[/b]. Do not copy anything into [b]BepInEx\core[/b].
+2. On the plugins-only archive instead: merge it into an existing BepInEx 5.4.23.x install — [b]BepInEx\plugins[/b] and [b]BepInEx\config[/b] only, nothing into [b]BepInEx\core[/b]. The archive ships no runtime, so it does nothing on its own.
 
 3. [b]Launcher[/b]: put [b]MMXR Launcher.exe[/b] next to the game exe — download it from [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHub releases[/url] — or run [b]MMXR-Launcher.ahk[/b] from the archive with [url=https://www.autohotkey.com/]AutoHotkey v2[/url]. This is the part that gives you mouse buttons and wheel: left = interact, right = cancel, middle = command menu, wheel = scroll, W/S also press O/P. Without it the plugins still load, but the mouse does nothing beyond the free camera.
 
 4. Start the game through the launcher. Press [b]F1[/b] for the full key list, [b]F2[/b] for the HUD cycle.
-
-Don't want to assemble this by hand? The [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]same releases page[/url] carries a full bundle with BepInEx and the launcher already in place. It is bigger, and it overwrites [b]BepInEx\core[/b] — if you already run other BepInEx games from a shared install, prefer the plugins-only archive.
 
 [h2]Settings[/h2]
 
@@ -146,14 +144,14 @@ Every file is created on demand under BepInEx\config with defaults; delete one t
 [h2]Notes[/h2]
 
 [list]
-[*]Written for BepInEx [b]5.4.23.x[/b], tested on [b]5.4.23.6[/b] — install that if you want the exact build this was verified against. Other 5.4.23.x patches load the same assemblies: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is present from 5.4.23.2 onwards. The bundled build also carries a newer UnityDoorstop injector than 5.4.23.2 did, and that is the injector this release was verified on.
+[*]The bundled runtime is [b]5.4.23.6[/b], the build this release was verified on. Plugins load on other 5.4.23.x patches too: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is present from 5.4.23.2 onwards. The bundle also carries a newer UnityDoorstop injector than 5.4.23.2 did, and that is the injector this release was verified on.
 [*]The game gets no official updates any more, so patches target this build's structure directly. No runtime version probing.
 [*]BepInEx 6 / IL2CPP is refused at load time.
 [/list]
 
 [h2]Conflicts[/h2]
 
-Fine with texture and model replacers. Not fine with mods that replace [b]Assembly-CSharp.dll[/b] as a whole file — those overwrite the exact methods this pack patches. Pick one. Also: only one injection proxy in the game root; if a version.dll from an earlier attempt is still there, remove it before installing BepInEx's winhttp.dll.
+Fine with texture and model replacers. Not fine with mods that replace [b]Assembly-CSharp.dll[/b] as a whole file — those overwrite the exact methods this pack patches. Pick one. Also: only one injection proxy in the game root; if a version.dll from an earlier attempt is still there, remove it before unpacking the bundle's winhttp.dll.
 
 [h2]Logs[/h2]
 
