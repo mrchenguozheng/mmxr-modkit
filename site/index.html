@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MMXR Modkit — METAL MAX Xeno Reborn PC 版插件包</title>
-<meta name="description" content="MMXR Modkit：为 METAL MAX Xeno Reborn PC 版补上键鼠操控、敌人信息面板、小地图红点、拍照模式、SE 数值等缺失部分的 BepInEx 插件包。">
+<meta name="description" content="MMXR Modkit：METAL MAX Xeno Reborn PC 版的 BepInEx 插件包，加键鼠操控、敌人信息面板、小地图红点、拍照模式，并调整一批 SE 数值。">
 <style>
 :root{
   --bg:#12100e;
@@ -22,7 +22,7 @@ body{
   background:var(--bg);
   color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;
-  line-height:1.7;
+  line-height:1.75;
   -webkit-font-smoothing:antialiased;
 }
 img{display:block;max-width:100%}
@@ -49,9 +49,9 @@ a:hover{text-decoration:underline}
 .hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
 .hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,16,14,.55) 0%,rgba(18,16,14,.25) 45%,rgba(18,16,14,.92) 100%)}
 .hero .inner{position:relative;max-width:1080px;margin:0 auto;padding:120px 24px 72px}
-.hero .kicker{color:var(--accent);font-size:13px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px}
+.hero .kicker{color:var(--accent);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
 .hero h1{font-size:clamp(32px,5vw,56px);line-height:1.15;letter-spacing:.02em}
-.hero .tag{font-size:clamp(17px,2.2vw,22px);color:#f0e6d4;margin-top:16px;max-width:720px}
+.hero .tag{font-size:clamp(17px,2.2vw,21px);color:#f0e6d4;margin-top:16px;max-width:720px}
 .hero .lead{color:var(--muted);margin-top:14px;max-width:680px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:6px;border:1px solid var(--line);font-size:14px;font-weight:600}
@@ -79,6 +79,7 @@ section{max-width:1080px;margin:0 auto;padding:72px 24px}
 .card:hover{border-color:rgba(216,167,80,.5);transform:translateY(-2px)}
 .card h3{font-size:15px;color:var(--accent);letter-spacing:.02em;margin-bottom:8px}
 .card p{color:var(--muted);font-size:14px}
+.card .k{color:#cdbfa4}
 
 /* ===== 截图 ===== */
 .shot{margin-bottom:34px}
@@ -139,10 +140,10 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
   <img class="bg" src="img/hero.jpg" alt="METAL MAX Xeno Reborn 中的战车与落日荒漠">
   <div class="scrim"></div>
   <div class="inner">
-    <div class="kicker">BepInEx plugin pack · PC</div>
+    <div class="kicker">BepInEx · PC</div>
     <h1>MMXR Modkit</h1>
-    <p class="tag">为《METAL MAX Xeno Reborn》PC 版补上缺的那部分。</p>
-    <p class="lead">原版移植没有键鼠、键位改不了、战斗镜头锁死、HUD 信息缺失，数值上也有一批经不起用的地方。这个插件包围着这些做：25 个插件、26 个 dll、一张 488 条的数值覆盖表。</p>
+    <p class="tag">《METAL MAX Xeno Reborn》的插件包。</p>
+    <p class="lead">PC 移植版缺的东西不少：没有键鼠、键位改不了、战斗镜头锁死、HUD 信息少，数值上也有一批经不住玩。包里是 25 个插件、26 个 dll，还有一张 488 条的数值覆盖表。</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/mrchenguozheng/mmxr-modkit/releases">下载最新版</a>
       <a class="btn ghost" href="https://github.com/mrchenguozheng/mmxr-modkit">查看源码</a>
@@ -155,21 +156,21 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
   <div class="section-head">
     <div class="label">Features</div>
     <h2>包里有什么</h2>
-    <p>全部功能都能在游戏里用 F1 面板开关或者切换，不需要改配置文件。</p>
+    <p>大多功能进游戏按 F1 就能切档，不用去改配置文件。</p>
   </div>
   <div class="grid">
-    <div class="card"><h3>鼠标操控与键位重绑</h3><p>用鼠标转视角、点菜单，键位按 PC 习惯重新绑定，不用再靠 O/P 挪车。</p></div>
-    <div class="card"><h3>FOV 可调</h3><p>视野范围可调，开车和步行各自舒服的角度都能自己挑。</p></div>
-    <div class="card"><h3>敌人信息面板</h3><p>距离、血条、抗性、攻击属性，以及该敌人是否有能被迎击的招式。</p></div>
-    <div class="card"><h3>小地图增强</h3><p>敌人红点与队友标记都显示出来，不再是只画地形的空盘。</p></div>
-    <div class="card"><h3>车灯增强</h3><p>夜间与洞窟里照明范围更大，能见度明显变好。</p></div>
-    <div class="card"><h3>拍照模式</h3><p>自由机位、变焦、隐藏己方，按 F9 输出原生分辨率 PNG，存到 BepInEx\photos。</p></div>
-    <div class="card"><h3>队友战车跟随</h3><p>队友的战车会跟着你走，战斗结束后不再原地消失。</p></div>
-    <div class="card"><h3>车载电台</h3><p>开车时切歌与开关电台，快捷键直接挂在 F7 / F8 上。</p></div>
-    <div class="card"><h3>SE 增强</h3><p>价格 ×0.3、弹仓 ×1.5、部件减重，迎击类 SE 可以支援队友的迎击。</p></div>
-    <div class="card"><h3>战斗档位</h3><p>战斗节奏分档，快慢随时切，不用每场都等动画走完。</p></div>
-    <div class="card"><h3>F1 快捷键面板</h3><p>原版按键和插件快捷键同屏对照，忘记哪个键做什么，按 F1 就行。</p></div>
-    <div class="card"><h3>488 条数值覆盖表</h3><p>纯文本的覆盖表，想改哪个数值直接编辑，不用重新编译。</p></div>
+    <div class="card"><h3>鼠标与键位</h3><p>用鼠标转视角、点菜单，键位按 PC 习惯重新绑定，不用再靠 O/P 挪车。</p></div>
+    <div class="card"><h3>视野（两档）</h3><p>F6 在「舒适」和「原版」之间切换，舒适档把视野放大一档，运动模糊始终是关着的。</p></div>
+    <div class="card"><h3>敌人信息面板</h3><p>F2 四档：不显示、信息卡、只显示距离、全部。里面有血条、抗性、攻击属性，以及这个敌人有没有能被迎击的招式。</p></div>
+    <div class="card"><h3>小地图</h3><p>F3 三档：原版、实心、隐藏。实心档会把敌人红点和队友标出来。</p></div>
+    <div class="card"><h3>车灯</h3><p>F4 三档：原版、更远、远光。夜路和洞窟里能多看清一截。</p></div>
+    <div class="card"><h3>拍照模式</h3><p>F5 进入，自由机位、变焦、隐藏己方，F9 出 1920×1080 的 PNG，存在 BepInEx\photos。</p></div>
+    <div class="card"><h3>队友战车跟随</h3><p>队友的车会跟着你走，战斗结束以后不再原地消失。</p></div>
+    <div class="card"><h3>车载电台</h3><p>F7 切歌，F8 开关。</p></div>
+    <div class="card"><h3>SE 调整</h3><p>价格 ×0.3、弹仓 ×1.5、部件减重；迎击类 SE 也能帮队友顶一次迎击。</p></div>
+    <div class="card"><h3>战斗档位</h3><p>战斗节奏分几档，随时切，不用每场都等动画走完。</p></div>
+    <div class="card"><h3>F1 面板</h3><p>原版按键和插件键位画在同一张图上，忘了按哪个键就按 F1。</p></div>
+    <div class="card"><h3>488 条覆盖表</h3><p>纯文本，一行一个项，改数值直接编辑，不用重新编译。</p></div>
   </div>
 </section>
 
@@ -178,22 +179,22 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
   <div class="section-head">
     <div class="label">Screenshots</div>
     <h2>游戏里是什么样</h2>
-    <p>截图都来自当前版本，界面文字为中文。</p>
+    <p>都是当前版本截的，界面文字是中文。</p>
   </div>
 
   <figure class="shot">
     <img src="img/overview.jpg" alt="敌人信息面板、小地图红点与 F1 快捷键条">
-    <figcaption><strong>敌人信息面板 + 小地图 + 快捷键条。</strong>左上显示目标名称、距离「遠」、状态「非敵對」、冷弱 −20、可迎击标记「迎」和血条 126924 / 126924；右下小地图上敌人红点与队友标记同时在场；底部是按 F1 之后出现的快捷键条。</figcaption>
+    <figcaption><strong>敌人信息、小地图、快捷键条，一张图里都有。</strong>左上角是目标「軍艦恐龍」：距离「遠」、状态「非敵對」、冷弱 −20、能迎击（橙色「迎」）、血条 126924 / 126924。右下小地图上敌人红点和队友同时标着。底部那一行是 F1 之后出现的八格键位条。</figcaption>
   </figure>
 
   <figure class="shot">
     <img src="img/hotkey-panel.jpg" alt="F1 快捷键面板展开状态">
-    <figcaption><strong>F1 面板展开。</strong>上半部分是原版按键（W/E/R/U/I/O/P、A/S/D/J/K/L、C/V、空格、方向键、数字键，右侧标注「战车」），下半部分是插件自己的快捷键：<code>[开] 快捷键面板 F1</code>、<code>[关] 回看最近日志 Ctrl+F8</code>、<code>导出日志 Ctrl+F9</code>。</figcaption>
+    <figcaption><strong>F1 面板展开。</strong>上半是原版按键，W/E/R/U/I/O/P、A/S/D/J/K/L、空格、方向键和右侧数字键，右边标着「战车」。下半是插件自己的：<code>[开] 快捷键面板 F1</code>、<code>[关] 回看最近日志 Ctrl+F8</code>、<code>导出日志 Ctrl+F9</code>。</figcaption>
   </figure>
 
   <figure class="shot">
     <img src="img/photo-mode.jpg" alt="拍照模式输出的荒漠落日与培养槽">
-    <figcaption><strong>拍照模式。</strong>自由机位与变焦，隐藏己方角色和车辆，按 F9 直接输出 1920×1080 的原生分辨率 PNG。上面两张就是它拍的，没有任何 HUD。</figcaption>
+    <figcaption><strong>拍照模式拍的。</strong>机位和焦段自己摆，己方人和车看不见，F9 存图直接是 1920×1080。页面上这两张照片就是这么来的，没有 HUD。</figcaption>
   </figure>
 </section>
 
@@ -202,20 +203,20 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
   <div class="section-head">
     <div class="label">Install</div>
     <h2>怎么装</h2>
-    <p>三步，装完重启游戏即可。</p>
+    <p>三步，装完重开游戏。</p>
   </div>
   <div class="steps">
-    <div class="step"><div class="num">1</div><div class="body"><strong>先装 BepInEx</strong>把 BepInEx 5.x（win）放进游戏根目录并跑一次游戏，确认 <code>BepInEx\plugins</code> 有生成。</div></div>
-    <div class="step"><div class="num">2</div><div class="body"><strong>放入插件</strong>解压 Release 里的压缩包，把 26 个 dll 全部放进 <code>BepInEx\plugins</code>，覆盖同名文件即可升级。</div></div>
-    <div class="step"><div class="num">3</div><div class="body"><strong>进游戏按 F1</strong>快捷键面板会列出所有能用的键；日志在 <code>BepInEx\LogOutput.log</code>。想卸载就删掉这 26 个 dll。</div></div>
+    <div class="step"><div class="num">1</div><div class="body"><strong>先装 BepInEx</strong>BepInEx 5.x（win）解压到游戏根目录，跑一次游戏，看到 <code>BepInEx\plugins</code> 生成了就行。</div></div>
+    <div class="step"><div class="num">2</div><div class="body"><strong>放插件</strong>解开 Release 的压缩包，26 个 dll 全部丢进 <code>BepInEx\plugins</code>。升级就是覆盖同名文件。</div></div>
+    <div class="step"><div class="num">3</div><div class="body"><strong>进游戏按 F1</strong>能用的键都在那张面板上。出问题先看 <code>BepInEx\LogOutput.log</code>。不想用了就把这 26 个 dll 删掉。</div></div>
   </div>
 </section>
 
 <!-- ===== 语言说明 ===== -->
 <section>
   <div class="notice">
-    <h3>关于语言：只做了中文</h3>
-    <p>插件界面和文档只有中文。原版游戏的 UI 换语言排版太费劲了——控件宽度得逐个实测，中文标签和英日文完全不是一套宽，硬塞进去就是重叠和截断，所以没有做其他语言。代码和覆盖表都是开源的，想换语言、想调数值，自己改就行。</p>
+    <h3>关于语言：只有中文</h3>
+    <p>插件界面和文档都是中文。原版 UI 换语言排版太费劲，控件宽度得一个个量，中文标签和英日文根本不是一套宽，硬塞进去就是重叠和截断，所以没做别的语言。代码和覆盖表都开源，想换语言、想改数值，自己动手就行。</p>
   </div>
 </section>
 
@@ -223,15 +224,15 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
 <div class="en">
   <div class="inner">
     <h2>MMXR Modkit</h2>
-    <p>A BepInEx plugin pack for METAL MAX Xeno Reborn on PC. The port shipped without mouse support, without rebindable keys, with a combat camera you can't unlock and with quite a few numbers that don't hold up. This pack goes after that: 25 plugins, 26 DLLs, a 488-entry override table.</p>
-    <p>Mouse control and key rebinding, adjustable FOV, an enemy info panel (distance, HP bar, resistances, attack elements, whether the target has an interceptable move), minimap with enemy blips and allies, stronger headlights, photo mode, ally vehicles that follow you and stay after combat, vehicle radio, SE tweaks (prices ×0.3, magazines ×1.5, lighter parts, intercept SEs supporting allies). Press F1 in game for every hotkey.</p>
-    <p>The plugin UI and docs are Chinese only. Re-laying out the original UI for other languages was too much work, so we didn't. The code and the tables are open source — change them however you like.</p>
-    <p class="ai">English text on this page is AI-assisted; the Chinese version is authoritative.</p>
+    <p>A plugin pack for METAL MAX Xeno Reborn on PC: 25 plugins, 26 DLLs, and a 488-entry override table. The port has no mouse support, keys you can't rebind, a combat camera that locks onto a target for you, and a good number of stats that don't survive contact with play.</p>
+    <p>Mouse control and rebinding. FOV in two steps, comfort or vanilla (F6). Enemy info panel in four steps (F2): HP bar, resistances, attack elements, and whether the target has a move you can intercept. Minimap in three steps (F3), with enemy blips and allies in the solid one. Headlights in three steps (F4). Photo mode on F5 with a free camera and F9 for a 1920×1080 PNG. Ally vehicles that follow you and stay after combat. Radio on F7 and F8. SE prices ×0.3, magazines ×1.5, lighter parts, and intercept SEs that can cover allies.</p>
+    <p>The plugin UI and docs are Chinese only. Re-laying out the original UI for other languages was too much work, so we skipped it. The code and the tables are open source.</p>
+    <p class="ai">English here is AI-assisted; the Chinese page is what we actually wrote.</p>
   </div>
 </div>
 
 <footer>
-  <span>MMXR Modkit — fan-made, not affiliated with KADOKAWA or the original developers.</span>
+  <span>Fan-made. Not affiliated with KADOKAWA or the original developers.</span>
   <span class="links">
     <a href="https://github.com/mrchenguozheng/mmxr-modkit">GitHub</a>
     <a href="https://github.com/mrchenguozheng/mmxr-modkit/releases">Releases</a>
