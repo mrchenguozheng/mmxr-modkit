@@ -4,9 +4,20 @@ For METAL MAX Xeno Reborn (Steam, 1.0.x) — 25 plugins, 26 DLLs, runtime Harmon
 
 [b]BepInEx 5.4.23.x x64 is required.[/b] Built and tested against 5.4.23.6; nothing loads without it. Take it from the official BepInEx releases page: [url=https://github.com/BepInEx/BepInEx/releases]github.com/BepInEx/BepInEx/releases[/url] — the file is [b]BepInEx_win_x64_5.4.23.6.zip[/b]. Step-by-step under [b]Install[/b] below.
 
-Everything on this page is also on GitHub, source included: [url=https://github.com/mrchenguozheng/mmxr-modkit]github.com/mrchenguozheng/mmxr-modkit[/url]. Downloads (plugins-only archive, full bundle with BepInEx, standalone launcher): [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]releases[/url].
+Everything on this page is also on GitHub, source included: [url=https://github.com/mrchenguozheng/mmxr-modkit]github.com/mrchenguozheng/mmxr-modkit[/url]. Downloads (plugins-only archive, full bundle with BepInEx, standalone launcher): [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]releases[/url]. In-game screenshots: [url=https://mrchenguozheng.github.io/mmxr-modkit/]mrchenguozheng.github.io/mmxr-modkit[/url].
 
 [hr][/hr]
+
+[h2]Screenshots[/h2]
+
+Captured in the running game — [url=https://mrchenguozheng.github.io/mmxr-modkit/]mrchenguozheng.github.io/mmxr-modkit[/url]. The page text is Chinese; the pictures need no translation.
+
+[list]
+[*]A fight with the HUD on: enemy info card, distance tag, minimap blips, the eight extra button slots.
+[*]The F1 key panel, open — every vanilla key and every plugin key on one screen.
+[*]Photo mode, free camera, writing a native-resolution PNG.
+[*]The vehicle on a sunset desert, if you just want to see how the pack looks.
+[/list]
 
 [h2]What it is[/h2]
 
