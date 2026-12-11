@@ -79,24 +79,32 @@ Copy-Item -LiteralPath (Join-Path $docDir 'README.zh-CN.md') -Destination (Join-
 Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'THIRD-PARTY-NOTICES.plugins-only.txt') -Destination (Join-Path $stage 'THIRD-PARTY-NOTICES.txt') -Force
 
+# 启动器源码：随包给的是能读懂、能自己重编的那份，版本占位符换成当前版
+$ahkSrc = Join-Path $root 'scripts\MMXR-Launcher.ahk'
+if (-not (Test-Path -LiteralPath $ahkSrc)) { throw '缺启动器源码 scripts\MMXR-Launcher.ahk' }
+$ahkText = (Get-Content -LiteralPath $ahkSrc -Raw -Encoding UTF8).Replace('@MMXR_VERSION@', $Version)
+if ($ahkText -match '@MMXR_VERSION@') { throw '启动器源码里还留着版本占位符' }
+Set-Content -LiteralPath (Join-Path $stage 'MMXR-Launcher.ahk') -Value $ahkText -Encoding UTF8 -NoNewline
+
 # 仅插件包的开头加一段放置说明：Nexus 上这份是主文件，玩家看到的第一屏就得知道要先有 BepInEx
 $readme = Join-Path $stage 'README.md'
 $head = @"
 > **This archive contains the plugins only.** No BepInEx, no UnityDoorstop injector, no launcher.
 > Install BepInEx 5.4.23.x (x64 / Mono) first — built and tested against 5.4.23.6 — unpack this
 > archive over the game root, and the DLLs land in ``BepInEx\plugins``.
-> The keyboard/mouse forwarding launcher is not part of this archive.
+> The keyboard/mouse forwarding launcher is included as plain AutoHotkey v2 source
+> (``MMXR-Launcher.ahk``, same code the shipped EXE is built from); no compiled EXE here.
 
 "@ + "`r`n"
 Set-Content -LiteralPath $readme -Value ($head + (Get-Content -LiteralPath $readme -Raw)) -Encoding UTF8 -NoNewline
-"文档 OK：README.md（含仅插件说明）/ README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt"
+"文档 OK：README.md（含仅插件说明）/ README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt / MMXR-Launcher.ahk"
 
 # ── 5. 边界断言：不许混进运行时与可执行文件 ──
 $leak = @(Get-ChildItem -LiteralPath $stage -Recurse -File |
-    Where-Object { $_.Extension -in @('.exe', '.ahk', '.ini') -or $_.Name -in @('winhttp.dll', 'version.dll', '.doorstop_version') })
+    Where-Object { $_.Extension -in @('.exe', '.dll.tmp', '.ini') -or $_.Name -in @('winhttp.dll', 'version.dll', '.doorstop_version') })
 if ($leak) { throw ("仅插件包里出现了不该有的文件：" + (($leak | ForEach-Object { $_.FullName.Substring($stage.Length + 1) }) -join '，')) }
 if (Test-Path -LiteralPath (Join-Path $stage 'BepInEx\core')) { throw '仅插件包里出现了 BepInEx\core' }
-"边界 OK：无 winhttp.dll / core / 启动器 / .ini"
+"边界 OK：无 winhttp.dll / core / 编译后的 exe / .ini"
 
 # ── 6. 出包 ──
 $zip = Join-Path $dist "MMXR-Modkit-$Version-plugins-only.zip"
@@ -110,4 +118,4 @@ $bytes = (Get-Item -LiteralPath $zip).Length
 "包：$zip"
 "大小：$bytes B"
 "SHA-256：$hash"
-"包内：BepInEx\plugins（26 dll）+ BepInEx\config（2 份 txt）+ 4 份文档"
+"包内：BepInEx\plugins（26 dll）+ BepInEx\config（2 份 txt）+ 4 份文档 + 启动器 ahk 源码"
