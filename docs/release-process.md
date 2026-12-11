@@ -59,6 +59,17 @@ CI 里这两项跳过是正常的：runner 没有游戏安装，也没有 `dist\
 
 tag 一旦推到远端就不 force 移动。已推才发现问题，按升版本重发处理（1.21.58 → 1.21.59）——Release 附件、draft、外部缓存、玩家手里的包都按 tag 回溯，移动 tag 会让这些指向漂移。1.21.58 曾连移两次，是事故不是范例。
 
+## 换 BepInEx 版本
+
+运行时版本只有一个事实源：仓库根的 `versions.json`（`bepinex` / `bepinex_series` / `bepinex_min` / `doorstop` / `release_asset`）。
+
+1. 改 `versions.json` 里的数，别的文件都不要动补丁号。
+2. 把新运行时替换进游戏目录（`winhttp.dll` + `BepInEx\core` 12 个 dll + `.doorstop_version`）。
+3. 跑 `python tools\mxxr.py gen-docs`：三份 README 的版本表重生成，内部文档与第三方声明里的补丁号机械替换。
+4. 跑 `python tools\mxxr.py guard`：G9 会挑出任何还写着旧补丁号的地方，也会拦下 CI 与 `pack.ps1` 里写死的版本。
+
+`build.yml` 的下载 tag 与缓存 key、`pack.ps1` 的运行时断言都读这个文件，所以升版不需要再逐个搜。
+
 ## 产物
 
 CI 产出 `MMXR-Modkit-<ver>.zip`（插件 26 dll + BepInEx 5.4.23.6 + Doorstop 4.6.0 + 启动器 + 文档 + 默认覆盖表配置）与同名 `.sha256`，挂在 `v<ver>` 的 draft Release 上。包内件由 `pack.ps1` 校验指纹与 tag 的短 sha 一致。

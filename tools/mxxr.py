@@ -64,6 +64,29 @@ HOTKEY_DOCS = [
     ROOT / "docs" / "release" / "README.zh-CN.md",
 ]
 HK_BEGIN = "<!-- hotkey-table:begin 由 src 的 MxHotkey.Register* 生成，勿手改：python tools\\mxxr.py gen-docs -->"
+
+# ── 运行时版本：唯一事实源 versions.json ─────────────────────────────────────
+# BepInEx 与 UnityDoorstop 的数字只写在 versions.json 里。文档里的版本表由 gen-docs 生成，
+# 内部说明与第三方声明由 gen-docs 机械替换，CI 与 pack.ps1 直接读这个文件——
+# 以前同一个补丁号散在十来处，升一次必然漏一处。
+VERSIONS = ROOT / "versions.json"
+VERSION_DOCS_ZH = [ROOT / "README.md", ROOT / "docs" / "release" / "README.zh-CN.md"]
+VERSION_DOCS_EN = [ROOT / "docs" / "release" / "README.en.md"]
+VER_BEGIN_MARK = "<!-- versions:begin"
+VER_END = "<!-- versions:end -->"
+# 这些文件里的补丁号跟着 versions.json 走（gen-docs 替换，guard G9 校验）
+VERSION_SWEEP = [
+    ROOT / "docs" / "release" / "THIRD-PARTY-NOTICES.txt",
+    ROOT / "docs" / "release" / "THIRD-PARTY-NOTICES.plugins-only.txt",
+    ROOT / "docs" / "release" / "NEXUS.bbcode.txt",
+    ROOT / "docs" / "release" / "NEXUS.md",
+    ROOT / "docs" / "bepinex-notes.md",
+    ROOT / "docs" / "technical-overview.md",
+    ROOT / "docs" / "release-process.md",
+    ROOT / "docs" / "roadmap.md",
+    ROOT / "AGENTS.md",
+    ROOT / "CONTRIBUTING.md",
+]
 HK_BEGIN_MARK = "<!-- hotkey-table:begin"
 HK_END = "<!-- hotkey-table:end -->"
 
@@ -441,6 +464,98 @@ def hotkey_region(text):
     return line_end + 1, j
 
 
+def load_versions():
+    return json.loads(VERSIONS.read_text(encoding="utf-8"))
+
+
+def version_block(v, lang="zh"):
+    """发行文档里的版本表：唯一事实源是 versions.json，本块由 gen-docs 重写。"""
+    series = v["bepinex_series"]
+    if lang == "zh":
+        rows = [
+            ("BepInEx（随包，x64 / Mono）", v["bepinex"]),
+            ("UnityDoorstop（随包）", v["doorstop"]),
+            ("可用的 BepInEx", "%s.x（%s 起）" % (series, v["bepinex_min"])),
+        ]
+        head = ("| 项 | 版本 |", "| --- | --- |")
+    else:
+        rows = [
+            ("BepInEx (bundled, x64 / Mono)", v["bepinex"]),
+            ("UnityDoorstop (bundled)", v["doorstop"]),
+            ("Accepted BepInEx", "%s.x (%s or newer)" % (series, v["bepinex_min"])),
+        ]
+        head = ("| Item | Version |", "| --- | --- |")
+    # 只返回表格本体：begin / end 两行标记留在文里不重写，免得再生成一次就多一行 begin
+    lines = [head[0], head[1]]
+    lines += ["| %s | %s |" % (a, b) for a, b in rows]
+    return "\n".join(lines)
+
+
+def version_region(text):
+    i = text.find(VER_BEGIN_MARK)
+    j = text.find(VER_END)
+    if i < 0 or j < 0 or j < i:
+        return None
+    line_end = text.find("\n", i)
+    if line_end < 0 or line_end > j:
+        return None
+    return line_end + 1, j
+
+
+def sweep_versions(v):
+    """把 VERSION_SWEEP 里写死的补丁号换成 versions.json 的值，返回改过的文件。"""
+    changed = []
+    def cur(m):
+        """补丁号统一成当前版；最低可用版本（bepinex_min）是兼容性断言，原样保留。"""
+        got = "5.4.23." + m.group(1)
+        return got if got == v["bepinex_min"] else v["bepinex"]
+
+    sub = [
+        (re.compile(r"5\.4\.23\.(\d+)"), cur),
+        (re.compile(r"(UnityDoorstop|Doorstop) \d+\.\d+\.\d+"),
+         lambda m: m.group(1) + " " + v["doorstop"]),
+    ]
+    for p in VERSION_SWEEP:
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        new = text
+        for rx, rep in sub:
+            new = rx.sub(rep, new)
+        if new != text:
+            p.write_text(new, encoding="utf-8")
+            changed.append(p)
+    return changed
+
+
+def check_versions():
+    """G9：文档里出现的补丁号必须等于 versions.json，CI / pack 不许写死。返回 [问题]。"""
+    bad = []
+    v = load_versions()
+    want = v["bepinex"]
+    rx = re.compile(r"5\.4\.23\.(\d+)")
+    targets = VERSION_DOCS_ZH + VERSION_DOCS_EN + VERSION_SWEEP
+    for p in targets:
+        if not p.exists():
+            bad.append("%s 不存在" % p.relative_to(ROOT))
+            continue
+        text = p.read_text(encoding="utf-8")
+        reg = version_region(text)
+        # 允许出现"当前版本"和"最低可用版本"两个数：后者是兼容性断言，不是抄错的补丁号
+        allowed = {want, v["bepinex_min"]}
+        for i, line in enumerate(text.splitlines(), 1):
+            for m in rx.finditer(line):
+                got = "5.4.23." + m.group(1)
+                if got not in allowed:
+                    bad.append("%s:%d 写的是 %s，versions.json 是 %s" % (p.relative_to(ROOT), i, got, want))
+    for p in (ROOT / ".github" / "workflows" / "build.yml", ROOT / "scripts" / "pack.ps1"):
+        if not p.exists():
+            continue
+        if re.search(r"5\.4\.23\.\d+", p.read_text(encoding="utf-8")):
+            bad.append("%s 里写死了 BepInEx 补丁号，应读 versions.json" % p.relative_to(ROOT))
+    return bad
+
+
 def check_docs(mf):
     """返回 [(path, 问题)]，空表示一致。"""
     bad = []
@@ -501,6 +616,19 @@ def gen_docs(mf):
         if new != text:
             p.write_text(new, encoding="utf-8")
             changed.append(p)
+    # 运行时版本表：数字全部来自 versions.json
+    v = load_versions()
+    for p in VERSION_DOCS_ZH + VERSION_DOCS_EN:
+        lang = "en" if p in VERSION_DOCS_EN else "zh"
+        text = p.read_text(encoding="utf-8")
+        reg = version_region(text)
+        if reg is None:
+            raise SystemExit("失败：%s 里找不到版本表标记块，先手工加上 versions:begin / versions:end" % p)
+        new = text[:reg[0]] + version_block(v, lang) + "\n\n" + text[reg[1]:]
+        if new != text:
+            p.write_text(new, encoding="utf-8")
+            changed.append(p)
+    changed.extend(sweep_versions(v))
     return changed
 
 
@@ -650,6 +778,15 @@ def guard():
         fails.append("G8 %s：%s（跑 python tools\\mxxr.py gen-docs）" % (p.relative_to(ROOT), why))
     if not bad:
         oks.append("G8 发行文档清单一致：%d 个 dll 与清单同步" % len(entries(mf, "core")))
+
+    # G9 运行时版本口径：BepInEx / Doorstop 只认 versions.json
+    bad = check_versions()
+    for b in bad:
+        fails.append("G9 " + b + "（跑 python tools\\mxxr.py gen-docs）")
+    if not bad:
+        v = load_versions()
+        oks.append("G9 运行时版本单一事实源：BepInEx %s / Doorstop %s，文档与 CI 一律对齐 versions.json"
+                   % (v["bepinex"], v["doorstop"]))
 
     for s in oks:
         if not any(f.startswith(s[:2]) for f in fails):

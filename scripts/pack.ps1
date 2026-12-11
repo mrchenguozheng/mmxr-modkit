@@ -75,7 +75,7 @@ foreach ($n in $parts) {
 }
 "取件完成：$($parts.Count) 个 dll"
 
-# ── 2.5 运行时：BepInEx 5.4.23 + UnityDoorstop 4.3.0（LGPL-2.1，随包分发） ──
+# ── 2.5 运行时：BepInEx + UnityDoorstop（LGPL-2.1，随包分发；补丁号只认 versions.json） ──
 # 玩家拿到 zip 解压到游戏根目录就能跑，不用先自己装 BepInEx。
 # 只取 dll，core 里的 .xml 文档不带；doorstop_config.ini 另行生成——
 # 本机那份的 target_assembly 写死了 Steam 绝对路径、还开着 debug_enabled，
@@ -86,11 +86,22 @@ foreach ($n in $parts) {
 $proxy = @('version.dll', 'winhttp.dll') | Where-Object { Test-Path -LiteralPath (Join-Path $rt $_) } | Select-Object -First 1
 if (-not $proxy) { throw "运行时根没有注入代理（version.dll / winhttp.dll）：$rt" }
 Copy-Item -LiteralPath (Join-Path $rt $proxy) -Destination (Join-Path $stage $proxy) -Force
-# Doorstop 版本跟着运行时走：5.4.23.2 带 4.3.0，5.4.23.6 带 4.6.0，写死会在换包时对不上。
+# Doorstop 版本跟着运行时走：不同 BepInEx 包带不同 Doorstop，写死会在换包时对不上。
 $doorVersion = if (Test-Path -LiteralPath (Join-Path $rt '.doorstop_version')) {
     (Get-Content -LiteralPath (Join-Path $rt '.doorstop_version') -Raw).Trim()
 } else { throw "运行时根没有 .doorstop_version：$rt" }
 if ($doorVersion -notmatch '^\d+\.\d+\.\d+$') { throw "Doorstop 版本格式不对：$doorVersion" }
+
+# 运行时实际版本必须等于 versions.json：这是唯一事实源，别处不许再抄补丁号
+$facts = Get-Content -LiteralPath (Join-Path $root 'versions.json') -Raw | ConvertFrom-Json
+$coreDllVersion = (Get-Item -LiteralPath (Join-Path $rt 'BepInEx\core\BepInEx.dll')).VersionInfo.ProductVersion
+if ($coreDllVersion -notlike "$($facts.bepinex)*") {
+    throw "运行时 BepInEx 是 $coreDllVersion，versions.json 写的是 $($facts.bepinex)：先把运行时换成同一版，或改 versions.json"
+}
+if ($doorVersion -ne $facts.doorstop) {
+    throw "运行时 Doorstop 是 $doorVersion，versions.json 写的是 $($facts.doorstop)：两者要一致"
+}
+"运行时版本对齐 versions.json：BepInEx $($facts.bepinex) / Doorstop $($facts.doorstop)"
 Set-Content -LiteralPath (Join-Path $stage '.doorstop_version') -Value $doorVersion -NoNewline -Encoding ASCII
 
 $coreSrc = Join-Path $rt 'BepInEx\core'

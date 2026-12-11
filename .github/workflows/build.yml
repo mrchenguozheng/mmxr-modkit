@@ -53,7 +53,11 @@ jobs:
           $sha = (& git rev-parse --short HEAD).Trim()
           "version=$v" >> $env:GITHUB_OUTPUT
           "sha=$sha" >> $env:GITHUB_OUTPUT
-          "版本：$v  commit：$sha"
+          # 运行时版本只从 versions.json 取：缓存 key 与下载 tag 都用它，升版只改这一个文件
+          $facts = Get-Content 'versions.json' -Raw | ConvertFrom-Json
+          if ($facts.bepinex -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "versions.json 的 bepinex 不是四段版本号：$($facts.bepinex)" }
+          "bepinex=$($facts.bepinex)" >> $env:GITHUB_OUTPUT
+          "版本：$v  commit：$sha  运行时：BepInEx $($facts.bepinex)"
 
       # 只要 BepInEx\core 里的 BepInEx.dll / 0Harmony.dll 当编译引用，LGPL 允许随仓库/CI 分发
       # 缓存命中就完全跳过下载与 GitHub API 调用；key 里带版本号，升 BepInEx 时换 key
@@ -62,14 +66,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ext/bepinex
-          key: bepinex-5.4.23.6-core-v1
+          key: bepinex-${{ steps.ver.outputs.bepinex }}-core-v1
 
       - name: 取 BepInEx 运行时
         if: steps.becache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = 'v5.4.23.6'
+          $tag = "v${{ steps.ver.outputs.bepinex }}"
           # 直链取包，不碰 api.github.com：未认证 API 的 60 次/小时是按共享出口 IP 算的，
           # 一次推多个 tag 会让先跑的 run 把配额吃掉，后面的 403。release 文件名是稳定的。
           $ver = $tag.TrimStart('v')
@@ -224,7 +228,10 @@ jobs:
           if ($tag -ne "v$v") { throw "tag 是 $tag，Directory.Build.props 的 MxxrVersion 是 $v，对不上" }
           "version=$v" >> $env:GITHUB_OUTPUT
           "sha=$sha" >> $env:GITHUB_OUTPUT
-          "版本 $v，commit $sha，tag $tag"
+          $facts = Get-Content 'versions.json' -Raw | ConvertFrom-Json
+          if ($facts.bepinex -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "versions.json 的 bepinex 不是四段版本号：$($facts.bepinex)" }
+          "bepinex=$($facts.bepinex)" >> $env:GITHUB_OUTPUT
+          "版本 $v，commit $sha，tag $tag，运行时 BepInEx $($facts.bepinex)"
 
       - name: 取编译产物
         uses: actions/download-artifact@v7
@@ -244,14 +251,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ext/bepinex
-          key: bepinex-5.4.23.6-full-v1
+          key: bepinex-${{ steps.ver.outputs.bepinex }}-full-v1
 
       - name: 取 BepInEx 运行时
         if: steps.becache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = 'v5.4.23.6'
+          $tag = "v${{ steps.ver.outputs.bepinex }}"
           # 直链取包，不碰 api.github.com：未认证 API 的 60 次/小时是按共享出口 IP 算的，
           # 一次推多个 tag 会让先跑的 run 把配额吃掉，后面的 403。release 文件名是稳定的。
           $ver = $tag.TrimStart('v')

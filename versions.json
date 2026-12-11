@@ -1,0 +1,14 @@
+{
+  "_readme": [
+    "运行时版本的唯一事实源：BepInEx 与 UnityDoorstop 只在这里写数字。",
+    "文档里的版本表由 `python tools\\mxxr.py gen-docs` 按本文件生成，别手改那些块；",
+    "第三方声明、排障笔记、发布流程等处的版本号也会被同一支命令机械替换。",
+    "CI（.github\\workflows\\build.yml）与 scripts\\pack.ps1 直接读本文件取 tag 与断言，不写死。",
+    "改完跑：python tools\\mxxr.py gen-docs ; python tools\\mxxr.py guard（G9 会列出漏改的地方）"
+  ],
+  "bepinex": "5.4.23.6",
+  "bepinex_series": "5.4.23",
+  "bepinex_min": "5.4.23.2",
+  "doorstop": "4.6.0",
+  "release_asset": "BepInEx_win_x64_5.4.23.6.zip"
+}

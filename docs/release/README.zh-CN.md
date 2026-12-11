@@ -25,7 +25,7 @@ Metal Max Xeno Reborn\
 ├─ MMXR-Launcher.ahk           启动器源码（AHK v2，和 exe 二选一）
 ├─ README.md / README.zh-CN.md 包内说明：英日韩（由 README.en.md 改名而来）/ 中文
 └─ BepInEx\
-   ├─ core\                    BepInEx 5.4.23.6 运行时
+   ├─ core\                    BepInEx 运行时（版本见下表）
    ├─ plugins\                 25 个插件 + MMXR.Shared.dll
    └─ config\mmxr_overrides.txt  470 条平衡规则
 ```
@@ -137,6 +137,18 @@ MMXR.VehicleRadio.dll
 包内 `mmxr_overrides.txt` 的 470 条规则分六类：迎击 SE 无限弹 9 件、迎击 SE 减重 ×0.6 9 件、迎击 SE 耐久绝对值 18 件、车辆 SE 减重 ×0.55 141 件、SE 弹仓 ×1.5 141 件、SE 价格 ×0.3 152 件；「迎击 SE 命中率」一节保持原版不覆盖。敌方哪些弹药能被迎击一律按原版，不动；删掉文件即全部回原版。
 
 ## 怎么安装
+
+随包运行时版本：
+
+<!-- versions:begin 由 versions.json 生成，勿手改：python tools/mxxr.py gen-docs -->
+| 项 | 版本 |
+| --- | --- |
+| BepInEx（随包，x64 / Mono） | 5.4.23.6 |
+| UnityDoorstop（随包） | 4.6.0 |
+| 可用的 BepInEx | 5.4.23.x（5.4.23.2 起） |
+
+<!-- versions:end -->
+
 
 
 
@@ -266,7 +278,7 @@ R 复位机位   ·   H 隐藏己方（人 + 车）
 
 
 
-* **BepInEx**：按 5.4.23.6 编写并实测，包内就是这一版。5.4.23.2–.5 的程序集一样能加载：没有强签名绑定，插件用到的 BepInEx / 0Harmony 成员一个没少。5.4.23.6 带来的是更新的 UnityDoorstop 注入器（4.6.0，旧版是 4.3.0），这次实机验证跑的就是它。
+* **BepInEx**：按下面这张表的版本编写并实测，包内就是这一版。同一 5.4.23 系列里其它补丁的程序集一样能加载：没有强签名绑定，插件用到的 BepInEx / 0Harmony 成员一个没少；随包的注入器也在这条链上验过。
 
 * **不改存档**：只读不写，无反作弊、不联网、不写遥测。
 
