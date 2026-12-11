@@ -88,7 +88,7 @@ $head = @"
 > archive over the game root, and the DLLs land in ``BepInEx\plugins``.
 > The keyboard/mouse forwarding launcher is not part of this archive.
 
-"@
+"@ + "`r`n"
 Set-Content -LiteralPath $readme -Value ($head + (Get-Content -LiteralPath $readme -Raw)) -Encoding UTF8 -NoNewline
 "文档 OK：README.md（含仅插件说明）/ README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt / CHANGELOG.md"
 
