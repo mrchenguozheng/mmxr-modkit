@@ -38,7 +38,7 @@ python tools\mxxr.py dllver [--dev]
 python tools\mxxr.py guard
 ```
 
-没有游戏安装时，最低限度是 guard 加一次干净环境编译：
+没有游戏安装时，最低限度是 guard 加一次干净环境编译（新克隆先跑 `.\scripts\fetch-stubs.ps1` 取回签名桩，桩不入库）：
 
 ```powershell
 dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed -p:BepInExCore=<BepInEx 5.4.23.2 的 core 目录>
@@ -114,7 +114,8 @@ ilspycmd "C:\My\steamapps\common\Metal Max Xeno Reborn\METAL MAX Xeno Reborn_Dat
 - 加了工程没登记 `plugins.json` → G3 FAIL（发布包会漏件）
 - 改了源码里的版本字面量或 csproj 的 `<Version>` → G7 FAIL；版本只在 `Directory.Build.props` 的 `<MxxrVersion>` 改，再跑 `python tools\mxxr.py gen-version`
 - 忘了跑 `gen-version` / `gen-docs` → G7 或 G8 FAIL（生成文件与文档版本串没跟上）
-- 新增 Unity 模块引用没重建桩 → CI 编不过，跑 `.\tools\gen-stubs.ps1`
+- 新增 Unity 模块引用没重建桩 → CI 编不过，跑 `.\tools\gen-stubs.ps1`（它末尾会自动重打 `dist\refs-stubs.zip`，桩包要跟着传到 release tag `refs-v1`，否则 CI 取到的还是旧桩）
+- 桩改了但 `refs\stubs.zip.sha256` 没更新 → CI 的 `check-stubs.ps1` 在下载那步就报哈希不符
 - 把 `refs\managed` 的桩打进包或部署到游戏 → 必须避免，桩只用于编译
 - PowerShell 没有 heredoc：提交信息先 `Write` 到文件，再 `git commit -F <file>`
 - 整文件重写会动行尾：仓库存 LF、工作区检出 CRLF，优先用局部编辑

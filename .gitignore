@@ -25,6 +25,12 @@
 /tools/UnityDoorstop/
 /tools/*.exe
 
+# ---- 编译期签名桩（PE，不入库）----
+# refs\managed 是剥掉方法体的游戏程序集，虽然不含实现，但二进制形态会让人以为在分发游戏本体。
+# 改为发布资源：scripts\pack-stubs.ps1 打包 -> Release tag refs-v1 -> scripts\fetch-stubs.ps1 取回。
+# 哈希与来源记录在 refs\MANIFEST.txt 与 refs\stubs.zip.sha256，两个文件都入库。
+/refs/managed/
+
 # ---- 系统 ----
 Thumbs.db
 desktop.ini

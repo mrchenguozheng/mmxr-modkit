@@ -72,3 +72,8 @@ Set-Content -LiteralPath $manifestPath -Value ($lines -join "`r`n") -Encoding UT
 
 $stubs = Get-ChildItem -LiteralPath $stubDir -Filter '*.dll'
 "完成：{0} 个桩，{1:N0} 字节；清单 -> refs\MANIFEST.txt" -f $stubs.Count, ($stubs | Measure-Object Length -Sum).Sum
+
+# 桩不入库，所以生成完必须重新打包：dist\refs-stubs.zip + refs\stubs.zip.sha256。
+# 发版资源要跟着换（refs-v1 tag 上的 refs-stubs.zip），否则 CI 取到的还是旧桩。
+& (Join-Path $PSScriptRoot '..\scripts\pack-stubs.ps1')
+"下一步：把 dist\refs-stubs.zip 传到 refs-v1 的发布资源上（或新建该 tag）"

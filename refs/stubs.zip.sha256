@@ -1,0 +1,4 @@
+# refs-stubs.zip 的 sha256（由 scripts\pack-stubs.ps1 生成，勿手改）
+# 生成时间: 2026-12-11 17:25:08
+# 内容: refs\managed 下 20 个签名桩，899429 字节
+f1e7f8cb5fa8ed3e2447352d9e2e367154d5bac8603481fcfa13b2f95979f145  refs-stubs.zip

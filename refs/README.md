@@ -14,4 +14,20 @@
 **校验**：`refs/MANIFEST.txt` 记录了每个源文件与对应桩的 SHA256 和大小，可据此确认桩对应哪一份
 游戏安装。桩只在游戏本体更新或新增 Unity 模块引用时才需要重建。
 
+**不在仓库里**：`refs\managed\` 已被 `.gitignore` 排除。桩虽然是「无实现」的，但文件形态仍是
+Windows PE，躺在源码树里会让仓库和源码包被打上「含可执行文件」的标签，公开分发时解释成本很高。
+
+现在的流转：
+
+| 步骤 | 命令 | 产物 |
+|---|---|---|
+| 生成（需游戏本体） | `tools\gen-stubs.ps1` | `refs\managed` + `refs\MANIFEST.txt` |
+| 打包 | 上一步自动调用 `scripts\pack-stubs.ps1` | `dist\refs-stubs.zip` + `refs\stubs.zip.sha256` |
+| 分发 | 传到 release tag `refs-v1` 的 `refs-stubs.zip` | — |
+| 取用（新克隆 / CI） | `scripts\fetch-stubs.ps1` | `refs\managed` |
+
+`fetch-stubs.ps1` 落盘后会自动跑 `scripts\check-stubs.ps1`，做两道核对：先验 `stubs.zip.sha256`
+与 `MANIFEST.txt` 的哈希，再用 `StubGen verify` 把每个方法体读一遍，断言全是 `ldnull; throw`。
+CI 里同样的检查是一次硬门禁——桩被打回原程序集、或有人把真实现提交进来，构建立刻失败。
+
 **不要**把这些 dll 放进发布包，也不要部署到游戏目录——它们是编译期占位，运行时会直接崩。

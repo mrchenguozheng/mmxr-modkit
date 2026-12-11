@@ -15,6 +15,12 @@ name: build
 # 由 tools\StubGen 从本地游戏安装剥掉方法体后生成，不含任何 IL 实现、运行时不可用。
 # 原厂 dll 不进仓库，CI 也不再需要游戏本体。
 #
+# 桩本身也不入库（见 .gitignore）：它是 PE，躺在源码树里会让仓库和源码包被打上
+# 「含可执行文件」的标签，公开分发时要为此解释很多。现在桩是发布资源 refs-v1/refs-stubs.zip，
+# 由 scripts\fetch-stubs.ps1 取回、按 refs\stubs.zip.sha256 与 refs\MANIFEST.txt 双重校验，
+# 再由 scripts\check-stubs.ps1 读一遍 IL，断言每个方法体都只是 ldnull;throw。
+# 桩变了（游戏更新 / 新增 Unity 模块）就重跑 tools\gen-stubs.ps1 + scripts\pack-stubs.ps1 重发资源。
+#
 # Ahk2Exe 与 AHK v2 base 的版本锁在 tools\ahk2exe.lock.json，下载与 sha256 校验都在
 # scripts\build-launcher.ps1 里，这里只负责缓存 out/ahk2exe（key 跟着 lock 文件走）。
 
@@ -79,6 +85,24 @@ jobs:
         run: |
           if (-not (Test-Path 'ext\bepinex\BepInEx\core\BepInEx.dll')) { throw '没有 BepInEx\core\BepInEx.dll' }
           "BepInEx core：$((Get-ChildItem 'ext\bepinex\BepInEx\core' -Filter *.dll).Count) 个 dll（缓存命中：${{ steps.becache.outputs.cache-hit }}）"
+
+      # 桩不在仓库里，从 refs-v1 的发布资源取；key 跟着清单与 zip 哈希走，桩一换自动失效
+      - name: 缓存签名桩
+        id: stubcache
+        uses: actions/cache@v6
+        with:
+          path: refs/managed
+          key: stubs-${{ hashFiles('refs/MANIFEST.txt', 'refs/stubs.zip.sha256') }}
+
+      - name: 取签名桩
+        if: steps.stubcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: .\scripts\fetch-stubs.ps1
+
+      # cache 里的内容不受版本控制保护，命中也要复核：先对哈希，再读 IL
+      - name: 桩自检
+        shell: pwsh
+        run: .\scripts\check-stubs.ps1
 
       - name: 编译全部插件（对着 refs\managed 的签名桩）
         shell: pwsh

@@ -10,9 +10,14 @@
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
+// verify <目录>：断言目录里每个程序集都不含任何方法体实现。
+// CI 的门禁用——桩被打回原程序集、或有人把真实现顺手提交进来，这里立刻失败。
+if (args.Length >= 2 && args[0] == "verify") return Verify(args[1]);
+
 if (args.Length < 3)
 {
     Console.Error.WriteLine("用法: StubGen <srcDir> <outDir> <name1;name2;...>");
+    Console.Error.WriteLine("      StubGen verify <stubDir>");
     return 2;
 }
 
@@ -163,4 +168,66 @@ static void CollapseBody(MethodDefinition m)
     il.Emit(OpCodes.Ldnull);
     il.Emit(OpCodes.Throw);
     m.Body = body;
+}
+
+// 桩的判据只有一条：任何方法体都必须是 `ldnull; throw`（2 字节）。
+// 反过来说，code size > 2 就意味着有实现残留，桩不再是桩。
+static int Verify(string dir)
+{
+    if (!Directory.Exists(dir))
+    {
+        Console.Error.WriteLine($"目录不存在: {dir}");
+        return 2;
+    }
+
+    var files = Directory.GetFiles(dir, "*.dll", SearchOption.TopDirectoryOnly)
+        .OrderBy(f => f, StringComparer.Ordinal).ToArray();
+    if (files.Length == 0)
+    {
+        Console.Error.WriteLine($"目录里没有 dll: {dir}");
+        return 2;
+    }
+
+    int asms = 0, methods = 0, bad = 0;
+    // Deferred：只校验本模块的方法体，不去解析外部程序集。
+    // 用 Immediate 会在读到命中 UnityEngine 模块的方法签名时抛 AssemblyResolutionException，
+    // 而桩目录里本来就只有被引用的那批程序集，解析必然失败。
+    var resolver = new DefaultAssemblyResolver();
+    resolver.AddSearchDirectory(dir);
+    var readerParams = new ReaderParameters
+    {
+        AssemblyResolver = resolver,
+        ReadSymbols = false,
+        ReadingMode = ReadingMode.Deferred,
+    };
+    foreach (var f in files)
+    {
+        try
+        {
+            using var asm = AssemblyDefinition.ReadAssembly(f, readerParams);
+            asms++;
+
+            foreach (var t in asm.MainModule.GetTypes())
+                foreach (var m in t.Methods)
+                {
+                    if (!m.HasBody) continue;
+                    methods++;
+                    if (m.Body.CodeSize > 2)
+                    {
+                        if (bad < 20) Console.WriteLine($"BAD      {Path.GetFileName(f)} :: {m.FullName}  code={m.Body.CodeSize}");
+                        bad++;
+                    }
+                }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"FAILED   {Path.GetFileName(f)}: {ex.GetType().Name}: {ex.Message}");
+            bad++;
+        }
+    }
+
+    Console.WriteLine(bad == 0
+        ? $"OK       {asms} 个程序集，{methods:N0} 个方法体，全部为 ldnull;throw"
+        : $"FAIL     {asms} 个程序集，{methods:N0} 个方法体，异常 {bad} 处");
+    return bad == 0 ? 0 : 1;
 }
