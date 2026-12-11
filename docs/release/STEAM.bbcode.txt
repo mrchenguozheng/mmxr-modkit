@@ -113,7 +113,7 @@ Three files on [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHu
 [list]
 [*][b]MMXR-Modkit-<version>-plugins-only.zip[/b] — 26 DLLs plus config and docs, nothing else. For anyone who already runs BepInEx. This is what the rest of this page assumes.
 [*][b]MMXR-Modkit-<version>.zip[/b] — the same plugins with BepInEx 5.4.23.6, UnityDoorstop and the launcher already inside. Unpack into the game root and you are done; it overwrites [b]BepInEx\core[/b], so do not use it if that folder is shared with other BepInEx games.
-[*][b]MMXR Launcher.exe[/b] — the launcher on its own, for people who installed the plugins-only archive and want the mouse layer later.
+[*][b]MMXR Launcher.exe[/b] — the launcher on its own, for anyone on the plugins-only archive: the archive carries only its source, the EXE is here.
 [/list]
 
 [h2]Install[/h2]
@@ -122,9 +122,9 @@ Three files on [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHu
 
 2. [b]This mod[/b]: extract the archive into the same game root, merging [b]BepInEx\plugins[/b] and [b]BepInEx\config[/b]. Do not copy anything into [b]BepInEx\core[/b].
 
-3. [b]Launcher (optional)[/b]: grab [b]MMXR Launcher.exe[/b] from [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHub releases[/url] and drop it next to the game exe, or run [b]MMXR-Launcher.ahk[/b] from the archive with [url=https://www.autohotkey.com/]AutoHotkey v2[/url]. This is what gives you mouse buttons and wheel: left = interact, right = cancel, middle = command menu, wheel = scroll, W/S also press O/P.
+3. [b]Launcher[/b]: put [b]MMXR Launcher.exe[/b] next to the game exe — download it from [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]GitHub releases[/url] — or run [b]MMXR-Launcher.ahk[/b] from the archive with [url=https://www.autohotkey.com/]AutoHotkey v2[/url]. This is the part that gives you mouse buttons and wheel: left = interact, right = cancel, middle = command menu, wheel = scroll, W/S also press O/P. Without it the plugins still load, but the mouse does nothing beyond the free camera.
 
-4. Start the game. Press [b]F1[/b] for the full key list, [b]F2[/b] for the HUD cycle.
+4. Start the game through the launcher. Press [b]F1[/b] for the full key list, [b]F2[/b] for the HUD cycle.
 
 Don't want to assemble this by hand? The [url=https://github.com/mrchenguozheng/mmxr-modkit/releases]same releases page[/url] carries a full bundle with BepInEx and the launcher already in place. It is bigger, and it overwrites [b]BepInEx\core[/b] — if you already run other BepInEx games from a shared install, prefer the plugins-only archive.
 

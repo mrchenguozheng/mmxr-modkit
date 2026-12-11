@@ -112,7 +112,7 @@ Nothing here needs a key pressed: it either applies at boot or fixes something t
 
 2. Extract this archive into the same game root, merging BepInEx\plugins and BepInEx\config. Do not copy anything into BepInEx\core.
 
-3. Start the game. Press F1 for the key list. Optional: the archive's [b]MMXR-Launcher.ahk[/b] (run with AutoHotkey v2, or compile it) adds the mouse-button layer described above; a prebuilt [b]MMXR Launcher.exe[/b] is on the GitHub release page, not in this archive.
+3. Start the game through the launcher: run the archive's [b]MMXR-Launcher.ahk[/b] with AutoHotkey v2 (or compile it), or drop the prebuilt [b]MMXR Launcher.exe[/b] from the GitHub release page next to the game exe. Without it the plugins still load, but the mouse buttons and wheel do nothing. Press F1 in game for the key list.
 
 BepInEx is deliberately not redistributed here — take it from its own release page, where it is maintained and scanned. If an all-in-one bundle is wanted later it will be a separate optional file.
 
