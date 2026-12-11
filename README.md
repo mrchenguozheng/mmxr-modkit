@@ -75,7 +75,7 @@ Metal Max Xeno Reborn\
 | 插件 | 做什么 |
 |---|---|
 | 车灯 `MMXR.Headlamp.dll` | 三档照射距离（原版 / 更远 / 远光），另挂一套独立灯，不受昼夜开关影响 |
-| 立绘 `MMXR.Portrait.dll` | 新档视觉模式置成織田 non，游戏内设置项照旧可改；老存档按自己的值显示 |
+| 立绘 `MMXR.Portrait.dll` | 新档默认用織田 non 新绘立绘，老存档不动；原版开关只在难度解锁后出现，普通档用 `mmxr.portrait.cfg` 的 `ForceOdanon=false` 回原版 |
 | 标题转台 `MMXR.TitleCamera.dll` | 标题画面让战车与角色整体缓慢自转，相机不动。参数在 `mmxr-tuning.json` 的 `TitleCam*` |
 | 标题曲 `MMXR.TitleBgm.dll` | 标题画面轮播点唱机的 24 首 BGM（探针式记录，不改行为） |
 

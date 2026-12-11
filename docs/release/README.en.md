@@ -52,7 +52,7 @@ Same order as the Nexus page and the F1 panel: what you see first, then what you
 - **Loot rarity** (`MMXR.RarityBoost`) — +1/+2/+3/+4 stars at 30% / 10% / 5% / 2%, single item capped at ★5.
 - **Chest glow** (`MMXR.ChestGlow`) — vanilla glow on the nearest item chest only; resource nodes untouched.
 - **Headlamps** (`MMXR.Headlamp`) — F4 cycles three throw distances, plus an independent lamp that ignores the day-night switch.
-- **Portraits** (`MMXR.Portrait`) — new saves start on the portrait visual mode; existing saves keep their own value.
+- **Portraits** (`MMXR.Portrait`) — new saves start on the odanon redrawn bust-ups; existing saves keep their own value. Vanilla only shows its portrait toggle after a difficulty is unlocked (a clear), so a normal save has no in-game switch — `ForceOdanon=false` in `mmxr.portrait.cfg` keeps the vanilla art.
 - **Title screen** (`MMXR.TitleCamera`, `MMXR.TitleBgm`) — the vehicle and characters rotate on a turntable while the camera stays put, and the 24 jukebox tracks rotate as title music.
 - **Vehicle radio** (`MMXR.VehicleRadio`) — riding swaps map BGM for jukebox tracks; leaving, entering combat or changing scene hands audio back to vanilla. F7 next track, F8 on/off.
 

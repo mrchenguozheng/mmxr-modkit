@@ -87,7 +87,7 @@ The reason most people install this at all: the port ships without mouse support
 [*][b]MMXR.RarityBoost.dll[/b] ［产出星级］ — drops, crafting and shop stock roll one to four stars higher: +1 at 30%, +2 at 10%, +3 at 5%, +4 at 2%, single item capped at ★5.
 [*][b]MMXR.ChestGlow.dll[/b] ［宝箱光效］ — the vanilla glow prefab is attached to the nearest item chest only; resource nodes are left alone.
 [*][b]MMXR.Headlamp.dll[/b] ［车灯］ — F4 cycles vanilla / farther / high beam, plus a second lamp that ignores the day-night switch.
-[*][b]MMXR.Portrait.dll[/b] ［立绘］ — new saves start on the visual mode that shows character portraits; existing saves keep whatever they had, and the in-game setting still works.
+[*][b]MMXR.Portrait.dll[/b] ［立绘］ — new saves come up on the odanon redrawn bust-ups instead of the vanilla art; existing saves keep their own value. Vanilla only shows its portrait toggle once a difficulty is unlocked, i.e. after a clear, so a normal save has no in-game switch at all — that gap is why this exists. To stay on the vanilla art, set ForceOdanon=false in mmxr.portrait.cfg.
 [*][b]MMXR.TitleCamera.dll[/b] ［标题转台］ — the vehicle and characters rotate slowly on a turntable while the camera stays put (TitleCam* in mmxr-tuning.json).
 [*][b]MMXR.TitleBgm.dll[/b] ［标题曲］ — the 24 jukebox tracks rotate as title music.
 [*][b]MMXR.VehicleRadio.dll[/b] ［战车电台］ — riding in a vehicle mutes the map BGM and plays jukebox tracks instead; leaving the vehicle, entering combat or changing scene hands the audio straight back to vanilla.

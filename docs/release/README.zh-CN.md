@@ -108,7 +108,7 @@ MMXR.VehicleRadio.dll
 
 * **车灯（MMXR.Headlamp）**：战车车灯三档（原版 / 更远 / 远光）；另挂一套独立的灯，跟昼夜开关无关。
 
-* **立绘（MMXR.Portrait）**：新档默认开立绘视觉模式，老存档按自己保存的值；游戏内视觉模式设置项照旧可改。
+* **立绘（MMXR.Portrait）**：新档默认用織田 non 新绘立绘，老存档按自己保存的值。原版那个开关绑在难度解锁上（通关后才出现），普通难度的档在游戏里没有这一项，想留原版立绘就把 `mmxr.portrait.cfg` 里的 `ForceOdanon` 改成 `false`。
 
 * **标题转台（MMXR.TitleCamera）**：标题画面让战车与角色整体缓慢自转，相机不动，参数在 `mmxr-tuning.json` 的 `TitleCam*`。
 
