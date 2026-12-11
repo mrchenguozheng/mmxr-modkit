@@ -89,7 +89,7 @@ Set-Content -LiteralPath (Join-Path $stage 'MMXR-Launcher.ahk') -Value $ahkText 
 # 仅插件包的开头加一段放置说明：Nexus 上这份是主文件，玩家看到的第一屏就得知道要先有 BepInEx
 $readme = Join-Path $stage 'README.md'
 $head = @"
-> **This archive contains the plugins only.** No BepInEx, no UnityDoorstop injector, no launcher.
+> **This archive contains the plugins only.** No BepInEx, no UnityDoorstop injector, no compiled launcher.
 > Install BepInEx 5.4.23.x (x64 / Mono) first — built and tested against 5.4.23.6 — unpack this
 > archive over the game root, and the DLLs land in ``BepInEx\plugins``.
 > The keyboard/mouse forwarding launcher is included as plain AutoHotkey v2 source
