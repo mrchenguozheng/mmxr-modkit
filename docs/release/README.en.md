@@ -1,72 +1,37 @@
 # MMXR — Metal Max Xeno Reborn mod pack
 
-A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x).
-25 plugins, 26 DLLs (including the shared `MMXR.Shared.dll`). **It never overwrites `Assembly-CSharp.dll`** — every
-change is a runtime Harmony patch, so the game files stay untouched and
-uninstalling is just deleting the DLLs.
+[English](#english) · [日本語](#日本語) · [한국어](#한국어) · 中文：[README.zh-CN.md](README.zh-CN.md)
 
-Version in this package: see the release page.
+---
 
-## Requirements
+## English
 
-- Windows x64
-- METAL MAX Xeno Reborn on Steam
-- **No separate BepInEx install needed** — BepInEx 5.4.23 (x64, Mono build) and its
-  injector are bundled
-  - Not tested with BepInEx 6 / IL2CPP. Each plugin declares a BepInEx 5.4 dependency, and BepInEx will refuse to load them on an incompatible runtime.
+A BepInEx 5 plugin suite for **METAL MAX Xeno Reborn** (Steam, 1.0.x): 25 plugins, 26 DLLs (including the shared `MMXR.Shared.dll`).
 
-## Install
+### What this is
 
-1. Extract this archive **into the game root** (`...\Metal Max Xeno Reborn\`),
-   overwriting existing files.
-2. Double-click `MMXR Launcher.exe` in the package root, or start the game from Steam.
+It fills in what the vanilla game lacks: enemy HP bars and distance tags, minimap markers, a photo mode, party-vehicle following, mouse free-look, key hints, and a balance table you can edit without repacking the game (SE weight, magazine, price, interceptable enemy attacks).
 
-If you already have BepInEx installed yourself, extract only the DLLs into
-`BepInEx\plugins\` — do not overwrite `BepInEx\core` or the root `version.dll`.
+Every change is a runtime Harmony patch: `Assembly-CSharp.dll` is never replaced, no game file is modified, no save is written. Uninstalling means deleting the DLLs, so it coexists with texture/model-only mods. It does **not** coexist with mods that replace `Assembly-CSharp.dll` as a whole file — those overwrite exactly the methods this pack patches.
 
-Injection goes through `version.dll` (UnityDoorstop 4.3.0) in the game root. If
-you previously used the `winhttp.dll` setup, keep only one injection chain:
-delete `winhttp.dll`, keep `version.dll`.
+### What's inside
 
-Nothing else is required: no config editing, no game file backup. Launching from
-the Steam library works too.
+```
+Metal Max Xeno Reborn\
+├─ version.dll                 UnityDoorstop injector proxy
+├─ .doorstop_version           Doorstop version marker
+├─ doorstop_config.ini         points at BepInEx\core
+├─ MMXR Launcher.exe           optional launcher
+├─ README.md / README.zh-CN.md multi-language / Chinese readme
+└─ BepInEx\
+   ├─ core\                    BepInEx 5.4.23 runtime
+   ├─ plugins\                 25 plugins + MMXR.Shared.dll
+   └─ config\mmxr_overrides.txt  488 balance rules
+```
 
-## Launcher (optional)
+The plugin DLLs:
 
-The archive root also ships **`MMXR Launcher.exe`**. Double-click it instead of
-the Steam button and it starts the game and adds the mouse bindings the game
-never had:
-
-| Mouse | Sends | Action |
-|---|---|---|
-| Middle | I | Command menu |
-| Left | Space | Interact / confirm |
-| Right | H | Cancel |
-| Wheel up/down | ↑ / ↓ | Menu and list navigation |
-| Hold W / S | also holds O / P | Vehicle accel / brake (walking stays W/S) |
-
-It only forwards while the game window is in the foreground. When the game exits
-it pauses forwarding and asks once what to do: quit the launcher, restart the game
-through Steam, or keep it in the tray and let the next launch reconnect. The tray
-menu also has "退出" / Exit. Starting from Steam works exactly the same, just
-without these mouse mappings — delete the exe if you'd rather not keep a
-background process.
-
-Launching does not hard-require Steam: if the Steam client is running it goes
-through Steam (achievements, DLC checks and updates behave normally); if not, it
-runs the game exe in the same folder and only falls back to `steam://` if that
-does not come up.
-
-The archive root also has an uncompiled **`MMXR-Launcher.ahk`** (AutoHotkey v2
-script). If you have AutoHotkey installed, double-click that instead — it is a
-fallback when antivirus blocks the exe, and it is easy to remap. Use one or the
-other, not both.
-
-## Uninstall
-
-Delete the files listed below from `BepInEx\plugins\`:
-
-<!-- dll-list:begin generated from plugins.json, do not edit: python tools\mxxr.py gen-docs -->
+<!-- dll-list:begin 由 plugins.json 生成，勿手改：python tools\mxxr.py gen-docs -->
 ```
 MMXR.VehicleFollow.dll    MMXR.Combat.dll           MMXR.AggroRange.dll       MMXR.DlcGate.dll
 MMXR.Hud.dll              MMXR.Headlamp.dll         MMXR.RarityBoost.dll      MMXR.CustomSort.dll
@@ -78,94 +43,197 @@ MMXR.VehicleRadio.dll
 ```
 <!-- dll-list:end -->
 
-Your configs in `BepInEx\config` can be left in place; they are ignored when
-the plugins are gone.
+`mmxr_overrides.txt` holds 488 rules in seven groups: 9 intercept SEs with infinite ammo, 9 with 0.6× weight, 18 with absolute durability, 141 vehicle SEs at 0.55× weight, 141 at 1.5× magazine, 152 at 0.3× price, and 18 enemy attacks made interceptable. Delete the file to restore vanilla values.
 
-## Hotkeys
+Per-plugin settings live in `BepInEx\config\mmxr.<short>.cfg` (keys, toggles, numbers); `mmxr-tuning.json`, `mmxr-aggro.json` and `mmxr-intercept.json` hold global handling values.
 
-Press **F1** in game: the panel lists every MMXR hotkey with its current binding,
-and marks the ones that only respond while the panel is open. The default table is
-in `README.zh-CN.md`; per-plugin bindings live in `BepInEx\config\mmxr.<plugin>.cfg`.
+### How to install
 
-## What it does
+Bundled BepInEx means no separate install:
 
-- **BootSkip** — skips the publisher logo / intro movie. Title screen in ~9 s.
-- **Teammate vehicle follow (`MMXR.VehicleFollow`)** — teammate-driven vehicles keep following you in formation
-  instead of hiding in the terrain once combat ends; walking party members trail-follow. Default stop distance is
-  4.5 m (`NativeStopDist` in `mmxr-tuning.json`, vanilla 3).
-- **Combat tuning (`MMXR.Combat`)** — after a main-cannon shot the vehicle fires one
-  extra active SE (reusing vanilla `RashAttack`; one SE only, machine guns and SE
-  actions do not chain), and SE ammo is refilled at battle start and end. Both are
-  fixed behaviour with no config switch. Team intercept behaviour stays adjustable
-  via `mmxr-intercept.json`.
-  The package ships `mmxr_overrides.txt` (488 balance rules): 9 intercept SEs get
-  zero ammo cost, 0.6× weight and 338–1350 durability (accuracy stays vanilla
-  18–65); 141 vehicle SEs get 0.55× weight, 141 get 1.5× magazine, 152 get 0.3×
-  price; 18 enemy attacks that vanilla cannot intercept become interceptable.
-  Delete the file to restore vanilla.
-- **Aggro (`MMXR.AggroRange`)** — enemy awareness distances per rank, plus a temporary suppression toggle.
-- **HUD (`MMXR.Hud`)** — enemy HP bars, minimap enemy/party icons, target
-  distance tag, enemy info cycle.
-- **Loot (`MMXR.RarityBoost`)** — drop / craft / shop output has a chance to roll one tier higher (+1/+2/+3/+4 at 30/10/5/2%, capped at ★5).
-- **Treasure (`MMXR.ChestGlow`)** — replaces / adds the chest glow: instantiates the vanilla
-  `FX_MAP_Treasure_Scrap_01` prefab on the nearest chest only (resource nodes untouched).
-- **Lights (`MMXR.Headlamp`)** — three headlamp ranges (vanilla / farther / high beam), independent of the day-night switch.
-- **Portrait (`MMXR.Portrait`)** — new games start on the original (Oda Non) portrait set;
-  the in-game visual-mode setting still works and older saves keep their own value.
-  No game bundle is touched.
-- **Achievements (`MMXR.Achievements`)** — restores the platinum achievement the vanilla build never unlocks
-  (Steam stays at 42/43 forever). Only that one is granted; no other achievement is touched.
-- **DLC gate (`MMXR.DlcGate`)** — lets a save load when DLC ownership flags differ.
-- **Master Overrides** — tweak MasterData tables from
-  `BepInEx\config\mmxr_overrides.txt` (one rule per line), no repacking.
-- **KeyHints** — the original-game key sheet for the current situation, drawn inside the F1 panel.
-- **LogView** — history of MMXR's own log only, with a hard cache cap and text export.
+1. Quit the game completely, including the `MMXR Launcher` tray process.
+2. Extract the archive into the **game root** (`...\steamapps\common\Metal Max Xeno Reborn\`), overwriting existing files.
+3. Start the game from Steam, or run `MMXR Launcher.exe` from the package root.
 
-## Config files (`BepInEx\config`)
+Already have your own BepInEx? Copy only the DLLs into `BepInEx\plugins\` — do not overwrite `BepInEx\core` or the `version.dll` in the game root. If you previously used the `winhttp.dll` injection, remove it: two injection chains must not coexist.
 
-`mmxr_overrides.txt`, `mmxr-tuning.json`, `mmxr-aggro.json`,
-`mmxr-intercept.json`, `mmxr_keys.txt`, `mmxr_keys_defaults.txt`. All are
-created on demand with sane defaults; delete a file to reset that part.
-`mmxr_overrides.txt` and `mmxr_keys_defaults.txt` are the two shipped with
-content. The first holds 488 balance rules (infinite ammo / weight / durability
-+ 141 SE weight cuts + 141 SE magazine boosts + 152 SE price cuts + 18
-interceptable enemy attacks);
-delete it to restore vanilla values. The second is the vanilla key-binding
-snapshot — the key sheet at the top of the F1 panel reads only this file, so
-without it that block does not render at all (it is not regenerated on the next
-launch; just unzip that one file again from the archive).
+**Verify:** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log` should contain a line starting with `插件声明 完成` (it is printed in Chinese). If it is missing, the DLLs were not loaded. Pressing **F1** in game should show the full-screen plugin list.
 
-## Compatibility
+**Uninstall:** delete the DLLs listed above from `BepInEx\plugins\`. Config files can stay — nothing reads them once the plugins are gone.
 
-- **No save modification.** Saves are read, never written; no anti-cheat, no
-  network, no telemetry (CSV telemetry exists only in dev builds).
-- Works alongside texture/model replays that only replace assets.
-- **Conflicts with `Assembly-CSharp.dll` replacement mods** such as
-  "Easy to change illustrations" and "Endless Hell Mod": those replace the
-  whole managed assembly, which changes the very methods this pack patches.
-  Expect failed patches or doubled behaviour. Use one approach at a time.
+**Optional launcher:** `MMXR Launcher.exe` starts the game and forwards mouse buttons the game does not bind — middle = command menu, left = confirm/interact, right = cancel, wheel up/down = menu up/down, holding W/S also presses O/P for throttle/brake. It only forwards while the game window is in the foreground.
 
-## Known issues
+### How to use
 
-- `LOOT 补丁暂挂 PatchShopBuyWindow: HarmonyException IL Compile Error` — one
-  shop patch is skipped on this game build; everything else loads. Harmless.
-- Party-vehicle icons on the minimap are implemented but not yet verified with
-  a save that actually has follower vehicles.
+All keys are rebindable in `BepInEx\config\mmxr.<short>.cfg`; the F1 panel always shows the set that is currently active.
 
-## Troubleshooting
+| Key | What it does |
+|---|---|
+| F1 | full-screen plugin list (press again to close, pages if long) |
+| F2 | enemy info, 4 steps: distance / hidden / info panel / full (HP numbers only in the last step) |
+| F3 | minimap, 3 steps: vanilla / solid / hidden |
+| F4 | headlamps, 3 steps: vanilla / farther / high beam |
+| F5 | photo mode on/off |
+| F6 | camera FOV, 2 steps: comfort / vanilla |
+| F7 / F8 | radio next track / on-off (in a vehicle) |
+| F9 | take a photo (native-resolution PNG into `BepInEx\photos`) |
+| Ctrl+F10 | freeze enemy aggro (debug) |
 
-Check `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`.
-The pack logs a build fingerprint line:
+Photo mode: mouse turns the camera, wheel zooms, Q/E zoom, WASD pans, Space/Ctrl raises or lowers, Shift ×8, R resets the rig, H hides your side (people and vehicle), `[` `]` or PageUp/PageDown shift the in-game time by one step without crossing a day.
 
-```
-插件声明 完成：共 23 个插件，共享库 MMXR.Shared X.Y.Z（构建 X.Y.Z+<sha>）
-```
+Party vehicles follow in single file behind your heading with no key involved; walk within ~20 m of a party vehicle and press interact to board. Weapon-mod menu sorting (cannon / machine gun / SE / engine) is remembered per page — the index lives in that plugin's cfg under `[排序记忆]`.
 
-If that line is missing, BepInEx did not load the DLLs (wrong folder, wrong
-BepInEx build, or a duplicate GUID from an older install). Include that line and
-the first 30 lines of `Player.log` in any bug report.
+Edits to `mmxr_overrides.txt` take effect after a game restart — it is read once at startup.
 
-## Credits
+### The UI is in Chinese
 
-Fan-made. Not affiliated with KADOKAWA Games / PQube. No game assets are
-redistributed. Code: MIT (see `LICENSE`).
+The plugin UI and hints are Chinese. Useful mappings:
+
+| On screen | Meaning |
+|---|---|
+| `快捷键` | F1 panel title |
+| `[开]` / `[关]` | on / off |
+| `距离` / `不显示` / `信息卡` / `全部` | distance / hidden / info panel / full |
+| `原版` / `实心` / `隐藏` | vanilla / solid / hidden |
+| `原版` / `更远` / `远光` | vanilla / farther / high beam |
+| `舒适` / `原版` | comfort / vanilla |
+| `物` `火` `电` `音` `冷` `光` | physical / fire / electric / sound / cold / light |
+| `吸` / `抗` / `弱` | absorb (heals it) / resist / weak |
+| `迎` | this enemy has an interceptable attack |
+| `拍照模式：…` | photo-mode notice |
+
+### Compatibility
+
+- Does not touch saves, does not phone home, no telemetry (CSV logging exists only in dev builds).
+- Works alongside texture/model-only mods.
+- Conflicts with mods that replace `Assembly-CSharp.dll` as a whole file (for example "Easy to change illustrations", "Endless Hell Mod" on Nexus). Use one approach or the other.
+
+---
+
+## 日本語
+
+『METAL MAX Xeno Reborn』（Steam 版 1.0.x）向けの BepInEx 5 プラグイン集です。プラグイン 25 個、dll 26 個（共有ライブラリ `MMXR.Shared.dll` を含む）。
+
+### これは何か
+
+本編に足りない部分を補います：敵の HP バーと距離表示、ミニマップのマーカー、写真モード、味方戦車の追従、マウスによるフリー視点、キーガイド、そしてゲームを再パッケージせずに数値を変えられるバランス表（SE の重量・弾倉・価格、迎撃可能な敵攻撃）。
+
+変更はすべて実行時の Harmony パッチです。`Assembly-CSharp.dll` は置き換えず、ゲームファイルもセーブデータも触りません。アンインストールは dll を削除するだけなので、テクスチャ / モデルだけを差し替える MOD とは共存できます。逆に `Assembly-CSharp.dll` を丸ごと差し替える MOD とは併用できません（このパッケージがパッチするメソッドを上書きしてしまうため）。
+
+### 収録内容
+
+- プラグイン 25 個 + 共有ライブラリ（dll 26 個）
+- 注入プロキシ `version.dll`（UnityDoorstop）と BepInEx 5.4.23（x64 / Mono）を同梱
+- `BepInEx\config\mmxr_overrides.txt`：バランス調整 488 条（SE の無限弾 9 件 / 重量 0.6 倍 9 件 / 耐久 18 件 / 車両 SE 重量 0.55 倍 141 件 / 弾倉 1.5 倍 141 件 / 価格 0.3 倍 152 件 / 迎撃可能な敵攻撃 18 条）。削除すると本編の値に戻ります
+- 各プラグインの設定は `BepInEx\config\mmxr.<短名>.cfg`、全体の操作感は `mmxr-tuning.json` など
+
+### インストール
+
+BepInEx は同梱されているので別途導入は不要です。
+
+1. ゲームを完全に終了する（タスクトレイの `MMXR Launcher` も終了）。
+2. アーカイブを**ゲームのルート**（`...\steamapps\common\Metal Max Xeno Reborn\`）に解凍し、同名ファイルを上書きする。
+3. Steam から起動、またはパッケージ直下の `MMXR Launcher.exe` を実行する。
+
+すでに自前の BepInEx を入れている場合は `BepInEx\plugins\` の dll だけをコピーし、`BepInEx\core` とルートの `version.dll` は上書きしないでください。以前 `winhttp.dll` 方式で入れていた場合は削除してください（2 つの注入経路は併用できません）。
+
+**確認：** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log` に `插件声明 完成` で始まる行があれば読み込み成功です（この行は中国語で出力されます）。ゲーム内で **F1** を押すとプラグイン一覧が全画面で出ます。
+
+**アンインストール：** `BepInEx\plugins\` から上記の dll を削除するだけです。設定ファイルは残しても読まれません。
+
+**ランチャー（任意）：** `MMXR Launcher.exe` はゲームを起動し、ゲームが割り当てていないマウス操作をキーに変換します（中ボタン = コマンドメニュー、左 = 決定 / 調査、右 = キャンセル、ホイール = メニュー上下、W/S 押下中は O/P も押してアクセル / ブレーキ）。ゲームウィンドウが前面にある間だけ動作します。
+
+### 使い方
+
+キーは `BepInEx\config\mmxr.<短名>.cfg` で変更できます。F1 パネルには現在有効な割り当てが表示されます。
+
+| キー | 動作 |
+|---|---|
+| F1 | プラグイン一覧（全画面、もう一度押すと閉じる、長い場合はページ送り） |
+| F2 | 敵情報 4 段階：距離 / 非表示 / 情報パネル / 全部（HP 数値は最後の段階のみ） |
+| F3 | ミニマップ 3 段階：本編 / 塗りつぶし / 非表示 |
+| F4 | ヘッドライト 3 段階：本編 / 遠め / ハイビーム |
+| F5 | 写真モードの入退場 |
+| F6 | 視野角 2 段階：快適 / 本編 |
+| F7 / F8 | 車載ラジオ：次の曲 / オン・オフ（乗車中のみ） |
+| F9 | 撮影（`BepInEx\photos` に元の解像度の PNG） |
+| Ctrl+F10 | 敵の警戒を停止（デバッグ用） |
+
+写真モード中はマウスで視点、ホイール / Q・E でズーム、WASD で平行移動、Space / Ctrl で昇降、Shift で 8 倍、R で機材リセット、H で自軍（人と車）を隠す、`[` `]` または PageUp / PageDown でゲーム内時間を 1 段階進退（日付はまたぎません）。
+
+味方戦車はキー操作なしで縦一列に追従します。徒歩で味方車の約 20 m 以内に寄って調査キーを押すと乗車できます。武器改造メニューの並び順（大砲 / 機銃 / SE / エンジン）はページごとに記憶され、設定は該当プラグインの cfg の `[排序记忆]` 段にあります。
+
+`mmxr_overrides.txt` の変更はゲーム再起動後に反映されます（起動時に一度だけ読み込みます）。
+
+### 互換性と画面表記
+
+セーブデータは読み取りのみ、通信なし、テレメトリなし（CSV 出力は開発ビルドのみ）。テクスチャ / モデルだけの MOD とは共存可能、`Assembly-CSharp.dll` を丸ごと差し替える MOD とは併用不可です。
+
+画面の文字は中国語です。`[开]` はオン、`[关]` はオフ、`快捷键` は F1 パネルの見出し、`迎` は迎撃可能な攻撃を持つ敵、`吸` / `抗` / `弱` はそれぞれ属性吸収 / 耐性 / 弱点を表します。詳しい対応表は英語セクションの "The UI is in Chinese" を参照してください。
+
+---
+
+## 한국어
+
+『METAL MAX Xeno Reborn』(Steam 1.0.x)용 BepInEx 5 플러그인 모음입니다. 플러그인 25개, dll 26개(공유 라이브러리 `MMXR.Shared.dll` 포함).
+
+### 이게 뭔가
+
+본편에 없는 부분을 채웁니다: 적 HP 바와 거리 표시, 미니맵 마커, 사진 모드, 아군 전차 추종, 마우스 자유 시점, 키 안내, 그리고 게임을 다시 패키징하지 않고 수치를 바꿀 수 있는 밸런스 표(SE 무게·탄창·가격, 요격 가능한 적 공격).
+
+모든 변경은 실행 중 Harmony 패치입니다. `Assembly-CSharp.dll`을 교체하지 않고 게임 파일과 세이브를 건드리지 않습니다. 제거는 dll 삭제로 끝나므로 텍스처/모델만 바꾸는 모드와 함께 쓸 수 있습니다. 반대로 `Assembly-CSharp.dll`을 통째로 교체하는 모드와는 함께 쓸 수 없습니다.
+
+### 포함된 것
+
+- 플러그인 25개 + 공유 라이브러리(dll 26개)
+- 주입 프록시 `version.dll`(UnityDoorstop)과 BepInEx 5.4.23(x64/Mono) 포함
+- `BepInEx\config\mmxr_overrides.txt`: 밸런스 규칙 488개(SE 무한탄 9개 / 무게 0.6배 9개 / 내구 18개 / 차량 SE 무게 0.55배 141개 / 탄창 1.5배 141개 / 가격 0.3배 152개 / 요격 가능해진 적 공격 18개). 파일을 지우면 본편 값으로 돌아갑니다
+- 플러그인별 설정은 `BepInEx\config\mmxr.<짧은이름>.cfg`, 전체 조작감은 `mmxr-tuning.json` 등
+
+### 설치 방법
+
+BepInEx가 포함되어 있어 따로 설치할 필요가 없습니다.
+
+1. 게임을 완전히 종료합니다(트레이의 `MMXR Launcher`도 종료).
+2. 압축을 **게임 루트**(`...\steamapps\common\Metal Max Xeno Reborn\`)에 풀고 같은 이름 파일을 덮어씁니다.
+3. Steam에서 실행하거나 패키지 루트의 `MMXR Launcher.exe`를 실행합니다.
+
+이미 BepInEx가 있다면 `BepInEx\plugins\`의 dll만 복사하고 `BepInEx\core`와 루트의 `version.dll`은 덮어쓰지 마세요. 예전에 `winhttp.dll` 방식으로 설치했다면 삭제하세요(두 주입 경로는 함께 쓸 수 없습니다).
+
+**확인:** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`에 `插件声明 完成`로 시작하는 줄이 있으면 정상입니다(이 줄은 중국어로 출력됩니다). 게임에서 **F1**을 누르면 전체 화면 플러그인 목록이 나옵니다.
+
+**제거:** `BepInEx\plugins\`에서 위 dll들을 지우면 됩니다. 설정 파일은 남겨도 읽히지 않습니다.
+
+**런처(선택):** `MMXR Launcher.exe`는 게임을 실행하고 게임이 지정하지 않은 마우스 조작을 키로 바꿉니다(가운데 = 명령 메뉴, 왼쪽 = 결정/조사, 오른쪽 = 취소, 휠 = 메뉴 위아래, W/S 누르는 동안 O/P도 눌러 가속/제동). 게임 창이 앞에 있을 때만 동작합니다.
+
+### 사용법
+
+키는 `BepInEx\config\mmxr.<짧은이름>.cfg`에서 바꿀 수 있고, F1 패널에 현재 적용된 키가 표시됩니다.
+
+| 키 | 동작 |
+|---|---|
+| F1 | 플러그인 목록(전체 화면, 다시 누르면 닫힘, 길면 페이지 넘김) |
+| F2 | 적 정보 4단계: 거리 / 숨김 / 정보 패널 / 전체(HP 숫자는 마지막 단계만) |
+| F3 | 미니맵 3단계: 본편 / 채움 / 숨김 |
+| F4 | 헤드램프 3단계: 본편 / 더 멀리 / 하이빔 |
+| F5 | 사진 모드 켜기/끄기 |
+| F6 | 시야각 2단계: 편안함 / 본편 |
+| F7 / F8 | 차량 라디오: 다음 곡 / 켜기·끄기(탑승 중에만) |
+| F9 | 촬영(`BepInEx\photos`에 원본 해상도 PNG) |
+| Ctrl+F10 | 적 경계 정지(디버그용) |
+
+사진 모드에서는 마우스로 시점, 휠/Q·E로 줌, WASD로 이동, Space/Ctrl로 상하, Shift로 8배, R로 리셋, H로 아군(사람과 차량) 숨김, `[` `]` 또는 PageUp/PageDown으로 게임 시간을 한 단계 앞뒤로(날짜는 넘지 않음).
+
+아군 전차는 키 없이 일렬로 따라옵니다. 걸어서 아군 차량 약 20 m 안에 붙어 조사 키를 누르면 탑승합니다. 무기 개조 메뉴 정렬(대포 / 기관총 / SE / 엔진)은 페이지별로 기억되며 설정은 해당 플러그인 cfg의 `[排序记忆]` 절에 있습니다.
+
+`mmxr_overrides.txt` 수정은 게임을 다시 시작해야 적용됩니다(시작할 때 한 번만 읽습니다).
+
+### 호환성과 화면 표기
+
+세이브는 읽기만 하고 통신·텔레메트리가 없습니다(CSV 출력은 개발 빌드에만 있음). 텍스처/모델만 바꾸는 모드와는 함께 쓸 수 있고, `Assembly-CSharp.dll`을 통째로 교체하는 모드와는 함께 쓸 수 없습니다.
+
+화면 글자는 중국어입니다. `[开]`는 켜짐, `[关]`는 꺼짐, `快捷键`는 F1 패널 제목, `迎`은 요격 가능한 공격을 가진 적, `吸`/`抗`/`弱`은 각각 속성 흡수/내성/약점입니다. 자세한 대응표는 영어 섹션의 "The UI is in Chinese"를 보세요.
+
+---
+
+玩家自制，与 KADOKAWA Games / PQube 无关；包内不含任何游戏资源。代码许可 MIT，见 `LICENSE`。

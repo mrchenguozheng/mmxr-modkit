@@ -2,11 +2,109 @@
 
 《METAL MAX Xeno Reborn / 重装机兵 Xeno：重生》的 BepInEx 5 插件合集：**25 个插件、26 个 dll**（含共享库 `MMXR.Shared.dll`）。
 
-所有改动都是运行时 Harmony 补丁：**不替换 `Assembly-CSharp.dll`，不动游戏目录里的任何原文件，不写存档**。卸载就是把 dll 删掉。
+三条硬承诺：
 
-英文说明见 [docs/release/README.en.md](docs/release/README.en.md)（发布包里是 `README.md`）。
+- 所有改动都是运行时 Harmony 补丁，**不替换 `Assembly-CSharp.dll`**，不动游戏目录里的原文件，不写存档；
+- 卸载就是把 dll 删掉，配置留着也不会被读；
+- 不需要单独装 BepInEx，包里自带 5.4.23.2 与注入代理。
 
-## 安装
+英文 / 日本語 / 한국어 说明见 [docs/release/README.en.md](docs/release/README.en.md)。
+
+## 这是什么
+
+给《重装机兵 Xeno：重生》补原版缺的那部分：信息显示（血条、距离、小地图标记）、拍照模式、队友战车跟随、鼠标视角、按键提示，以及一套不改游戏文件就能调数值的平衡覆盖表（SE 减重、弹仓、价格、敌方招式可迎击）。
+
+实现方式是 BepInEx 5 + Harmony：插件在游戏加载完成后给具体方法打运行时补丁，不碰 `Assembly-CSharp.dll`、不重打包资源、不改存档。因此它和只换贴图 / 模型的资源型 mod 能共存；和整文件替换 `Assembly-CSharp.dll` 的 mod 不能共存，那类做法会正好改掉本包要打补丁的方法。
+
+游戏本身不会再有官方更新，插件按当前版本（Steam 1.0.x）的确定结构实现，不做运行期兼容探测。
+
+## 包里有什么
+
+```
+Metal Max Xeno Reborn\
+├─ version.dll                 UnityDoorstop 4.3.0 注入代理
+├─ .doorstop_version           Doorstop 版本标记，缺了代理拒绝工作
+├─ doorstop_config.ini         指向 BepInEx\core；ignore_disable_switch = true
+├─ MMXR Launcher.exe           可选启动器（AHK 编译，自带运行时）
+├─ README.md / README.zh-CN.md 多语言 / 中文说明
+├─ CHANGELOG.md                版本记录
+├─ LICENSE / THIRD-PARTY-NOTICES.txt
+└─ BepInEx\
+   ├─ core\                    BepInEx 5.4.23.2 x64 运行时（12 个 dll）
+   ├─ plugins\                 25 个插件 + MMXR.Shared.dll（共 26 个 dll）
+   └─ config\mmxr_overrides.txt  包内唯一自带内容的配置（488 条平衡规则）
+```
+
+### 插件
+
+25 个正式件。`MMXR.Shared.dll` 是共享库（F1 面板、快捷键、日志、服务注册表都在这），不单独算插件。
+
+按键不写在各插件行里，全部集中在下面的[快捷键](#快捷键)，那张表由源码里的注册调用生成。
+
+**玩法与伙伴**
+
+| 插件 | 做什么 |
+|---|---|
+| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。步行时 20 m 内按 Interact 即可上车。停距等参数在 `mmxr-tuning.json` |
+| 战斗改造 `MMXR.Combat.dll` | 主动 SE 连射、队伍迎击互保。数值前提由 Master Overrides 提供（可选依赖），被动生效 |
+| 警戒 `MMXR.AggroRange.dll` | 敌人发现距离按等级与威胁缩放，曲线在 `mmxr-aggro.json`；可临时抑制敌人警戒 |
+| DLC 闸门 `MMXR.DlcGate.dll` | 按存档标记关掉 DLC 内容闸门，DLC 拥有标记不一致时也能读档 |
+| 产出星级 `MMXR.RarityBoost.dll` | 掉落 / 制造 / 商店产出按概率抬星：+1/+2/+3/+4 依次 30% / 10% / 5% / 2%，单件封顶 ★5 |
+| 宝箱光效 `MMXR.ChestGlow.dll` | 只给离玩家最近的道具箱挂原版发光预制体（`FX_MAP_Treasure_Scrap_01`），资源点不处理 |
+| 炮塔跟随 `MMXR.TurretFollow.dll` | 自由视角下主炮底座跟随相机水平朝向，机枪随底座机械联动，不做独立旋转 |
+| 战车电台 `MMXR.VehicleRadio.dll` | 乘车时停掉地图 BGM、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 |
+| Master Overrides `MasterOverrides.dll` | 按 `BepInEx\config\mmxr_overrides.txt` 改写 MasterData 表，不重打包 |
+
+**界面与操作**
+
+| 插件 | 做什么 |
+|---|---|
+| 信息界面 `MMXR.Hud.dll` | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标、原生按钮条上补 8 格插件键位 |
+| 改造菜单排序 `MMXR.CustomSort.dll` | 改造兵器四页（大砲 / 機銃 / SE / エンジン）用 Y 键切的排序档位各自记住，重开菜单或换页签回到上次那档；档位下标在该插件 cfg 的 `[排序记忆]` 段 |
+| 按键提示 `KeyHints.dll` | 当前情境的原版键位图，并进 F1 面板顶部一起显示 |
+| 日志回看 `LogView.dll` | 只收 MMXR 自己的日志，缓存有硬上限，可回看与导出文本 |
+| 拍照模式 `MMXR.PhotoMode.dll` | 暂停游戏、接管主相机、轨道机位、隐藏 UI，存原生分辨率 PNG |
+| 鼠标视角 `MMXR.FreeLook.dll` | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），灵敏度在 `mmxr-tuning.json` |
+| 视野 `MMXR.Fov.dll` | 第三人称相机 FOV 两档（舒适 / 原版），运动模糊强制关 |
+
+拍照模式内的操作：鼠标转向、滚轮变焦、Q/E 变焦、WASD 平移机位、Space / Ctrl 升降、Shift ×8、R 复位机位、H 隐藏己方（人 + 车）；快门与时间轴是注册键，见下表。
+
+**画面与氛围**
+
+| 插件 | 做什么 |
+|---|---|
+| 车灯 `MMXR.Headlamp.dll` | 三档照射距离（原版 / 更远 / 远光），另挂一套独立灯，不受昼夜开关影响 |
+| 立绘 `MMXR.Portrait.dll` | 新档视觉模式置成織田 non，游戏内设置项照旧可改；老存档按自己的值显示 |
+| 标题转台 `MMXR.TitleCamera.dll` | 标题画面让战车与角色整体缓慢自转，相机不动。参数在 `mmxr-tuning.json` 的 `TitleCam*` |
+| 标题曲 `MMXR.TitleBgm.dll` | 标题画面轮播点唱机的 24 首 BGM（探针式记录，不改行为） |
+
+**启动、后台与修复**
+
+| 插件 | 做什么 |
+|---|---|
+| 开机跳过 `BootSkip.dll` | 跳过厂商 Logo / 片头，约 9 秒进标题。纯补丁，可单 dll 独立安装 |
+| 语言修复 `MMXR.LanguageFix.dll` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 里已保存的语言 |
+| 成就 `MMXR.Achievements.dll` | 补上原版永远收不到的第 43 条成就（`ACH_METAL_TO_THE_MAX`），Steam 不再卡 42/43 |
+| 后台限帧 `MMXR.BackgroundFps.dll` | 窗口失焦 / 最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 |
+| 后台输入隔离 `MMXR.BackgroundInput.dll` | 非前台时不给 Rewired 输入模块喂输入，避免切窗口后标题选单被键盘点掉 |
+
+### 平衡覆盖表
+
+包内 `mmxr_overrides.txt` 的 488 条规则分七类：迎击 SE 无限弹 9 件、迎击 SE 减重 ×0.6 9 件、迎击 SE 耐久绝对值 18 件、车辆 SE 减重 ×0.55 141 件、SE 弹仓 ×1.5 141 件、SE 价格 ×0.3 152 件、原本拦不了的敌方招式开放迎击 18 条；另有一节「迎击 SE 命中率」保持原版不覆盖（0 条）。删掉文件即全部回原版。
+
+### 配置文件
+
+全部在 `BepInEx\config\`，按需生成、带默认值，删掉哪个就重置哪部分。
+
+| 文件 | 管什么 |
+|---|---|
+| `mmxr_overrides.txt` | MasterData 改写规则，包内唯一自带内容的配置，488 条平衡规则 |
+| `mmxr-tuning.json` | 全局手感与界面数字：`MouseLook*`、`FovComfortMul`、`TitleCam*`、`NativeStopDist`、F1 面板行高与缩进 |
+| `mmxr-aggro.json` | 警戒视距曲线 |
+| `mmxr-intercept.json` | 队伍迎击 |
+| `mmxr.<短名>.cfg` | 各插件自己的 BepInEx 配置：开关、键位、数值 |
+
+## 怎么安装
 
 ### 前置
 
@@ -60,7 +158,7 @@
 
 ### 卸载
 
-- 只卸插件：删掉 `BepInEx\plugins\` 里下列 25 个文件。
+- 只卸插件：删掉 `BepInEx\plugins\` 里下列 26 个文件。
 - 整包卸掉：删 `BepInEx\`、根目录的 `version.dll`、`.doorstop_version`、`doorstop_config.ini`、`MMXR Launcher.exe`。
 
 `BepInEx\config` 里的配置可以留着，插件不在就没人读。
@@ -77,79 +175,7 @@ MMXR.TitleCamera.dll      MMXR.Fov.dll              MMXR.BackgroundFps.dll
 MMXR.BackgroundInput.dll  MMXR.VehicleRadio.dll
 ```
 
-## 包里有什么
-
-```
-Metal Max Xeno Reborn\
-├─ version.dll                 UnityDoorstop 4.3.0 注入代理
-├─ .doorstop_version           Doorstop 版本标记，缺了代理拒绝工作
-├─ doorstop_config.ini         指向 BepInEx\core；ignore_disable_switch = true
-├─ MMXR Launcher.exe           可选启动器（AHK 编译，自带运行时）
-├─ README.md / README.zh-CN.md 英文 / 中文说明
-├─ CHANGELOG.md                版本记录
-├─ LICENSE / THIRD-PARTY-NOTICES.txt
-└─ BepInEx\
-   ├─ core\                    BepInEx 5.4.23.2 x64 运行时（12 个 dll）
-   ├─ plugins\                 25 个插件 + MMXR.Shared.dll（共 26 个 dll）
-   └─ config\mmxr_overrides.txt  包内唯一自带内容的配置（488 条平衡规则）
-```
-
-## 插件
-
-25 个正式件。`MMXR.Shared.dll` 是共享库（F1 面板、快捷键、日志、服务注册表都在这），不单独算插件。
-
-按键不写在各插件行里——全部集中在下面的[快捷键表](#快捷键)，那张表由源码里的注册调用生成。
-
-### 玩法与伙伴
-
-| 插件 | 做什么 |
-|---|---|
-| 队友战车跟随 `MMXR.VehicleFollow.dll` | 队友驾驶的战车不再一脱战就躲进地形，按玩家车头方向一字纵队跟随；步行队员走原版跟随。步行时 20 m 内按 Interact 即可上车。停距、上车半径等参数在 `mmxr-tuning.json` |
-| 战斗改造 `MMXR.Combat.dll` | 主动 SE 连射、队伍迎击互保。数值前提由 Master Overrides 提供（可选依赖），被动生效 |
-| 警戒 `MMXR.AggroRange.dll` | 敌人发现距离按等级与威胁缩放，曲线在 `mmxr-aggro.json`；可临时抑制敌人警戒 |
-| DLC 闸门 `MMXR.DlcGate.dll` | 按存档标记关掉 DLC 内容闸门，DLC 拥有标记不一致时也能读档 |
-| 产出星级 `MMXR.RarityBoost.dll` | 掉落 / 制造 / 商店产出按概率抬星：+1/+2/+3/+4 依次 30% / 10% / 5% / 2%，单件封顶 ★5 |
-| 宝箱光效 `MMXR.ChestGlow.dll` | 只给离玩家最近的道具箱挂原版发光预制体（`FX_MAP_Treasure_Scrap_01`），资源点不处理 |
-| 炮塔跟随 `MMXR.TurretFollow.dll` | 自由视角下主炮底座跟随相机水平朝向，机枪随底座机械联动，不做独立旋转 |
-| 战车电台 `MMXR.VehicleRadio.dll` | 乘车时停掉地图 BGM、改放点唱机曲子；下车、进战斗、换场景立刻交还原版 |
-| Master Overrides `MasterOverrides.dll` | 按 `BepInEx\config\mmxr_overrides.txt` 改写 MasterData 表，不重打包 |
-
-包内 `mmxr_overrides.txt` 的 488 条规则分七类：迎击 SE 无限弹 9 件、迎击 SE 减重 ×0.6 9 件、迎击 SE 耐久绝对值 18 件、车辆 SE 减重 ×0.55 141 件、SE 弹仓 ×1.5 141 件、SE 价格 ×0.3 152 件、原本拦不了的敌方招式开放迎击 18 条；另有一节「迎击 SE 命中率」保持原版不覆盖（0 条）。删掉文件即全部回原版。
-
-### 界面与操作
-
-| 插件 | 做什么 |
-|---|---|
-| 信息界面 `MMXR.Hud.dll` | 敌人信息卡、常驻距离、准星瞄准距离、小地图实心 / 敌人标记 / 队友箭头、属性图标、原生按钮条上补 8 格插件键位 |
-| 改造菜单排序 `MMXR.CustomSort.dll` | 改造兵器四页（大砲 / 機銃 / SE / エンジン）用 Y 键切的排序档位各自记住，重开菜单或换页签回到上次那档；档位下标在该插件 cfg 的 `[排序记忆]` 段 |
-| 按键提示 `KeyHints.dll` | 当前情境的原版键位图，并进 F1 面板顶部一起显示 |
-| 日志回看 `LogView.dll` | 只收 MMXR 自己的日志，缓存有硬上限，可回看与导出文本 |
-| 拍照模式 `MMXR.PhotoMode.dll` | 暂停游戏、接管主相机、轨道机位、隐藏 UI，存原生分辨率 PNG |
-| 鼠标视角 `MMXR.FreeLook.dll` | 普通游玩时把鼠标位移补进自由视角相机（原版这条线只认方向键），灵敏度在 `mmxr-tuning.json` |
-| 视野 `MMXR.Fov.dll` | 第三人称相机 FOV 两档（舒适 / 原版），运动模糊强制关 |
-
-拍照模式内的操作：鼠标转向、滚轮变焦、WASD 平移机位、Space / Ctrl 升降、R 复位机位、H 隐藏己方（人 + 车）；快门与时间轴是注册键，见下表。
-
-### 画面与氛围
-
-| 插件 | 做什么 |
-|---|---|
-| 车灯 `MMXR.Headlamp.dll` | 三档照射距离（原版 / 更远 / 远光），另挂一套独立灯，不受昼夜开关影响 |
-| 立绘 `MMXR.Portrait.dll` | 新档视觉模式置成織田 non，游戏内设置项照旧可改；老存档按自己的值显示 |
-| 标题转台 `MMXR.TitleCamera.dll` | 标题画面让战车与角色整体缓慢自转，相机不动。参数在 `mmxr-tuning.json` 的 `TitleCam*` |
-| 标题曲 `MMXR.TitleBgm.dll` | 只记录标题场景自己发出的 Wwise 事件名，不改任何行为（探针） |
-
-### 启动、后台与修复
-
-| 插件 | 做什么 |
-|---|---|
-| 开机跳过 `BootSkip.dll` | 跳过厂商 Logo / 片头，约 9 秒进标题。纯补丁，可单 dll 独立安装 |
-| 语言修复 `MMXR.LanguageFix.dll` | 阻止 FULL 区域每次启动强制切英文，保留 `save_data10` 里已保存的语言 |
-| 成就 `MMXR.Achievements.dll` | 补上原版永远收不到的第 43 条成就（`ACH_METAL_TO_THE_MAX`），Steam 不再卡 42/43 |
-| 后台限帧 `MMXR.BackgroundFps.dll` | 窗口失焦 / 最小化时压帧率（默认 20，下限 10），回前台还原；游戏时钟按真实时间积分，不受影响 |
-| 后台输入隔离 `MMXR.BackgroundInput.dll` | 非前台时不给 Rewired 输入模块喂输入，避免切窗口后标题选单被键盘点掉 |
-
-## 怎么用
+## 安装后怎么用
 
 按场景写，默认键位。所有键都能在 `BepInEx\config` 里改，改完看 F1 面板上写的那一组就是当前生效的。
 
@@ -296,18 +322,6 @@ R 复位机位   ·   H 隐藏己方（人 + 车）
 ### 小地图与距离
 
 这两处不放文字：小地图上是敌人与队友的三角标记，距离是纯数字（米）。
-
-## 配置
-
-全部在 `BepInEx\config\`，按需生成、带默认值，删掉哪个就重置哪部分。
-
-| 文件 | 管什么 |
-|---|---|
-| `mmxr_overrides.txt` | MasterData 改写规则，包内唯一自带内容的配置，488 条平衡规则 |
-| `mmxr-tuning.json` | 全局手感与界面数字：`MouseLook*`、`FovComfortMul`、`TitleCam*`、`NativeStopDist`、F1 面板行高与缩进 |
-| `mmxr-aggro.json` | 警戒视距曲线 |
-| `mmxr-intercept.json` | 队伍迎击 |
-| `mmxr.<短名>.cfg` | 各插件自己的 BepInEx 配置：开关、键位、数值 |
 
 ## 兼容性
 
