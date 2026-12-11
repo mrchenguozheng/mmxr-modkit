@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMXR Modkit — METAL MAX Xeno Reborn PC 版插件包</title>
+<meta name="description" content="MMXR Modkit：为 METAL MAX Xeno Reborn PC 版补上键鼠操控、敌人信息面板、小地图红点、拍照模式、SE 数值等缺失部分的 BepInEx 插件包。">
+<style>
+:root{
+  --bg:#12100e;
+  --panel:#1b1815;
+  --panel-2:#221e19;
+  --line:rgba(201,167,106,.22);
+  --text:#e8e0d2;
+  --muted:#a99d8a;
+  --accent:#d8a750;
+  --accent-soft:rgba(216,167,80,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ===== 顶部导航（sticky） ===== */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:18px;
+  padding:12px 24px;
+  background:rgba(18,16,14,.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .brand{font-weight:700;letter-spacing:.06em;color:var(--text)}
+.topbar .brand span{color:var(--accent)}
+.topbar nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.topbar nav a{color:var(--muted);font-size:14px}
+.topbar nav a:hover{color:var(--text);text-decoration:none}
+
+/* ===== Hero ===== */
+.hero{position:relative;min-height:520px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,16,14,.55) 0%,rgba(18,16,14,.25) 45%,rgba(18,16,14,.92) 100%)}
+.hero .inner{position:relative;max-width:1080px;margin:0 auto;padding:120px 24px 72px}
+.hero .kicker{color:var(--accent);font-size:13px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(32px,5vw,56px);line-height:1.15;letter-spacing:.02em}
+.hero .tag{font-size:clamp(17px,2.2vw,22px);color:#f0e6d4;margin-top:16px;max-width:720px}
+.hero .lead{color:var(--muted);margin-top:14px;max-width:680px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:6px;border:1px solid var(--line);font-size:14px;font-weight:600}
+.btn.primary{background:var(--accent);color:#1a1409;border-color:var(--accent)}
+.btn.primary:hover{text-decoration:none;filter:brightness(1.08)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--text)}
+.btn.ghost:hover{text-decoration:none;background:rgba(255,255,255,.08)}
+
+/* ===== 通用区块 ===== */
+section{max-width:1080px;margin:0 auto;padding:72px 24px}
+.section-head{margin-bottom:32px}
+.section-head .label{color:var(--accent);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.section-head h2{font-size:clamp(24px,3vw,32px);margin-top:10px}
+.section-head p{color:var(--muted);margin-top:10px;max-width:720px}
+
+/* ===== 功能网格 ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:20px 20px 18px;
+  transition:border-color .18s ease,transform .18s ease;
+}
+.card:hover{border-color:rgba(216,167,80,.5);transform:translateY(-2px)}
+.card h3{font-size:15px;color:var(--accent);letter-spacing:.02em;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14px}
+
+/* ===== 截图 ===== */
+.shot{margin-bottom:34px}
+.shot img{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.shot figcaption{color:var(--muted);font-size:13px;margin-top:10px}
+.shot figcaption strong{color:var(--text);font-weight:600}
+
+/* ===== 安装步骤 ===== */
+.steps{display:grid;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.step .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--line);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.step .body{font-size:14px;color:var(--muted)}
+.step .body strong{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#f3d9a6}
+
+/* ===== 语言提示 ===== */
+.notice{
+  background:linear-gradient(180deg,rgba(216,167,80,.09),rgba(216,167,80,.03));
+  border:1px solid rgba(216,167,80,.42);
+  border-radius:8px;
+  padding:22px 24px;
+}
+.notice h3{color:var(--accent);font-size:16px;margin-bottom:8px}
+.notice p{color:#d9cfbd;font-size:14px}
+
+/* ===== 英文段 ===== */
+.en{background:var(--panel-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.en .inner{max-width:1080px;margin:0 auto;padding:56px 24px}
+.en h2{font-size:24px;margin-bottom:12px}
+.en p{color:var(--muted);font-size:15px;margin-bottom:12px}
+.en .ai{color:#8c8270;font-size:12px;font-style:italic}
+
+/* ===== 页脚 ===== */
+footer{max-width:1080px;margin:0 auto;padding:36px 24px 64px;color:#7d7467;font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line)}
+footer .links{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:640px){
+  .hero .inner{padding:88px 18px 56px}
+  section{padding:52px 18px}
+  .topbar{padding:10px 14px}
+  .topbar nav{gap:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">MMXR <span>Modkit</span></div>
+  <nav>
+    <a href="#features">功能</a>
+    <a href="#screens">截图</a>
+    <a href="#install">安装</a>
+    <a href="https://github.com/mrchenguozheng/mmxr-modkit">源码</a>
+    <a href="https://github.com/mrchenguozheng/mmxr-modkit/releases">下载</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <img class="bg" src="img/hero.jpg" alt="METAL MAX Xeno Reborn 中的战车与落日荒漠">
+  <div class="scrim"></div>
+  <div class="inner">
+    <div class="kicker">BepInEx plugin pack · PC</div>
+    <h1>MMXR Modkit</h1>
+    <p class="tag">为《METAL MAX Xeno Reborn》PC 版补上缺的那部分。</p>
+    <p class="lead">原版移植没有键鼠、键位改不了、战斗镜头锁死、HUD 信息缺失，数值上也有一批经不起用的地方。这个插件包围着这些做：25 个插件、26 个 dll、一张 488 条的数值覆盖表。</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/mrchenguozheng/mmxr-modkit/releases">下载最新版</a>
+      <a class="btn ghost" href="https://github.com/mrchenguozheng/mmxr-modkit">查看源码</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 功能 ===== -->
+<section id="features">
+  <div class="section-head">
+    <div class="label">Features</div>
+    <h2>包里有什么</h2>
+    <p>全部功能都能在游戏里用 F1 面板开关或者切换，不需要改配置文件。</p>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>鼠标操控与键位重绑</h3><p>用鼠标转视角、点菜单，键位按 PC 习惯重新绑定，不用再靠 O/P 挪车。</p></div>
+    <div class="card"><h3>FOV 可调</h3><p>视野范围可调，开车和步行各自舒服的角度都能自己挑。</p></div>
+    <div class="card"><h3>敌人信息面板</h3><p>距离、血条、抗性、攻击属性，以及该敌人是否有能被迎击的招式。</p></div>
+    <div class="card"><h3>小地图增强</h3><p>敌人红点与队友标记都显示出来，不再是只画地形的空盘。</p></div>
+    <div class="card"><h3>车灯增强</h3><p>夜间与洞窟里照明范围更大，能见度明显变好。</p></div>
+    <div class="card"><h3>拍照模式</h3><p>自由机位、变焦、隐藏己方，按 F9 输出原生分辨率 PNG，存到 BepInEx\photos。</p></div>
+    <div class="card"><h3>队友战车跟随</h3><p>队友的战车会跟着你走，战斗结束后不再原地消失。</p></div>
+    <div class="card"><h3>车载电台</h3><p>开车时切歌与开关电台，快捷键直接挂在 F7 / F8 上。</p></div>
+    <div class="card"><h3>SE 增强</h3><p>价格 ×0.3、弹仓 ×1.5、部件减重，迎击类 SE 可以支援队友的迎击。</p></div>
+    <div class="card"><h3>战斗档位</h3><p>战斗节奏分档，快慢随时切，不用每场都等动画走完。</p></div>
+    <div class="card"><h3>F1 快捷键面板</h3><p>原版按键和插件快捷键同屏对照，忘记哪个键做什么，按 F1 就行。</p></div>
+    <div class="card"><h3>488 条数值覆盖表</h3><p>纯文本的覆盖表，想改哪个数值直接编辑，不用重新编译。</p></div>
+  </div>
+</section>
+
+<!-- ===== 截图 ===== -->
+<section id="screens">
+  <div class="section-head">
+    <div class="label">Screenshots</div>
+    <h2>游戏里是什么样</h2>
+    <p>截图都来自当前版本，界面文字为中文。</p>
+  </div>
+
+  <figure class="shot">
+    <img src="img/overview.jpg" alt="敌人信息面板、小地图红点与 F1 快捷键条">
+    <figcaption><strong>敌人信息面板 + 小地图 + 快捷键条。</strong>左上显示目标名称、距离「遠」、状态「非敵對」、冷弱 −20、可迎击标记「迎」和血条 126924 / 126924；右下小地图上敌人红点与队友标记同时在场；底部是按 F1 之后出现的快捷键条。</figcaption>
+  </figure>
+
+  <figure class="shot">
+    <img src="img/hotkey-panel.jpg" alt="F1 快捷键面板展开状态">
+    <figcaption><strong>F1 面板展开。</strong>上半部分是原版按键（W/E/R/U/I/O/P、A/S/D/J/K/L、C/V、空格、方向键、数字键，右侧标注「战车」），下半部分是插件自己的快捷键：<code>[开] 快捷键面板 F1</code>、<code>[关] 回看最近日志 Ctrl+F8</code>、<code>导出日志 Ctrl+F9</code>。</figcaption>
+  </figure>
+
+  <figure class="shot">
+    <img src="img/photo-mode.jpg" alt="拍照模式输出的荒漠落日与培养槽">
+    <figcaption><strong>拍照模式。</strong>自由机位与变焦，隐藏己方角色和车辆，按 F9 直接输出 1920×1080 的原生分辨率 PNG。上面两张就是它拍的，没有任何 HUD。</figcaption>
+  </figure>
+</section>
+
+<!-- ===== 安装 ===== -->
+<section id="install">
+  <div class="section-head">
+    <div class="label">Install</div>
+    <h2>怎么装</h2>
+    <p>三步，装完重启游戏即可。</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div class="body"><strong>先装 BepInEx</strong>把 BepInEx 5.x（win）放进游戏根目录并跑一次游戏，确认 <code>BepInEx\plugins</code> 有生成。</div></div>
+    <div class="step"><div class="num">2</div><div class="body"><strong>放入插件</strong>解压 Release 里的压缩包，把 26 个 dll 全部放进 <code>BepInEx\plugins</code>，覆盖同名文件即可升级。</div></div>
+    <div class="step"><div class="num">3</div><div class="body"><strong>进游戏按 F1</strong>快捷键面板会列出所有能用的键；日志在 <code>BepInEx\LogOutput.log</code>。想卸载就删掉这 26 个 dll。</div></div>
+  </div>
+</section>
+
+<!-- ===== 语言说明 ===== -->
+<section>
+  <div class="notice">
+    <h3>关于语言：只做了中文</h3>
+    <p>插件界面和文档只有中文。原版游戏的 UI 换语言排版太费劲了——控件宽度得逐个实测，中文标签和英日文完全不是一套宽，硬塞进去就是重叠和截断，所以没有做其他语言。代码和覆盖表都是开源的，想换语言、想调数值，自己改就行。</p>
+  </div>
+</section>
+
+<!-- ===== English ===== -->
+<div class="en">
+  <div class="inner">
+    <h2>MMXR Modkit</h2>
+    <p>A BepInEx plugin pack for METAL MAX Xeno Reborn on PC. The port shipped without mouse support, without rebindable keys, with a combat camera you can't unlock and with quite a few numbers that don't hold up. This pack goes after that: 25 plugins, 26 DLLs, a 488-entry override table.</p>
+    <p>Mouse control and key rebinding, adjustable FOV, an enemy info panel (distance, HP bar, resistances, attack elements, whether the target has an interceptable move), minimap with enemy blips and allies, stronger headlights, photo mode, ally vehicles that follow you and stay after combat, vehicle radio, SE tweaks (prices ×0.3, magazines ×1.5, lighter parts, intercept SEs supporting allies). Press F1 in game for every hotkey.</p>
+    <p>The plugin UI and docs are Chinese only. Re-laying out the original UI for other languages was too much work, so we didn't. The code and the tables are open source — change them however you like.</p>
+    <p class="ai">English text on this page is AI-assisted; the Chinese version is authoritative.</p>
+  </div>
+</div>
+
+<footer>
+  <span>MMXR Modkit — fan-made, not affiliated with KADOKAWA or the original developers.</span>
+  <span class="links">
+    <a href="https://github.com/mrchenguozheng/mmxr-modkit">GitHub</a>
+    <a href="https://github.com/mrchenguozheng/mmxr-modkit/releases">Releases</a>
+    <a href="https://github.com/mrchenguozheng/mmxr-modkit/issues">Issues</a>
+  </span>
+</footer>
+
+</body>
+</html>
