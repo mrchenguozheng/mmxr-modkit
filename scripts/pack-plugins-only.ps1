@@ -78,7 +78,6 @@ Copy-Item -LiteralPath (Join-Path $docDir 'README.en.md') -Destination (Join-Pat
 Copy-Item -LiteralPath (Join-Path $docDir 'README.zh-CN.md') -Destination (Join-Path $stage 'README.zh-CN.md') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
 Copy-Item -LiteralPath (Join-Path $docDir 'THIRD-PARTY-NOTICES.plugins-only.txt') -Destination (Join-Path $stage 'THIRD-PARTY-NOTICES.txt') -Force
-Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $stage 'CHANGELOG.md') -Force
 
 # 仅插件包的开头加一段放置说明：Nexus 上这份是主文件，玩家看到的第一屏就得知道要先有 BepInEx
 $readme = Join-Path $stage 'README.md'
@@ -90,7 +89,7 @@ $head = @"
 
 "@ + "`r`n"
 Set-Content -LiteralPath $readme -Value ($head + (Get-Content -LiteralPath $readme -Raw)) -Encoding UTF8 -NoNewline
-"文档 OK：README.md（含仅插件说明）/ README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt / CHANGELOG.md"
+"文档 OK：README.md（含仅插件说明）/ README.zh-CN.md / LICENSE / THIRD-PARTY-NOTICES.txt"
 
 # ── 5. 边界断言：不许混进运行时与可执行文件 ──
 $leak = @(Get-ChildItem -LiteralPath $stage -Recurse -File |
@@ -111,4 +110,4 @@ $bytes = (Get-Item -LiteralPath $zip).Length
 "包：$zip"
 "大小：$bytes B"
 "SHA-256：$hash"
-"包内：BepInEx\plugins（26 dll）+ BepInEx\config（2 份 txt）+ 5 份文档"
+"包内：BepInEx\plugins（26 dll）+ BepInEx\config（2 份 txt）+ 4 份文档"
