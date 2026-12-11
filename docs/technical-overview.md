@@ -10,7 +10,7 @@
 | 加密/加壳 | 无 | 主程序与 `Assembly-CSharp.dll` 均为标准 PE，可直接反编译 |
 | 反作弊 | 无 | 无 EAC / BattlEye / 任何 ring0 驱动 |
 
-可用的通用 mod 底座：BepInEx 5.4.23.2（Windows x64），HarmonyX 随附。
+可用的通用 mod 底座：BepInEx 5.4.23.6（Windows x64），HarmonyX 随附。
 
 ## 2. 文件布局
 

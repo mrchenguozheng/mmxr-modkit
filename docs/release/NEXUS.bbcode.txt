@@ -2,9 +2,9 @@
 
 For METAL MAX Xeno Reborn (Steam, 1.0.x) — 25 plugins, 26 DLLs
 
-[size=3][b]This pack contains plugins only. BepInEx 5.4.23.x x64 is required — built and tested against 5.4.23.2, and nothing loads without it.[/b][/size]
+[size=3][b]This pack contains plugins only. BepInEx 5.4.23.x x64 is required — built and tested against 5.4.23.6, and nothing loads without it.[/b][/size]
 
-Download BepInEx_win_x64_5.4.23.2.zip — or a later 5.4.23.x — from the official BepInEx release page, unpack it into the game root, start the game once and quit, then extract this archive over it. Details under [b]Install[/b] below.
+Download BepInEx_win_x64_5.4.23.6.zip — or another 5.4.23.x — from the official BepInEx release page, unpack it into the game root, start the game once and quit, then extract this archive over it. Details under [b]Install[/b] below.
 
 [b]― ― ―[/b]
 
@@ -108,7 +108,7 @@ Nothing here needs a key pressed: it either applies at boot or fixes something t
 
 [size=4][b]Install[/b][/size]
 
-1. Install [b]BepInEx 5.4.23.x x64[/b] — tested on BepInEx_win_x64_5.4.23.2.zip, from the official BepInEx release page — into the game root, then start the game once and quit so BepInEx creates BepInEx\config and BepInEx\plugins.
+1. Install [b]BepInEx 5.4.23.x x64[/b] — tested on BepInEx_win_x64_5.4.23.6.zip, from the official BepInEx release page — into the game root, then start the game once and quit so BepInEx creates BepInEx\config and BepInEx\plugins.
 
 2. Extract this archive into the same game root, merging BepInEx\plugins and BepInEx\config. Do not copy anything into BepInEx\core.
 
@@ -123,7 +123,7 @@ Every file is created on demand under BepInEx\config with defaults; delete one t
 [size=4][b]Notes[/b][/size]
 
 [list]
-[*]Written for BepInEx [b]5.4.23.x[/b], tested on [b]5.4.23.2[/b] — install that if you want the exact build this was verified against. Later 5.4.23.x patches load the same assemblies: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is still present in 5.4.23.3 through 5.4.23.6 (all four checked). Newer patches also ship a newer UnityDoorstop injector, which I have not run against this game.
+[*]Written for BepInEx [b]5.4.23.x[/b], tested on [b]5.4.23.6[/b] — install that if you want the exact build this was verified against. Other 5.4.23.x patches load the same assemblies: no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is present from 5.4.23.2 through 5.4.23.6. 5.4.23.6 also ships a newer UnityDoorstop injector (4.6.0 instead of 4.3.0), and that is the injector this release was verified on.
 [*]The game gets no official updates any more, so patches target this build's structure directly. No runtime version probing.
 [*]BepInEx 6 / IL2CPP is refused at load time.
 [/list]

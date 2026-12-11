@@ -2,7 +2,7 @@
 
 ## 版本与机制
 
-- BepInEx 5.4.23.2 x64（Mono 版，非 IL2CPP），包在 `out\BepInEx_win_x64_5.4.23.2.zip`
+- BepInEx 5.4.23.6 x64（Mono 版，非 IL2CPP），包在 `out\BepInEx_win_x64_5.4.23.6.zip`；5.4.23.2 的旧包与旧 core 备份留在 `out\bepinex-5.4.23.2-backup`
 - 注入链路：`winhttp.dll`（doorstop 4.3.0 代理）→ 读 `doorstop_config.ini` → 加载 `BepInEx\core\BepInEx.Preloader.dll` → 写 `BepInEx\LogOutput.log`
 - 游戏 Unity 2019.3.10f1 + Mono，`Supports SRE: False`（插件里不能用 Reflection.Emit 动态造类型）
 

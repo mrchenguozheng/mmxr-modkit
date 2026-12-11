@@ -62,14 +62,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ext/bepinex
-          key: bepinex-5.4.23.2-core-v1
+          key: bepinex-5.4.23.6-core-v1
 
       - name: 取 BepInEx 运行时
         if: steps.becache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = 'v5.4.23.2'
+          $tag = 'v5.4.23.6'
           # 直链取包，不碰 api.github.com：未认证 API 的 60 次/小时是按共享出口 IP 算的，
           # 一次推多个 tag 会让先跑的 run 把配额吃掉，后面的 403。release 文件名是稳定的。
           $ver = $tag.TrimStart('v')
@@ -244,14 +244,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ext/bepinex
-          key: bepinex-5.4.23.2-full-v1
+          key: bepinex-5.4.23.6-full-v1
 
       - name: 取 BepInEx 运行时
         if: steps.becache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = 'v5.4.23.2'
+          $tag = 'v5.4.23.6'
           # 直链取包，不碰 api.github.com：未认证 API 的 60 次/小时是按共享出口 IP 算的，
           # 一次推多个 tag 会让先跑的 run 把配额吃掉，后面的 403。release 文件名是稳定的。
           $ver = $tag.TrimStart('v')

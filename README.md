@@ -6,7 +6,7 @@
 
 - 所有改动都是运行时 Harmony 补丁，**不替换 `Assembly-CSharp.dll`**，不动游戏目录里的原文件，不写存档；
 - 卸载就是把 dll 删掉，配置留着也不会被读；
-- 不需要单独装 BepInEx，包里自带 5.4.23.2 与注入代理。
+- 不需要单独装 BepInEx，包里自带 5.4.23.6 与注入代理。
 
 英文 / 日本語 / 한국어 说明见 [docs/release/README.en.md](docs/release/README.en.md)；打包时它会被改名成包根的 `README.md`。
 
@@ -31,7 +31,7 @@ Metal Max Xeno Reborn\
 ├─ CHANGELOG.md                版本记录
 ├─ LICENSE / THIRD-PARTY-NOTICES.txt
 └─ BepInEx\
-   ├─ core\                    BepInEx 5.4.23.2 x64 运行时（12 个 dll）
+   ├─ core\                    BepInEx 5.4.23.6 x64 运行时（12 个 dll）
    ├─ plugins\                 25 个插件 + MMXR.Shared.dll（共 26 个 dll）
    └─ config\mmxr_overrides.txt  包内唯一自带内容的配置（470 条平衡规则）
 ```
@@ -110,7 +110,7 @@ Metal Max Xeno Reborn\
 ### 前置
 
 - Windows 64 位，Steam 版游戏（1.0.x）
-- **不需要单独装 BepInEx**：包里自带 BepInEx 5.4.23.2（x64 / Mono 运行时）和注入代理 `winhttp.dll`
+- **不需要单独装 BepInEx**：包里自带 BepInEx 5.4.23.6（x64 / Mono 运行时）和注入代理 `winhttp.dll`
 - 环境必须是 BepInEx 5。6.x 或 IL2CPP 版会在启动时被直接拒绝，不会半加载地跑
 
 ### 三步

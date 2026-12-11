@@ -61,4 +61,4 @@ tag 一旦推到远端就不 force 移动。已推才发现问题，按升版本
 
 ## 产物
 
-CI 产出 `MMXR-Modkit-<ver>.zip`（插件 26 dll + BepInEx 5.4.23 + Doorstop + 启动器 + 文档 + 默认覆盖表配置）与同名 `.sha256`，挂在 `v<ver>` 的 draft Release 上。包内件由 `pack.ps1` 校验指纹与 tag 的短 sha 一致。
+CI 产出 `MMXR-Modkit-<ver>.zip`（插件 26 dll + BepInEx 5.4.23.6 + Doorstop 4.6.0 + 启动器 + 文档 + 默认覆盖表配置）与同名 `.sha256`，挂在 `v<ver>` 的 draft Release 上。包内件由 `pack.ps1` 校验指纹与 tag 的短 sha 一致。

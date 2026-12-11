@@ -6,13 +6,13 @@ injector and no launcher.
 
 Runtime prerequisites, installed by the user from their official releases:
 
-BepInEx 5.4.23.2 (x64 / Mono)
+BepInEx 5.4.23.6 (x64 / Mono)
   Project      https://github.com/BepInEx/BepInEx
   License      LGPL-2.1 — https://github.com/BepInEx/BepInEx/blob/master/LICENSE
   Where        BepInEx\core\*.dll
   Purpose      plugin loader and Harmony patch runtime for Unity Mono games
 
-UnityDoorstop 4.3.0 (part of the BepInEx distribution above)
+UnityDoorstop 4.6.0 (part of the BepInEx distribution above)
   Project      https://github.com/NeighTools/UnityDoorstop
   License      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
   Where        winhttp.dll, doorstop_config.ini, .doorstop_version
@@ -37,13 +37,13 @@ MMXR 仅插件包内含的第三方组件
 
 运行期前置（由用户自行从官方发布下载安装）：
 
-BepInEx 5.4.23.2（x64 / Mono）
+BepInEx 5.4.23.6（x64 / Mono）
   项目地址    https://github.com/BepInEx/BepInEx
   许可证      LGPL-2.1 — https://github.com/BepInEx/BepInEx/blob/master/LICENSE
   位置        BepInEx\core\*.dll
   用途        Unity Mono 游戏的插件加载器与 Harmony 补丁运行时
 
-UnityDoorstop 4.3.0（随上面的 BepInEx 分发）
+UnityDoorstop 4.6.0（随上面的 BepInEx 分发）
   项目地址    https://github.com/NeighTools/UnityDoorstop
   许可证      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
   位置        winhttp.dll、doorstop_config.ini、.doorstop_version

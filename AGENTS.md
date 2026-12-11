@@ -41,7 +41,7 @@ python tools\mxxr.py guard
 没有游戏安装时，最低限度是 guard 加一次干净环境编译（新克隆先跑 `.\scripts\fetch-stubs.ps1` 取回签名桩，桩不入库）：
 
 ```powershell
-dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed -p:BepInExCore=<BepInEx 5.4.23.2 的 core 目录>
+dotnet build src\MMXR.Hud\MMXR.Hud.csproj -c Release -p:GameManaged=refs\managed -p:BepInExCore=<BepInEx 5.4.23.6 的 core 目录>
 ```
 
 ## 改代码前必须知道

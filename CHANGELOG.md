@@ -1,3 +1,13 @@
+## 1.21.64
+
+### 改：BepInEx 从 5.4.23.2 升到 5.4.23.6
+
+- 随包的运行时换成 `BepInEx_win_x64_5.4.23.6.zip`：core 仍是 12 个 dll、文件名不变，注入代理 `winhttp.dll` 换成新版，`UnityDoorstop` 从 4.3.0 升到 4.6.0（`.doorstop_version` 随之 4.6.0）。
+- 实机验证跑的就是 4.6.0 这条注入链：24 个插件全部声明完成、`rules loaded: 470`、日志无 Error / Fatal / Exception。
+- `pack.ps1` 不再把 Doorstop 版本写死成 4.3.0，改成读运行时根的 `.doorstop_version` 并校验格式，换包时不会漏。
+- CI 两处缓存 key 与下载 tag 改到 `5.4.23.6`（未认证 API 限额不变，仍走 release 直链）。
+- 文档口径统一成「BepInEx 5.4.23.x（x64），包内 5.4.23.6，实测 5.4.23.6」，并写明 5.4.23.2–.5 的程序集同样可加载；Nexus 正文、三语 README、第三方声明、发布流程与排障笔记同步。
+- `MMXR.Shared` 的运行环境日志改报四段版本（`5.4.23.6` 而不是笼统的 `5.4.23`），BepInEx 把补丁号编在 AssemblyVersion 的 Revision 里，原来只取三段会把 .2 和 .6 报成同一个版本。
 ## 1.21.46 – 1.21.61
 
 版本号不连续（只有部分版本打了 tag），这里不逐版记，只记主线，细节以 GitHub Release 页为准。

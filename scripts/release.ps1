@@ -54,7 +54,7 @@ if ($LASTEXITCODE -ne 0) { throw '守卫不过，停止发版' }
 if (-not $SkipBuild) {
     $core = Join-Path $root 'ext\bepinex\BepInEx\core'
     if (-not (Test-Path -LiteralPath (Join-Path $core 'BepInEx.dll'))) {
-        throw "缺 $core\BepInEx.dll；解压 BepInEx 5.4.23.2 到 ext\bepinex，或加 -SkipBuild"
+        throw "缺 $core\BepInEx.dll；解压 BepInEx 5.4.23.6 到 ext\bepinex，或加 -SkipBuild"
     }
     $manifest = Get-Content -LiteralPath 'plugins.json' -Raw -Encoding UTF8 | ConvertFrom-Json
     $fail = @()

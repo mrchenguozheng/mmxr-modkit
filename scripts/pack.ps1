@@ -86,7 +86,12 @@ foreach ($n in $parts) {
 $proxy = @('version.dll', 'winhttp.dll') | Where-Object { Test-Path -LiteralPath (Join-Path $rt $_) } | Select-Object -First 1
 if (-not $proxy) { throw "运行时根没有注入代理（version.dll / winhttp.dll）：$rt" }
 Copy-Item -LiteralPath (Join-Path $rt $proxy) -Destination (Join-Path $stage $proxy) -Force
-Set-Content -LiteralPath (Join-Path $stage '.doorstop_version') -Value '4.3.0' -NoNewline -Encoding ASCII
+# Doorstop 版本跟着运行时走：5.4.23.2 带 4.3.0，5.4.23.6 带 4.6.0，写死会在换包时对不上。
+$doorVersion = if (Test-Path -LiteralPath (Join-Path $rt '.doorstop_version')) {
+    (Get-Content -LiteralPath (Join-Path $rt '.doorstop_version') -Raw).Trim()
+} else { throw "运行时根没有 .doorstop_version：$rt" }
+if ($doorVersion -notmatch '^\d+\.\d+\.\d+$') { throw "Doorstop 版本格式不对：$doorVersion" }
+Set-Content -LiteralPath (Join-Path $stage '.doorstop_version') -Value $doorVersion -NoNewline -Encoding ASCII
 
 $coreSrc = Join-Path $rt 'BepInEx\core'
 $coreDst = Join-Path $stage 'BepInEx\core'

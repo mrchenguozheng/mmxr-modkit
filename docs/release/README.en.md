@@ -76,7 +76,7 @@ Metal Max Xeno Reborn\
 ├─ MMXR-Launcher.ahk           launcher source (AHK v2; run this if you have AutoHotkey, one or the other)
 ├─ README.md / README.zh-CN.md in the archive: EN/JA/KO (renamed from README.en.md) / Chinese
 └─ BepInEx\
-   ├─ core\                    BepInEx 5.4.23.2 runtime
+   ├─ core\                    BepInEx 5.4.23.6 runtime
    ├─ plugins\                 25 plugins + MMXR.Shared.dll
    └─ config\mmxr_overrides.txt  470 balance rules
 ```
@@ -163,7 +163,7 @@ About this translation: the English text here, and the Japanese and Korean secti
 
 ### Compatibility
 
-- **BepInEx**: written and tested on 5.4.23.2, which is what the bundle ships. 5.4.23.3 – 5.4.23.6 load the same assemblies — no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is still present. Newer patches carry a newer UnityDoorstop injector, and that injection path has not been run against this game.
+- **BepInEx**: written and tested on 5.4.23.6, which is what the bundle ships. 5.4.23.2 – 5.4.23.5 load the same assemblies — no strong-name binding, and every BepInEx / 0Harmony member these DLLs use is still present. 5.4.23.6 carries a newer UnityDoorstop injector (4.6.0 instead of 4.3.0), and that injection path is what this release was verified on.
 - Does not touch saves, does not phone home, no telemetry.
 - Works alongside texture/model-only mods.
 - Conflicts with mods that replace `Assembly-CSharp.dll` as a whole file (for example "Easy to change illustrations", "Endless Hell Mod" on Nexus). Use one approach or the other.
@@ -185,7 +185,7 @@ About this translation: the English text here, and the Japanese and Korean secti
 ### 収録内容
 
 - プラグイン 25 個 + 共有ライブラリ（dll 26 個）
-- 注入プロキシ `winhttp.dll`（UnityDoorstop）と BepInEx 5.4.23.2（x64 / Mono）を同梱
+- 注入プロキシ `winhttp.dll`（UnityDoorstop 4.6.0）と BepInEx 5.4.23.6（x64 / Mono）を同梱
 - `BepInEx\config\mmxr_overrides.txt`：バランス調整 470 条（SE の無限弾 9 件 / 重量 0.6 倍 9 件 / 耐久 18 件 / 車両 SE 重量 0.55 倍 141 件 / 弾倉 1.5 倍 141 件 / 価格 0.3 倍 152 件）。迎撃できる敵弾の範囲は本編どおり変更しません。削除すると本編の値に戻ります
 - 各プラグインの設定は `BepInEx\config\mmxr.<短名>.cfg`、全体の操作感は `mmxr-tuning.json` など
 
@@ -230,7 +230,7 @@ BepInEx は同梱されているので別途導入は不要です。
 
 セーブデータは読み取りのみ、通信なし、テレメトリなし（CSV 出力は開発ビルドのみ）。テクスチャ / モデルだけの MOD とは共存可能、`Assembly-CSharp.dll` を丸ごと差し替える MOD とは併用不可です。
 
-BepInEx は 5.4.23.2 で動作確認済み（同梱版）。5.4.23.3–.6 も同じアセンブリを読み込めます（強名なし・使用メンバーは全て存在）。新しい版は UnityDoorstop の注入器も新しくなっており、その経路は本作では未検証です。
+BepInEx は 5.4.23.6 で動作確認済み（同梱版）。5.4.23.2–.5 も同じアセンブリを読み込めます（強名なし・使用メンバーは全て存在）。5.4.23.6 は UnityDoorstop の注入器も新しくなっており（4.3.0 → 4.6.0）、今回の実機検証はその経路で行っています。
 
 画面表記は中国語のみです（ゲームの言語設定には追随しません）。プラグインの UI は自前の IMGUI で、カードやラベルは中国語の文字列に合わせた固定幅なので、ほかの言語を差し込むと文字幅が変わって枠からはみ出すか切れます。本編 HUD を別言語向けに組み直すのはさらに重く、各コントロールの実幅・切れ目・間隔を実際のゲーム内で一つずつ測る必要があります（ピクセル数やフォントの寸法から見積もる方法は当てになりません）。そこまでは行っていないため、ほかの言語はうたっていません。もう一つは単純な話で、作者は中国語話者であり、英語・日本語に堪能ではありません。自分で書いても誰も保証できない文言になるため、UI は書き慣れた言語のままにしています。
 
@@ -253,7 +253,7 @@ BepInEx は 5.4.23.2 で動作確認済み（同梱版）。5.4.23.3–.6 も同
 ### 포함된 것
 
 - 플러그인 25개 + 공유 라이브러리(dll 26개)
-- 주입 프록시 `winhttp.dll`(UnityDoorstop)과 BepInEx 5.4.23.2(x64/Mono) 포함
+- 주입 프록시 `winhttp.dll`(UnityDoorstop 4.6.0)과 BepInEx 5.4.23.6(x64/Mono) 포함
 - `BepInEx\config\mmxr_overrides.txt`: 밸런스 규칙 470개(SE 무한탄 9개 / 무게 0.6배 9개 / 내구 18개 / 차량 SE 무게 0.55배 141개 / 탄창 1.5배 141개 / 가격 0.3배 152개). 요격 가능한 적 탄환 범위는 본편 그대로 둡니다. 파일을 지우면 본편 값으로 돌아갑니다
 - 플러그인별 설정은 `BepInEx\config\mmxr.<짧은이름>.cfg`, 전체 조작감은 `mmxr-tuning.json` 등
 
@@ -298,7 +298,7 @@ BepInEx가 포함되어 있어 따로 설치할 필요가 없습니다.
 
 세이브는 읽기만 하고 통신·텔레메트리가 없습니다(CSV 출력은 개발 빌드에만 있음). 텍스처/모델만 바꾸는 모드와는 함께 쓸 수 있고, `Assembly-CSharp.dll`을 통째로 교체하는 모드와는 함께 쓸 수 없습니다.
 
-BepInEx는 5.4.23.2에서 검증했습니다(동봉 버전). 5.4.23.3–.6도 같은 어셈블리를 읽습니다(강한 이름 없음, 사용하는 멤버 모두 존재). 새 버전은 UnityDoorstop 주입기도 새 것이라 그 경로는 이 게임에서 검증하지 않았습니다.
+BepInEx는 5.4.23.6에서 검증했습니다(동봉 버전). 5.4.23.2–.5도 같은 어셈블리를 읽습니다(강한 이름 없음, 사용하는 멤버 모두 존재). 5.4.23.6은 UnityDoorstop 주입기도 새 것(4.3.0 → 4.6.0)이며, 이번 실기 검증은 그 경로로 했습니다.
 
 화면 표기는 중국어뿐입니다(게임 언어 설정을 따라가지 않습니다). 플러그인 UI는 자체 IMGUI로, 카드와 라벨이 중국어 문자열에 맞춰 고정 폭이라 다른 언어를 넣으면 글자 폭이 달라져 카드 밖으로 넘치거나 잘립니다. 본편 HUD를 다른 언어용으로 다시 짜는 일은 더 무거워서, 각 컨트롤의 실제 폭·잘리는 지점·간격을 실제 게임 안에서 하나씩 재야 합니다(픽셀 수나 폰트 치수로 미리 판단하는 방식은 맞지 않습니다). 그 작업은 하지 않았으므로 다른 언어를 내세우지 않습니다.마지막 이유는 단순합니다. 만든 사람이 중국어 사용자이고 영어·일본어에 능하지 않습니다. 직접 써도 아무도 보증할 수 없는 문구가 되므로 UI는 익숙한 언어 그대로 둡니다.
 

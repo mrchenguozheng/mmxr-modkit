@@ -4,7 +4,7 @@
 
 ## 已完成的地基
 
-- BepInEx 5.4.23.2 注入（启动方式有坑，见 `docs\bepinex-notes.md`）
+- BepInEx 5.4.23.6 注入（启动方式有坑，见 `docs\bepinex-notes.md`）
 - 43 张 MasterData 表运行时导出（`out\masterdata\`，21.1 MB / 18,978 条）
 - 配置驱动的运行时表改写（`src\MasterOverrides`，规则文件 `BepInEx\config\mmxr_overrides.txt`）
 - 验证：文本槽改字、`SECONDS_IN_DAY` 900→90，界面与实际行为都跟着变

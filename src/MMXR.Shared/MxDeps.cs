@@ -105,13 +105,27 @@ namespace MMXR.Shared
             }
         }
 
+        /// <summary>
+        /// 版本串保留到第四段：BepInEx 把补丁号编在 Revision 里
+        /// （5.4.23.6 的 AssemblyVersion 就是 5.4.23.6，Build=23、Revision=6），
+        /// 只取前三段会把 5.4.23.2 与 5.4.23.6 报成同一个「5.4.23」，排障时分不清玩家装的是哪版。
+        /// </summary>
         private static string Trim(Version v)
         {
             if (v == null)
             {
                 return "0.0.0";
             }
-            return v.Build >= 0 ? v.Major + "." + v.Minor + "." + v.Build : v.Major + "." + v.Minor;
+            string s = v.Major + "." + v.Minor;
+            if (v.Build >= 0)
+            {
+                s += "." + v.Build;
+            }
+            if (v.Build >= 0 && v.Revision > 0)
+            {
+                s += "." + v.Revision;
+            }
+            return s;
         }
 
         /// <summary>登记一个可被依赖的提供方。重复登记以最后一次为准。purpose 是这个插件干什么，给人看的。</summary>

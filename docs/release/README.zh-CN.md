@@ -25,7 +25,7 @@ Metal Max Xeno Reborn\
 ├─ MMXR-Launcher.ahk           启动器源码（AHK v2，和 exe 二选一）
 ├─ README.md / README.zh-CN.md 包内说明：英日韩（由 README.en.md 改名而来）/ 中文
 └─ BepInEx\
-   ├─ core\                    BepInEx 5.4.23.2 运行时
+   ├─ core\                    BepInEx 5.4.23.6 运行时
    ├─ plugins\                 25 个插件 + MMXR.Shared.dll
    └─ config\mmxr_overrides.txt  470 条平衡规则
 ```
@@ -266,7 +266,7 @@ R 复位机位   ·   H 隐藏己方（人 + 车）
 
 
 
-* **BepInEx**：按 5.4.23.2 编写并实测，包内就是这一版。5.4.23.3–.6 的程序集都能加载：没有强签名绑定，插件用到的 BepInEx / 0Harmony 成员一个没少；更新版本带的是更新的 UnityDoorstop 注入器，那条注入链路没在这个游戏里跑过。
+* **BepInEx**：按 5.4.23.6 编写并实测，包内就是这一版。5.4.23.2–.5 的程序集一样能加载：没有强签名绑定，插件用到的 BepInEx / 0Harmony 成员一个没少。5.4.23.6 带来的是更新的 UnityDoorstop 注入器（4.6.0，旧版是 4.3.0），这次实机验证跑的就是它。
 
 * **不改存档**：只读不写，无反作弊、不联网、不写遥测。
 

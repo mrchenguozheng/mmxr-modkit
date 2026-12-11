@@ -116,7 +116,7 @@ docs\                分析文档；docs\release\ 是发行文案
 
 `.github/workflows/build.yml`，两个 job，都不建 Release：
 
-- `plugins`：下载（或从缓存取）BepInEx 5.4.23.2 的 core 当引用，对着 `refs\managed` 的签名桩编译 `plugins.json` 里全部 27 个工程，收集 dll 成 artifact
+- `plugins`：下载（或从缓存取）BepInEx 5.4.23.6 的 core 当引用，对着 `refs\managed` 的签名桩编译 `plugins.json` 里全部 27 个工程，收集 dll 成 artifact
 - `launcher`：`scripts\build-launcher.ps1` 按 `tools\ahk2exe.lock.json` 编 `MMXR Launcher.exe`，自检版本资源与「无双扫到本机路径」
 
 CI 出的 dll 没经过实机验证，所以不进 Release。
