@@ -1,3 +1,14 @@
+## 1.21.65
+
+### 改：运行时版本收口到 `versions.json`
+
+- BepInEx 与 UnityDoorstop 的补丁号原先散在三份 README、Nexus 正文、两份第三方声明、排障笔记、发布流程、`build.yml` 与 `pack.ps1` 里，升一次必漏一处。现在只有仓库根的 `versions.json` 写数字（`bepinex` / `bepinex_series` / `bepinex_min` / `doorstop` / `release_asset`）。
+- `gen-docs` 重写三份 README 的版本表，并把其余文档里的补丁号机械替换成当前值；最低可用版本是兼容性断言，原样保留。
+- `guard` 新增 G9：文档里任何不等于当前版与最低版的补丁号、以及 CI / `pack.ps1` 里写死的版本都会报错。
+- `build.yml` 的下载 tag 与缓存 key 改读 `versions.json`；`pack.ps1` 拿运行时 `BepInEx.dll` 的 ProductVersion 与 `.doorstop_version` 和它比对，对不上直接停。
+- 顺手清掉两处已经过时的说法：README 的 `winhttp.dll` 行与 `bepinex-notes` 的注入链路还写着 UnityDoorstop 4.3.0；Nexus 里「5.4.23.6 换了新注入器」改成「比 5.4.23.2 新」，不再随补丁号漂移。
+- `docs/release-process.md` 补「换 BepInEx 版本」四步。
+
 ## 1.21.64
 
 ### 改：BepInEx 从 5.4.23.2 升到 5.4.23.6
