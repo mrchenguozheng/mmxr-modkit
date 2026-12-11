@@ -1,5 +1,40 @@
+Third-party components in the MMXR release package
+==================================================
+
+The components below are redistributed as-is under their own licenses: binaries unmodified,
+not renamed, not statically linked.
+
+BepInEx 5.4.23 (x64 / Mono)
+  Author       BepInEx team
+  Project      https://github.com/BepInEx/BepInEx
+  License      LGPL-2.1 — https://github.com/BepInEx/BepInEx/blob/master/LICENSE
+  In package   BepInEx\core\*.dll (BepInEx.dll, BepInEx.Preloader.dll, 0Harmony.dll,
+               0Harmony20.dll, Mono.Cecil*.dll, MonoMod.*.dll)
+  Purpose      plugin loader and Harmony patch runtime for Unity Mono games
+
+UnityDoorstop 4.3.0
+  Author       NeighTools
+  Project      https://github.com/NeighTools/UnityDoorstop
+  License      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
+  In package   winhttp.dll (injection proxy), doorstop_config.ini, .doorstop_version
+  Purpose      loads the BepInEx preloader when the game process starts
+
+MMXR plugins
+  Source       https://github.com/mrchenguozheng/mmxr-modkit
+  In package   BepInEx\plugins\*.dll
+  Note         no file from the game itself is included; every plugin is a runtime Harmony patch.
+
+LGPL-2.1 replaceability
+--------------------------------
+All third-party components above ship as separate, dynamically loaded files. To replace one
+with a build of your own, overwrite the same-named file under BepInEx\core (and winhttp.dll in
+the game root directory); no MMXR plugin needs to be rebuilt or reconfigured.
+
+---
+中文
+---
+
 MMXR 发布包内含的第三方组件
-================================
 
 以下组件按各自许可证原样分发，未修改二进制、未改名、未静态链接。
 

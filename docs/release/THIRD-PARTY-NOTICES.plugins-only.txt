@@ -1,0 +1,58 @@
+Third-party components — MMXR plugin-only package
+=================================================
+
+This archive contains the MMXR plugins only. It ships **no** BepInEx files, no UnityDoorstop
+injector and no launcher.
+
+Runtime prerequisites, installed by the user from their official releases:
+
+BepInEx 5.4.23.2 (x64 / Mono)
+  Project      https://github.com/BepInEx/BepInEx
+  License      LGPL-2.1 — https://github.com/BepInEx/BepInEx/blob/master/LICENSE
+  Where        BepInEx\core\*.dll
+  Purpose      plugin loader and Harmony patch runtime for Unity Mono games
+
+UnityDoorstop 4.3.0 (part of the BepInEx distribution above)
+  Project      https://github.com/NeighTools/UnityDoorstop
+  License      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
+  Where        winhttp.dll, doorstop_config.ini, .doorstop_version
+  Purpose      loads the BepInEx preloader when the game process starts
+
+None of those files are redistributed here, which also means this archive carries none of their
+binaries: nothing to replace, nothing to notice beyond the above.
+
+MMXR plugins (contents of this archive)
+  Source       https://github.com/mrchenguozheng/mmxr-modkit
+  License      MIT — see LICENSE
+  In package   BepInEx\plugins\*.dll, BepInEx\config\*.cfg
+  Note         no file from the game itself is included; every plugin is a runtime Harmony patch.
+
+---
+中文
+---
+
+MMXR 仅插件包内含的第三方组件
+
+本压缩包只有 MMXR 插件本体，**不含** 任何 BepInEx 文件、不含 UnityDoorstop 注入器、不含启动器。
+
+运行期前置（由用户自行从官方发布下载安装）：
+
+BepInEx 5.4.23.2（x64 / Mono）
+  项目地址    https://github.com/BepInEx/BepInEx
+  许可证      LGPL-2.1 — https://github.com/BepInEx/BepInEx/blob/master/LICENSE
+  位置        BepInEx\core\*.dll
+  用途        Unity Mono 游戏的插件加载器与 Harmony 补丁运行时
+
+UnityDoorstop 4.3.0（随上面的 BepInEx 分发）
+  项目地址    https://github.com/NeighTools/UnityDoorstop
+  许可证      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
+  位置        winhttp.dll、doorstop_config.ini、.doorstop_version
+  用途        在游戏进程启动时加载 BepInEx 预加载器
+
+这些文件都不在本包内再分发，因此本包不含它们的任何二进制，也不存在需要替换的文件。
+
+MMXR 插件本体（本包内容）
+  源码        https://github.com/mrchenguozheng/mmxr-modkit
+  许可证      MIT — 见 LICENSE
+  包内位置    BepInEx\plugins\*.dll、BepInEx\config\*.cfg
+  说明        不包含游戏本体任何文件；插件全部是运行时 Harmony 补丁。
