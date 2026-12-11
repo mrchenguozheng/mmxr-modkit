@@ -24,7 +24,7 @@ binaries: nothing to replace, nothing to notice beyond the above.
 MMXR plugins (contents of this archive)
   Source       https://github.com/mrchenguozheng/mmxr-modkit
   License      MIT — see LICENSE
-  In package   BepInEx\plugins\*.dll, BepInEx\config\*.cfg
+  In package   BepInEx\plugins\*.dll, BepInEx\config\mmxr_*.txt
   Note         no file from the game itself is included; every plugin is a runtime Harmony patch.
 
 ---
@@ -54,5 +54,5 @@ UnityDoorstop 4.6.0（随上面的 BepInEx 分发）
 MMXR 插件本体（本包内容）
   源码        https://github.com/mrchenguozheng/mmxr-modkit
   许可证      MIT — 见 LICENSE
-  包内位置    BepInEx\plugins\*.dll、BepInEx\config\*.cfg
+  包内位置    BepInEx\plugins\*.dll、BepInEx\config\mmxr_*.txt
   说明        不包含游戏本体任何文件；插件全部是运行时 Harmony 补丁。
