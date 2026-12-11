@@ -15,7 +15,7 @@ UnityDoorstop 4.3.0
   作者        NeighTools
   项目地址    https://github.com/NeighTools/UnityDoorstop
   许可证      LGPL-2.1 — https://github.com/NeighTools/UnityDoorstop/blob/master/LICENSE
-  包内位置    version.dll（注入代理）、doorstop_config.ini、.doorstop_version
+  包内位置    winhttp.dll（注入代理）、doorstop_config.ini、.doorstop_version
   用途        在游戏进程启动时加载 BepInEx 预加载器
 
 MMXR 插件本体
@@ -26,4 +26,4 @@ MMXR 插件本体
 关于 LGPL-2.1 的可替换性
 --------------------------------
 上述第三方组件都以独立文件、动态加载的方式分发。想换成自己编译的版本，
-直接覆盖 BepInEx\core 下的同名文件与游戏根目录的 version.dll 即可，MMXR 插件无需改动。
+直接覆盖 BepInEx\core 下的同名文件与游戏根目录的 winhttp.dll 即可，MMXR 插件无需改动。

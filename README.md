@@ -8,7 +8,7 @@
 - 卸载就是把 dll 删掉，配置留着也不会被读；
 - 不需要单独装 BepInEx，包里自带 5.4.23.2 与注入代理。
 
-英文 / 日本語 / 한국어 说明见 [docs/release/README.en.md](docs/release/README.en.md)。
+英文 / 日本語 / 한국어 说明见 [docs/release/README.en.md](docs/release/README.en.md)；打包时它会被改名成包根的 `README.md`。
 
 ## 这是什么
 
@@ -22,11 +22,12 @@
 
 ```
 Metal Max Xeno Reborn\
-├─ version.dll                 UnityDoorstop 4.3.0 注入代理
+├─ winhttp.dll                 UnityDoorstop 4.3.0 注入代理
 ├─ .doorstop_version           Doorstop 版本标记，缺了代理拒绝工作
 ├─ doorstop_config.ini         指向 BepInEx\core；ignore_disable_switch = true
-├─ MMXR Launcher.exe           可选启动器（AHK 编译，自带运行时）
-├─ README.md / README.zh-CN.md 多语言 / 中文说明
+├─ MMXR Launcher.exe           启动器（AHK 编译，自带运行时；用法见安装第 3 步，别跳过）
+├─ MMXR-Launcher.ahk           启动器源码（AHK v2；装了 AutoHotkey 可直接跑这个，和 exe 二选一）
+├─ README.md / README.zh-CN.md 包内说明：英日韩（由 README.en.md 改名而来）/ 中文
 ├─ CHANGELOG.md                版本记录
 ├─ LICENSE / THIRD-PARTY-NOTICES.txt
 └─ BepInEx\
@@ -109,16 +110,16 @@ Metal Max Xeno Reborn\
 ### 前置
 
 - Windows 64 位，Steam 版游戏（1.0.x）
-- **不需要单独装 BepInEx**：包里自带 BepInEx 5.4.23.2（x64 / Mono 运行时）和注入代理 `version.dll`
+- **不需要单独装 BepInEx**：包里自带 BepInEx 5.4.23.2（x64 / Mono 运行时）和注入代理 `winhttp.dll`
 - 环境必须是 BepInEx 5。6.x 或 IL2CPP 版会在启动时被直接拒绝，不会半加载地跑
 
 ### 三步
 
 1. 完全退出游戏，包括托盘里的 `MMXR Launcher`。
 2. 把压缩包解压到**游戏根目录**，覆盖同名文件。路径形如 `...\steamapps\common\Metal Max Xeno Reborn\`（Steam 库里右键游戏 → 管理 → 浏览本地文件）。
-3. 从 Steam 启动游戏，或双击包根的 `MMXR Launcher.exe`。
+3. 用包根的 `MMXR Launcher.exe` 启动游戏（它自己会拉起 Steam 版），不要从 Steam 直接点「开始游戏」。
 
-不用改配置、不用备份游戏文件；从 Steam 点「开始游戏」一样会注入。
+不用改配置、不用备份游戏文件。插件注入跟从哪启动没关系，但鼠标映射只有 launcher 给：不经过它，中键开指令菜单、左键确认、右键取消、滚轮翻列表、按住 W/S 补 O/P 当油门刹车就全都没有，菜单点选还得回键盘，操作跟原版一样别扭。
 
 ### 确认生效
 
@@ -128,19 +129,21 @@ Metal Max Xeno Reborn\
 插件声明 完成：共 24 个插件，共享库 MMXR.Shared X.Y.Z（构建 X.Y.Z+<sha>）
 ```
 
+行里写 24 是因为 `BootSkip` 不引用共享库、不参与声明；dll 仍是 26 个。
+
 `X.Y.Z` 是你的包版本（包文件名与 Release tag 上写着的那个号）。
 
 `BootSkip` 不引用共享库、要能单独发包，所以不计入这 24 个。进游戏按 **F1**，出现整屏插件一览就说明全部就绪。
 
 ### 已经装过 BepInEx
 
-只解压 `BepInEx\plugins\` 里的 dll，**不要**覆盖 `BepInEx\core` 和根目录的 `version.dll`。
+只解压 `BepInEx\plugins\` 里的 dll，**不要**覆盖 `BepInEx\core` 和根目录的 `winhttp.dll`。
 
 ### 之前用 winhttp 装法的
 
-两条注入链不能同时留：删掉 `winhttp.dll`，只留 `version.dll`。
+本包用根目录的 `winhttp.dll` 注入。如果游戏根还留着别的注入代理（比如以前试过的 `version.dll`），两条注入链不要同时存在，删掉旧的那条，只留 `winhttp.dll`。
 
-### 启动器（可选）
+### 启动器（必装）
 
 `MMXR Launcher.exe` 用 `steam://rungameid/1637230` 拉起游戏，然后常驻托盘，把游戏没绑的鼠标键转发成键盘：
 
@@ -152,14 +155,14 @@ Metal Max Xeno Reborn\
 | 滚轮上 / 下 | ↑ / ↓ | 菜单与列表上下 |
 | 按住 W / S | 同时按住 O / P | 开车加速 / 刹车（走路仍是 W/S） |
 
-只在游戏窗口位于前台时转发，切出去不会往游戏里塞键。退出游戏时它停掉转发并弹一次框问下一步：退出脚本、重新启动游戏，或留在托盘等下次启动自动接上。托盘菜单里也有「退出」。不想多一个常驻进程就删掉这个 exe，插件照常工作。
+只在游戏窗口位于前台时转发，切出去不会往游戏里塞键。退出游戏时它停掉转发并弹一次框问下一步：退出脚本、重新启动游戏，或留在托盘等下次启动自动接上。托盘菜单里也有「退出」。删掉这个 exe 插件照常工作，但鼠标就只剩插件补的那条视角，点选、滚轮、油门刹车全回键盘——这个包要的“操作顺手”有一半在这个 exe 里。
 
 包根还有一份未编译的 `MMXR-Launcher.ahk`（AHK v2 脚本）：装过 AutoHotkey 的可以直接双击它，被杀软拦 exe 时用这个绕过，也方便自己改键位。两个二选一，别同时开。
 
 ### 卸载
 
 - 只卸插件：删掉 `BepInEx\plugins\` 里下列 26 个文件。
-- 整包卸掉：删 `BepInEx\`、根目录的 `version.dll`、`.doorstop_version`、`doorstop_config.ini`、`MMXR Launcher.exe`。
+- 整包卸掉：删 `BepInEx\`、根目录的 `winhttp.dll`、`.doorstop_version`、`doorstop_config.ini`、`MMXR Launcher.exe`。
 
 `BepInEx\config` 里的配置可以留着，插件不在就没人读。
 
@@ -214,7 +217,7 @@ F5 进出拍照模式，F9 拍一张（原生分辨率 PNG，存到 `BepInEx\pho
 
 ### 想让鼠标在游戏里干活
 
-默认鼠标只补自由视角，游戏内的点选还得靠键盘。包根的 `MMXR Launcher.exe` 把没绑的鼠标键转成键盘：中键 = 指令菜单，左键 = 合成 / 确认，右键 = 取消，滚轮 = 菜单上下，按住 W / S 时补按 O / P 当油门刹车。对照表见上面[启动器（可选）](#启动器可选)。
+包里的鼠标插件只补自由视角，点选不归它管。包根的 `MMXR Launcher.exe` 把没绑的鼠标键转成键盘：中键 = 指令菜单，左键 = 互动 / 确认（合成界面也用它），右键 = 取消，滚轮 = 菜单上下，按住 W / S 时补按 O / P 当油门刹车。对照表见上面[启动器（必装）](#启动器必装)。这个 exe 不是可选项——没有它，点菜单、翻列表、开车加减速都得回键盘，跟原版一样别扭。
 
 ### 商店与改造菜单的排序
 

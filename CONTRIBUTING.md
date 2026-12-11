@@ -70,7 +70,7 @@ docs\                分析文档；docs\release\ 是发行文案
 
 包从部署目录出，不另拼一份 bin；自带运行时，玩家不需要装 BepInEx：
 
-- `version.dll`（UnityDoorstop 4.3.0 代理）、`.doorstop_version`
+- `winhttp.dll`（UnityDoorstop 4.3.0 代理）、`.doorstop_version`
 - `BepInEx\core` 的 12 个 dll
 - 重生成的相对路径 `doorstop_config.ini`（`ignore_disable_switch = true`，Steam 启动也能注入）
 

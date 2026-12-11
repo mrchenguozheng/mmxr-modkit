@@ -165,6 +165,16 @@ if ($Dev) {
         "      要最新版就加 -Dev 重新投放；正式给别人玩时应当先把它们挪走。"
     }
 }
+# 平衡覆盖表：本地部署也带一份默认规则；目标已有就保留（那是手调过的）
+$cfgDir = Join-Path (Split-Path -Parent $dst) 'config'
+$ovDst = Join-Path $cfgDir 'mmxr_overrides.txt'
+$ovSrc = Join-Path $root 'docs\release\mmxr_overrides.txt'
+if (-not (Test-Path -LiteralPath $ovDst)) {
+    New-Item -ItemType Directory -Path $cfgDir -Force | Out-Null
+    Copy-Item -LiteralPath $ovSrc -Destination $ovDst -Force
+    "投放：mmxr_overrides.txt（默认 488 条；本地改过的不会被覆盖）"
+}
+
 $extra = ''
 if ($Dev) { $extra = "（含 $($devParts.Count) 个开发件）" }
 "已部署 $($parts.Count) 个 dll（核心 $Version，构建 $stamp）$extra，重启游戏后由 BepInEx 加载生效"

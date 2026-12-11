@@ -3,7 +3,7 @@
 ## 版本与机制
 
 - BepInEx 5.4.23.2 x64（Mono 版，非 IL2CPP），包在 `out\BepInEx_win_x64_5.4.23.2.zip`
-- 注入链路：`version.dll`（doorstop 4.3.0 代理，自编）→ 读 `doorstop_config.ini` → 加载 `BepInEx\core\BepInEx.Preloader.dll` → 写 `BepInEx\LogOutput.log`
+- 注入链路：`winhttp.dll`（doorstop 4.3.0 代理）→ 读 `doorstop_config.ini` → 加载 `BepInEx\core\BepInEx.Preloader.dll` → 写 `BepInEx\LogOutput.log`
 - 游戏 Unity 2019.3.10f1 + Mono，`Supports SRE: False`（插件里不能用 Reflection.Emit 动态造类型）
 
 ## Steam 启动注入（2026-11-28 定位并解决）
@@ -27,7 +27,9 @@ Doorstop disabled!
 ignore_disable_switch = true
 ```
 
-**代理名换成 `version.dll`**：doorstop 4.3 的 `src/windows/proxy/proxylist.txt` 同时含 version 的 18 个符号与 winhttp 的 64 个，同一份产物改名即可用。`version.dll` 由 exe 静态导入，加载序号 16，比 winhttp（28）更早，也早于 `gameoverlayrenderer64.dll`（36）和 `steamclient64.dll`（41）。原 `winhttp.dll` 已改名 `winhttp.dll.old` 停用。
+**代理名曾试过 `version.dll`**：doorstop 4.3 的 `src/windows/proxy/proxylist.txt` 同时含 version 的 18 个符号与 winhttp 的 64 个，同一份产物改名即可用。`version.dll` 由 exe 静态导入，加载序号 16，比 winhttp（28）更早，也早于 `gameoverlayrenderer64.dll`（36）和 `steamclient64.dll`（41）。当时原 `winhttp.dll` 改名 `winhttp.dll.old` 停用。
+
+> 现状（2026-12-10 之后）：游戏根与发布包实际用的都是 `winhttp.dll`，`version.dll` 已不在。上面这段改名方案仅留作记录，不要再照它改文档或包内容。
 
 改完实测（Steam 直接启动）：`LogOutput.log` 67810 字节、4 个插件全加载、0–7 秒连拍无 KADOKAWA / 24frame 任何一帧、`title overlay created under TitleMain` 正常出现。
 
@@ -70,6 +72,8 @@ doorstop 4.3.0 源码在 `tools\UnityDoorstop`。构建：`tools\xmake\xmake.exe
 `HudClick` 已退役（`AgentBridge` 的 `click` 命令取代了它）；`MasterDataDumper`、`TextOverride`、`DebugMenuProbe`、`PvShell`、`DebugBoard` 都不进游戏，源码留着当参考。`plugins.disabled\` 已清空。
 
 ## 开发件与正式投放分开
+
+> 现状（2026-12）：投放清单由 `plugins.json` 驱动，25 个正式件 + `MMXR.Shared` 共 26 个 dll，版本 1.21.x。下面这段是 1.18 时代的分发说明，数字不用再对着它核。
 
 `scripts\deploy.ps1` 默认投 15 个核心件（`MMXR.Shared` + 14 个插件，含 `BootSkip.dll`，版本钉 1.18.x）。开发件只剩两个，强制 `DEV_` 前缀（文件名与 `[BepInPlugin]` 显示名同一串），只有加 `-Dev` 才编译并投放；部署时无条件清掉无前缀旧名，避免两版同时加载：
 

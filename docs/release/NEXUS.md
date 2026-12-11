@@ -2,19 +2,19 @@
 
 ## 短描述（≤255 字符，粘贴进 "Short description"）
 
-24 BepInEx plugins for METAL MAX Xeno Reborn: boot skip, party follow, HUD, loot rarity, portrait set, platinum trophy, master-table tweaks. Never replaces Assembly-CSharp.dll — uninstall is deleting the DLLs. Requires BepInEx 5.4.x.
+25 BepInEx plugins for METAL MAX Xeno Reborn: boot skip, party follow, HUD, loot rarity, portrait set, platinum trophy, master-table tweaks. Never replaces Assembly-CSharp.dll — uninstall is deleting the DLLs. Bundles its own BepInEx 5.4.23; start the game with MMXR Launcher.exe.
 
 ## 完整描述（BBCode）
 
 [center][size=5][b]MMXR — Metal Max Xeno Reborn mod pack[/b][/size][/center]
 
-25 DLLs / 24 plugins built on [b]BepInEx 5.4.x[/b]. Everything is a runtime Harmony patch: [b]Assembly-CSharp.dll is never touched[/b], so the game stays vanilla on disk and uninstalling means deleting the DLLs.
+26 DLLs / 25 plugins, bundling [b]BepInEx 5.4.23[/b] and its injector. Everything is a runtime Harmony patch: [b]Assembly-CSharp.dll is never touched[/b], so the game stays vanilla on disk and uninstalling means deleting the DLLs.
 
 [size=4][b]Highlights[/b][/size]
 [list]
 [*][b]BootSkip[/b] — skip the publisher logo and intro, title screen in ~9 s.
 *[b]Teammate vehicle follow[/b] — teammate-driven vehicles keep formation behind you instead of hiding in the terrain; walking members trail-follow.
-[*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable; the archive also ships [b]BepInEx\\config\\mmxr_overrides.txt[/b] with 204 balance rules (9 intercept SEs: 45–90 accuracy, zero ammo cost, 0.6× weight, raised durability; 141 vehicle SEs: 0.55× weight; 18 enemy attacks made interceptable). Delete the file for vanilla values.
+[*][b]Combat tuning[/b] — SE volley and team intercept behaviour, both configurable; the archive also ships [b]BepInEx\\config\\mmxr_overrides.txt[/b] with 488 balance rules (SE prices ×0.3, magazines ×1.5, SE weight ×0.55, intercept SEs lighter with no ammo cost and higher durability, 18 enemy attacks made interceptable). Intercept accuracy stays vanilla. Delete the file for vanilla values.
 [*][b]Aggro[/b] — awareness ranges per enemy rank, plus a temporary suppression toggle.
 [*][b]HUD[/b] — enemy HP bars, minimap enemy/party icons, target distance tag, enemy-info cycle.
 [*][b]Loot[/b] — drop / craft / shop output has a chance to roll one tier higher (+1/+2/+3/+4 at 30/10/5/2%, capped at ★5).
@@ -29,9 +29,9 @@
 
 [size=4][b]Install[/b][/size]
 [list=1]
-[*]Install BepInEx 5.4.x (x64, Mono) into the game folder, run the game once.
-[*]Extract this archive into the game root so the DLLs land in [b]BepInEx\\plugins\\[/b].
-[*]Start the game. No config editing needed.
+[*]Extract this archive into the game root, overwriting existing files. It bundles BepInEx 5.4.23 and its injector — no separate BepInEx install.
+[*]Start the game with [b]MMXR Launcher.exe[/b] from the package root. Starting from Steam loads the plugins but loses the mouse mapping (menu clicks, wheel and throttle/brake go back to the keyboard).
+[*]Press F1 in game for the hotkey panel. No config editing needed.
 [/list]
 
 [size=4][b]Hotkeys[/b][/size]

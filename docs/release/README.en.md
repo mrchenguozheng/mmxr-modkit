@@ -18,11 +18,12 @@ Every change is a runtime Harmony patch: `Assembly-CSharp.dll` is never replaced
 
 ```
 Metal Max Xeno Reborn\
-├─ version.dll                 UnityDoorstop injector proxy
+├─ winhttp.dll                 UnityDoorstop injector proxy
 ├─ .doorstop_version           Doorstop version marker
 ├─ doorstop_config.ini         points at BepInEx\core
-├─ MMXR Launcher.exe           optional launcher
-├─ README.md / README.zh-CN.md multi-language / Chinese readme
+├─ MMXR Launcher.exe           launcher (see install step 3, don't skip it)
+├─ MMXR-Launcher.ahk           launcher source (AHK v2; run this if you have AutoHotkey, one or the other)
+├─ README.md / README.zh-CN.md in the archive: EN/JA/KO (renamed from README.en.md) / Chinese
 └─ BepInEx\
    ├─ core\                    BepInEx 5.4.23 runtime
    ├─ plugins\                 25 plugins + MMXR.Shared.dll
@@ -53,15 +54,15 @@ Bundled BepInEx means no separate install:
 
 1. Quit the game completely, including the `MMXR Launcher` tray process.
 2. Extract the archive into the **game root** (`...\steamapps\common\Metal Max Xeno Reborn\`), overwriting existing files.
-3. Start the game from Steam, or run `MMXR Launcher.exe` from the package root.
+3. Start the game with `MMXR Launcher.exe` in the package root (it launches the Steam build itself). Don't launch from Steam directly: the plugins still load, but the mouse mapping is gone and menu clicks, list scrolling and throttle/brake fall back to the keyboard, about the same as vanilla.
 
-Already have your own BepInEx? Copy only the DLLs into `BepInEx\plugins\` — do not overwrite `BepInEx\core` or the `version.dll` in the game root. If you previously used the `winhttp.dll` injection, remove it: two injection chains must not coexist.
+Already have your own BepInEx? Copy only the DLLs into `BepInEx\plugins\` — do not overwrite `BepInEx\core` or the `winhttp.dll` in the game root. This pack injects through `winhttp.dll`; if another injector proxy (say a `version.dll` left from an earlier attempt) is still in the root, remove it — two injection chains must not coexist.
 
-**Verify:** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log` should contain a line starting with `插件声明 完成` (it is printed in Chinese). If it is missing, the DLLs were not loaded. Pressing **F1** in game should show the full-screen plugin list.
+**Verify:** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log` should contain a line starting with `插件声明 完成` (it is printed in Chinese). The count on that line reads 24 because `BootSkip` does not declare through the shared library; the DLL count is still 26. If the line is missing, the DLLs were not loaded. Pressing **F1** in game should show the full-screen plugin list.
 
 **Uninstall:** delete the DLLs listed above from `BepInEx\plugins\`. Config files can stay — nothing reads them once the plugins are gone.
 
-**Optional launcher:** `MMXR Launcher.exe` starts the game and forwards mouse buttons the game does not bind — middle = command menu, left = confirm/interact, right = cancel, wheel up/down = menu up/down, holding W/S also presses O/P for throttle/brake. It only forwards while the game window is in the foreground.
+**Launcher (required):** `MMXR Launcher.exe` starts the game and forwards mouse buttons the game does not bind — middle = command menu, left = confirm/interact, right = cancel, wheel up/down = menu up/down, holding W/S also presses O/P for throttle/brake. It only forwards while the game window is in the foreground. Skip it and the mouse only gives you the free camera; menu clicks, list scrolling and throttle/brake stay on the keyboard.
 
 ### How to use
 
@@ -123,7 +124,7 @@ The plugin UI and hints are Chinese. Useful mappings:
 ### 収録内容
 
 - プラグイン 25 個 + 共有ライブラリ（dll 26 個）
-- 注入プロキシ `version.dll`（UnityDoorstop）と BepInEx 5.4.23（x64 / Mono）を同梱
+- 注入プロキシ `winhttp.dll`（UnityDoorstop）と BepInEx 5.4.23（x64 / Mono）を同梱
 - `BepInEx\config\mmxr_overrides.txt`：バランス調整 488 条（SE の無限弾 9 件 / 重量 0.6 倍 9 件 / 耐久 18 件 / 車両 SE 重量 0.55 倍 141 件 / 弾倉 1.5 倍 141 件 / 価格 0.3 倍 152 件 / 迎撃可能な敵攻撃 18 条）。削除すると本編の値に戻ります
 - 各プラグインの設定は `BepInEx\config\mmxr.<短名>.cfg`、全体の操作感は `mmxr-tuning.json` など
 
@@ -133,15 +134,15 @@ BepInEx は同梱されているので別途導入は不要です。
 
 1. ゲームを完全に終了する（タスクトレイの `MMXR Launcher` も終了）。
 2. アーカイブを**ゲームのルート**（`...\steamapps\common\Metal Max Xeno Reborn\`）に解凍し、同名ファイルを上書きする。
-3. Steam から起動、またはパッケージ直下の `MMXR Launcher.exe` を実行する。
+3. パッケージ直下の `MMXR Launcher.exe` から起動する（Steam 版をそのまま立ち上げる）。Steam から直接起動してもプラグインは読み込まれるが、マウス割り当てが効かず、メニュー操作はキーボードに戻る。
 
-すでに自前の BepInEx を入れている場合は `BepInEx\plugins\` の dll だけをコピーし、`BepInEx\core` とルートの `version.dll` は上書きしないでください。以前 `winhttp.dll` 方式で入れていた場合は削除してください（2 つの注入経路は併用できません）。
+すでに自前の BepInEx を入れている場合は `BepInEx\plugins\` の dll だけをコピーし、`BepInEx\core` とルートの `winhttp.dll` は上書きしないでください。ルートに別の注入プロキシ（以前の `version.dll` など）が残っている場合は削除してください（2 つの注入経路は併用できません）。
 
 **確認：** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log` に `插件声明 完成` で始まる行があれば読み込み成功です（この行は中国語で出力されます）。ゲーム内で **F1** を押すとプラグイン一覧が全画面で出ます。
 
 **アンインストール：** `BepInEx\plugins\` から上記の dll を削除するだけです。設定ファイルは残しても読まれません。
 
-**ランチャー（任意）：** `MMXR Launcher.exe` はゲームを起動し、ゲームが割り当てていないマウス操作をキーに変換します（中ボタン = コマンドメニュー、左 = 決定 / 調査、右 = キャンセル、ホイール = メニュー上下、W/S 押下中は O/P も押してアクセル / ブレーキ）。ゲームウィンドウが前面にある間だけ動作します。
+**ランチャー（実質必須）：** `MMXR Launcher.exe` はゲームを起動し、ゲームが割り当てていないマウス操作をキーに変換します（中ボタン = コマンドメニュー、左 = 決定 / 調査、右 = キャンセル、ホイール = メニュー上下、W/S 押下中は O/P も押してアクセル / ブレーキ）。ゲームウィンドウが前面にある間だけ動作します。これがないとマウスは視点だけになり、メニューのクリックやホイール、アクセル / ブレーキはキーボードのままです。
 
 ### 使い方
 
@@ -186,7 +187,7 @@ BepInEx は同梱されているので別途導入は不要です。
 ### 포함된 것
 
 - 플러그인 25개 + 공유 라이브러리(dll 26개)
-- 주입 프록시 `version.dll`(UnityDoorstop)과 BepInEx 5.4.23(x64/Mono) 포함
+- 주입 프록시 `winhttp.dll`(UnityDoorstop)과 BepInEx 5.4.23(x64/Mono) 포함
 - `BepInEx\config\mmxr_overrides.txt`: 밸런스 규칙 488개(SE 무한탄 9개 / 무게 0.6배 9개 / 내구 18개 / 차량 SE 무게 0.55배 141개 / 탄창 1.5배 141개 / 가격 0.3배 152개 / 요격 가능해진 적 공격 18개). 파일을 지우면 본편 값으로 돌아갑니다
 - 플러그인별 설정은 `BepInEx\config\mmxr.<짧은이름>.cfg`, 전체 조작감은 `mmxr-tuning.json` 등
 
@@ -196,15 +197,15 @@ BepInEx가 포함되어 있어 따로 설치할 필요가 없습니다.
 
 1. 게임을 완전히 종료합니다(트레이의 `MMXR Launcher`도 종료).
 2. 압축을 **게임 루트**(`...\steamapps\common\Metal Max Xeno Reborn\`)에 풀고 같은 이름 파일을 덮어씁니다.
-3. Steam에서 실행하거나 패키지 루트의 `MMXR Launcher.exe`를 실행합니다.
+3. 패키지 루트의 `MMXR Launcher.exe`로 실행합니다(Steam 판을 그대로 띄웁니다). Steam에서 바로 실행해도 플러그인은 로드되지만 마우스 매핑이 빠져 메뉴 조작, 휠, 액셀/브레이크가 키보드로 돌아갑니다.
 
-이미 BepInEx가 있다면 `BepInEx\plugins\`의 dll만 복사하고 `BepInEx\core`와 루트의 `version.dll`은 덮어쓰지 마세요. 예전에 `winhttp.dll` 방식으로 설치했다면 삭제하세요(두 주입 경로는 함께 쓸 수 없습니다).
+이미 BepInEx가 있다면 `BepInEx\plugins\`의 dll만 복사하고 `BepInEx\core`와 루트의 `winhttp.dll`은 덮어쓰지 마세요. 루트에 다른 주입 프록시(예전 `version.dll` 등)가 남아 있다면 삭제하세요(두 주입 경로는 함께 쓸 수 없습니다).
 
 **확인:** `%USERPROFILE%\AppData\LocalLow\KADOKAWA GAMES\METAL MAX Xeno Reborn\Player.log`에 `插件声明 完成`로 시작하는 줄이 있으면 정상입니다(이 줄은 중국어로 출력됩니다). 게임에서 **F1**을 누르면 전체 화면 플러그인 목록이 나옵니다.
 
 **제거:** `BepInEx\plugins\`에서 위 dll들을 지우면 됩니다. 설정 파일은 남겨도 읽히지 않습니다.
 
-**런처(선택):** `MMXR Launcher.exe`는 게임을 실행하고 게임이 지정하지 않은 마우스 조작을 키로 바꿉니다(가운데 = 명령 메뉴, 왼쪽 = 결정/조사, 오른쪽 = 취소, 휠 = 메뉴 위아래, W/S 누르는 동안 O/P도 눌러 가속/제동). 게임 창이 앞에 있을 때만 동작합니다.
+**런처(사실상 필수):** `MMXR Launcher.exe`는 게임을 실행하고 게임이 지정하지 않은 마우스 조작을 키로 바꿉니다(가운데 = 명령 메뉴, 왼쪽 = 결정/조사, 오른쪽 = 취소, 휠 = 메뉴 위아래, W/S 누르는 동안 O/P도 눌러 가속/제동). 게임 창이 앞에 있을 때만 동작합니다. 이게 없으면 마우스는 시점만 담당하고, 메뉴 클릭·휠·액셀/브레이크는 키보드로 남습니다.
 
 ### 사용법
 

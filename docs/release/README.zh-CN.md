@@ -16,11 +16,12 @@
 
 ```
 Metal Max Xeno Reborn\
-├─ version.dll                 UnityDoorstop 注入代理
+├─ winhttp.dll                 UnityDoorstop 注入代理
 ├─ .doorstop_version           Doorstop 版本标记
 ├─ doorstop_config.ini         指向 BepInEx\core
-├─ MMXR Launcher.exe           可选启动器
-├─ README.md / README.zh-CN.md 多语言 / 中文说明
+├─ MMXR Launcher.exe           启动器（用法见安装第 2 步，别跳过）
+├─ MMXR-Launcher.ahk           启动器源码（AHK v2，和 exe 二选一）
+├─ README.md / README.zh-CN.md 包内说明：英日韩（由 README.en.md 改名而来）/ 中文
 └─ BepInEx\
    ├─ core\                    BepInEx 5.4.23 运行时
    ├─ plugins\                 25 个插件 + MMXR.Shared.dll
@@ -76,13 +77,13 @@ MMXR.VehicleRadio.dll
 ## 怎么安装
 
 1. 把压缩包**解压到游戏根目录**（`...\Metal Max Xeno Reborn\`），覆盖同名文件。
-2. 双击包根的 `MMXR Launcher.exe`，或直接从 Steam 启动游戏。
+2. 双击包根的 `MMXR Launcher.exe` 启动游戏（它会拉起 Steam 版）。别直接从 Steam 点「开始游戏」：插件照样加载，但鼠标映射没有，点菜单、翻列表、油门刹车全回键盘，手感跟原版差不多。
 
-已经自己装过 BepInEx 的，只解压 `BepInEx\plugins\` 里的 dll 就行，别覆盖 `BepInEx\core` 和根目录的 `version.dll`。
+已经自己装过 BepInEx 的，只解压 `BepInEx\plugins\` 里的 dll 就行，别覆盖 `BepInEx\core` 和根目录的 `winhttp.dll`。
 
-注入走根目录的 `version.dll`（UnityDoorstop）。如果之前用的是 `winhttp.dll` 那套旧装法，两条注入链不要同时留：删掉 `winhttp.dll`，只留 `version.dll`。
+注入走根目录的 `winhttp.dll`（UnityDoorstop）。如果游戏根还留着别的注入代理（比如以前试过的 `version.dll`），两条注入链不要同时存在：删掉旧的那条，只留 `winhttp.dll`。
 
-不需要改配置、不需要备份游戏文件。从 Steam 库点「开始游戏」也会生效。
+不需要改配置、不需要备份游戏文件。从 Steam 库直接点「开始游戏」插件也会加载，但那样没有启动器的鼠标映射。
 
 ### 确认生效
 
@@ -92,11 +93,13 @@ MMXR.VehicleRadio.dll
 插件声明 完成：共 24 个插件，共享库 MMXR.Shared X.Y.Z（构建 X.Y.Z+<sha>）
 ```
 
+行里写 24 是因为 `BootSkip` 不引用共享库、不参与声明；dll 仍是 26 个。
+
 没有这一行说明 dll 没被加载（目录放错、BepInEx 版本不对、或旧版残留造成 GUID 冲突）。进游戏按 F1 出现整屏插件一览，也说明全部就绪。
 
-### 启动器（可选）
+### 启动器（必装）
 
-包根有一个 **`MMXR Launcher.exe`**，双击它进游戏，它顺手把游戏没绑的鼠标键接上：
+包根的 **`MMXR Launcher.exe`** 就是进游戏的入口，双击它，它顺手把游戏没绑的鼠标键接上：
 
 | 鼠标 | 转发成 | 作用 |
 |---|---|---|
@@ -106,7 +109,7 @@ MMXR.VehicleRadio.dll
 | 滚轮上/下 | ↑ / ↓ | 菜单与列表上下 |
 | 按住 W / S | 同时按住 O / P | 开车加速 / 刹车（走路仍然是 W/S） |
 
-只在前台转发，切出去不会往游戏里塞键；游戏退出时停掉转发并弹一次框：退出脚本、重新启动游戏，或留在托盘等下次启动。托盘菜单里也有「退出」。从 Steam 直接启动也能玩，只是没有这几个鼠标映射——不想多一个常驻进程就删掉这个 exe。
+只在前台转发，切出去不会往游戏里塞键；游戏退出时停掉转发并弹一次框：退出脚本、重新启动游戏，或留在托盘等下次启动。托盘菜单里也有「退出」。从 Steam 直接启动也能玩，但这几个鼠标映射就没了——这个 exe 别省。
 
 包根另有未编译的 `MMXR-Launcher.ahk`：装过 AutoHotkey 的可直接双击，被杀软拦 exe 时用它绕过，也方便改键位。exe 与 .ahk 二选一。
 
@@ -121,7 +124,7 @@ MMXR.VehicleRadio.dll
 - **先按 F1**：打开整屏插件总览（面板标题写着「快捷键」），再按 F1 收起，内容多时翻页。每行左边是 `[开]` / `[关]`，右边是当前档位名和键位。
 - **战斗里**：F2 敌人信息四档（`距离` / `不显示` / `信息卡` / `全部`），F3 小地图三档（`原版` / `实心` / `隐藏`），F4 车灯三档（`原版` / `更远` / `远光`），F6 视野两档（`舒适` / `原版`），Ctrl+F10 警戒抑制。切完立即生效。
 - **拍照**：F5 进出，F9 拍一张，存到 `BepInEx\photos`。进去后底部提示列出可用操作：鼠标转机位、滚轮缩放、Q/E 变焦、WASD 平移、Space / Ctrl 升降、Shift ×8、R 复位、H 隐藏己方、`[` `]` 或 PgUp / PgDn 挪时间档。
-- **开车与队友**：队友车一字纵队跟随，没有键；步行靠近队友的车（约 20 m 内）按交互键上车。想让鼠标在游戏里点选，用包根的启动器。
+- **开车与队友**：队友车一字纵队跟随，没有键；步行靠近队友的车（约 20 m 内）按交互键上车。想让鼠标在游戏里点选，就得用包根的启动器，这也是它必装的原因。
 - **商店与改造**：改造兵器四页（大砲 / 機銃 / SE / エンジン）用 Y 键切的排序档位各自记住，重开菜单或换页签回到上次那档；下标在该插件 cfg 的 `[排序记忆]` 段。
 - **改数值**：`mmxr_overrides.txt` 改完要重启游戏才生效（只在启动时读一次），删掉即全原版。
 - **装上就生效、不用操作**：队友跟随、战斗改造、警戒、DLC 闸门、产出星级、宝箱光效、炮塔跟随、车灯补光、立绘、标题转台与标题曲、开机跳过、语言修复、成就补全、后台限帧、后台输入隔离。

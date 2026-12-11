@@ -159,9 +159,9 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
     <p>大多功能进游戏按 F1 就能切档，不用去改配置文件。</p>
   </div>
   <div class="grid">
-    <div class="card"><h3>鼠标与键位</h3><p>用鼠标转视角、点菜单，键位按 PC 习惯重新绑定，不用再靠 O/P 挪车。</p></div>
+    <div class="card"><h3>鼠标与键位</h3><p>鼠标转视角是插件做的；点菜单、翻列表、滚轮、按住 W/S 补油门刹车，靠包里的 <code>MMXR Launcher.exe</code> 转发。它不是可有可无的，不用它就跟原版一样，点选还得靠键盘。</p></div>
     <div class="card"><h3>视野（两档）</h3><p>F6 在「舒适」和「原版」之间切换，舒适档把视野放大一档，运动模糊始终是关着的。</p></div>
-    <div class="card"><h3>敌人信息面板</h3><p>F2 四档：不显示、信息卡、只显示距离、全部。里面有血条、抗性、攻击属性，以及这个敌人有没有能被迎击的招式。</p></div>
+    <div class="card"><h3>敌人信息面板</h3><p>F2 四档：距离、不显示、信息卡、全部（默认距离）。里面有血条、抗性、攻击属性，以及这个敌人有没有能被迎击的招式。</p></div>
     <div class="card"><h3>小地图</h3><p>F3 三档：原版、实心、隐藏。实心档会把敌人红点和队友标出来。</p></div>
     <div class="card"><h3>车灯</h3><p>F4 三档：原版、更远、远光。夜路和洞窟里能多看清一截。</p></div>
     <div class="card"><h3>拍照模式</h3><p>F5 进入，自由机位、变焦、隐藏己方，F9 出 1920×1080 的 PNG，存在 BepInEx\photos。</p></div>
@@ -206,9 +206,9 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
     <p>三步，装完重开游戏。</p>
   </div>
   <div class="steps">
-    <div class="step"><div class="num">1</div><div class="body"><strong>先装 BepInEx</strong>BepInEx 5.x（win）解压到游戏根目录，跑一次游戏，看到 <code>BepInEx\plugins</code> 生成了就行。</div></div>
-    <div class="step"><div class="num">2</div><div class="body"><strong>放插件</strong>解开 Release 的压缩包，26 个 dll 全部丢进 <code>BepInEx\plugins</code>。升级就是覆盖同名文件。</div></div>
-    <div class="step"><div class="num">3</div><div class="body"><strong>进游戏按 F1</strong>能用的键都在那张面板上。出问题先看 <code>BepInEx\LogOutput.log</code>。不想用了就把这 26 个 dll 删掉。</div></div>
+    <div class="step"><div class="num">1</div><div class="body"><strong>退出游戏</strong>游戏和托盘里的 <code>MMXR Launcher</code> 都关掉，免得文件被占用。</div></div>
+    <div class="step"><div class="num">2</div><div class="body"><strong>整包解压到游戏根目录</strong>把 Release 的压缩包整个解到 <code>...\steamapps\common\Metal Max Xeno Reborn\</code>，覆盖同名文件。包里自带 BepInEx 5.4 和注入代理 <code>winhttp.dll</code>，不用另装；已经自己装过 BepInEx 的，把 26 个 dll 放进 <code>BepInEx\plugins</code> 就行。</div></div>
+    <div class="step"><div class="num">3</div><div class="body"><strong>用 MMXR Launcher.exe 启动</strong>双击包根这个 exe，它会拉起 Steam 版，进游戏按 F1 就能看到全部键位。别从 Steam 直接点「开始游戏」：插件照样加载，但鼠标映射没有，点菜单、翻列表、油门刹车全得回键盘。</div></div>
   </div>
 </section>
 
@@ -225,7 +225,7 @@ footer .links{display:flex;gap:16px;flex-wrap:wrap}
   <div class="inner">
     <h2>MMXR Modkit</h2>
     <p>A plugin pack for METAL MAX Xeno Reborn on PC: 25 plugins, 26 DLLs, and a 488-entry override table. The port has no mouse support, keys you can't rebind, a combat camera that locks onto a target for you, and a good number of stats that don't survive contact with play.</p>
-    <p>Mouse control and rebinding. FOV in two steps, comfort or vanilla (F6). Enemy info panel in four steps (F2): HP bar, resistances, attack elements, and whether the target has a move you can intercept. Minimap in three steps (F3), with enemy blips and allies in the solid one. Headlights in three steps (F4). Photo mode on F5 with a free camera and F9 for a 1920×1080 PNG. Ally vehicles that follow you and stay after combat. Radio on F7 and F8. SE prices ×0.3, magazines ×1.5, lighter parts, and intercept SEs that can cover allies.</p>
+    <p>Mouse control and rebinding. Mouse look comes from the plugins; menus, the wheel and throttle/brake come from <code>MMXR Launcher.exe</code>, which turns them into key presses. Launch the game with that exe — starting from Steam loads the plugins but drops the mouse mapping. FOV in two steps, comfort or vanilla (F6). Enemy info panel in four steps (F2): HP bar, resistances, attack elements, and whether the target has a move you can intercept. Minimap in three steps (F3), with enemy blips and allies in the solid one. Headlights in three steps (F4). Photo mode on F5 with a free camera and F9 for a 1920×1080 PNG. Ally vehicles that follow you and stay after combat. Radio on F7 and F8. SE prices ×0.3, magazines ×1.5, lighter parts, and intercept SEs that can cover allies.</p>
     <p>The plugin UI and docs are Chinese only. Re-laying out the original UI for other languages was too much work, so we skipped it. The code and the tables are open source.</p>
     <p class="ai">English here is AI-assisted; the Chinese page is what we actually wrote.</p>
   </div>
