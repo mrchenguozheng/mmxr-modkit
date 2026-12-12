@@ -38,7 +38,7 @@
 | `GameManager` | `PostInitializeSaveData` | MMXR.Achievements | PatchSaveReadyMeta | src/MMXR.Achievements/AchievementsPlugin.cs:162 |
 | `GameManager` | `UnlockTrophy` | MMXR.Achievements | PatchUnlockTrophyMeta | src/MMXR.Achievements/AchievementsPlugin.cs:149 |
 | `GameManager` | `Update` | MMXR.PhotoMode | PatchGameManagerUpdate | src/MMXR.PhotoMode/PhotoInputFreeze.cs:94 |
-| `HumanBattleBrain` | `OnFired` | MMXR.Combat | PatchHumanOnFired | src/MMXR.Combat/TeamIntercept.cs:694 |
+| `HumanBattleBrain` | `OnFired` | MMXR.Combat | PatchHumanOnFired | src/MMXR.Combat/TeamIntercept.cs:615 |
 | `HumanSpotlight` | `Update` | MMXR.Headlamp | PatchHumanLampAim | src/MMXR.Headlamp/HumanLampAim.cs:21 |
 | `ItemSupplier` | `(运行时解析)` | MMXR.RarityBoost | PatchDropRarity | src/MMXR.RarityBoost/ForceBestRarity.cs:116 |
 | `ItemSupplier` | `GetItemEntity` | MMXR.RarityBoost | PatchDropRarity | src/MMXR.RarityBoost/ForceBestRarity.cs:116 |
@@ -63,7 +63,7 @@
 | `VehicleAiInput` | `_bodyCollider (字段)` | MMXR.VehicleFollow | PatchUpdateFollowState | src/MMXR.VehicleFollow/FollowStatePatch.cs:482 |
 | `VehicleAiInput` | `_brain (字段)` | MMXR.VehicleFollow | PatchUpdateFollowState | src/MMXR.VehicleFollow/FollowStatePatch.cs:481 |
 | `VehicleAiInput` | `_rigidbody (字段)` | MMXR.VehicleFollow | PatchUpdateFollowState | src/MMXR.VehicleFollow/FollowStatePatch.cs:479 |
-| `VehicleBattleBrain` | `OnFired` | MMXR.Combat | PatchVehicleOnFired | src/MMXR.Combat/TeamIntercept.cs:662 |
+| `VehicleBattleBrain` | `OnFired` | MMXR.Combat | PatchVehicleOnFired | src/MMXR.Combat/TeamIntercept.cs:583 |
 | `VehicleBehavior` | `CapSpeed` | MMXR.VehicleFollow | PatchCapSpeed | src/MMXR.VehicleFollow/DrivePatches.cs:139 |
 | `VehicleBehavior` | `RotateTurret` | MMXR.TurretFollow | PatchTurretFollow | src/MMXR.TurretFollow/TurretFollowPatch.cs:18 |
 | `VehicleBehavior` | `StopWhileNoDriver` | MMXR.VehicleFollow | PatchStopWhileNoDriver | src/MMXR.VehicleFollow/DrivePatches.cs:110 |

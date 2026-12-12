@@ -78,22 +78,22 @@
 
 ### 2. 全队互保（`src\MMXR.Combat\TeamIntercept.cs`）
 
-`PatchVehicleOnFired` 接管原版 `OnFired` 并 `return false`，按「被瞄准的车 → 队友车由近到远」逐台 `TryOne`，同一发弹用 `InterceptClaimed` 标记只拦一次。参数在 `BepInEx\config\mmxr-intercept.json`：`TeamGuard=1`、`MaxHelpers=2`、`Popup=1`。
+`PatchVehicleOnFired` 接管原版 `OnFired` 并 `return false`，对被瞄准的车和队伍里**每一台**车各调一次 `TryOne`：各掷各的骰、各发各的激光，不设台数上限，也不是「谁先成功谁拦、其余不打」。参数在 `BepInEx\config\mmxr-intercept.json`：`TeamGuard=1`、`Popup=1`（旧版的 `MaxHelpers` 已取消，文件里留着也不再生效）。
 
-1.21.66 起补位车不再走原版协程：原版闸门量的是**发射者自己**到弹的距离，补位车不在弹道上时这条 60% 可能到弹命中之后才满足（协程静默退出，一根激光都没发），也可能永不满足；而飘字在掷骰成功时就弹了，于是出现「字出来了、弹照样打中」。现在：
+1.21.66 起补位车不再走原版协程：原版闸门量的是**发射者自己**到弹的距离，补位车不在弹道上时这条 60% 可能到弹命中之后才满足（协程静默退出，一根激光都没发），也可能永不满足；而飘字在掷骰成功时就弹了，于是出现「字出来了、弹照样打中」。
 
-- `CoHelperShot` 自己起协程，闸门按**被瞄准那一方**的位置算（车按车、步战按人），60% 与原版一致；
-- 到点后用原版同一条链路发射：`PrepareFxInfo` → `LoadEffect` → `EmitIntercepter`（内部 `noMiss`，不二次掷骰）；
-- 掷骰前先过预算判据 `CanReach`：`Dh / (V + v) < 0.6 * Dv / v`，即 `Dh < Dv * (1 + V/v)`（`Dh` 补位车到弹、`Dv` 弹到被瞄准方，`v` 取最快末速 155、`V` 取激光弹体速度 200），也就是 `Dh < 2.29 × Dv`；赶不上的车直接不参与，不再掷骰成功却接不上。
+1.21.69 起再改两处：**当场就发**，不等 60% 闸门（激光比弹快，越早发余量越大，那 60% 纯亏窗口）；**能不能接上逐台各算各的**，见下面的 `CanCatch`。
 
-**判据速查（1.21.66 口径）**
+- `CoHelperShot` 自己起协程，`PrepareFxInfo` → `LoadEffect` → `EmitIntercepter`（内部 `noMiss`，不二次掷骰），和原版同一条链路；
+- 开火前每台车单独过时间线判据 `CanCatch`：把弹体当成以 `v` 沿「弹体→被瞄准方」直线飞，求最早的 `t` 满足 `V·t ≥ |弹体(t) − 枪口|`，要求 `t_impact − t > 0.1 秒` 才发。
+
+**判据速查（1.21.69 口径）**
 
 - 参与资格：`FX_BulletBehaviourBase.Interceptable` 为真、本发弹没有 `InterceptClaimed`、武器 `RangeShapeType == INTERCEPT`、`IsShotPossible()` 为真（大破即 false）。
-- 判定顺序：被瞄准的车自己 → 队伍其余车按「到弹体距离」由近到远，最多 `MaxHelpers` 台；同一发弹只认一次，成功即停。
-- 自己被瞄准：走原版 `InterceptCoroutine`，闸门 `dist(弹, 自车) ≤ 0.6 × 初始距离`。
-- 队友补位：`CoHelperShot` 自己起协程，闸门 `dist(弹, 被瞄准方) ≤ 0.6 × 初始距离`（初始距离也按被瞄准方量）；到点后 `PrepareFxInfo → LoadEffect → EmitIntercepter`。
-- 补位预算：`Dh < Dv × (1 + V/v)`，代码常量 `EnemySpeedMax = 155`（最快敌弹末速）、`LaserSpeed = 200`（迎击激光弹体 `_velocity`，见 `out\bullet-speed.csv`）；不满足就不掷骰。
-- 掷骰：`chance = ceil(Accuracy × 芯片倍率和)`，`Random.Range(0, 100) ≤ chance` 即成功；成功瞬间 `UseBullet()` → 认领 → 弹飘字，之后不再校验结果。
+- 台数：不设上限，队伍里每台有人开、没死、带迎击件的车都独立试一次；`TeamGuard=0` 时退回原版，只有被瞄准的那台拦。
+- 时间线判据 `CanCatch`：`V = 200`（`LaserSpeed`，迎击激光弹体 `_velocity`，见 `out\bullet-speed.csv`）、`v = 155`（`EnemySpeedMax`，最快敌弹末速，往严偏）；`dv ≤ 2 m` 直接放行；`slack > 0.1 s` 才开火。
+- 为什么不能用距离不等式：激光每帧朝弹体当前位置伸长，实际收拢率是 `V − v_r`，`v_r` 从迎面 `−v` 到追尾 `+v`。车在弹体侧面时 `v_r` 介于两者之间，横向偏移也会让 `|弹体(t) − 枪口|` 不按直线缩短。举例：`Dv=300`、`v=150`（剩 2.0 s），正后方 100 m 的车收拢仅 50，2.0 s 才接上（漏）；180 m 外迎面来的车收拢 350，0.51 s 接上（稳）。近的接不上、远的接得上，任何「按距离排序」或 `Dh < k·Dv` 的写法都会错。
+- 掷骰：`chance = ceil(Accuracy × 芯片倍率和)`，`Random.Range(0, 100) ≤ chance` 即成功；多台车各掷各的，成功几台就发几条激光，飘字每发弹只弹一次。
 
 ### 2b. 迎击件只有激光一种，机枪通道已删除
 

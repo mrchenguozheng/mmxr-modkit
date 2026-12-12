@@ -19,13 +19,14 @@ namespace MMXR.Combat
     /// <summary>
     /// 迎击 SE 的体验改造（数据侧由 MasterOverrides 改表，这里只管机制）：
     ///   1. 全队互保：原版只有「被瞄准的那台车」自己掷骰（VehicleBattleBrain.OnFired），
-    ///      队友的车完全不管。这里接管命中判定，按「被瞄准的车 → 队伍其余战车（由近到远）」
-    ///      的顺序逐台掷骰，谁先成功谁拦，同一发弹只拦一次。
+    ///      队友的车完全不管。这里接管命中判定，队里每台车各自独立尝试：各掷各的骰、
+    ///      各发各的激光，都赶得上就都打，不设「谁先成功谁拦、其余不打」。
     ///   2. 拦截成功在弹体位置弹一个 STATE 型伤害飘字「INTERCEPT」，玩家能立刻看见。
     ///   3. 迎击件表里没有制导/瞬中武器：9 把 INTERCEPT 全是激光弹体，无需按特效二次过滤；
     ///      机枪通道（制导弹永远打不中飞行弹体）1.21.66 整段去掉。
-    ///   4. 队友补位的开火闸门按「被瞄准的那台车」算，并且先过一条距离/时间预算，
-    ///      避免补位车掷骰成功却赶不上（原版协程按发射者自己到弹的距离算，补位车会晚到甚至不发）。
+    ///   4. 能不能接上逐台各算各的：激光收拢率是 V 减「弹体相对枪口的径向速度」，车在弹体
+    ///      前方、侧面、后方差得很远，同一发弹近的车追不上、远的车迎面反而接得上——所以按
+    ///      每台车自己的位置推时间线（见 CanCatch），并且当场就发，不等原版那 60% 闸门。
     ///   大破（LARGE_BROKEN）按原版处理：IsShotPossible 为 false，不能迎击。
     ///
     /// 步行队员被瞄准（HumanBattleBrain.OnFired）也走同一套，车不替他挡时保留原版「愛国者」技能判定。
@@ -35,7 +36,6 @@ namespace MMXR.Combat
     {
         // 调参项（mmxr-intercept.json）
         internal static float TeamGuard = 1f;    // 1 = 队友车补位；0 = 只有被瞄准的车自己拦
-        internal static float MaxHelpers = 2f;  // 最多几台队友车参与本次判定（不含自己）
         internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
 
         // 预算判据用的两个速度：原版可迎击招式末速最快 155 m/s；
@@ -79,10 +79,10 @@ namespace MMXR.Combat
                 {
 #if DEBUG
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1,\n  \"Probe\": 0\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"Popup\": 1,\n  \"Probe\": 0\n}\n");
 #else
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"MaxHelpers\": 2,\n  \"Popup\": 1\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"Popup\": 1\n}\n");
 #endif
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
@@ -100,13 +100,11 @@ namespace MMXR.Combat
 #endif
                 string text = File.ReadAllText(_path);
                 TeamGuard = ReadFloat(text, "TeamGuard", TeamGuard);
-                MaxHelpers = ReadFloat(text, "MaxHelpers", MaxHelpers);
                 Popup = ReadFloat(text, "Popup", Popup);
 #if DEBUG
                 Probe = ReadFloat(text, "Probe", Probe);
 #endif
                 Core.Log.LogInfo("迎击参数已更新 TeamGuard=" + TeamGuard +
-                                               " MaxHelpers=" + MaxHelpers +
                                                " Popup=" + Popup);
             }
             catch (Exception e)
@@ -187,6 +185,7 @@ namespace MMXR.Combat
                                  " 候选=" + candidates.Count + " " + bullet.gameObject.name);
             }
 #endif
+            int fired = 0;
             for (int i = 0; i < candidates.Count; i++)
             {
                 VehicleBattleBrain brain = candidates[i];
@@ -194,13 +193,16 @@ namespace MMXR.Combat
                 {
                     continue;
                 }
-                bool isSelf = selfBrain != null && brain.gameObject == selfBrain.gameObject;
-                if (TryOne(brain, bullet, victimPosition, isSelf))
+                if (TryOne(brain, bullet, victimPosition))
                 {
-                    return true;
+                    fired++;
                 }
             }
-            return false;
+            if (fired > 0)
+            {
+                Show(bullet.transform.position);
+            }
+            return fired > 0;
         }
 
         /// <summary>候选车：自己被最先，然后队伍里其它有人开的车（按到弹体的距离）。</summary>
@@ -225,14 +227,7 @@ namespace MMXR.Combat
             {
                 return list;
             }
-            int limit = Mathf.Max(0, Mathf.RoundToInt(MaxHelpers));
-            if (limit <= 0)
-            {
-                return list;
-            }
-
             List<VehicleBattleBrain> helpers = new List<VehicleBattleBrain>();
-            List<Vector3> points = new List<Vector3>();
             try
             {
                 foreach (HumanEntity member in gm.GetAllPartyMembers(includeDog: true))
@@ -265,48 +260,27 @@ namespace MMXR.Combat
                         continue;
                     }
                     helpers.Add(brain);
-                    points.Add(brain.transform.position);
                 }
             }
             catch (Exception e)
             {
                 Core.Log.LogWarning("队伍车收集失败: " + e.Message);
             }
-
-            if (helpers.Count == 0)
-            {
-                return list;
-            }
-            Vector3 p = bullet != null ? bullet.transform.position : Vector3.zero;
-            List<int> order = new List<int>();
-            for (int i = 0; i < helpers.Count; i++)
-            {
-                int at = order.Count;
-                float d = (points[i] - p).sqrMagnitude;
-                for (int j = 0; j < order.Count; j++)
-                {
-                    if ((points[order[j]] - p).sqrMagnitude > d)
-                    {
-                        at = j;
-                        break;
-                    }
-                }
-                order.Insert(at, i);
-            }
-            int max = (selfIsVehicle ? limit + 1 : limit);
-            for (int i = 0; i < order.Count && list.Count < max; i++)
-            {
-                list.Add(helpers[order[i]]);
-            }
+            list.AddRange(helpers);
             return list;
         }
 
         /// <summary>一台车对同一发弹的所有迎击 SE 依次掷骰（和原版「逐件判定、成功即停」一致）。</summary>
         private static bool TryOne(VehicleBattleBrain brain, FX_BulletBehaviourBase bullet,
-            Vector3 victimPosition, bool isSelf)
+            Vector3 victimPosition)
         {
             VehicleEntity ve = brain.GetEntity();
             if (ve == null)
+            {
+                return false;
+            }
+            float slack;
+            if (!CanCatch(brain.transform.position, bullet, victimPosition, out slack))
             {
                 return false;
             }
@@ -349,10 +323,6 @@ namespace MMXR.Combat
                 {
                     continue;
                 }
-                if (!isSelf && !CanReach(brain.transform.position, bullet.transform.position, victimPosition))
-                {
-                    continue;
-                }
 
                 int chance = Mathf.CeilToInt((float)w.Accuracy * chip);
                 int roll = UnityEngine.Random.Range(0, 100);
@@ -363,72 +333,73 @@ namespace MMXR.Combat
 
                 w.UseBullet();
                 bullet.gameObject.AddComponent<InterceptClaimed>();
-                if (isSelf)
-                {
-                    // 自己被瞄准：闸门天然就是「自己到弹」的距离，走原版协程最稳
-                    brain.GetBrain().Intercept(bullet, w);
-                }
-                else
-                {
-                    StartHelperShot(brain, w, bullet, victimPosition);
-                }
-                Show(bullet.transform.position);
+                StartHelperShot(brain, w, bullet);
                 return true;
             }
             return false;
         }
 
         /// <summary>
-        /// 补位车的距离/时间预算：弹飞到被瞄准方 60% 的时刻，激光还来不来得及在命中前接上。
-        /// 判据 Dh / (V + v) &lt; 0.6 * Dv / v，等价于 Dh &lt; Dv * (1 + V/v)；v 取最快弹速，宁严勿松。
+        /// 这台车来不来得及接上：把弹体当成以 EnemySpeedMax 沿「弹体→被瞄准方」直线飞，
+        /// 激光每帧按 LaserSpeed 伸长，接上的条件是 V·t ≥ |弹体(t) − 枪口|。解出最早 t，
+        /// 要求比命中时刻早一截（slack）。逐台各算各的——车在弹体前方、侧面、后方，径向
+        /// 收拢速度差一个数量级，没有任何距离不等式能代替这个时间线。
+        /// v 取最快弹速、slack 取 0.1 秒，都往严的方向偏。
         /// </summary>
-        private static bool CanReach(Vector3 helperPosition, Vector3 bulletPosition, Vector3 victimPosition)
+        private static bool CanCatch(Vector3 muzzle, FX_BulletBehaviourBase bullet, Vector3 victimPosition,
+            out float slack)
         {
-            Vector3 toVictim = victimPosition - bulletPosition;
+            slack = 0f;
+            if (bullet == null)
+            {
+                return false;
+            }
+            Vector3 here = bullet.transform.position;
+            Vector3 toVictim = victimPosition - here;
             float dv = toVictim.magnitude;
             if (dv <= 2f)
             {
+                // 已经贴脸，原版也会赌一把，这里不拦
+                slack = 0.5f;
                 return true;
             }
-            Vector3 atGate = bulletPosition + toVictim / dv * (dv * 0.4f);
-            float dh = (atGate - helperPosition).magnitude;
-            float tLeft = 0.6f * dv / EnemySpeedMax;
-            float tLaser = dh / (LaserSpeed + EnemySpeedMax);
-            return tLaser < tLeft;
+            float tImpact = dv / EnemySpeedMax;
+            Vector3 a = here - muzzle;
+            Vector3 w = toVictim / dv * EnemySpeedMax;
+            for (float t = 0.02f; t <= tImpact; t += 0.02f)
+            {
+                if (LaserSpeed * t >= (a + w * t).magnitude)
+                {
+                    slack = tImpact - t;
+                    return slack > 0.1f;
+                }
+            }
+            return false;
         }
 
         private static void StartHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
-            FX_BulletBehaviourBase bullet, Vector3 victimPosition)
+            FX_BulletBehaviourBase bullet)
         {
             try
             {
-                brain.StartCoroutine(CoHelperShot(brain, weapon, bullet, victimPosition));
+                brain.StartCoroutine(CoHelperShot(brain, weapon, bullet));
             }
             catch (Exception e)
             {
-                Core.Log.LogWarning("队友迎击协程启动失败，退回原版: " + e.Message);
+                Core.Log.LogWarning("迎击协程启动失败，退回原版: " + e.Message);
                 FallbackVanilla(brain, weapon, bullet);
             }
         }
 
         /// <summary>
-        /// 队友补位的发射：闸门用被瞄准方的位置（60%），到点后按原版同一条链路发射：
+        /// 发射：当场就发，不等原版那 60% 闸门（激光比弹快，越早发越有余量）。链路同原版：
         /// PrepareFxInfo → LoadEffect → EmitIntercepter（内部 noMiss，不会二次掷骰）。
+        /// 来不来得及已由 CanCatch 在开火前算过，这里只管发。
         /// </summary>
         private static IEnumerator CoHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
-            FX_BulletBehaviourBase bullet, Vector3 victimPosition)
+            FX_BulletBehaviourBase bullet)
         {
             if (bullet == null || weapon == null || !weapon.IsShotPossible())
-            {
-                yield break;
-            }
-            float gate = (bullet.transform.position - victimPosition).magnitude * 0.6f;
-            while (bullet != null && weapon.IsShotPossible() &&
-                   (bullet.transform.position - victimPosition).magnitude > gate)
-            {
-                yield return null;
-            }
-            if (bullet == null || !weapon.IsShotPossible())
             {
                 yield break;
             }
@@ -445,7 +416,7 @@ namespace MMXR.Combat
             }
             if (behavior == null || fx == null || param == null)
             {
-                Core.Log.LogWarning("队友迎击缺少枪口/特效入口，退回原版");
+                Core.Log.LogWarning("迎击缺少枪口/特效入口，退回原版");
                 FallbackVanilla(brain, weapon, bullet);
                 yield break;
             }
@@ -462,7 +433,7 @@ namespace MMXR.Combat
             }
             catch (Exception e)
             {
-                Core.Log.LogWarning("队友迎击准备失败，退回原版: " + e.Message);
+                Core.Log.LogWarning("迎击准备失败，退回原版: " + e.Message);
                 FallbackVanilla(brain, weapon, bullet);
                 yield break;
             }
@@ -481,7 +452,7 @@ namespace MMXR.Combat
             }
             catch (Exception e)
             {
-                Core.Log.LogWarning("队友迎击发射失败: " + e.Message);
+                Core.Log.LogWarning("迎击发射失败: " + e.Message);
             }
         }
 
@@ -494,7 +465,7 @@ namespace MMXR.Combat
             }
             catch (Exception e)
             {
-                Core.Log.LogWarning("队友迎击退回原版也失败: " + e.Message);
+                Core.Log.LogWarning("迎击退回原版也失败: " + e.Message);
             }
         }
 
