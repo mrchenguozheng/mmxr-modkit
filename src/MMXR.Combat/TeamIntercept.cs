@@ -26,7 +26,8 @@ namespace MMXR.Combat
     ///      机枪通道（制导弹永远打不中飞行弹体）1.21.66 整段去掉。
     ///   4. 能不能接上逐台各算各的：激光收拢率是 V 减「弹体相对枪口的径向速度」，车在弹体
     ///      前方、侧面、后方差得很远，同一发弹近的车追不上、远的车迎面反而接得上——所以按
-    ///      每台车自己的位置推时间线（见 CanCatch），并且当场就发，不等原版那 60% 闸门。
+    ///      每台车自己的位置推时间线（见 CanCatch）。开火一律等原版那条 60% 闸门，不提前发；
+    ///      闸门点算下来接不上的车不掷骰、不发，避免放空炮。
     ///   大破（LARGE_BROKEN）按原版处理：IsShotPossible 为 false，不能迎击。
     ///
     /// 步行队员被瞄准（HumanBattleBrain.OnFired）也走同一套，车不替他挡时保留原版「愛国者」技能判定。
@@ -198,14 +199,10 @@ namespace MMXR.Combat
                     fired++;
                 }
             }
-            if (fired > 0)
-            {
-                Show(bullet.transform.position);
-            }
             return fired > 0;
         }
 
-        /// <summary>候选车：自己被最先，然后队伍里其它有人开的车（按到弹体的距离）。</summary>
+        /// <summary>候选车：被瞄准的车自己最先，然后队伍里其它有人开、没死的车，全部都要试。</summary>
         private static List<VehicleBattleBrain> Candidates(BattleBrainBase selfBrain, FX_BulletBehaviourBase bullet)
         {
             List<VehicleBattleBrain> list = new List<VehicleBattleBrain>();
@@ -279,10 +276,20 @@ namespace MMXR.Combat
             {
                 return false;
             }
+            // 原版闸门是「弹飞到剩余 60% 距离时才开火」，补位车一律照这个闸门走，不许提前发。
+            // 能不能接上按闸门那一刻的位置算：算下来接不上，这台车干脆不发，也不掷骰。
             float slack;
-            if (!CanCatch(brain.transform.position, bullet, victimPosition, out slack))
+            Vector3 here = bullet.transform.position;
+            Vector3 toVictim = victimPosition - here;
+            float dv = toVictim.magnitude;
+            if (dv > 2f)
             {
-                return false;
+                Vector3 dir = toVictim / dv;
+                if (!CanCatchFrom(brain.transform.position, here + dir * (dv * 0.4f), dir,
+                        dv * 0.4f / EnemySpeedMax, out slack))
+                {
+                    return false;
+                }
             }
             List<ItemVehicleWeaponEntity> weapons;
             try
@@ -333,7 +340,7 @@ namespace MMXR.Combat
 
                 w.UseBullet();
                 bullet.gameObject.AddComponent<InterceptClaimed>();
-                StartHelperShot(brain, w, bullet);
+                StartHelperShot(brain, w, bullet, victimPosition, dv * 0.6f);
                 return true;
             }
             return false;
@@ -346,16 +353,11 @@ namespace MMXR.Combat
         /// 收拢速度差一个数量级，没有任何距离不等式能代替这个时间线。
         /// v 取最快弹速、slack 取 0.1 秒，都往严的方向偏。
         /// </summary>
-        private static bool CanCatch(Vector3 muzzle, FX_BulletBehaviourBase bullet, Vector3 victimPosition,
+        private static bool CanCatch(Vector3 muzzle, Vector3 bulletPosition, Vector3 victimPosition,
             out float slack)
         {
             slack = 0f;
-            if (bullet == null)
-            {
-                return false;
-            }
-            Vector3 here = bullet.transform.position;
-            Vector3 toVictim = victimPosition - here;
+            Vector3 toVictim = victimPosition - bulletPosition;
             float dv = toVictim.magnitude;
             if (dv <= 2f)
             {
@@ -363,14 +365,21 @@ namespace MMXR.Combat
                 slack = 0.5f;
                 return true;
             }
-            float tImpact = dv / EnemySpeedMax;
-            Vector3 a = here - muzzle;
-            Vector3 w = toVictim / dv * EnemySpeedMax;
-            for (float t = 0.02f; t <= tImpact; t += 0.02f)
+            return CanCatchFrom(muzzle, bulletPosition, toVictim / dv, dv / EnemySpeedMax, out slack);
+        }
+
+        /// <summary>从给定起点和剩余时间推：激光能不能抢在命中前接上。</summary>
+        private static bool CanCatchFrom(Vector3 muzzle, Vector3 bulletPosition, Vector3 dir,
+            float tRemain, out float slack)
+        {
+            slack = 0f;
+            Vector3 a = bulletPosition - muzzle;
+            Vector3 w = dir * EnemySpeedMax;
+            for (float t = 0.02f; t <= tRemain; t += 0.02f)
             {
                 if (LaserSpeed * t >= (a + w * t).magnitude)
                 {
-                    slack = tImpact - t;
+                    slack = tRemain - t;
                     return slack > 0.1f;
                 }
             }
@@ -378,11 +387,11 @@ namespace MMXR.Combat
         }
 
         private static void StartHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
-            FX_BulletBehaviourBase bullet)
+            FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance)
         {
             try
             {
-                brain.StartCoroutine(CoHelperShot(brain, weapon, bullet));
+                brain.StartCoroutine(CoHelperShot(brain, weapon, bullet, victimPosition, gateDistance));
             }
             catch (Exception e)
             {
@@ -392,14 +401,35 @@ namespace MMXR.Combat
         }
 
         /// <summary>
-        /// 发射：当场就发，不等原版那 60% 闸门（激光比弹快，越早发越有余量）。链路同原版：
-        /// PrepareFxInfo → LoadEffect → EmitIntercepter（内部 noMiss，不会二次掷骰）。
-        /// 来不来得及已由 CanCatch 在开火前算过，这里只管发。
+        /// 发射：等原版那条闸门——弹飞到被瞄准方剩余 60% 距离时才开火，不提前发。到点后再按
+        /// 实际位置复核一次，接不上就不发（宁可不出手，也不放一发注定打空的激光）。
+        /// 链路同原版：PrepareFxInfo → LoadEffect → EmitIntercepter（内部 noMiss，不二次掷骰）。
+        /// 飘字挂在真正发射这一刻。
         /// </summary>
         private static IEnumerator CoHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
-            FX_BulletBehaviourBase bullet)
+            FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance)
         {
             if (bullet == null || weapon == null || !weapon.IsShotPossible())
+            {
+                yield break;
+            }
+            if (gateDistance > 0f)
+            {
+                while (bullet != null && weapon.IsShotPossible() &&
+                       (bullet.transform.position - victimPosition).magnitude > gateDistance)
+                {
+                    yield return null;
+                }
+                if (bullet == null || !weapon.IsShotPossible())
+                {
+                    yield break;
+                }
+            }
+
+            float slack;
+            Vector3 here = bullet.transform.position;
+            if ((victimPosition - here).magnitude > 2f &&
+                !CanCatch(brain.transform.position, here, victimPosition, out slack))
             {
                 yield break;
             }
@@ -449,6 +479,7 @@ namespace MMXR.Combat
             try
             {
                 fx.EmitIntercepter(key, target);
+                Show(bullet.transform.position);
             }
             catch (Exception e)
             {
