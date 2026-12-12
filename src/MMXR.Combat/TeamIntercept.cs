@@ -358,6 +358,7 @@ namespace MMXR.Combat
                     Shot s = new Shot();
                     s.Brain = brain;
                     s.Weapon = w;
+                    s.Hit = hit;
                     shots.Add(s);
                 }
             }
@@ -448,7 +449,7 @@ namespace MMXR.Combat
                 {
                     continue;
                 }
-                Spawn(prefabs[i], shots[i].Brain.transform.position, bullet);
+                Spawn(prefabs[i], shots[i].Brain.transform.position, bullet, !shots[i].Hit);
             }
         }
 
@@ -526,23 +527,41 @@ namespace MMXR.Combat
         /// 生成一根纯表现光束：拿武器自己的激光预制体保外观，卸掉 FX 逻辑组件，
         /// 由 BeamDriver 自己控制长度与淡出。不 Initialize、不加伤害语句，绝不会二次触发 OnFired。
         /// </summary>
-        private static void Spawn(GameObject prefab, Vector3 from, FX_BulletBehaviourBase bullet)
+        private static void Spawn(GameObject prefab, Vector3 from, FX_BulletBehaviourBase bullet, bool pierce)
         {
             try
             {
                 GameObject go = UnityEngine.Object.Instantiate(prefab);
-                go.name = "MMXR.InterceptBeam";
-                go.transform.position = from + Vector3.up * 1.4f;
+                go.name = pierce ? "MMXR.InterceptBeam.Miss" : "MMXR.InterceptBeam.Hit";
+                Vector3 origin = from + Vector3.up * 1.4f;
+                go.transform.position = origin;
                 FX_BulletBehaviourBase fx = go.GetComponent<FX_BulletBehaviourBase>();
                 if (fx != null)
                 {
                     fx.enabled = false;
                     UnityEngine.Object.Destroy(fx);
                 }
+                Vector3 aim = bullet != null
+                    ? bullet.transform.position
+                    : origin + go.transform.forward * 20f;
+                Vector3 delta = aim - origin;
+                float dist = delta.magnitude;
+                Vector3 dir = dist > 0.01f ? delta / dist : go.transform.forward;
+
                 BeamDriver driver = go.AddComponent<BeamDriver>();
-                driver.From = go.transform.position;
-                driver.Aim = bullet != null ? bullet.transform : null;
-                driver.To = driver.From + go.transform.forward * 20f;
+                driver.From = origin;
+                if (pierce)
+                {
+                    // 没掷中：不认目标，从车体直着打过去，穿过敌弹再多飞一段
+                    driver.Aim = null;
+                    driver.To = origin + dir * (dist + Mathf.Max(30f, dist * 0.8f));
+                }
+                else
+                {
+                    // 掷中：跟住敌弹，停在弹体上
+                    driver.Aim = bullet != null ? bullet.transform : null;
+                    driver.To = aim;
+                }
                 driver.Speed = BeamSpeed;
             }
             catch (Exception e)
@@ -595,15 +614,16 @@ namespace MMXR.Combat
             return chip;
         }
 
-        /// <summary>一次参与：哪台车、哪件武器。</summary>
+        /// <summary>一次参与：哪台车、哪件武器、这一件的骰子有没有中。</summary>
         private sealed class Shot
         {
             internal VehicleBattleBrain Brain;
             internal ItemVehicleWeaponEntity Weapon;
+            internal bool Hit;
         }
     }
 
-    /// <summary>纯表现光束：从车体指向敌弹，按 200 m/s 伸长，到位后短暂停留再淡出。</summary>
+    /// <summary>纯表现光束：掷中的停在敌弹上，没掷中的直着穿过去；都按 200 m/s 伸长，短暂停留后淡出。</summary>
     internal class BeamDriver : MonoBehaviour
     {
         internal Vector3 From;

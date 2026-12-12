@@ -100,7 +100,8 @@
 
 **表现：beam 只是视觉**
 
-- 自建：取武器自己的 BULLET 帧预制体（`FX_VW_MachineGun_Beam_Bullet_01~04`，保外观），卸掉 `FX_BulletBehaviourBase` 逻辑组件，由 `BeamDriver` 从车体指向敌弹、按 200 m/s 伸长，停留 0.08 s 后 0.18 s 淡出。
+- 自建：取武器自己的 BULLET 帧预制体（`FX_VW_MachineGun_Beam_Bullet_01~04`，保外观），卸掉 `FX_BulletBehaviourBase` 逻辑组件，由 `BeamDriver` 按 200 m/s 伸长，停留 0.08 s 后 0.18 s 淡出。
+- 掷中的 beam 跟住敌弹、停在弹体上；没掷中的 beam 不认目标，沿出射方向从敌弹上穿过去、再多飞 `max(30 m, 距离 × 0.8)`，观感上就是「这一根打空了」。
 - 不 `Initialize`、不加伤害语句、不调用 `EmitIntercepter`，所以不会二次触发 `OnFired`，也不参与判定。
 - `AllBeam = 0` 时只有掷中的件出 beam，用于对照观感。
 
