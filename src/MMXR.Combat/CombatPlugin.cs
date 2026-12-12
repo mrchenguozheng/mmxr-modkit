@@ -13,7 +13,7 @@ namespace MMXR.Combat
     ///
     /// 从 MMXR.Vehicle（现已退役）拆出来的部分：
     ///   - SeVolley：主炮攻击后追一件主动 SE + 战斗前后回满 SE 弹（固定参数，不读配置）
-    ///   - TeamIntercept：全队互保迎击、大破仍可迎击、拦截飘字（mmxr-intercept.json）
+    ///   - TeamIntercept：全队互保迎击（只认激光类 SE）、拦截飘字（mmxr-intercept.json）
     /// </summary>
     [BepInPlugin(MxId.Combat, "MMXR 战斗改造", MxVersion.Value)]
     public class CombatPlugin : BaseUnityPlugin

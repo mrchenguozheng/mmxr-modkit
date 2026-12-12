@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 1 | `FX_BulletBehaviourBase.Initialize` L83-86 | 每发敌弹生成时各自调一次 `target.BattleBrain.OnFired(this)` |
 | 2 | `VehicleBattleBrain.OnFired` L390-417 | 判 `Interceptable` → 逐把武器掷骰 → 成功即 `break` |
-| 3 | `VehicleBrain.Intercept` L540 / `InterceptCoroutine` L545-568 | 等到弹走过 60% 路程（`initialMagnitude*0.6f`）再发射 |
+| 3 | `VehicleBrain.Intercept` L540 / `InterceptCoroutine` L545-568 | 等到弹走过 60% 路程（`initialMagnitude*0.6f`，量的是**发射者自己**到弹的距离）再发射 |
 | 4 | `FxListenerBase.EmitIntercepter` L606-616 | `EmitBullet(..., noMiss: true)`，L438-441 强置 `isMiss=false` |
 | 5 | `FX_LaserBulletBehaviour.Growing` L114-124 | `_laserLength += _velocity * DeltaTime`，每帧 `LookAt`，长度够到即命中 |
 | 6 | `Hit` L172-178 | `Target.Object.GetComponent<FX_BulletBehaviourBase>()` → 调敌弹的 `Intercepted()` |
@@ -77,6 +77,18 @@
 ### 2. 全队互保（`src\MMXR.Combat\TeamIntercept.cs`）
 
 `PatchVehicleOnFired` 接管原版 `OnFired` 并 `return false`，按「被瞄准的车 → 队友车由近到远」逐台 `TryOne`，同一发弹用 `InterceptClaimed` 标记只拦一次。参数在 `BepInEx\config\mmxr-intercept.json`：`TeamGuard=1`、`MaxHelpers=2`、`Popup=1`。
+
+1.21.66 起补位车不再走原版协程：原版闸门量的是**发射者自己**到弹的距离，补位车不在弹道上时这条 60% 可能到弹命中之后才满足（协程静默退出，一根激光都没发），也可能永不满足；而飘字在掷骰成功时就弹了，于是出现「字出来了、弹照样打中」。现在：
+
+- `CoHelperShot` 自己起协程，闸门按**被瞄准那一方**的位置算（车按车、步战按人），60% 与原版一致；
+- 到点后用原版同一条链路发射：`PrepareFxInfo` → `LoadEffect` → `EmitIntercepter`（内部 `noMiss`，不二次掷骰）；
+- 掷骰前先过预算判据 `CanReach`：`Dh / (V + v) < 0.6 * Dv / v`，即 `Dh < Dv * (1 + V/v)`（`Dh` 补位车到弹、`Dv` 弹到被瞄准方，`v` 取最快末速 155、`V` 取激光默认速度 100），赶不上的车直接不参与，不再掷骰成功却接不上。
+
+### 2b. 只认激光类迎击 S-E，机枪通道已删除
+
+只有 `FX_LaserBulletBehaviour.Hit` 会调敌弹的 `Intercepted()`（L86777-86784）；主炮/机枪是 `FX_GuidedBulletBehaviour`，命中要求敌弹身上有 `HitCollider`，对飞行弹体永远不成立，发出去也只是一发打不中的弹。
+
+`TryOne` 现在按攻击特效 BULLET 帧的资源名过滤（含 `Beam` 的才是激光），制导/瞬中件不参与掷骰，所以不会再出现「机枪迎击」的假飘字。1.21.66 删掉了原来的机枪通道（`MgGuard` / `MgFactor` / `MgWave` 参数、`MgWaveState`、`PatchEnemyActWave`），旧配置文件里残留这几个键不影响加载。
 
 ### 3. 拦截范围严格等于原版
 
