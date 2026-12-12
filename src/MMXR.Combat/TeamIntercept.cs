@@ -267,7 +267,7 @@ namespace MMXR.Combat
             return list;
         }
 
-        /// <summary>一台车对同一发弹的所有迎击 SE 依次掷骰（和原版「逐件判定、成功即停」一致）。</summary>
+        /// <summary>一台车对同一发弹的每件迎击 SE 各自掷骰、各自开火：一件打出去了，其余照样投掷。</summary>
         private static bool TryOne(VehicleBattleBrain brain, FX_BulletBehaviourBase bullet,
             Vector3 victimPosition)
         {
@@ -277,20 +277,10 @@ namespace MMXR.Combat
                 return false;
             }
             // 原版闸门是「弹飞到剩余 60% 距离时才开火」，补位车一律照这个闸门走，不许提前发。
-            // 能不能接上按闸门那一刻的位置算：算下来接不上，这台车干脆不发，也不掷骰。
-            float slack;
+            // 能不能接上按闸门那一刻的位置算，起点用这件 SE 自己的枪口（见 MuzzleOf）。
             Vector3 here = bullet.transform.position;
             Vector3 toVictim = victimPosition - here;
             float dv = toVictim.magnitude;
-            if (dv > 2f)
-            {
-                Vector3 dir = toVictim / dv;
-                if (!CanCatchFrom(brain.transform.position, here + dir * (dv * 0.4f), dir,
-                        dv * 0.6f / EnemySpeedMax, out slack))
-                {
-                    return false;
-                }
-            }
             List<ItemVehicleWeaponEntity> weapons;
             try
             {
@@ -311,6 +301,7 @@ namespace MMXR.Combat
                 chip = 1f;
             }
 
+            int fired = 0;
             for (int i = 0; i < weapons.Count; i++)
             {
                 ItemVehicleWeaponEntity w = weapons[i];
@@ -331,6 +322,38 @@ namespace MMXR.Combat
                     continue;
                 }
 
+                VehicleWeaponBehavior behavior = FindWeaponBehavior(brain, w);
+                VehicleFxController fx = brain.GetComponent<VehicleFxController>();
+                MmBattleEffect.Param param = null;
+                try
+                {
+                    param = Singleton<MasterManager>.Instance.BattleEffects.Find(w.MasterData.AttackEffectId);
+                }
+                catch (Exception)
+                {
+                }
+                if (behavior == null || fx == null || param == null)
+                {
+                    // 入口不全就当场交回原版（原版在发射时量初始距离，还能按它自己的闸门开火），
+                    // 不能拖到闸门点再退——那时原版量到的初始距离已经缩水，等于永远不开火。
+                    Core.Log.LogWarning("迎击缺少枪口/特效入口，退回原版");
+                    FallbackVanilla(brain, w, bullet);
+                    fired++;
+                    continue;
+                }
+
+                if (dv > 2f)
+                {
+                    Vector3 dir = toVictim / dv;
+                    float slack;
+                    if (!CanCatchFrom(MuzzleOf(brain, behavior, param), here + dir * (dv * 0.4f), dir,
+                            dv * 0.6f / EnemySpeedMax, out slack))
+                    {
+                        // 这个枪口接不上，换同一台车的下一件迎击件再试
+                        continue;
+                    }
+                }
+
                 int chance = Mathf.CeilToInt((float)w.Accuracy * chip);
                 int roll = UnityEngine.Random.Range(0, 100);
                 if (chance < roll)
@@ -339,11 +362,14 @@ namespace MMXR.Combat
                 }
 
                 w.UseBullet();
-                bullet.gameObject.AddComponent<InterceptClaimed>();
-                StartHelperShot(brain, w, bullet, victimPosition, dv * 0.6f);
-                return true;
+                if (bullet.GetComponent<InterceptClaimed>() == null)
+                {
+                    bullet.gameObject.AddComponent<InterceptClaimed>();
+                }
+                StartHelperShot(brain, w, bullet, victimPosition, dv * 0.6f, behavior, fx, param);
+                fired++;
             }
-            return false;
+            return fired > 0;
         }
 
         /// <summary>
@@ -389,26 +415,9 @@ namespace MMXR.Combat
         }
 
         private static void StartHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
-            FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance)
+            FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance,
+            VehicleWeaponBehavior behavior, VehicleFxController fx, MmBattleEffect.Param param)
         {
-            VehicleWeaponBehavior behavior = FindWeaponBehavior(brain, weapon);
-            VehicleFxController fx = brain.GetComponent<VehicleFxController>();
-            MmBattleEffect.Param param = null;
-            try
-            {
-                param = Singleton<MasterManager>.Instance.BattleEffects.Find(weapon.MasterData.AttackEffectId);
-            }
-            catch (Exception)
-            {
-            }
-            if (behavior == null || fx == null || param == null)
-            {
-                // 入口不全就当场交回原版（原版在发射时量初始距离，还能按它自己的闸门开火），
-                // 不能拖到闸门点再退——那时原版量到的初始距离已经缩水，等于永远不开火。
-                Core.Log.LogWarning("迎击缺少枪口/特效入口，退回原版");
-                FallbackVanilla(brain, weapon, bullet);
-                return;
-            }
             try
             {
                 brain.StartCoroutine(CoHelperShot(brain, weapon, bullet, victimPosition, gateDistance,
@@ -419,6 +428,48 @@ namespace MMXR.Combat
                 Core.Log.LogWarning("迎击协程启动失败，退回原版: " + e.Message);
                 FallbackVanilla(brain, weapon, bullet);
             }
+        }
+
+        /// <summary>
+        /// 弹体真正从这里冒出来：原版 ShowEffect 是按 BULLET 帧的 Origin/Locator/Position 定的，
+        /// 这里照同一条路径算——Origin 决定挂在哪个物体（OWNER 用大脑所在物体、WEAPON 用枪口
+        /// 物体），Locator 用 LocatorFinder 找节点，最后叠 record.Position 偏移。
+        /// </summary>
+        private static Vector3 MuzzleOf(VehicleBattleBrain brain, VehicleWeaponBehavior behavior,
+            MmBattleEffect.Param param)
+        {
+            Transform node = behavior.transform;
+            Vector3 offset = Vector3.zero;
+            try
+            {
+                foreach (MmBattleEffect.EffectRecord rec in param.EffectRecords)
+                {
+                    if (rec == null || rec.FrameType != MmBattleEffect.FrameType.BULLET)
+                    {
+                        continue;
+                    }
+                    GameObject owner = behavior.gameObject;
+                    if (rec.Origin == MmBattleEffect.Origin.OWNER)
+                    {
+                        owner = brain.gameObject;
+                    }
+                    offset = rec.Position;
+                    if (!string.IsNullOrEmpty(rec.Locator))
+                    {
+                        Transform found = LocatorFinder.Find(owner, rec.Locator, false, 0);
+                        if (found != null)
+                        {
+                            node = found;
+                        }
+                    }
+                    break;
+                }
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("枪口定位失败，退回枪口物体位置: " + e.Message);
+            }
+            return node.TransformPoint(offset);
         }
 
         /// <summary>
@@ -476,7 +527,7 @@ namespace MMXR.Combat
             float slack;
             Vector3 here = bullet.transform.position;
             if ((victimPosition - here).magnitude > 2f &&
-                !CanCatch(brain.transform.position, here, victimPosition, out slack))
+                !CanCatch(MuzzleOf(brain, behavior, param), here, victimPosition, out slack))
             {
                 yield break;
             }
@@ -484,7 +535,7 @@ namespace MMXR.Combat
             try
             {
                 fx.EmitIntercepter(key, target);
-                Show(bullet.transform.position);
+                Show(bullet);
             }
             catch (Exception e)
             {
@@ -564,10 +615,14 @@ namespace MMXR.Combat
             return chip;
         }
 
-        /// <summary>弹体位置弹一个 STATE 飘字，沿用原版伤害飘字预制体，不另造 UI。</summary>
-        private static void Show(Vector3 position)
+        /// <summary>弹体位置弹一个 STATE 飘字，沿用原版伤害飘字预制体，不另造 UI。同一发弹只弹一次。</summary>
+        private static void Show(FX_BulletBehaviourBase bullet)
         {
-            if (Popup < 0.5f)
+            if (Popup < 0.5f || bullet == null)
+            {
+                return;
+            }
+            if (bullet.GetComponent<InterceptShown>() != null)
             {
                 return;
             }
@@ -577,8 +632,9 @@ namespace MMXR.Combat
                 {
                     return;
                 }
-                DamagePopup.Create(DamagePopup.TextType.STATE, position + Vector3.up * 2f, "INTERCEPT",
-                    new Color(0.62f, 0.95f, 1f), new Color(0.12f, 0.5f, 0.85f));
+                bullet.gameObject.AddComponent<InterceptShown>();
+                DamagePopup.Create(DamagePopup.TextType.STATE, bullet.transform.position + Vector3.up * 2f,
+                    "INTERCEPT", new Color(0.62f, 0.95f, 1f), new Color(0.12f, 0.5f, 0.85f));
             }
             catch (Exception e)
             {
@@ -587,8 +643,13 @@ namespace MMXR.Combat
         }
     }
 
-    /// <summary>标记「这发弹已经安排拦截」，避免同一发弹被多台车各拦一次。</summary>
+    /// <summary>标记「这发弹已经安排拦截」，避免同一发弹被别的通道再判一次。</summary>
     internal class InterceptClaimed : MonoBehaviour
+    {
+    }
+
+    /// <summary>标记「这发弹已经弹过迎击飘字」，多台车同时开火也只弹一次。</summary>
+    internal class InterceptShown : MonoBehaviour
     {
     }
 
