@@ -84,11 +84,33 @@
 - 到点后用原版同一条链路发射：`PrepareFxInfo` → `LoadEffect` → `EmitIntercepter`（内部 `noMiss`，不二次掷骰）；
 - 掷骰前先过预算判据 `CanReach`：`Dh / (V + v) < 0.6 * Dv / v`，即 `Dh < Dv * (1 + V/v)`（`Dh` 补位车到弹、`Dv` 弹到被瞄准方，`v` 取最快末速 155、`V` 取激光默认速度 100），赶不上的车直接不参与，不再掷骰成功却接不上。
 
-### 2b. 只认激光类迎击 S-E，机枪通道已删除
+**判据速查（1.21.66 口径）**
 
-只有 `FX_LaserBulletBehaviour.Hit` 会调敌弹的 `Intercepted()`（L86777-86784）；主炮/机枪是 `FX_GuidedBulletBehaviour`，命中要求敌弹身上有 `HitCollider`，对飞行弹体永远不成立，发出去也只是一发打不中的弹。
+- 参与资格：`FX_BulletBehaviourBase.Interceptable` 为真、本发弹没有 `InterceptClaimed`、武器 `RangeShapeType == INTERCEPT`、`IsShotPossible()` 为真（大破即 false）。
+- 判定顺序：被瞄准的车自己 → 队伍其余车按「到弹体距离」由近到远，最多 `MaxHelpers` 台；同一发弹只认一次，成功即停。
+- 自己被瞄准：走原版 `InterceptCoroutine`，闸门 `dist(弹, 自车) ≤ 0.6 × 初始距离`。
+- 队友补位：`CoHelperShot` 自己起协程，闸门 `dist(弹, 被瞄准方) ≤ 0.6 × 初始距离`（初始距离也按被瞄准方量）；到点后 `PrepareFxInfo → LoadEffect → EmitIntercepter`。
+- 补位预算：`Dh < Dv × (1 + V/v)`，代码常量 `EnemySpeedMax = 155`（最快敌弹末速）、`LaserSpeed = 100`（激光弹体默认速度）；不满足就不掷骰。
+- 掷骰：`chance = ceil(Accuracy × 芯片倍率和)`，`Random.Range(0, 100) ≤ chance` 即成功；成功瞬间 `UseBullet()` → 认领 → 弹飘字，之后不再校验结果。
+- 待实测：`FX_LaserBulletBehaviour._velocity` 的 prefab 实际值（代码里只是默认 100）。若实测明显偏低，`LaserSpeed` 要跟着改，否则预算会偏乐观。
 
-`TryOne` 现在按攻击特效 BULLET 帧的资源名过滤（含 `Beam` 的才是激光），制导/瞬中件不参与掷骰，所以不会再出现「机枪迎击」的假飘字。1.21.66 删掉了原来的机枪通道（`MgGuard` / `MgFactor` / `MgWave` 参数、`MgWaveState`、`PatchEnemyActWave`），旧配置文件里残留这几个键不影响加载。
+### 2b. 迎击件只有激光一种，机枪通道已删除
+
+核定过的结论：全表 573 条武器里 `_rangeShapeType = INTERCEPT` 的只有 9 条，`_type` 全是 `SE`，BULLET 帧全是 `FX_VW_MachineGun_Beam_Bullet_*`。**没有制导或瞬中的迎击件，也没有迎击型的主炮/机枪**，所以 `TryOne` 不需要再按特效名做二次过滤。
+
+| 武器 | 攻击特效 | BULLET 帧资源 |
+| --- | --- | --- |
+| `VWID_S_AT_PATRIOT` | `VEHICLE_SE_SAMPLE_0118` | `FX_VW_MachineGun_Beam_Bullet_02` |
+| `VWID_S_LASER_GORGON` | `VEHICLE_SE_SAMPLE_0119` | `FX_VW_MachineGun_Beam_Bullet_02` |
+| `VWID_S_BEAM_GUARDIAN` | `VEHICLE_SE_SAMPLE_0120` | `FX_VW_MachineGun_Beam_Bullet_01` |
+| `VWID_S_NOSE_DETECTOR` | `VEHICLE_SE_SAMPLE_0121` | `FX_VW_MachineGun_Beam_Bullet_04` |
+| `VWID_S_PHALANX_BREAKER` / `_2` / `_3` | `VEHICLE_SE_SAMPLE_0122`（三档共用） | `FX_VW_MachineGun_Beam_Bullet_01` |
+| `VWID_S_FLASH_INTERCEPT_MYTH` | `VEHICLE_SE_SAMPLE_0123` | `FX_VW_MachineGun_Beam_Bullet_02` |
+| `VWID_S_MACHINA_LIGHT_DISC` | `VEHICLE_SE_SAMPLE_0125` | `FX_VW_MachineGun_Beam_Bullet_02` |
+
+9 把只对应 7 个特效 id；`VEHICLE_SE_SAMPLE_0124` 没有落在任何迎击件上。
+
+为什么机枪通道必须删：只有 `FX_LaserBulletBehaviour.Hit` 会调敌弹的 `Intercepted()`（L86777-86784）；主炮/机枪是 `FX_GuidedBulletBehaviour`，命中要求敌弹身上有 `HitCollider`，对飞行弹体永远不成立，发出去也只是一发打不中的弹，纯粹弹个假飘字。1.21.66 已删掉 `MgGuard` / `MgFactor` / `MgWave` 参数、`MgWaveState`、`PatchEnemyActWave`；旧配置文件里残留这几个键不影响加载。
 
 ### 3. 拦截范围严格等于原版
 

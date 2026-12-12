@@ -22,8 +22,8 @@ namespace MMXR.Combat
     ///      队友的车完全不管。这里接管命中判定，按「被瞄准的车 → 队伍其余战车（由近到远）」
     ///      的顺序逐台掷骰，谁先成功谁拦，同一发弹只拦一次。
     ///   2. 拦截成功在弹体位置弹一个 STATE 型伤害飘字「INTERCEPT」，玩家能立刻看见。
-    ///   3. 只认激光类迎击 SE：主炮/机枪是制导弹，命中要求敌弹身上有 HitCollider，永远打不中；
-    ///      机枪通道原本靠这个假命中弹飘字，1.21.66 整段去掉。
+    ///   3. 迎击件表里没有制导/瞬中武器：9 把 INTERCEPT 全是激光弹体，无需按特效二次过滤；
+    ///      机枪通道（制导弹永远打不中飞行弹体）1.21.66 整段去掉。
     ///   4. 队友补位的开火闸门按「被瞄准的那台车」算，并且先过一条距离/时间预算，
     ///      避免补位车掷骰成功却赶不上（原版协程按发射者自己到弹的距离算，补位车会晚到甚至不发）。
     ///   大破（LARGE_BROKEN）按原版处理：IsShotPossible 为 false，不能迎击。
@@ -42,8 +42,6 @@ namespace MMXR.Combat
         // 都按「最不利」取值，宁可不补位，也不要掷骰成功却赶不上。
         private const float EnemySpeedMax = 155f;
         private const float LaserSpeed = 100f;
-
-        private static readonly Dictionary<string, bool> _laserCache = new Dictionary<string, bool>();
 
         private static string _path;
 #if DEBUG
@@ -343,12 +341,9 @@ namespace MMXR.Combat
                 {
                     continue;
                 }
-                // 只有激光弹体（FX_LaserBulletBehaviour）命中时会调敌弹的 Intercepted()，
-                // 制导/瞬中弹体永远拦不住，别让它们参与掷骰，也就不会白弹飘字。
-                if (!IsLaserWeapon(w))
-                {
-                    continue;
-                }
+                // 口径已核：全表 9 把 INTERCEPT 型武器都是 SE，BULLET 帧全是
+                // FX_VW_MachineGun_Beam_Bullet_*，没有制导/瞬中的迎击件（见 docs\intercept.md），
+                // 所以不需要再按特效做二次过滤。
                 // 大破（LARGE_BROKEN）时 IsShotPossible 为 false，按原版：不能迎击
                 if (!w.IsShotPossible())
                 {
@@ -381,52 +376,6 @@ namespace MMXR.Combat
                 return true;
             }
             return false;
-        }
-
-        /// <summary>车上的武器里有没有激光弹体：看攻击特效 BULLET 帧的资源名。</summary>
-        private static bool IsLaserWeapon(ItemVehicleWeaponEntity w)
-        {
-            string id = w.MasterData.AttackEffectId;
-            bool cached;
-            if (_laserCache.TryGetValue(id, out cached))
-            {
-                return cached;
-            }
-            bool ok = false;
-            string bulletAsset = "-";
-            try
-            {
-                MmBattleEffect.Param param = Singleton<MasterManager>.Instance.BattleEffects.Find(id);
-                if (param != null && param.EffectRecords != null)
-                {
-                    for (int i = 0; i < param.EffectRecords.Count; i++)
-                    {
-                        MmBattleEffect.EffectRecord r = param.EffectRecords[i];
-                        if (r.FrameType != MmBattleEffect.FrameType.BULLET)
-                        {
-                            continue;
-                        }
-                        if (!string.IsNullOrEmpty(r.AssetName))
-                        {
-                            bulletAsset = r.AssetName;
-                        }
-                        if (r.AssetName != null &&
-                            r.AssetName.IndexOf("Beam", StringComparison.OrdinalIgnoreCase) >= 0)
-                        {
-                            ok = true;
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Core.Log.LogWarning("迎击特效识别失败 " + id + ": " + e.Message);
-            }
-            _laserCache[id] = ok;
-            // 每种特效只打一行，方便实机确认哪几把 SE 被认成激光
-            Core.Log.LogInfo("迎击武器识别 " + id + " BULLET=" + bulletAsset + " 激光=" + (ok ? "是" : "否"));
-            return ok;
         }
 
         /// <summary>
