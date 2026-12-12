@@ -286,7 +286,7 @@ namespace MMXR.Combat
             {
                 Vector3 dir = toVictim / dv;
                 if (!CanCatchFrom(brain.transform.position, here + dir * (dv * 0.4f), dir,
-                        dv * 0.4f / EnemySpeedMax, out slack))
+                        dv * 0.6f / EnemySpeedMax, out slack))
                 {
                     return false;
                 }
@@ -351,7 +351,8 @@ namespace MMXR.Combat
         /// 激光每帧按 LaserSpeed 伸长，接上的条件是 V·t ≥ |弹体(t) − 枪口|。解出最早 t，
         /// 要求比命中时刻早一截（slack）。逐台各算各的——车在弹体前方、侧面、后方，径向
         /// 收拢速度差一个数量级，没有任何距离不等式能代替这个时间线。
-        /// v 取最快弹速、slack 取 0.1 秒，都往严的方向偏。
+        /// v 取最快弹速；余量取「剩余时间的 10%，但不少于 0.02 秒」——近距离交火时剩余时间本来就短，
+/// 写死 0.1 秒会把整场都判成接不上。
         /// </summary>
         private static bool CanCatch(Vector3 muzzle, Vector3 bulletPosition, Vector3 victimPosition,
             out float slack)
@@ -375,12 +376,13 @@ namespace MMXR.Combat
             slack = 0f;
             Vector3 a = bulletPosition - muzzle;
             Vector3 w = dir * EnemySpeedMax;
+            float need = Mathf.Max(0.02f, tRemain * 0.1f);
             for (float t = 0.02f; t <= tRemain; t += 0.02f)
             {
                 if (LaserSpeed * t >= (a + w * t).magnitude)
                 {
                     slack = tRemain - t;
-                    return slack > 0.1f;
+                    return slack > need;
                 }
             }
             return false;
@@ -389,9 +391,28 @@ namespace MMXR.Combat
         private static void StartHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
             FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance)
         {
+            VehicleWeaponBehavior behavior = FindWeaponBehavior(brain, weapon);
+            VehicleFxController fx = brain.GetComponent<VehicleFxController>();
+            MmBattleEffect.Param param = null;
             try
             {
-                brain.StartCoroutine(CoHelperShot(brain, weapon, bullet, victimPosition, gateDistance));
+                param = Singleton<MasterManager>.Instance.BattleEffects.Find(weapon.MasterData.AttackEffectId);
+            }
+            catch (Exception)
+            {
+            }
+            if (behavior == null || fx == null || param == null)
+            {
+                // 入口不全就当场交回原版（原版在发射时量初始距离，还能按它自己的闸门开火），
+                // 不能拖到闸门点再退——那时原版量到的初始距离已经缩水，等于永远不开火。
+                Core.Log.LogWarning("迎击缺少枪口/特效入口，退回原版");
+                FallbackVanilla(brain, weapon, bullet);
+                return;
+            }
+            try
+            {
+                brain.StartCoroutine(CoHelperShot(brain, weapon, bullet, victimPosition, gateDistance,
+                    behavior, fx, param));
             }
             catch (Exception e)
             {
@@ -401,18 +422,44 @@ namespace MMXR.Combat
         }
 
         /// <summary>
-        /// 发射：等原版那条闸门——弹飞到被瞄准方剩余 60% 距离时才开火，不提前发。到点后再按
-        /// 实际位置复核一次，接不上就不发（宁可不出手，也不放一发注定打空的激光）。
-        /// 链路同原版：PrepareFxInfo → LoadEffect → EmitIntercepter（内部 noMiss，不二次掷骰）。
-        /// 飘字挂在真正发射这一刻。
+        /// 发射：先按原版顺序把特效准备好（PrepareFxInfo → LoadEffect），再等原版那条闸门——
+        /// 弹飞到被瞄准方剩余 60% 距离时才开火，不提前发。到点后按实际位置复核一次，
+        /// 接不上就不发（宁可不出手，也不放一发注定打空的激光）。飘字挂在真正发射这一刻。
         /// </summary>
         private static IEnumerator CoHelperShot(VehicleBattleBrain brain, ItemVehicleWeaponEntity weapon,
-            FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance)
+            FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gateDistance,
+            VehicleWeaponBehavior behavior, VehicleFxController fx, MmBattleEffect.Param param)
         {
             if (bullet == null || weapon == null || !weapon.IsShotPossible())
             {
                 yield break;
             }
+
+            ReferenceHelper target;
+            string key;
+            IEnumerator loading;
+            try
+            {
+                target = ReferenceHelper.Get(bullet.gameObject, false, false);
+                key = fx.PrepareFxInfo(param, new AttackRangeParam(new InterceptRangeParam()),
+                    behavior.gameObject, null, new ReferenceHelper[1] { target }, false, false, false);
+                loading = fx.LoadEffect(param.FxId);
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("迎击准备失败: " + e.Message);
+                yield break;
+            }
+            if (key == null || loading == null)
+            {
+                yield break;
+            }
+            yield return loading;
+            if (bullet == null || !weapon.IsShotPossible())
+            {
+                yield break;
+            }
+
             if (gateDistance > 0f)
             {
                 while (bullet != null && weapon.IsShotPossible() &&
@@ -434,48 +481,6 @@ namespace MMXR.Combat
                 yield break;
             }
 
-            VehicleWeaponBehavior behavior = FindWeaponBehavior(brain, weapon);
-            VehicleFxController fx = brain.GetComponent<VehicleFxController>();
-            MmBattleEffect.Param param = null;
-            try
-            {
-                param = Singleton<MasterManager>.Instance.BattleEffects.Find(weapon.MasterData.AttackEffectId);
-            }
-            catch (Exception)
-            {
-            }
-            if (behavior == null || fx == null || param == null)
-            {
-                Core.Log.LogWarning("迎击缺少枪口/特效入口，退回原版");
-                FallbackVanilla(brain, weapon, bullet);
-                yield break;
-            }
-
-            ReferenceHelper target = null;
-            string key = null;
-            IEnumerator loading = null;
-            try
-            {
-                target = ReferenceHelper.Get(bullet.gameObject, false, false);
-                key = fx.PrepareFxInfo(param, new AttackRangeParam(new InterceptRangeParam()),
-                    behavior.gameObject, null, new ReferenceHelper[1] { target }, false, false, false);
-                loading = fx.LoadEffect(param.FxId);
-            }
-            catch (Exception e)
-            {
-                Core.Log.LogWarning("迎击准备失败，退回原版: " + e.Message);
-                FallbackVanilla(brain, weapon, bullet);
-                yield break;
-            }
-            if (key == null || loading == null)
-            {
-                yield break;
-            }
-            yield return loading;
-            if (bullet == null || !weapon.IsShotPossible())
-            {
-                yield break;
-            }
             try
             {
                 fx.EmitIntercepter(key, target);
