@@ -89,7 +89,7 @@ python tools\gen-index.py
 ilspycmd "C:\My\steamapps\common\Metal Max Xeno Reborn\METAL MAX Xeno Reborn_Data\Managed\Assembly-CSharp.dll" > out\game-code\Assembly-CSharp.decompiled.cs
 ```
 
-`out\decompile2` ~ `out\decompile26` 是早期逐类反编译的碎片，只当历史，不要再往那里加东西。
+`out\decompile2` ~ `out\decompile26`、`out\_scratch` 都是早期或临时产物，只当历史，不要再往那里加东西，也不要拿去引用：**唯一权威副本是 `out\game-code\Assembly-CSharp.decompiled.cs`**。文档里若还见到带 decompile-all 字样的旧文件名，一律改指这一份。
 
 ## 文档块是生成的
 

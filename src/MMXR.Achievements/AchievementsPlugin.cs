@@ -13,7 +13,7 @@ namespace MMXR.Achievements
     /// <summary>
     /// 成就补齐：只缺 ACH_METAL_TO_THE_MAX 这第 43 条（Steam 侧显示为 42/43；内部 ID MMXR_WSRGG1SQ）时把它自己补上。
     ///
-    /// 原版缺陷（out\decompile-all.cs 90321 与 trophies.json 对照得出）：
+    /// 原版缺陷（out\game-code\Assembly-CSharp.decompiled.cs 90321 与 trophies.json 对照得出）：
     /// UnlockTrophy 里那段「集齐就解锁」硬编码的是 MMXR_7MRIQJ5V，
     /// 而它在表里是 GOLD / ACH_BOUNTY_HUNTER；
     /// 真正的第 43 条 MMXR_WSRGG1SQ 在整个 Assembly-CSharp 里零引用，

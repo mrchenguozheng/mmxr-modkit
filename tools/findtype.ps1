@@ -1,3 +1,5 @@
+# 查原版行为先读 out\game-code\Assembly-CSharp.decompiled.cs（见 AGENTS.md「查代码的标准路径」），
+# 本脚本只在源码缺失、或需要看类型是否存在/嵌套结构时用。
 param(
     [Parameter(Mandatory=$true)][string]$Asm,
     [Parameter(Mandatory=$true)][string]$Pattern,

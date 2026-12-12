@@ -5,6 +5,8 @@ param(
     [string]$Cecil = 'C:\My\steamapps\common\Metal Max Xeno Reborn\BepInEx\core\Mono.Cecil.dll'
 )
 # 打印某个类型的全部（或指定）方法 IL，含操作数
+# 查原版行为先读 out\game-code\Assembly-CSharp.decompiled.cs（见 AGENTS.md「查代码的标准路径」），
+# 本脚本只用于源码看不出来的细节：迭代器/协程状态机、编译器内联、泛型实例化、真伪分支的 IL 级差异。
 
 Add-Type -Path $Cecil
 $asmDef = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($Asm)

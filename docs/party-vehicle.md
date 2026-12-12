@@ -16,7 +16,7 @@
 
 ## 根因
 
-`Mm24f.Character.VehicleAiInput.GetTransition()`（`out\decompile-all.cs` L104408 起）判定顺序：
+`Mm24f.Character.VehicleAiInput.GetTransition()`（`out\game-code\Assembly-CSharp.decompiled.cs` L104408 起）判定顺序：
 
 ```
 场景 == "IB"                      → NO_DRIVER

@@ -27,6 +27,8 @@ python tools\mxxr.py logtail --lines 40
 
 ## 程序集探针（Mono.Cecil，读 `Assembly-CSharp.dll`）
 
+**先读源码再上探针**：原版行为查 `out\game-code\Assembly-CSharp.decompiled.cs`（AGENTS.md「查代码的标准路径」三步法）。下面的脚本只处理源码看不出来的东西——迭代器状态机、编译期内联、泛型实例化、IL 级差异。
+
 | 文件 | 用途 |
 |---|---|
 | `ildump.ps1` | 反汇编某个类型/方法的 IL |
