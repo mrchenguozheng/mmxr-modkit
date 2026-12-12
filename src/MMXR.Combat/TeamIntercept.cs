@@ -9,44 +9,59 @@ using HarmonyLib;
 using Mm24f.Battle;
 using Mm24f.Character;
 using Mm24f.Core;
-using Mm24f.Item;
-using Mm24f.Master;
 using Mm24f.Effect.Bullet;
+using Mm24f.Item;
+using Mm24f.Map;
+using Mm24f.Master;
 using UnityEngine;
 
 namespace MMXR.Combat
 {
     /// <summary>
-    /// 迎击 SE 的体验改造（数据侧由 MasterOverrides 改表，这里只管机制）：
-    ///   1. 队友补位：被瞄准那一方的迎击完全交回原版（`VehicleBattleBrain.OnFired` /
-    ///      `HumanBattleBrain.OnFired` 的「愛国者」）——原版的逐把掷骰、成功即停、60% 闸门
-    ///      一行不改。本类只在原版之外再让队伍其它车各试一次，属于额外的一层，不替代原版。
-    ///   2. 拦截成功在弹体位置弹一个 STATE 型伤害飘字「INTERCEPT」，玩家能立刻看见。
-    ///   3. 迎击件表里没有制导/瞬中武器：9 把 INTERCEPT 全是激光弹体，无需按特效二次过滤；
-    ///      机枪通道（制导弹永远打不中飞行弹体）1.21.66 整段去掉。
-    ///   4. 补位车赶不赶得上逐台各算各的（见 CanReachGate）：原版闸门量的是「弹到自己车体
-    ///      的距离降到 60%」，所以只有横向偏移小于 0.75×纵向距离、闸门早于弹命中被瞄准方、
-    ///      激光来得及飞完，这台车才掷骰；算下来赶不上就整台车不参与，不扣弹也不放空炮。
-    ///      闸门时刻与发射本身全部由原版 `VehicleBrain.Intercept` 协程执行，不提前发。
-    ///   大破（LARGE_BROKEN）按原版处理：IsShotPossible 为 false，不能迎击。
+    /// 迎击 SE 的机制改造（数据侧由 MasterOverrides 改表，这里只管机制）。
     ///
-    /// 步行队员被瞄准（HumanBattleBrain.OnFired）也走同一套，车不替他挡时保留原版「愛国者」技能判定。
-    /// 参数读 BepInEx\config\mmxr-intercept.json，改完存盘即生效，不用重编译、不重载。
+    /// 现状口径（1.21.74）：
+    ///   1. 完全接管 `VehicleBattleBrain.OnFired` / `HumanBattleBrain.OnFired`，原版那条链路不再执行。
+    ///      原因不是风格问题：原版 `VehicleBrain.InterceptCoroutine` → `EmitIntercepter` → `EmitBullet`
+    ///      里 `BattleCalculator.Calculate(attacker, bulletRef.BattleBrain, ...)` 的 defender 恒为 null
+    ///      （弹体 GameObject 上没有 BattleBrain），`DamageStatement` 构造第一行就 NullReference，
+    ///      伤害语句一条都加不上，于是 `IsAllMiss()` 恒真，`FX_LaserBulletBehaviour.Growing` 走 miss
+    ///      分支 `LostAndRelease()`，永远到不了 L86777 的 `Intercepted()`——有光束、弹照中。
+    ///
+    ///   2. 参与范围：受害车（若受害方是车）+ 队伍里所有有人开、没死、带迎击件的车，
+    ///      并且要求「车与受害车的距离 ≤ 游戏自己的离队阈值」：
+    ///      野外 `TOO_FAR_AWAY_FIELD_THRESHOLD`=250 m，迷宫 `TOO_FAR_AWAY_DUNGEON_THRESHOLD`=50 m。
+    ///      这是引擎里 `ExitDeadState` / 跟随逻辑用来把掉队角色瞬移回玩家身边的同一组常量，
+    ///      也就是场上真实存在的队友车与玩家车的最大间距。
+    ///
+    ///   3. 判定只看命中率，不看几何：每台车每一件 `RangeShapeType == INTERCEPT` 且
+    ///      `IsShotPossible()` 的 SE 各自掷一次骰（`chance = ceil(Accuracy × 芯片倍率)`，
+    ///      与原版 `VehicleBattleBrain.OnFired` 同式），各件互不影响、不打断，任一件中即算拦截成功。
+    ///
+    ///   4. 闸门统一按受害车算：`|弹 − 受害车| ≤ 0.6 × 触发时的初始距离`。这是唯一的时间概念，
+    ///      不参与任何「能不能碰到」的计算。
+    ///
+    ///   5. 表现与判定分离：闸门时刻所有参与的件各出一根 beam（自建，指向敌弹），beam 纯粹是视觉；
+    ///      真正销毁敌弹的是闸门后 `bullet.Intercepted()`，与哪一根 beam 无关。
+    ///      非制导弹体（`Intercepted()` 是空实现）退化为直接销毁 GameObject。
+    ///
+    /// 大破（LARGE_BROKEN）按原版处理：IsShotPossible 为 false，不参与。
+    /// 参数读 BepInEx\config\mmxr-intercept.json，改完存盘即生效（Debug 每秒重读，Release 只读一次）。
     /// </summary>
     internal static class TeamIntercept
     {
         // 调参项（mmxr-intercept.json）
-        internal static float TeamGuard = 1f;    // 1 = 队友车补位；0 = 只有被瞄准的车自己拦
-        internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
+        internal static float TeamGuard = 1f;    // 1 = 全队参与；0 = 只有受害车自己掷骰
+        internal static float AllBeam = 1f;      // 1 = 每个参与件都出 beam；0 = 只有掷中的出
+        internal static float HitDelay = 0.12f;  // 闸门到销毁敌弹之间的延迟（秒）
 
-        // 预算判据用的两个速度：原版可迎击招式末速最快 155 m/s；
-        // 迎击激光 FX_VW_MachineGun_Beam_Bullet_01~04 的 _velocity 实测 200（out\bullet-speed.csv）。
-        private const float EnemySpeedMax = 155f;
-        private const float LaserSpeed = 200f;
+        private const float BeamSpeed = 200f;    // 与 FX_VW_MachineGun_Beam_Bullet_* 的 _velocity 一致
+        private const float GateWait = 4f;       // 闸门最长等待，超时放弃
+        private const float GateRatio = 0.6f;    // 原版闸门比例
 
         private static string _path;
 #if DEBUG
-        internal static float Probe = 0f;       // 1 = 打印迎击候选诊断（仅 Debug 版）
+        internal static float Probe = 0f;        // 1 = 打印迎击诊断（仅 Debug 版）
         private static DateTime _stamp = DateTime.MinValue;
         private static float _next;
 #else
@@ -56,14 +71,12 @@ namespace MMXR.Combat
         internal static void Tick()
         {
 #if DEBUG
-            // Debug：每秒最多查一次 mtime，文件改了就整份重读
             if (Time.unscaledTime < _next)
             {
                 return;
             }
             _next = Time.unscaledTime + 1f;
 #else
-            // Release：只读一次，之后不再碰磁盘
             if (_loaded)
             {
                 return;
@@ -80,10 +93,10 @@ namespace MMXR.Combat
                 {
 #if DEBUG
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"Popup\": 1,\n  \"Probe\": 0\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"AllBeam\": 1,\n  \"HitDelay\": 0.12,\n  \"Probe\": 0\n}\n");
 #else
                     File.WriteAllText(_path,
-                        "{\n  \"TeamGuard\": 1,\n  \"Popup\": 1\n}\n");
+                        "{\n  \"TeamGuard\": 1,\n  \"AllBeam\": 1,\n  \"HitDelay\": 0.12\n}\n");
 #endif
 #if DEBUG
                     _stamp = File.GetLastWriteTimeUtc(_path);
@@ -101,12 +114,14 @@ namespace MMXR.Combat
 #endif
                 string text = File.ReadAllText(_path);
                 TeamGuard = ReadFloat(text, "TeamGuard", TeamGuard);
-                Popup = ReadFloat(text, "Popup", Popup);
+                AllBeam = ReadFloat(text, "AllBeam", AllBeam);
+                HitDelay = ReadFloat(text, "HitDelay", HitDelay);
 #if DEBUG
                 Probe = ReadFloat(text, "Probe", Probe);
 #endif
                 Core.Log.LogInfo("迎击参数已更新 TeamGuard=" + TeamGuard +
-                                               " Popup=" + Popup);
+                                               " AllBeam=" + AllBeam +
+                                               " HitDelay=" + HitDelay);
             }
             catch (Exception e)
             {
@@ -161,57 +176,84 @@ namespace MMXR.Combat
             }
         }
 
-        /// <summary>
-        /// 只做队友补位。被瞄准那一方自己的迎击原样交回原版（`VehicleBattleBrain.OnFired` /
-        /// `HumanBattleBrain.OnFired` 的「愛国者」），这里不掷骰、不干扰。
-        /// victim 为被瞄准的车（步行队员被瞄准时传 null），victimPosition 是它的位置——
-        /// 补位车赶不赶得上跟受害者位置有关（弹什么时候会命中它）。
-        /// </summary>
-        internal static bool HandleHelpers(BattleBrainBase victim, FX_BulletBehaviourBase bullet, Vector3 victimPosition)
+        /// <summary>队友车与受害车之间允许参与迎击的最大距离：游戏自己的离队阈值。</summary>
+        private static float MaxRange()
         {
-            if (bullet == null || !bullet.Interceptable || TeamGuard < 0.5f)
+            try
             {
-                return false;
+                bool dungeon = FieldController.IsDungeon();
+                return dungeon
+                    ? Const.Get("TOO_FAR_AWAY_DUNGEON_THRESHOLD")
+                    : Const.Get("TOO_FAR_AWAY_FIELD_THRESHOLD");
+            }
+            catch (Exception)
+            {
+                return 250f;
+            }
+        }
+
+        /// <summary>
+        /// 我方被瞄准时的完整迎击流程：收集参与车 → 逐件掷骰 → 等闸门 → 出 beam → 销毁敌弹。
+        /// victim 为被瞄准的车（步行队员被瞄准时是 null 或 HumanBattleBrain）。
+        /// </summary>
+        internal static void Handle(BattleBrainBase victim, FX_BulletBehaviourBase bullet, Vector3 victimPosition)
+        {
+            if (bullet == null || !bullet.Interceptable)
+            {
+                return;
+            }
+            List<VehicleBattleBrain> cars = Candidates(victim, victimPosition);
+            if (cars.Count == 0)
+            {
+                return;
             }
 
-            List<VehicleBattleBrain> candidates = Candidates(victim, bullet);
+            float d0 = (bullet.transform.position - victimPosition).magnitude;
+            if (d0 < 1f)
+            {
+                d0 = 1f;
+            }
+
+            List<Shot> shots = new List<Shot>();
+            bool anyHit = false;
+            for (int i = 0; i < cars.Count; i++)
+            {
+                Roll(cars[i], shots, ref anyHit);
+            }
+            if (shots.Count == 0)
+            {
+                return;
+            }
 #if DEBUG
             if (Probe >= 0.5f)
             {
-                Core.Log.LogInfo("迎击候选 目标=" + (victim != null ? victim.gameObject.name : "null") +
-                                 " 候选=" + candidates.Count + " " + bullet.gameObject.name);
+                Core.Log.LogInfo("迎击 目标=" + (victim != null ? victim.gameObject.name : "null") +
+                                 " 车=" + cars.Count + " 光束=" + shots.Count +
+                                 " 命中=" + anyHit + " 闸门=" + (d0 * GateRatio).ToString("F1"));
             }
 #endif
-            int fired = 0;
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                VehicleBattleBrain brain = candidates[i];
-                if (brain == null)
-                {
-                    continue;
-                }
-                if (TryOne(brain, bullet, victimPosition))
-                {
-                    fired++;
-                }
-            }
-            return fired > 0;
+            CoroutineHost.Instance.StartCoroutine(Gate(bullet, victimPosition, d0 * GateRatio, shots, anyHit));
         }
 
-        /// <summary>候选车：队伍里除被瞄准那台以外，有人开、没死的车，全部都要试。</summary>
-        private static List<VehicleBattleBrain> Candidates(BattleBrainBase selfBrain, FX_BulletBehaviourBase bullet)
+        /// <summary>参与车：受害车（若受害方是车）在前，其后是队伍里所有满足距离上限的车。</summary>
+        private static List<VehicleBattleBrain> Candidates(BattleBrainBase victim, Vector3 victimPosition)
         {
             List<VehicleBattleBrain> list = new List<VehicleBattleBrain>();
-            if (TeamGuard < 0.5f)
-            {
-                return list;
-            }
             GameManager gm = Singleton<GameManager>.Instance;
             if (gm == null)
             {
                 return list;
             }
-            List<VehicleBattleBrain> helpers = new List<VehicleBattleBrain>();
+            float max = MaxRange();
+            VehicleBattleBrain victimBrain = victim as VehicleBattleBrain;
+            if (victimBrain != null && !victimBrain.IsDead)
+            {
+                list.Add(victimBrain);
+            }
+            if (TeamGuard < 0.5f)
+            {
+                return list;
+            }
             try
             {
                 foreach (HumanEntity member in gm.GetAllPartyMembers(includeDog: true))
@@ -235,37 +277,38 @@ namespace MMXR.Combat
                     {
                         continue;
                     }
-                    if (selfBrain != null && brain.gameObject == selfBrain.gameObject)
+                    if (list.Contains(brain))
                     {
                         continue;
                     }
-                    if (helpers.Contains(brain))
+                    if ((brain.transform.position - victimPosition).magnitude > max)
                     {
                         continue;
                     }
-                    helpers.Add(brain);
+                    list.Add(brain);
                 }
             }
             catch (Exception e)
             {
                 Core.Log.LogWarning("队伍车收集失败: " + e.Message);
             }
-            list.AddRange(helpers);
             return list;
         }
 
         /// <summary>
-        /// 一台补位车对同一发弹：先算自己赶不赶得上（一次，跟武器无关——原版闸门量的是车体到弹），
-        /// 赶不上就整台车不参与，一颗子弹都不扣；赶得上再按每件迎击 SE 各自掷骰、各自起原版协程。
-        /// 发射时刻、闸门、特效全部交给原版 `VehicleBattleBrain.Intercept`，这里只决定「值不值得掷这一次骰」。
+        /// 一台车逐件掷骰。与车、与其它件完全独立：一件中了不打断后面的件，一台车没中不影响别的车。
+        /// 参与件全部登记成光束请求（AllBeam=1 时连没中的也出光束，纯表现）。
         /// </summary>
-        private static bool TryOne(VehicleBattleBrain brain, FX_BulletBehaviourBase bullet,
-            Vector3 victimPosition)
+        private static void Roll(VehicleBattleBrain brain, List<Shot> shots, ref bool anyHit)
         {
+            if (brain == null || brain.IsDead)
+            {
+                return;
+            }
             VehicleEntity ve = brain.GetEntity();
             if (ve == null)
             {
-                return false;
+                return;
             }
             List<ItemVehicleWeaponEntity> weapons;
             try
@@ -274,14 +317,19 @@ namespace MMXR.Combat
             }
             catch (Exception)
             {
-                return false;
+                return;
             }
             if (weapons == null)
             {
-                return false;
+                return;
             }
 
-            List<ItemVehicleWeaponEntity> usable = new List<ItemVehicleWeaponEntity>();
+            float chip = ChipOf(ve);
+            if (chip <= 0f)
+            {
+                chip = 1f;
+            }
+
             for (int i = 0; i < weapons.Count; i++)
             {
                 ItemVehicleWeaponEntity w = weapons[i];
@@ -293,139 +341,237 @@ namespace MMXR.Combat
                 {
                     continue;
                 }
-                // 口径已核：全表 9 把 INTERCEPT 型武器都是 SE，BULLET 帧全是
-                // FX_VW_MachineGun_Beam_Bullet_*，没有制导/瞬中的迎击件（见 docs\intercept.md），
-                // 所以不需要再按特效做二次过滤。
-                // 大破（LARGE_BROKEN）时 IsShotPossible 为 false，按原版：不能迎击
+                // 全表 9 把 INTERCEPT 型武器都是 SE，BULLET 帧都是 FX_VW_MachineGun_Beam_Bullet_*，
+                // 不需要再按特效做二次过滤。大破时 IsShotPossible 为 false，按原版不参与。
                 if (!w.IsShotPossible())
                 {
                     continue;
                 }
-                usable.Add(w);
-            }
-            if (usable.Count == 0)
-            {
-                return false;
-            }
-
-            float slack;
-            if (!CanReachGate(brain.transform.position, bullet, victimPosition, out slack))
-            {
-                // 这一发它赶不上：不掷骰、不扣弹
-                return false;
-            }
-#if DEBUG
-            if (Probe >= 0.5f)
-            {
-                Core.Log.LogInfo("补位参与 " + brain.gameObject.name + " 余量=" +
-                                 slack.ToString("F3") + " 件数=" + usable.Count);
-            }
-#endif
-
-            float chip = ChipOf(ve);
-            if (chip <= 0f)
-            {
-                chip = 1f;
-            }
-
-            int fired = 0;
-            for (int i = 0; i < usable.Count; i++)
-            {
-                ItemVehicleWeaponEntity w = usable[i];
                 int chance = Mathf.CeilToInt((float)w.Accuracy * chip);
-                if (chance < UnityEngine.Random.Range(0, 100))
+                bool hit = chance >= UnityEngine.Random.Range(0, 100);
+                if (hit)
+                {
+                    anyHit = true;
+                }
+                if (AllBeam >= 0.5f || hit)
+                {
+                    Shot s = new Shot();
+                    s.Brain = brain;
+                    s.Weapon = w;
+                    shots.Add(s);
+                }
+            }
+        }
+
+        /// <summary>闸门：敌弹到受害车的距离降到初始的 60%，到位后出光束、按掷骰结果销毁。</summary>
+        private static IEnumerator Gate(FX_BulletBehaviourBase bullet, Vector3 victimPosition, float gate,
+            List<Shot> shots, bool anyHit)
+        {
+            float waited = 0f;
+            while (bullet != null && waited < GateWait)
+            {
+                if ((bullet.transform.position - victimPosition).magnitude <= gate)
+                {
+                    break;
+                }
+                waited += Time.deltaTime;
+                yield return null;
+            }
+            if (bullet == null || waited >= GateWait)
+            {
+                yield break;
+            }
+
+            yield return Beams(shots, bullet);
+
+            if (!anyHit)
+            {
+                yield break;
+            }
+            if (HitDelay > 0f)
+            {
+                yield return new WaitForSeconds(HitDelay);
+            }
+            if (bullet == null)
+            {
+                yield break;
+            }
+            Kill(bullet);
+        }
+
+        /// <summary>把参与的件全部变成光束。先统一加载特效，再同帧生成，避免一根根先后出现。</summary>
+        private static IEnumerator Beams(List<Shot> shots, FX_BulletBehaviourBase bullet)
+        {
+            int n = shots.Count;
+            string[] assets = new string[n];
+            GameObject[] prefabs = new GameObject[n];
+            for (int i = 0; i < n; i++)
+            {
+                Shot s = shots[i];
+                if (s.Brain == null || s.Weapon == null || s.Weapon.MasterData == null)
                 {
                     continue;
                 }
+                string fxId = s.Weapon.MasterData.AttackEffectId;
+                string asset = BulletAsset(fxId);
+                if (asset == null)
+                {
+                    continue;
+                }
+                assets[i] = asset;
+                FxListenerBase listener = null;
                 try
                 {
-                    w.UseBullet();
-                    // 原版协程：自己量 initialMagnitude（车体到弹），等到弹到自己 60% 距离才发，
-                    // 这里不掺和时刻、不掺和几何——一台车与两台车的相对速度差异自然各算各的
-                    brain.GetBrain().Intercept(bullet, w);
-                    fired++;
+                    listener = s.Brain.GetBrain().GetFxListener();
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
-                    Core.Log.LogWarning("补位开火失败: " + e.Message);
+                    listener = null;
+                }
+                if (listener != null)
+                {
+                    yield return TryLoad(listener, fxId);
+                }
+                try
+                {
+                    prefabs[i] = Singleton<EffectAssetManager>.Instance.GetPrefab(asset);
+                }
+                catch (Exception)
+                {
+                    prefabs[i] = null;
                 }
             }
-            return fired > 0;
+
+            for (int i = 0; i < n; i++)
+            {
+                if (prefabs[i] == null || shots[i].Brain == null)
+                {
+                    continue;
+                }
+                Spawn(prefabs[i], shots[i].Brain.transform.position, bullet);
+            }
+        }
+
+        /// <summary>跑一遍原版的 LoadEffect，但把异常吞掉——加载失败只丢表现，不能中断迎击判定。</summary>
+        private static IEnumerator TryLoad(FxListenerBase listener, string fxId)
+        {
+            IEnumerator it = null;
+            try
+            {
+                it = listener.LoadEffect(fxId);
+            }
+            catch (Exception)
+            {
+                it = null;
+            }
+            if (it == null)
+            {
+                yield break;
+            }
+            while (true)
+            {
+                bool done = false;
+                bool failed = false;
+                object current = null;
+                try
+                {
+                    done = !it.MoveNext();
+                    current = it.Current;
+                }
+                catch (Exception)
+                {
+                    failed = true;
+                }
+                if (failed)
+                {
+                    yield break;
+                }
+                if (done)
+                {
+                    yield break;
+                }
+                yield return current;
+            }
+        }
+
+        /// <summary>该武器的 BULLET 帧资源名。找不到返回 null（只影响表现，不影响判定）。</summary>
+        private static string BulletAsset(string effectId)
+        {
+            if (string.IsNullOrEmpty(effectId))
+            {
+                return null;
+            }
+            try
+            {
+                MmBattleEffect.Param def = Singleton<MasterManager>.Instance.BattleEffects.Find(effectId);
+                if (def == null)
+                {
+                    return null;
+                }
+                foreach (MmBattleEffect.EffectRecord record in def.EffectRecords)
+                {
+                    if (record.FrameType == MmBattleEffect.FrameType.BULLET)
+                    {
+                        return record.AssetName;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return null;
         }
 
         /// <summary>
-        /// 这台车赶不赶得上这一发。原版闸门是「弹到自己车体的距离降到初始距离的 60%」才开火，
-        /// 所以只要三件事同时成立就赶得上：
-        ///   ① 弹道会从自己 0.6×初始距离 以内掠过（横向偏移比闸门值还大就永远降不到，协程会空等）；
-        ///   ② 闸门时刻还在弹命中被瞄准方之前；
-        ///   ③ 激光从车体飞到闸门点的时间还够。
-        /// 三件事都能解析算，不用逐帧扫描。方向取「弹当前→被瞄准方」：导弹前段会拐，但后半段基本直。
-        /// 速度取全场最快 155 算，结果更保守——真弹更慢只会更充裕，不会出现「预算说来得及、
-        /// 实际闸门等不到」的空炮。
+        /// 生成一根纯表现光束：拿武器自己的激光预制体保外观，卸掉 FX 逻辑组件，
+        /// 由 BeamDriver 自己控制长度与淡出。不 Initialize、不加伤害语句，绝不会二次触发 OnFired。
         /// </summary>
-        private static bool CanReachGate(Vector3 here, FX_BulletBehaviourBase bullet,
-            Vector3 victimPosition, out float slack)
+        private static void Spawn(GameObject prefab, Vector3 from, FX_BulletBehaviourBase bullet)
         {
-            slack = 0f;
-            Vector3 bulletPosition = bullet.transform.position;
-            Vector3 toVictim = victimPosition - bulletPosition;
-            float d = toVictim.magnitude;
-            if (d <= 2f)
+            try
             {
-                // 弹已经贴到被瞄准方身上，谁补都来不及
-                return false;
-            }
-            Vector3 u = toVictim / d;
-            Vector3 rel = bulletPosition - here;
-            float d0 = rel.magnitude;
-            if (d0 <= 2f)
-            {
-                slack = 0.5f;
-                return true;
-            }
-            float a = Vector3.Dot(rel, u);
-            float gate = 0.6f * d0;
-            float lateral2 = d0 * d0 - a * a;
-
-            float tGate;
-            if (d0 <= gate)
-            {
-                // 弹已经在自己的 60% 距离内，原版协程下一帧就发
-                tGate = 0f;
-            }
-            else
-            {
-                if (lateral2 > gate * gate)
+                GameObject go = UnityEngine.Object.Instantiate(prefab);
+                go.name = "MMXR.InterceptBeam";
+                go.transform.position = from + Vector3.up * 1.4f;
+                FX_BulletBehaviourBase fx = go.GetComponent<FX_BulletBehaviourBase>();
+                if (fx != null)
                 {
-                    // 横向偏移比闸门值还大：距离最小值也降不到 60%，原版协程会一直空等
-                    return false;
+                    fx.enabled = false;
+                    UnityEngine.Object.Destroy(fx);
                 }
-                // 沿弹道第一次降到自己 60% 处的位置（相对弹当前位置）
-                float s = -Mathf.Sqrt(gate * gate - lateral2);
-                float t = (s - a) / EnemySpeedMax;
-                if (t < 0f)
-                {
-                    // 闸门点在自己身后：弹正在远离
-                    return false;
-                }
-                tGate = t;
+                BeamDriver driver = go.AddComponent<BeamDriver>();
+                driver.From = go.transform.position;
+                driver.Aim = bullet != null ? bullet.transform : null;
+                driver.To = driver.From + go.transform.forward * 20f;
+                driver.Speed = BeamSpeed;
             }
-
-            float tHit = d / EnemySpeedMax;          // 弹命中被瞄准方的时刻
-            float margin = Mathf.Max(0.02f, tHit * 0.05f);
-
-            // 闸门之后再按原版激光的「追着弹体伸长」算：从闸门时刻起，激光每 0.005 秒推进
-            // LaserSpeed，弹每 0.005 秒沿 u 前进 EnemySpeedMax，看能不能在命中之前碰到。
-            for (float t = tGate; t <= tHit; t += 0.005f)
+            catch (Exception e)
             {
-                Vector3 p = rel + u * (EnemySpeedMax * t);
-                if (LaserSpeed * (t - tGate) >= p.magnitude)
+                Core.Log.LogWarning("迎击光束生成失败: " + e.Message);
+            }
+        }
+
+        /// <summary>真正销毁敌弹。制导类走原版 Intercepted（不结算伤害）；其余类型直接销毁。</summary>
+        private static void Kill(FX_BulletBehaviourBase bullet)
+        {
+            try
+            {
+                bullet.Intercepted();
+            }
+            catch (Exception e)
+            {
+                Core.Log.LogWarning("迎击销毁失败: " + e.Message);
+            }
+            if (bullet != null && !(bullet is FX_GuidedBulletBehaviour))
+            {
+                try
                 {
-                    slack = tHit - t;
-                    return slack > margin;
+                    UnityEngine.Object.Destroy(bullet.gameObject);
+                }
+                catch (Exception)
+                {
                 }
             }
-            return false;
         }
 
         /// <summary>车上迎击芯片的倍率合计（ProcessType.GEIGEKI 的 Params[0] 相加），没有芯片返回 0。</summary>
@@ -449,37 +595,115 @@ namespace MMXR.Combat
             return chip;
         }
 
-        /// <summary>弹体位置弹一个 STATE 飘字，沿用原版伤害飘字预制体，不另造 UI。同一发弹只弹一次。</summary>
-        internal static void Show(FX_BulletBehaviourBase bullet)
+        /// <summary>一次参与：哪台车、哪件武器。</summary>
+        private sealed class Shot
         {
-            if (Popup < 0.5f || bullet == null)
+            internal VehicleBattleBrain Brain;
+            internal ItemVehicleWeaponEntity Weapon;
+        }
+    }
+
+    /// <summary>纯表现光束：从车体指向敌弹，按 200 m/s 伸长，到位后短暂停留再淡出。</summary>
+    internal class BeamDriver : MonoBehaviour
+    {
+        internal Vector3 From;
+        internal Vector3 To;
+        internal Transform Aim;
+        internal float Speed = 200f;
+
+        private const float HoldTime = 0.08f;
+        private const float FadeTime = 0.18f;
+
+        private LineRenderer _line;
+        private float _length;
+        private bool _reached;
+        private float _holdUntil;
+        private float _fade;
+        private float _width0;
+        private float _width1;
+
+        private void Start()
+        {
+            _line = GetComponent<LineRenderer>();
+            if (_line == null)
+            {
+                _line = GetComponentInChildren<LineRenderer>();
+            }
+            if (_line == null)
+            {
+                UnityEngine.Object.Destroy(gameObject);
+                return;
+            }
+            _width0 = _line.startWidth;
+            _width1 = _line.endWidth;
+            _line.enabled = true;
+            _line.SetPosition(0, From);
+            _line.SetPosition(1, From);
+        }
+
+        private void Update()
+        {
+            if (_line == null)
+            {
+                UnityEngine.Object.Destroy(gameObject);
+                return;
+            }
+            Vector3 target = Aim != null ? Aim.position : To;
+            To = target;
+            Vector3 delta = target - From;
+            float dist = delta.magnitude;
+            if (dist < 0.01f)
             {
                 return;
             }
-            if (bullet.GetComponent<InterceptShown>() != null)
+            Vector3 dir = delta / dist;
+
+            if (!_reached)
             {
-                return;
-            }
-            try
-            {
-                if (GameObject.Find("Canvas - ScreenOverlay/DamagePopupCanvas") == null)
+                _length = Mathf.Min(_length + Speed * Time.deltaTime, dist);
+                _line.SetPosition(0, From);
+                _line.SetPosition(1, From + dir * _length);
+                if (_length >= dist)
                 {
-                    return;
+                    _reached = true;
+                    _holdUntil = Time.time + HoldTime;
                 }
-                bullet.gameObject.AddComponent<InterceptShown>();
-                DamagePopup.Create(DamagePopup.TextType.STATE, bullet.transform.position + Vector3.up * 2f,
-                    "INTERCEPT", new Color(0.62f, 0.95f, 1f), new Color(0.12f, 0.5f, 0.85f));
+                return;
             }
-            catch (Exception e)
+
+            if (Time.time < _holdUntil)
             {
-                Core.Log.LogWarning("迎击飘字失败: " + e.Message);
+                return;
+            }
+            _fade += Time.deltaTime / FadeTime;
+            float k = 1f - Mathf.Clamp01(_fade);
+            _line.startWidth = _width0 * k;
+            _line.endWidth = _width1 * k;
+            if (_fade >= 1f)
+            {
+                UnityEngine.Object.Destroy(gameObject);
             }
         }
     }
 
-    /// <summary>标记「这发弹已经弹过迎击飘字」，多台车同时开火也只弹一次。</summary>
-    internal class InterceptShown : MonoBehaviour
+    /// <summary>承载迎击协程的常驻宿主，不随场景切换销毁。</summary>
+    internal class CoroutineHost : MonoBehaviour
     {
+        private static CoroutineHost _instance;
+
+        internal static CoroutineHost Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    GameObject go = new GameObject("MMXR.TeamIntercept");
+                    UnityEngine.Object.DontDestroyOnLoad(go);
+                    _instance = go.AddComponent<CoroutineHost>();
+                }
+                return _instance;
+            }
+        }
     }
 
     [HarmonyPatch(typeof(VehicleBattleBrain), "OnFired")]
@@ -502,10 +726,9 @@ namespace MMXR.Combat
                 {
                     return true;
                 }
-                // 我方被瞄准：队友补位在这里判，被瞄准那台车的迎击交回原版（return true）
-                // 原版自己的「逐把掷骰、成功即停 + 60% 闸门」一行不改地跑
-                TeamIntercept.HandleHelpers(__instance, bullet, __instance.transform.position);
-                return true;
+                // 我方被瞄准：整条迎击链由我们接管。原版 EmitIntercepter 路径必抛、必漏，不能留在判定里。
+                TeamIntercept.Handle(__instance, bullet, __instance.transform.position);
+                return false;
             }
             catch (Exception e)
             {
@@ -531,43 +754,15 @@ namespace MMXR.Combat
                 {
                     return true;
                 }
-                // 步行队员被瞄准：队友车补位在这里判；原版「愛国者」技能照常跑
-                TeamIntercept.HandleHelpers(null, bullet, __instance.transform.position);
-                return true;
+                // 步行队员被瞄准：队伍车按同一套规则替他迎击；原版「愛国者」技能走的是同一条会漏的
+                // EmitIntercepter 链路，这里一并接管。
+                TeamIntercept.Handle(null, bullet, __instance.transform.position);
+                return false;
             }
             catch (Exception e)
             {
                 Core.Log.LogWarning("步战迎击补丁异常: " + e.Message);
                 return true;
-            }
-        }
-    }
-
-    /// <summary>
-    /// 迎击光束真正发出的那一刻弹飘字。挂在这里而不是自己那条链路里，
-    /// 是因为被瞄准那台车现在走原版协程，也要同步显示。
-    /// </summary>
-    [HarmonyPatch(typeof(VehicleFxController), "EmitIntercepter")]
-    internal static class PatchEmitIntercepter
-    {
-        private static void Postfix(VehicleFxController __instance, ReferenceHelper target)
-        {
-            try
-            {
-                if (__instance == null || target == null || target.Object == null)
-                {
-                    return;
-                }
-                VehicleBattleBrain brain = __instance.GetComponent<VehicleBattleBrain>();
-                if (brain == null || !TeamIntercept.IsPartyVehicle(brain.GetEntity()))
-                {
-                    return;
-                }
-                TeamIntercept.Show(target.Object.GetComponent<FX_BulletBehaviourBase>());
-            }
-            catch (Exception e)
-            {
-                Core.Log.LogWarning("迎击飘字补丁异常: " + e.Message);
             }
         }
     }
