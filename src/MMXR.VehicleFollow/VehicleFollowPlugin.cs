@@ -13,12 +13,14 @@ namespace MMXR.VehicleFollow
 {
     /// <summary>
     /// 队友跟随：让「有人乘坐、但不是玩家在开」的战车在非战斗时也留在场景里，
-    /// 并按玩家车头方向的一字纵队跟着走；步行队员不接管，走游戏原版的跟随（按队伍序号保持 3/4.2/5.2 m 间距）。
+    /// 并按玩家车头方向的一字纵队跟着走；步行队员的跟随仍走原版（按队伍序号保持 3/4.2/5.2 m 间距），
+    /// 但战斗中不再往敌人身上冲——朝敌人方向的 MoveTo 被改成原地不动（PartyBattleHold）。
     ///
     /// 从 MMXR.Vehicle（现已退役）拆出来的部分：
     ///   - VehicleAiInput.GetTransition：非战斗返回 FOLLOW 而不是 HIDING（DrivePatches）
     ///   - VehicleAiInput.UpdateFollowState：接管驱动、编队、掉队恢复（FollowStatePatch）
-    ///   - 步行队员：不挂 HumanAiInput.UpdateFollowState，原版跟随照常工作
+    ///   - 步行队员：不挂 HumanAiInput.UpdateFollowState，原版跟随照常工作；
+    ///     战斗中 MovementBase.MoveTo 里朝敌人的目标点改成原地（PartyBattleHold）
     ///   - Ctrl+F11 跟随诊断 / Ctrl+F12 CSV 遥测（仅 -Dev 构建）
     ///
     /// 不在这里的：警戒视距缩放（MMXR 警戒）、SE 连射与迎击互保（MMXR 战斗改造）、
@@ -42,7 +44,7 @@ namespace MMXR.VehicleFollow
             MxHotkey.UseConfig("MMXR 队友战车跟随", Config);
             MxDeps.RequireShared("MMXR 队友战车跟随", MxDeps.MinApiVersion);
             MxDeps.Provide(MxId.VehicleFollow, "MMXR 队友战车跟随", Info.Metadata.Version.ToString(),
-                "队友战车一字纵队跟随；步行队员走原版跟随");
+                "队友战车一字纵队跟随；步行队员战斗中不往敌人那边冲");
             // 正常由 BepInEx 加载时 Logger 已经注入；经 PvShell 运行时注入时自己兜一个日志源。
             Core.Log = Logger;
             if (Core.Log == null)
@@ -67,9 +69,9 @@ namespace MMXR.VehicleFollow
             // 而每条补丁在这台 mono 上要 60~110 ms，压在启动期就是那段白窗。
             MxPatches.PatchWhenReady(_harmony, GetType().Assembly, "PARTY", PendingPatches, InMap);
 
-            // 步行队员不接管：原版 HumanAiInput.UpdateFollowState 本来就会跟（按队伍序号分间距），
-            // 只有战车需要这套补丁——原版把「有人乘坐但玩家没开」的车藏起来。
-            Core.Log.LogInfo("MMXR 队友战车跟随 版本 " + Info.Metadata.Version + " 已加载：非战斗时队友战车一字纵队跟随；步行队员走原版跟随");
+            // 步行队员的跟随不接管：原版 HumanAiInput.UpdateFollowState 本来就会跟（按队伍序号分间距）。
+            // 战斗中的站位由 PartyBattleHold 只改 MoveTo 目标点，不动原版状态机。
+            Core.Log.LogInfo("MMXR 队友战车跟随 版本 " + Info.Metadata.Version + " 已加载：非战斗时队友战车一字纵队跟随；步行队员战斗中不往敌人那边冲");
         }
 
         private void OnDestroy()
