@@ -23,9 +23,11 @@
 
 第 5 步的命中判定靠**激光长度**，不是碰撞体。所以能命中只有 Transform 的飞行弹体。
 
-主炮/机枪是 `FX_GuidedBulletBehaviour`，命中靠 `Physics.RaycastAll(... "Hit" 层)` + `HitCollider.Brain == Target.BattleBrain`（L121）；敌弹身上没有 `HitCollider`，这条永远不成立，即使放开武器限制也拦不住。
+主炮与普通机枪是 `FX_GuidedBulletBehaviour`，命中靠 `Physics.RaycastAll(... "Hit" 层)` + `HitCollider.Brain == Target.BattleBrain`（L121）；敌弹身上没有 `HitCollider`，这条永远不成立。
 
-9 把迎击 S-E 的攻击特效都是 `VEHICLE_SE_SAMPLE_0118`~`0125`，BULLET 帧为 `FX_VW_MachineGun_Beam_Bullet_01/02/03/04`（激光类）；其余 S-E 用 `FX_VW_SE_Missile_Bullet_*`（制导）或 `FX_Bullet_Hit_Immediately`（瞬中），都拦不住。
+例外是 12 件光束机枪（扫描激光、突击激光、法老炮、太阳光束炮三档各 3 件）：它们的 BULLET 帧同样是 `FX_VW_MachineGun_Beam_Bullet_01~04`，弹体类与迎击 S-E 完全相同（`FX_LaserBulletBehaviour`，`_velocity = 200`）。它们不进迎击判定只因为 `_rangeShapeType = SECTOR_AREA`，不是 `INTERCEPT`。
+
+9 把迎击 S-E 的攻击特效都是 `VEHICLE_SE_SAMPLE_0118`~`0125`，BULLET 帧为 `FX_VW_MachineGun_Beam_Bullet_01/02/03/04`（激光类）；其余 S-E 用 `FX_VW_SE_Missile_Bullet_*`（制导）或 `FX_Bullet_Hit_Immediately`（瞬中），都拦不住。这套弹体 prefab 一共被 31 件玩家武器共用（12 件光束机枪 + 10 件非迎击 SE + 9 件迎击 SE），`enemyAct` 580 条里用它的有 0 条。
 
 ## 并发与弹仓（原版口径）
 
@@ -82,7 +84,7 @@
 
 - `CoHelperShot` 自己起协程，闸门按**被瞄准那一方**的位置算（车按车、步战按人），60% 与原版一致；
 - 到点后用原版同一条链路发射：`PrepareFxInfo` → `LoadEffect` → `EmitIntercepter`（内部 `noMiss`，不二次掷骰）；
-- 掷骰前先过预算判据 `CanReach`：`Dh / (V + v) < 0.6 * Dv / v`，即 `Dh < Dv * (1 + V/v)`（`Dh` 补位车到弹、`Dv` 弹到被瞄准方，`v` 取最快末速 155、`V` 取激光默认速度 100），赶不上的车直接不参与，不再掷骰成功却接不上。
+- 掷骰前先过预算判据 `CanReach`：`Dh / (V + v) < 0.6 * Dv / v`，即 `Dh < Dv * (1 + V/v)`（`Dh` 补位车到弹、`Dv` 弹到被瞄准方，`v` 取最快末速 155、`V` 取激光弹体速度 200），也就是 `Dh < 2.29 × Dv`；赶不上的车直接不参与，不再掷骰成功却接不上。
 
 **判据速查（1.21.66 口径）**
 
@@ -90,9 +92,8 @@
 - 判定顺序：被瞄准的车自己 → 队伍其余车按「到弹体距离」由近到远，最多 `MaxHelpers` 台；同一发弹只认一次，成功即停。
 - 自己被瞄准：走原版 `InterceptCoroutine`，闸门 `dist(弹, 自车) ≤ 0.6 × 初始距离`。
 - 队友补位：`CoHelperShot` 自己起协程，闸门 `dist(弹, 被瞄准方) ≤ 0.6 × 初始距离`（初始距离也按被瞄准方量）；到点后 `PrepareFxInfo → LoadEffect → EmitIntercepter`。
-- 补位预算：`Dh < Dv × (1 + V/v)`，代码常量 `EnemySpeedMax = 155`（最快敌弹末速）、`LaserSpeed = 100`（激光弹体默认速度）；不满足就不掷骰。
+- 补位预算：`Dh < Dv × (1 + V/v)`，代码常量 `EnemySpeedMax = 155`（最快敌弹末速）、`LaserSpeed = 200`（迎击激光弹体 `_velocity`，见 `out\bullet-speed.csv`）；不满足就不掷骰。
 - 掷骰：`chance = ceil(Accuracy × 芯片倍率和)`，`Random.Range(0, 100) ≤ chance` 即成功；成功瞬间 `UseBullet()` → 认领 → 弹飘字，之后不再校验结果。
-- 待实测：`FX_LaserBulletBehaviour._velocity` 的 prefab 实际值（代码里只是默认 100）。若实测明显偏低，`LaserSpeed` 要跟着改，否则预算会偏乐观。
 
 ### 2b. 迎击件只有激光一种，机枪通道已删除
 
@@ -110,7 +111,7 @@
 
 9 把只对应 7 个特效 id；`VEHICLE_SE_SAMPLE_0124` 没有落在任何迎击件上。
 
-为什么机枪通道必须删：只有 `FX_LaserBulletBehaviour.Hit` 会调敌弹的 `Intercepted()`（L86777-86784）；主炮/机枪是 `FX_GuidedBulletBehaviour`，命中要求敌弹身上有 `HitCollider`，对飞行弹体永远不成立，发出去也只是一发打不中的弹，纯粹弹个假飘字。1.21.66 已删掉 `MgGuard` / `MgFactor` / `MgWave` 参数、`MgWaveState`、`PatchEnemyActWave`；旧配置文件里残留这几个键不影响加载。
+删除机枪通道的实际原因：旧通道按 `_type == MACHINE_GUN` 挑枪，不管这把枪打的是什么弹体。普通机枪是 `FX_GuidedBulletBehaviour`，命中要求敌弹身上有 `HitCollider`，对飞行弹体永远不成立，发出去只是一发打不中的弹、纯粹弹个假飘字；12 件光束机枪虽然是 `FX_LaserBulletBehaviour`、真要发也能拦，但它们的射程型是 `SECTOR_AREA`，本来就不属于迎击件表。两种枪按类型混在一条通道里，结果不可控，1.21.66 整段删掉：`MgGuard` / `MgFactor` / `MgWave` 参数、`MgWaveState`、`PatchEnemyActWave` 一并移除，旧配置文件里残留这几个键不影响加载。现在迎击只从 `RangeShapeType.INTERCEPT` 的武器里挑，也就是那 9 把 S-E。
 
 ### 3. 拦截范围严格等于原版
 

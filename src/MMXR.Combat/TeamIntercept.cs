@@ -38,10 +38,10 @@ namespace MMXR.Combat
         internal static float MaxHelpers = 2f;  // 最多几台队友车参与本次判定（不含自己）
         internal static float Popup = 1f;       // 1 = 拦截成功弹飘字
 
-        // 预算判据用的两个速度：原版可迎击招式末速最快 155 m/s，激光弹体生长速度默认 100。
-        // 都按「最不利」取值，宁可不补位，也不要掷骰成功却赶不上。
+        // 预算判据用的两个速度：原版可迎击招式末速最快 155 m/s；
+        // 迎击激光 FX_VW_MachineGun_Beam_Bullet_01~04 的 _velocity 实测 200（out\bullet-speed.csv）。
         private const float EnemySpeedMax = 155f;
-        private const float LaserSpeed = 100f;
+        private const float LaserSpeed = 200f;
 
         private static string _path;
 #if DEBUG
